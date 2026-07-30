@@ -1,11 +1,4 @@
 import ExcelJS from "exceljs";
-import logoImage from "../../components/assets/Images/xlsLogo.png";
-
-// ── colour constants (consistent with the other MFC reports) ────────────────
-const GREY = "eceff1"; // section-title band background
-const THEAD = "cfd8dc"; // column header background
-const WHITE = "ffffff";
-const BLACK = "000000";
 
 const THIN_BORDER = {
   top: { style: "thin", color: { argb: "FF444444" } },
@@ -18,40 +11,40 @@ const applyBorder = (cell) => {
   cell.border = THIN_BORDER;
 };
 
-// ── same 5 columns as your original SheetJS version ─────────────────────────
-const COLUMNS = [
-  { header: "S.No", key: "sno", width: 8 },
-  { header: "Full Name", key: "full_name", width: 24 },
-  { header: "Father / Spouse Name", key: "relation", width: 26 },
-  { header: "Address", key: "address", width: 42 },
-  { header: "Mobile No", key: "mobile_no", width: 16 },
-];
-const COL_COUNT = COLUMNS.length;
+const capitalizeWord = (w) =>
+  w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : "";
 
-// ── logo helper: fetch → ArrayBuffer ───────────────────────────────────────
-const fetchLogoBuffer = async (src) => {
-  try {
-    const res = await fetch(src);
-    const blob = await res.blob();
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const b64 = reader.result.split(",")[1];
-        const bin = atob(b64);
-        const buf = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-        resolve(buf.buffer);
-      };
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return null;
-  }
+const buildEntryText = (item, index) => {
+  const salutation = item.salutation
+    ? `${capitalizeWord(item.salutation)}. `
+    : "";
+  const isMarried = item.marital_status === "married";
+  const relationLabel =
+    item.salutation === "mrs"
+      ? "W/o"
+      : item.salutation === "mr"
+        ? "S/o"
+        : item.salutation === "miss"
+          ? "D/o"
+          : "";
+  const relatedName = isMarried
+    ? item.spouse_name || "-"
+    : item.father_name || "-";
+
+  const cityState = [item.city, item.state].filter(Boolean).join(", ");
+  const cityLine = [cityState, item.pincode].filter(Boolean).join(" - ");
+
+  const lines = [
+    `${item.lot_no} . ${salutation}${item.full_name || "-"} ,`,
+    `${relationLabel} ${relatedName},`,
+    item.address ? `${item.address},` : null,
+    cityLine ? `${cityLine}.` : null,
+    item.mobile_no || "-",
+  ].filter(Boolean);
+
+  return lines.join("\n");
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// MAIN EXPORT
-// ─────────────────────────────────────────────────────────────────────────────
 export const generateSubscriberAddressListExcel = async (
   data,
   formData,
@@ -62,218 +55,111 @@ export const generateSubscriberAddressListExcel = async (
       throw new Error("Invalid API response format");
     }
 
-    const dataRows = data.map((item, index) => {
-      const relation =
-        item.marital_status === "married"
-          ? `W/o ${item.spouse_name || ""}`
-          : `S/o ${item.father_name || ""}`;
-
-      const fullAddress = [
-        item.address,
-        item.city,
-        item.state,
-        item.country,
-        item.pincode,
-      ]
-        .filter(Boolean)
-        .join(", ");
-
-      return {
-        sno: index + 1,
-        full_name: item.full_name || "-",
-        relation: relation || "-",
-        address: fullAddress || "-",
-        mobile_no: item.mobile_no || "-",
-      };
-    });
-
     // ── create workbook ─────────────────────────────────────────────────
     const workbook = new ExcelJS.Workbook();
     workbook.creator = "MFC System";
 
     const ws = workbook.addWorksheet("Subscriber Address List", {
-      views: [{ showGridLines: true }],
+      views: [{ showGridLines: false }],
       pageSetup: {
         paperSize: 9, // A4
-        orientation: "landscape",
+        orientation: "portrait",
         fitToPage: true,
         fitToWidth: 1,
         fitToHeight: 0,
         margins: {
-          left: 0.25,
-          right: 0.25,
-          top: 0.5,
-          bottom: 0.5,
+          left: 0.4,
+          right: 0.4,
+          top: 0.4,
+          bottom: 0.4,
           header: 0.3,
           footer: 0.3,
         },
       },
     });
 
-    ws.columns = COLUMNS.map((c) => ({ key: c.key, width: c.width }));
+    ws.columns = [
+      { key: "col_a", width: 46 },
+      { key: "col_b", width: 46 },
+    ];
 
-    // ─────────────────────────────────────────────────────────────────────
-    // ROW 1-3 — Logo + Company name + address
-    // ─────────────────────────────────────────────────────────────────────
-    ws.mergeCells(1, 1, 3, 1); // logo area
-    ws.mergeCells(1, 2, 1, COL_COUNT); // company name
-    ws.mergeCells(2, 2, 2, COL_COUNT); // address
-    ws.mergeCells(3, 2, 3, COL_COUNT); // spacer
-
-    const nameCell = ws.getCell("B1");
-    nameCell.value = "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED";
-    nameCell.font = {
-      name: "Arial",
-      size: 16,
-      bold: true,
-      color: { argb: "FF" + BLACK },
-    };
+    ws.mergeCells(1, 1, 1, 2);
+    const nameCell = ws.getCell("A1");
+    nameCell.value = "The Mayavaram Financial Chit Corporation Limited";
+    nameCell.font = { name: "Calibri Light", size: 14, bold: true };
     nameCell.alignment = { horizontal: "center", vertical: "middle" };
 
-    const addrCell = ws.getCell("B2");
-    addrCell.value =
-      "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu";
-    addrCell.font = { name: "Arial", size: 10, color: { argb: "FF" + BLACK } };
+    // ── Row 2 — Company address ──────────────────────────────────────────
+    ws.mergeCells(2, 1, 2, 2);
+    const addrCell = ws.getCell("A2");
+    addrCell.value = "No.13-A1, Cutchery Road, Mayiladuturai - 609 001.";
+    addrCell.font = { name: "Calibri Light", size: 14, bold: true };
     addrCell.alignment = { horizontal: "center", vertical: "middle" };
 
-    ws.getRow(1).height = 32;
-    ws.getRow(2).height = 18;
-    ws.getRow(3).height = 8;
+    ws.getRow(1).height = 20;
+    ws.getRow(2).height = 20;
+    ws.getRow(3).height = 10; // spacer
 
-    const logoBuf = await fetchLogoBuffer(logoImage);
-    if (logoBuf) {
-      const imgId = workbook.addImage({ buffer: logoBuf, extension: "png" });
-      ws.addImage(imgId, {
-        tl: { col: 0.3, row: 0.15 },
-        ext: { width: 70, height: 70 },
-        editAs: "oneCell",
-      });
-    }
-
-    // ─────────────────────────────────────────────────────────────────────
-    // ROW 4 — Ledger rule text (same as your other reports)
-    // ─────────────────────────────────────────────────────────────────────
-    ws.mergeCells(4, 1, 4, COL_COUNT);
-    const ruleCell = ws.getCell("A4");
-    ruleCell.value =
-      "LEDGER TO BE MAINTAINED UNDER SECTION 23 OF THE CHIT FUNDS ACT 1982 (ACT 40/82) AND RULES 25 OF THE TAMILNADU CHIT FUNDS RULES";
-    ruleCell.font = {
-      name: "Arial",
-      size: 9,
-      bold: true,
-      color: { argb: "FF" + BLACK },
-    };
-    ruleCell.alignment = {
-      horizontal: "center",
-      vertical: "middle",
-      wrapText: true,
-    };
-    ws.getRow(4).height = 28;
-
-    // ─────────────────────────────────────────────────────────────────────
-    // ROW 5 — Meta info (Chit ID, if provided in formData)
-    // ─────────────────────────────────────────────────────────────────────
-    if (formData?.chit_id) {
-      ws.mergeCells(5, 1, 5, COL_COUNT);
-      ws.getCell("A5").value = `Chit ID: ${formData.chit_id}`;
-      ws.getCell("A5").font = { name: "Arial", size: 11, bold: true };
-      ws.getCell("A5").alignment = { horizontal: "left", vertical: "middle" };
-    }
-
-    const titleRowNum = formData?.chit_id ? 6 : 5;
-
-    // ─────────────────────────────────────────────────────────────────────
-    // Section title (grey band)
-    // ─────────────────────────────────────────────────────────────────────
-    ws.mergeCells(titleRowNum, 1, titleRowNum, COL_COUNT);
-    const titleCell = ws.getCell(`A${titleRowNum}`);
-    titleCell.value = "SUBSCRIBER ADDRESS LIST";
-    titleCell.font = {
-      name: "Arial",
-      size: 13,
-      bold: true,
-      color: { argb: "FF" + BLACK },
-    };
-    titleCell.fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FF" + GREY },
-    };
+    // ── Row 4 — Section title ────────────────────────────────────────────
+    ws.mergeCells(4, 1, 4, 2);
+    const titleCell = ws.getCell("A4");
+    titleCell.value = "Subscribers Address List";
+    titleCell.font = { name: "Calibri Light", size: 14, bold: true };
     titleCell.alignment = { horizontal: "center", vertical: "middle" };
-    ws.getRow(titleRowNum).height = 24;
+    ws.getRow(4).height = 20;
 
-    // ─────────────────────────────────────────────────────────────────────
-    // Column headers
-    // ─────────────────────────────────────────────────────────────────────
-    const headerRowNum = titleRowNum + 1;
-    const headerRow = ws.getRow(headerRowNum);
-    headerRow.height = 28;
-    COLUMNS.forEach((col, idx) => {
-      const cell = headerRow.getCell(idx + 1);
-      cell.value = col.header;
-      cell.font = {
-        name: "Arial",
-        size: 10,
-        bold: true,
-        color: { argb: "FF" + BLACK },
-      };
-      cell.fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: "FF" + THEAD },
-      };
-      cell.alignment = {
-        horizontal: "center",
-        vertical: "middle",
-        wrapText: true,
-      };
+    // ── Row 5 — Group ID (only if provided) ──────────────────────────────
+    let nextRow = 5;
+    if (formData?.chit_id) {
+      ws.mergeCells(5, 1, 5, 2);
+      const groupCell = ws.getCell("A5");
+      groupCell.value = `Group ID : ${formData.chit_id}`;
+      groupCell.font = { name: "Calibri Light", size: 14, bold: true };
+      groupCell.alignment = { horizontal: "center", vertical: "middle" };
+      ws.getRow(5).height = 20;
+      nextRow = 6;
+    }
+
+    ws.getRow(nextRow).height = 10; // spacer before entries start
+    const dataStartRow = nextRow + 1;
+
+    if (data.length === 0) {
+      ws.mergeCells(dataStartRow, 1, dataStartRow, 2);
+      const cell = ws.getCell(dataStartRow, 1);
+      cell.value = "No records found.";
+      cell.font = { name: "Calibri Light", size: 11, italic: true };
+      cell.alignment = { horizontal: "center", vertical: "middle" };
       applyBorder(cell);
-    });
+    } else {
+      const sortedData = [...data].sort((a, b) => {
+        const lotA = parseInt((a.lot_no || "").match(/\d+$/)?.[0] || 0, 10);
+        const lotB = parseInt((b.lot_no || "").match(/\d+$/)?.[0] || 0, 10);
 
-    // ─────────────────────────────────────────────────────────────────────
-    // DATA ROWS
-    // ─────────────────────────────────────────────────────────────────────
-    const dataStartRow = headerRowNum + 1;
+        return lotA - lotB;
+      });
+      sortedData.forEach((item, index) => {
+        const row = dataStartRow + Math.floor(index / 2);
+        const col = index % 2 === 0 ? 1 : 2; // A = odd entries, B = even entries
 
-    dataRows.forEach((data, rowIdx) => {
-      const excelRow = ws.getRow(dataStartRow + rowIdx);
-      excelRow.height = 18;
+        if (col === 1) ws.getRow(row).height = 120.75;
 
-      COLUMNS.forEach((col, colIdx) => {
-        const cell = excelRow.getCell(colIdx + 1);
-        const val = data[col.key];
-
-        cell.value = val ?? "-";
+        const cell = ws.getCell(row, col);
+        cell.value = buildEntryText(item, index);
+        cell.font = { name: "Calibri Light", size: 11, bold: true };
         cell.alignment = {
-          horizontal: col.key === "address" ? "left" : "center",
-          vertical: "middle",
+          horizontal: "left",
+          vertical: "top",
           wrapText: true,
-        };
-        cell.font = { name: "Arial", size: 10, color: { argb: "FF" + BLACK } };
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: "FF" + WHITE },
         };
         applyBorder(cell);
       });
-    });
 
-    // If there's no data at all, show a friendly empty-state row
-    if (dataRows.length === 0) {
-      const emptyRow = ws.getRow(dataStartRow);
-      emptyRow.height = 20;
-      ws.mergeCells(dataStartRow, 1, dataStartRow, COL_COUNT);
-      const cell = emptyRow.getCell(1);
-      cell.value = "No records found.";
-      cell.alignment = { horizontal: "center", vertical: "middle" };
-      cell.font = { name: "Arial", size: 10, italic: true };
-      applyBorder(cell);
+      if (data.length % 2 === 1) {
+        const lastRow = dataStartRow + Math.floor((data.length - 1) / 2);
+        applyBorder(ws.getCell(lastRow, 2));
+      }
     }
 
-    // ─────────────────────────────────────────────────────────────────────
-    // OUTPUT — write workbook + trigger browser download (or return blob)
-    // ─────────────────────────────────────────────────────────────────────
     const buffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

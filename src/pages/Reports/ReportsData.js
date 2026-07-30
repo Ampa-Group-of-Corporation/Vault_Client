@@ -129,12 +129,14 @@ export const REPORTS_DATA = {
       items: [
         { id: 1, name: "IT Assessee Surety" },
         { id: 2, name: "House Property Surety" },
-        { id: 3, name: "Husband Wife and Son Surety" },
-        { id: 4, name: "LIC Policy Surety" },
-        { id: 5, name: "Own Signature Surety" },
-        { id: 6, name: "Personal Surety" },
-        { id: 7, name: "SIP Guarantee Surety" },
-        { id: 8, name: "Sufficient Surety" },
+        { id: 3, name: "Vacant Site Property Surety" },
+        { id: 4, name: "Husband Wife and Son Surety" },
+        { id: 5, name: "LIC Policy Surety" },
+        { id: 6, name: "Own Signature Surety" },
+        { id: 7, name: "Personal Surety" },
+        { id: 8, name: "SIP Guarantee Surety" },
+        { id: 9, name: "Sufficient Surety" },
+        { id: 10, name: "Building Form Surety" },
       ],
     },
     {
@@ -187,7 +189,9 @@ export const REPORTS_DATA = {
     "Pending Prize Amount Details",
     "IT Assessee Surety",
     "House Property Surety",
+    "Vacant Site Property Surety",
     "Husband Wife and Son Surety",
+    "Building Form Surety",
     "LIC Policy Surety",
     "Own Signature Surety",
     "Personal Surety",
@@ -265,7 +269,7 @@ export const API_CONFIG = {
       "Substitute and transfer": "/reports/group/substitute-transfer",
     },
     Payments: {
-      "Memo": "/reports/payments/memo",
+      Memo: "/reports/payments/memo",
       "Payment Dashboard": "/reports/payments/dashboard",
       "Pending Prize Amount Details": "/reports/payments/pending-prize-amount",
     },
@@ -293,20 +297,20 @@ export const getFilteredSubModules = (mainModule) => {
   switch (mainModule) {
     case "Accounts":
       return REPORTS_DATA.subModule.filter(
-        (item) => item.name === "Account Transation"
+        (item) => item.name === "Account Transation",
       );
     case "Statutory":
       return REPORTS_DATA.subModule.filter((item) => item.name === "Forms");
     default:
       return REPORTS_DATA.subModule.filter(
-        (item) => item.name !== "Forms" && item.name !== "Account Transation"
+        (item) => item.name !== "Forms" && item.name !== "Account Transation",
       );
   }
 };
 
 export const getFilteredReports = (subModule) => {
   const matchedReport = REPORTS_DATA.reportsList.find(
-    (report) => report.category === subModule
+    (report) => report.category === subModule,
   );
   return matchedReport ? matchedReport.items : [];
 };
@@ -321,7 +325,7 @@ export const getApiEndpoint = (subModule, reportValue) => {
   const endpoint = moduleEndpoints[reportValue];
   if (!endpoint) {
     throw new Error(
-      `No API endpoint configured for report: ${reportValue} in module: ${subModule}`
+      `No API endpoint configured for report: ${reportValue} in module: ${subModule}`,
     );
   }
 

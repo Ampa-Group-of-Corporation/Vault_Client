@@ -26,18 +26,18 @@ export function generateApplicationTemplate(data, formData) {
     ?.map(
       (item) => `
       <tr>
-        <td>${item.chit_id}</td>
         <td>${item.branch}</td>
+        <td>${item.chit_id}</td>
         <td>${item.lot_no}</td>
-        <td>${item.full_name}</td>
-        <td>${item.occupation}</td>
-        <td>${item.age}</td>
-        <td>${item.mobile_no}</td>
-        <td>${Helpers.transform(item.status)}</td>
         <td>${item.application_id}</td>
+        <td>${item.full_name}</td>
+        <td>${item.age}</td>
+        <td>${item.occupation}</td>
+        <td>${item.mobile_no}</td>
         <td>${formatIncome(item.income)}</td>
-        <td>${item.operativeStatus}</td>
         <td>${item.introducer_name}</td>
+        <td>${Helpers.transform(item.status)}</td>
+        <td>${item.operativeStatus}</td>
         <td>${formatDate(item.doj)}</td>
       </tr>
     `,
@@ -52,13 +52,15 @@ export function generateApplicationTemplate(data, formData) {
     <title>Application List</title>
 
     <style>
+      html, body {
+        height: auto;
+      }
       body {
         font-family: Arial, sans-serif;
         background: #fff;
         margin: 0;
         padding: 10px 20px;
       }
-           
 
       /* HEADER */
       .header-container {
@@ -178,14 +180,67 @@ export function generateApplicationTemplate(data, formData) {
           min-width: 500px;
         }
       }
-   @media print {
-      body { background: #ffffff; }
-      .page {
-        padding: 10mm;
+
+      /* PRINT — fixes for blank/extra pages */
+      @media print {
+        html, body {
+          height: auto !important;
+          overflow: visible !important;
+          margin: 0 !important;
+          padding: 0 6mm !important;
+        }
+
+        .page {
+          padding: 10mm;
+        }
+
+        @page {
+          size: A4 landscape;
+          margin: 2mm;
+        }
+
+        * {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        /* kill the responsive min-widths that force overflow on paper */
+        .table-container {
+          overflow: visible !important;
+        }
+
+        table {
+          min-width: 0 !important;
+          width: 100% !important;
+        }
+
+        /* stop a row from splitting across a page break, which
+           otherwise pushes a near-empty trailing page */
+        tr, td, th {
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+
+        table {
+          page-break-after: auto;
+        }
+
+        /* repeat header row on each printed page instead of
+           leaving a gap that can spill into a blank page */
+        thead {
+          display: table-header-group;
+        }
+
+        tbody {
+          display: table-row-group;
+        }
+
+        /* avoid a stray blank page after the very last element */
+        body > *:last-child {
+          page-break-after: avoid;
+          break-after: avoid;
+        }
       }
-      @page { size: A5 landscape; margin: 6mm; }
-      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    }
     </style>
   </head>
 
@@ -206,18 +261,18 @@ export function generateApplicationTemplate(data, formData) {
       <table>
         <thead>
           <tr>
-            <th>Chit ID</th>
             <th>Branch</th>
+            <th>Chit ID</th>
             <th>Lot No</th>
-            <th>Full Name</th>
-            <th>Occupation</th>
-            <th>Age</th>
-            <th>Mobile Number</th>
-            <th>Status</th>
             <th>Application ID</th>
+            <th>Full Name</th>
+            <th>Age</th>
+            <th>Occupation</th>
+            <th>Mobile Number</th>
             <th>Income</th>
-            <th>Operative Status</th>
             <th>Introducer Name</th>
+            <th>Status</th>
+            <th>Operative Status</th>
             <th>Date of Joining</th>
           </tr>
         </thead>

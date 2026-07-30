@@ -24,6 +24,12 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
   }
   if (pages.length === 0) pages.push([]);
 
+  if (pages.length > 0 && pages[pages.length - 1].length === ROWS_PER_PAGE) {
+    const lastFullPage = pages[pages.length - 1];
+    const borrowedRow = lastFullPage.pop();
+    pages.push([borrowedRow]);
+  }
+
   const renderHeader = () => `
     <div class="header-flex">
       <img src="${logoImage}" class="logo" />
@@ -49,11 +55,13 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
 
   const renderRow = (row) => `
     <tr>
-      <td>${row.chit_id}</td>
       <td>${row.branch || formData?.branch || "-"}</td>
-      <td>${row.applicant_id}</td>
+      <td>${row.chit_id}</td>
       <td>${row.full_name}</td>
       <td>${row.lot_no}</td>
+      <td>${row.monthly_subscription}</td>
+      <td>${row.mobile_no}</td>
+      <td>${row.employee_name}</td>
       <td>${Helpers.priceFormate(row.total_pending_due)}</td>
     </tr>
   `;
@@ -61,15 +69,16 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
   const renderPage = (pageRows, isFirstPage, isLastPage) => `
     <div class="page-box${isLastPage ? "" : " page-break"}">
       ${isFirstPage ? renderHeader() : ""}
-
       <table>
         <thead>
           <tr>
-            <th>Chit ID</th>
             <th>Branch</th>
-            <th>Applicant ID</th>
+            <th>Chit ID</th>
             <th>Full Name</th>
             <th>Lot No</th>
+            <th>Monthly Subscribtion</th>
+            <th>Mobile Number</th>
+            <th>Introducer Name</th>
             <th>Total Amount Pending</th>
           </tr>
         </thead>
@@ -81,7 +90,7 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
             ? `
         <tfoot>
           <tr>
-            <td colspan="5" style="text-align: right; font-weight: bold;">
+            <td colspan="7" style="text-align: right; font-weight: bold;">
               Total Pending Amount
             </td>
             <td style="font-weight: bold;">
@@ -250,13 +259,48 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
           padding: 5px;
         }
       }
+
+      /* PRINT — A4, and fixes to avoid blank/extra pages */
       @media print {
-        body { background: #ffffff; }
-        .page {
-          padding: 10mm;
+        html, body {
+          background: #ffffff !important;
+          height: auto !important;
+          overflow: visible !important;
+          margin: 0 !important;
         }
-        @page { size: A4; margin: 10mm; }
-        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+        .page-wrapper {
+          padding: 0 !important;
+        }
+
+        .page-box {
+          width: 100% !important;
+          box-shadow: none !important;
+          border-radius: 0 !important;
+          margin-bottom: 0 !important;
+        }
+
+        @page {
+          size: A4;
+          margin: 10mm;
+        }
+
+        * {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        /* stop a row from splitting across a page break */
+        tr, td, th {
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+
+        /* avoid a stray blank page after the very last element */
+        .page-box:last-child {
+          page-break-after: avoid;
+          break-after: avoid;
+        }
       }
     </style>
   </head>

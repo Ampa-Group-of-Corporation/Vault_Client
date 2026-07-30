@@ -23,11 +23,10 @@ import { generateOrdinaryTenderAuctionExcel } from "./OrdinaryTenderAuctionExcel
 import { generateAuctionSpinnerSameBidExcel } from "./AuctionSameBidExcel.js";
 import { generatePassbookExcel } from "./PassbookExcel.js";
 import {
-  generateConfirmationSIPPDF,
-  previewConfirmationSIP,
-  printConfirmationSIP,
-} from "./ConfirmationPaymentTemplate.js"; // adjust path to wherever the file lives
-
+  generateConfirmationPaymentTemplate as generateConfirmationPaymentTemplateFn,
+  buildReportFilename,
+} from "./ConfirmationPaymentPdf.js";
+import { generateConfirmationPaymentExcel } from "./ConfirmationPaymentExcel.js";
 // import { generateGroupwiseAuctionSummaryTemplate } from "./GroupwiseAuctionSummary.js";
 // import { DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA } from "./Dummygroupwisedata.js";
 import { generateGroupwisePaymentSummaryTemplate } from "./GroupwisePaymentSummary.js";
@@ -231,10 +230,12 @@ class ReportAPI {
           "Personal Surety",
           "IT Assessee Surety",
           "House Property Surety",
+          "Vacant Site Property Surety",
           "Husband Wife and Son Surety",
           "LIC Policy Surety",
           "Own Signature Surety",
           "Sufficient Surety",
+          "Building Form Surety",
         ];
 
         if (confirmationReports.includes(reportValue)) {
@@ -423,6 +424,7 @@ class ReportAPI {
       return { success: false, error: err.message };
     }
   }
+
   static async generateApplicationListExcel(
     data,
     formData,
@@ -472,10 +474,11 @@ class ReportAPI {
       "BRANCH",
       "CHIT ID",
       "LOT NO",
-      "FIRST NAME",
+      "APPLICANT ID",
+      "FULL NAME",
       "AGE",
-      "MOBILE NUMBER",
       "OCCUPATION",
+      "MOBILE NUMBER",
       "INCOME",
       "Introducer Name",
       "STATUS",
@@ -513,10 +516,11 @@ class ReportAPI {
           item.branch || "-",
           item.chit_id,
           item.lot_no,
+          item.application_id,
           item.full_name,
           item.age,
-          item.mobile_no,
           item.occupation,
+          item.mobile_no,
           formatIncome(item.income),
           item.introducer_name,
           item.status,
@@ -674,7 +678,7 @@ class ReportAPI {
   static async generateArrearsMembersExcel(data, formData, returnBlob = false) {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet("Arrears Members");
-    const totalPendingDue = data.reduce(
+    const totalPendingDue = data?.reduce(
       (sum, item) => sum + Number(item.total_pending_due || 0),
       0,
     );
@@ -710,18 +714,30 @@ class ReportAPI {
 
     sheet.mergeCells("A5:F5");
     sheet.getCell("A5").value = "Arrears Members Report";
-    sheet.getCell("A5").font = { bold: true, underline: true };
+    sheet.getCell("A5").font = { bold: true, };
     sheet.getCell("A5").alignment = { horizontal: "center" };
 
-    const headerRowIndex = 7;
+    sheet.mergeCells("A6:F6");
+    sheet.getCell("A6").value = `From Date:${moment(formData.from_date).format("DD-MM-YYYY")}`;
+    sheet.getCell("A6").font = { bold: true,};
+    sheet.getCell("A6").alignment = { horizontal: "left" };
+
+    sheet.mergeCells("A7:F7");
+    sheet.getCell("A7").value = `To Date:${moment(formData.to_date).format("DD-MM-YYYY")}`;
+    sheet.getCell("A7").font = { bold: true,  };
+    sheet.getCell("A7").alignment = { horizontal: "left" };
+
+    const headerRowIndex = 9;
     const headerRow = sheet.getRow(headerRowIndex);
 
     headerRow.values = [
-      "Chit ID",
       "Branch",
-      "Applicant ID",
+      "Chit ID",
       "Full Name",
       "Lot No",
+      "Monthly Subscribtion",
+      "Mobile Number",
+      "Introducer Name",
       "Total Pending Due",
     ];
 
@@ -746,11 +762,13 @@ class ReportAPI {
       const row = sheet.getRow(headerRowIndex + index + 1);
 
       row.values = [
-        item.chit_id,
         item.branch || "-",
-        item.applicant_id,
+        item.chit_id,
         item.full_name,
         item.lot_no,
+        item.monthly_subscription,
+        item.mobile_no,
+        item.employee_name,
         Helpers.priceFormate(item.total_pending_due),
       ];
 
@@ -772,6 +790,8 @@ class ReportAPI {
     const totalRow = sheet.getRow(headerRowIndex + data.length + 1);
 
     totalRow.values = [
+      "",
+      "",
       "",
       "",
       "",
@@ -815,20 +835,6 @@ class ReportAPI {
       { width: 20 },
     ];
 
-    // const buffer = await workbook.xlsx.writeBuffer();
-    // const blob = new Blob([buffer], {
-    //   type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    // });
-
-    // const filename = `ArrearsMembers_${formData.from_date}_to_${formData.to_date}.xlsx`;
-
-    // const link = document.createElement("a");
-    // link.href = URL.createObjectURL(blob);
-    // link.download = filename;
-    // link.click();
-
-    // return { success: true };
-
     const buffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -847,11 +853,11 @@ class ReportAPI {
       };
     }
 
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    // const link = document.createElement("a");
+    // link.href = URL.createObjectURL(blob);
+    // link.download = filename;
+    // link.click();
+    // URL.revokeObjectURL(link.href);
 
     return {
       success: true,
@@ -1241,11 +1247,11 @@ class ReportAPI {
         };
       }
 
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(link.href);
+      // const link = document.createElement("a");
+      // link.href = URL.createObjectURL(blob);
+      // link.download = filename;
+      // link.click();
+      // URL.revokeObjectURL(link.href);
 
       return {
         success: true,
@@ -1453,10 +1459,10 @@ class ReportAPI {
       if (data.terminationGroup && data.terminationGroup.length > 0) {
         const closedHeaders = [
           "TERMINATION DATE",
+          "Status",
           "Groups/Chit ID",
           "Monthly Subscription",
           "Members",
-          "Status",
           "Chit Value",
         ];
         const closedHeaderRow = sheet.getRow(currentRow);
@@ -1477,13 +1483,16 @@ class ReportAPI {
           const row = sheet.getRow(currentRow);
           row.values = [
             item.termination_date
-              ? new Date(item.termination_date).toLocaleDateString("en-GB")
+              ? moment(item.termination_date)
+                  .subtract(30, "days")
+                  .format("YYYY-MM-DD")
               : "",
+            "Closed" || "",
             item.chit_id || "", // Corrected field name
             Helpers.priceFormate(item.monthly_due) || "", // Corrected field name
             item.member || "", // Corrected field name
-            item.active_status || "", // Corrected field name
             Helpers.priceFormate(item.amount) || 0, // Corrected field name
+            
           ];
           row.eachCell((cell) => {
             cell.alignment = centerAlignment;
@@ -1527,11 +1536,12 @@ class ReportAPI {
         // Headers for Proposed Groups (similar to Closed Groups, adjust if different)
         const proposedHeaders = [
           "PROPOSED DATE",
+          "Status",
           "Monthly Subscription",
           "Members",
-          "Comments",
-          "Status",
           "Chit Value",
+          "Comments",
+          
         ];
         const proposedHeaderRow = sheet.getRow(currentRow);
         proposedHeaderRow.values = proposedHeaders;
@@ -1551,17 +1561,15 @@ class ReportAPI {
           const row = sheet.getRow(currentRow);
           row.values = [
             item.proposed_date
-              ? moment(item.proposed_date)
-                  .subtract(30, "days")
-                  .format("DD-MM-YYYY")
+              ? moment(item.proposed_date).format("DD-MM-YYYY")
               : "", // Assuming a proposed_date field
-            // item.chit_id || "",
+             "Proposed",
             Helpers.priceFormate(Number(item.amount) / Number(item.members)) ||
               "",
             item.members || "",
-            item.comments || "",
-            "Proposed",
             `${Helpers.priceFormate(Number(item.amount))}` || 0,
+            item.comments || "",
+           
           ];
           row.eachCell((cell) => {
             cell.alignment = centerAlignment;
@@ -1604,11 +1612,12 @@ class ReportAPI {
       if (data.commencementGroup && data.commencementGroup.length > 0) {
         const commencedHeaders = [
           "COMMENCEMENT DATE",
+          "Status",
           "Groups/Chit ID",
           "Monthly Subscription",
           "Members",
-          "Status",
           "Chit Value",
+          
         ];
         const commencedHeaderRow = sheet.getRow(currentRow);
         commencedHeaderRow.values = commencedHeaders;
@@ -1630,10 +1639,10 @@ class ReportAPI {
             item.commencement_date
               ? new Date(item.commencement_date).toLocaleDateString("en-GB")
               : "",
+              item.active_status || "",
             item.chit_id || "",
             Helpers.priceFormate(item.monthly_due) || "",
             item.member || "",
-            item.active_status || "",
             Helpers.priceFormate(item.amount) || 0,
           ];
           row.eachCell((cell) => {
@@ -2046,11 +2055,11 @@ class ReportAPI {
         };
       }
 
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(link.href);
+      // const link = document.createElement("a");
+      // link.href = URL.createObjectURL(blob);
+      // link.download = filename;
+      // link.click();
+      // URL.revokeObjectURL(link.href);
 
       return {
         success: true,
@@ -4233,12 +4242,15 @@ class ReportAPI {
   ) {
     const suretyTypeMap = {
       "House Property Surety": "property_security",
+      "Vacant Site Property Surety": "property_security",
       "SIP Guarantee Surety": "others",
       "Own Signature Surety": "others",
       "LIC Policy Surety": "others",
       "Personal Surety": "personal_surety",
       "IT Assessee Surety": "personal_surety",
-      "Husband Wife and Son Surety": "personal_surety"
+      "Husband Wife and Son Surety": "personal_surety",
+      "Sufficient Surety": "all",
+      "Building Form Surety": "property_security",
     };
 
     const surety_type = suretyTypeMap[reportValue] || "";
@@ -4293,8 +4305,37 @@ class ReportAPI {
 
       const is_housing_property =
         json?.data?.filter(
-          (item) => item.surety_type === "property_security",
+          (item) =>
+            item.surety_type === "property_security" &&
+            item.property_type === "house_property",
         ) || [];
+
+      const is_vecant_property =
+        json?.data?.filter(
+          (item) =>
+            item.surety_type === "property_security" &&
+            item.property_type === "vacant_site",
+        ) || [];
+
+      const is_building =
+        json?.data
+          ?.filter(
+            (item) =>
+              item.surety_type === "property_security" &&
+              Number(item.future_due) <= 300000,
+          )
+          ?.map((item) => ({
+            ...item,
+            building_form: "yes",
+          })) || [];
+
+      const is_sufficient =
+        json?.data
+          ?.filter((item) => item?.surety_type)
+          ?.map((item) => ({
+            ...item,
+            sufficient_amt: "yes",
+          })) || [];
 
       const is_lic_policy =
         json?.data?.filter(
@@ -4325,7 +4366,7 @@ class ReportAPI {
         ) || [];
 
       const is_spouse_surety =
-         json?.data?.filter(
+        json?.data?.filter(
           (item) =>
             item.surety_type === "personal_surety" &&
             item.personal_surety_type === "spouse_surety",
@@ -4333,67 +4374,221 @@ class ReportAPI {
 
       switch (exportType) {
         case "PDF": {
+          const reportDataMap = {
+            "SIP Guarantee Surety": is_sip,
+            "House Property Surety": is_housing_property,
+            "Vacant Site Property Surety": is_vecant_property,
+            "Sufficient Surety": is_sufficient,
+            "Building Form Surety": is_building,
+            "Own Signature Surety": is_own_sign,
+            "LIC Policy Surety": is_lic_policy,
+            "Personal Surety": is_employee_surety,
+            "IT Assessee Surety": is_business_surety,
+            "Husband Wife and Son Surety": is_spouse_surety,
+          };
+
+          const reportData = reportDataMap[reportValue];
+
+          if (!reportData) {
+            throw new Error("Invalid report type");
+          }
+
+          // Builds the full HTML (all ".print-page" divs, one per record)
+          const html = await generateConfirmationPaymentTemplateFn(
+            reportData,
+            formData,
+          );
+
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          );
+          await new Promise((resolve) => setTimeout(resolve, 200));
+
+          if (!window.html2canvas || !window.jspdf) {
+            throw new Error("Required libraries failed to load");
+          }
+
+          const A4_WIDTH_MM = 210;
+          const A4_HEIGHT_MM = 297;
+          const MARGIN_MM = 5;
+          const RENDER_WIDTH_PX = 800;
+
+          const iframe = document.createElement("iframe");
+          iframe.style.cssText = `
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+            width: ${RENDER_WIDTH_PX}px;
+            height: auto;
+            border: none;
+            visibility: hidden;
+          `;
+          document.body.appendChild(iframe);
+
+          const iframeDoc =
+            iframe.contentDocument || iframe.contentWindow.document;
+
+          iframeDoc.open();
+          iframeDoc.write(html);
+          iframeDoc.close();
+
+          // Give the browser time to lay out fonts/images before capture
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+
+          const printPages = Array.from(
+            iframeDoc.querySelectorAll(".print-page"),
+          );
+
+          if (printPages.length === 0) {
+            document.body.removeChild(iframe);
+            throw new Error("No .print-page elements found.");
+          }
+
+          const { jsPDF } = window.jspdf;
+
+          // Create the PDF as true A4 portrait (in millimetres)
+          const pdf = new jsPDF({
+            orientation: "portrait",
+            unit: "mm",
+            format: [A4_WIDTH_MM, A4_HEIGHT_MM],
+          });
+
+          for (let i = 0; i < printPages.length; i++) {
+            const pageEl = printPages[i];
+
+            const elW = pageEl.scrollWidth || RENDER_WIDTH_PX;
+            const elH = pageEl.scrollHeight || pageEl.offsetHeight;
+
+            // Screenshot this one page's HTML into a canvas image
+            const canvas = await window.html2canvas(pageEl, {
+              scale: 1.8,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#ffffff",
+              logging: false,
+              scrollX: 0,
+              scrollY: 0,
+              width: elW,
+              height: elH,
+              windowWidth: elW,
+              windowHeight: elH,
+            });
+
+            if (i > 0) {
+              pdf.addPage([A4_WIDTH_MM, A4_HEIGHT_MM], "portrait");
+            }
+
+            const maxWidth = A4_WIDTH_MM - MARGIN_MM * 2;
+            const maxHeight = A4_HEIGHT_MM - MARGIN_MM * 2;
+
+            const ratio = Math.min(
+              maxWidth / canvas.width,
+              maxHeight / canvas.height,
+            );
+
+            const imgWidth = canvas.width * ratio;
+            const imgHeight = canvas.height * ratio;
+
+            // Center the image on the page
+            const x = (A4_WIDTH_MM - imgWidth) / 2;
+            const y = (A4_HEIGHT_MM - imgHeight) / 2;
+
+            pdf.addImage(
+              canvas.toDataURL("image/jpeg", 1.0),
+              "JPEG",
+              x,
+              y,
+              imgWidth,
+              imgHeight,
+              undefined,
+              "FAST",
+            );
+          }
+
+          document.body.removeChild(iframe);
+          const filename = buildReportFilename(reportData, reportValue);
+
+          if (returnBlob) {
+            const blob = pdf.output("blob");
+            return {
+              success: true,
+              data: {
+                blob,
+                type: "pdf",
+                filename, // <-- passed along for the preview screen to use
+              },
+            };
+          }
+
+          pdf.save(filename);
+
+          return {
+            success: true,
+            filename,
+          };
+        }
+
+        case "XLS": {
           if (reportValue === "SIP Guarantee Surety") {
-            return await generateConfirmationSIPPDF(is_sip, formData);
+            return await generateConfirmationPaymentExcel(is_sip, formData);
           }
           if (reportValue === "House Property Surety") {
-            return await generateConfirmationSIPPDF(
+            return await generateConfirmationPaymentExcel(
               is_housing_property,
               formData,
             );
           }
+          if (reportValue === "Vacant Site Property Surety") {
+            return await generateConfirmationPaymentExcel(
+              is_vecant_property,
+              formData,
+            );
+          }
+          if (reportValue === "Sufficient Surety") {
+            return await generateConfirmationPaymentExcel(
+              is_sufficient,
+              formData,
+            );
+          }
+          if (reportValue === "Building Form Surety") {
+            return await generateConfirmationPaymentExcel(
+              is_building,
+              formData,
+            );
+          }
           if (reportValue === "Own Signature Surety") {
-            return await generateConfirmationSIPPDF(is_own_sign, formData);
+            return await generateConfirmationPaymentExcel(
+              is_own_sign,
+              formData,
+            );
           }
           if (reportValue === "LIC Policy Surety") {
-            return await generateConfirmationSIPPDF(is_lic_policy, formData);
+            return await generateConfirmationPaymentExcel(
+              is_lic_policy,
+              formData,
+            );
           }
           if (reportValue === "Personal Surety") {
-            return await generateConfirmationSIPPDF(
+            return await generateConfirmationPaymentExcel(
               is_employee_surety,
               formData,
             );
           }
           if (reportValue === "IT Assessee Surety") {
-            return await generateConfirmationSIPPDF(
+            return await generateConfirmationPaymentExcel(
               is_business_surety,
               formData,
             );
-          }if (reportValue === "Husband Wife and Son Surety") {
-            return await generateConfirmationSIPPDF(
+          }
+          if (reportValue === "Husband Wife and Son Surety") {
+            return await generateConfirmationPaymentExcel(
               is_spouse_surety,
               formData,
             );
           }
-          throw new Error("Invalid report type");
-        }
-
-        case "PREVIEW": {
-          if (reportValue === "SIP Guarantee Surety") {
-            return previewConfirmationSIP(is_sip, formData);
-          }
-          if (reportValue === "House Property Surety") {
-            throw new Error(
-              "Preview is not yet implemented for House Property Surety",
-            );
-          }
-          throw new Error("Invalid report type");
-        }
-
-        case "PRINT": {
-          if (reportValue === "SIP Guarantee Surety") {
-            return printConfirmationSIP(is_sip, formData);
-          }
-          if (reportValue === "House Property Surety") {
-            throw new Error(
-              "Print is not yet implemented for House Property Surety",
-            );
-          }
-          throw new Error("Invalid report type");
-        }
-
-        case "XLS": {
-          return await generateMemoTemplateExcel(json.data, formData);
         }
 
         default:

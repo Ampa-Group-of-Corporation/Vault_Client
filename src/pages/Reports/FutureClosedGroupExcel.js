@@ -35,12 +35,13 @@ const applyBorder = (cell) => {
 
 // ── SAME 6 columns/order as the PDF thead — no filtering, uses raw data ────
 const COLUMNS = [
-  { header: "Future Date", key: "future_date", width: 16 },
+  { header: "Future Closed Date", key: "future_date", width: 16 },
+  { header: "Status", key: "status", width: 14 },
   { header: "Group / Chit ID", key: "chit_id", width: 22 },
   { header: "Monthly Subscription", key: "monthly_due", width: 20 },
-  { header: "Status", key: "status", width: 14 },
   { header: "Members", key: "members", width: 12 },
   { header: "Chit Value", key: "amount", width: 18 },
+  
 ];
 const COL_COUNT = COLUMNS.length;
 
@@ -90,12 +91,12 @@ export const generateFutureClosedGroupExcel = async (
       const date = item.termination_date || item.future_date || "";
       return {
         future_date: fmtDate(date),
+        status: item.active_status || "-",
         chit_id: item.chit_id || "-",
         monthly_due:
           item.monthly_due !== undefined && item.monthly_due !== null
             ? Number(item.monthly_due)
             : null,
-        status: item.active_status || "-",
         members:
           item.member !== undefined && item.member !== null
             ? Number(item.member)
@@ -104,11 +105,16 @@ export const generateFutureClosedGroupExcel = async (
           item.amount !== undefined && item.amount !== null
             ? Number(item.amount)
             : null,
+        
       };
     });
 
     const totalMembers = data.reduce(
       (s, it) => s + (Number(it.member) || 0),
+      0,
+    );
+    const totalSubscribtion = data.reduce(
+      (s, it) => s + (Number(it.monthly_due) || 0),
       0,
     );
     const totalValue = data.reduce((s, it) => s + (Number(it.amount) || 0), 0);
@@ -176,9 +182,6 @@ export const generateFutureClosedGroupExcel = async (
       });
     }
 
-    // ─────────────────────────────────────────────────────────────────────
-    // ROW 4 — Ledger rule text (matches .rule in the PDF)
-    // ─────────────────────────────────────────────────────────────────────
     ws.mergeCells(4, 1, 4, COL_COUNT);
     const ruleCell = ws.getCell("A4");
     ruleCell.value =
@@ -196,31 +199,43 @@ export const generateFutureClosedGroupExcel = async (
     };
     ws.getRow(4).height = 28;
 
-    // ─────────────────────────────────────────────────────────────────────
-    // ROWS 5-7 — Meta info (matches .meta block: Branch / From Date / To Date)
-    // ─────────────────────────────────────────────────────────────────────
     const branchLabel = formData?.branch || dataObj?.branch || "All Branches";
     const fromDateLabel = fmtDate(dataObj?.date || formData?.date);
     const toDateLabel = fmtDate(dataObj?.future_date || formData?.future_date);
 
-    ws.mergeCells(5, 1, 5, COL_COUNT);
     ws.getCell("A5").value = `Branch: ${branchLabel}`;
-    ws.getCell("A5").font = { name: "Arial", size: 11, bold: true };
-    ws.getCell("A5").alignment = { horizontal: "left", vertical: "middle" };
+    ws.getCell("A5").font = {
+      name: "Arial",
+      size: 11,
+      bold: true,
+    };
+    ws.getCell("A5").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
 
-    ws.mergeCells(6, 1, 6, COL_COUNT);
     ws.getCell("A6").value = `From Date: ${fromDateLabel}`;
-    ws.getCell("A6").font = { name: "Arial", size: 11, bold: true };
-    ws.getCell("A6").alignment = { horizontal: "left", vertical: "middle" };
+    ws.getCell("A6").font = {
+      name: "Arial",
+      size: 11,
+      bold: true,
+    };
+    ws.getCell("A6").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
 
-    ws.mergeCells(7, 1, 7, COL_COUNT);
     ws.getCell("A7").value = `To / Future Date: ${toDateLabel}`;
-    ws.getCell("A7").font = { name: "Arial", size: 11, bold: true };
-    ws.getCell("A7").alignment = { horizontal: "left", vertical: "middle" };
+    ws.getCell("A7").font = {
+      name: "Arial",
+      size: 11,
+      bold: true,
+    };
+    ws.getCell("A7").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
 
-    // ─────────────────────────────────────────────────────────────────────
-    // ROW 8 — Section title (matches .section-title, grey band)
-    // ─────────────────────────────────────────────────────────────────────
     ws.mergeCells(8, 1, 8, COL_COUNT);
     const titleCell = ws.getCell("A8");
     titleCell.value = "FUTURE CLOSED GROUPS REPORT";
@@ -278,7 +293,7 @@ export const generateFutureClosedGroupExcel = async (
 
         if (col.key === "monthly_due" || col.key === "amount") {
           cell.value = typeof val === "number" ? val : null;
-          cell.numFmt = '"₹"#,##0';
+          cell.numFmt = '""#,##0';
         } else if (col.key === "members") {
           cell.value = typeof val === "number" ? val : "-";
         } else {
@@ -320,7 +335,7 @@ export const generateFutureClosedGroupExcel = async (
     const totalRow = ws.getRow(totalRowNum);
     totalRow.height = 22;
 
-    ws.mergeCells(totalRowNum, 1, totalRowNum, 4);
+    ws.mergeCells(totalRowNum, 1, totalRowNum, 3);
     const labelCell = totalRow.getCell(1);
     labelCell.value = "Totals:";
     labelCell.font = { name: "Arial", size: 11, bold: true };
@@ -332,8 +347,21 @@ export const generateFutureClosedGroupExcel = async (
     labelCell.alignment = { horizontal: "right", vertical: "middle" };
     applyBorder(labelCell);
 
+    const subscriptionCell = totalRow.getCell(4);
+    subscriptionCell.value = totalSubscribtion;
+    subscriptionCell.numFmt = '"₹"#,##0';
+    subscriptionCell.font = { name: "Arial", size: 11, bold: true };
+    subscriptionCell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FF" + TOTAL },
+    };
+    subscriptionCell.alignment = { horizontal: "center", vertical: "middle" };
+    applyBorder(subscriptionCell);
+
     const membersCell = totalRow.getCell(5);
     membersCell.value = totalMembers;
+    membersCell.numFmt = '""#,##0';
     membersCell.font = { name: "Arial", size: 11, bold: true };
     membersCell.fill = {
       type: "pattern",

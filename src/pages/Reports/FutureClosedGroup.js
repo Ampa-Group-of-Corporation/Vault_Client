@@ -1,12 +1,11 @@
+import logoImage from "../../components/assets/Images/xlsLogo.png";
+import Helpers from "../../utills/Helpers";
+
 export const generateFutureClosedGroupReport = (
   dataObj = {},
-  formData = {}
+  formData = {},
 ) => {
   const data = Array.isArray(dataObj.data) ? dataObj.data : [];
-  // const logoUrl =
-  //   formData.logoUrl ||
-  //   "sandbox:/mnt/data/1bcd033a-50af-43d5-8d15-0a03cd2bb984.png";
-
   const fmtDate = (d) => {
     if (!d) return "-";
     try {
@@ -25,19 +24,24 @@ export const generateFutureClosedGroupReport = (
           return `
           <tr>
             <td>${fmtDate(date)}</td>
-            <td>${item.chit_id || "-"}</td>
-            <td>₹${item.monthly_due ?? "-"}</td>
             <td>${item.active_status || "-"}</td>
+            <td>${item.chit_id || "-"}</td>
+            <td>${Helpers.priceFormate(Number(item.monthly_due)) ?? "-"}</td>
             <td>${item.member ?? "-"}</td>
-            <td>₹${item.amount ?? "-"}</td>
+            <td>${Helpers.priceFormate(Number(item.amount)) ?? "-"}</td>
+            
           </tr>
         `;
         })
         .join("")
     : `<tr><td colspan="6">No records found.</td></tr>`;
 
-  const totalMembers = data.reduce((s, it) => s + (Number(it.member) || 0), 0);
-  const totalValue = data.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+  const totalSubscription = data?.reduce(
+    (s, it) => s + (Number(it.monthly_due) || 0),
+    0,
+  );
+  const totalMembers = data?.reduce((s, it) => s + (Number(it.member) || 0), 0);
+  const totalValue = data?.reduce((s, it) => s + (Number(it.amount) || 0), 0);
 
   return `<!doctype html>
 <html>
@@ -49,9 +53,20 @@ export const generateFutureClosedGroupReport = (
   body { font-family: Arial, Helvetica, sans-serif; margin: 10px 20px; color:#000; background: #fff; }
   .header-row { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:6px; }
   .logo-left { width:120px; max-width:25%; }
+  .header-container {
+        display: flex; 
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+      }  
+  .logo {
+        width: 80px;
+        height: 70px;
+        object-fit: contain;
+      }  
   .title-wrap { text-align:center; flex:1; min-width:200px; }
-  .title-wrap h2 { margin:0; font-size:18px; }
-  .title-wrap p { margin:4px 0 0; font-size:13px; color:#222; }
+  .title-wrap h2 { margin:-10px; font-size:18px; }
+  .title-wrap p { margin-top:-10px; font-size:13px; color:#222; }
   .rule { text-align:center; font-size:11px; font-weight:bold; margin:8px 0 12px; }
   .meta { font-size:13px; margin:6px 0; }
   table { width:100%; border-collapse:collapse; margin-top:8px; table-layout:fixed; }
@@ -71,13 +86,22 @@ export const generateFutureClosedGroupReport = (
       }
       @page { size: A5 landscape; margin: 6mm; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      thead { display: table-header-group; }
+      tfoot { display: table-row-group; }
+
+      tbody tr:last-child { page-break-after: avoid; break-after: avoid; }
+      tfoot { page-break-before: avoid; break-before: avoid; }
   }
 </style>
 </head>
 <body>
   <div class="header-row">
     <div class="title-wrap">
+      <div class="header-container">
+      <img src="${logoImage}" class="logo" />
       <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
+      </div>
       <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
     </div>
   </div>
@@ -90,7 +114,7 @@ export const generateFutureClosedGroupReport = (
     }</p>
     <p><strong>From Date:</strong> ${fmtDate(dataObj.date || formData.date)}</p>
     <p><strong>To / Future Date:</strong> ${fmtDate(
-      dataObj.future_date || formData.future_date
+      dataObj.future_date || formData.future_date,
     )}</p>
   </div>
 
@@ -99,12 +123,13 @@ export const generateFutureClosedGroupReport = (
   <table>
     <thead>
       <tr>
-        <th>Future Date</th>
+        <th>Future Closed Date</th>
+         <th>Status</th>
         <th>Group / Chit ID</th>
         <th>Monthly Subscription</th>
-        <th>Status</th>
         <th>Members</th>
         <th>Chit Value</th>
+       
       </tr>
     </thead>
     <tbody>
@@ -112,8 +137,9 @@ export const generateFutureClosedGroupReport = (
     </tbody>
     <tfoot>
       <tr>
-        <td colspan="4" style="text-align:right">Totals:</td>
-        <td>${totalMembers}</td>
+        <td colspan="3" style="text-align:right">Totals:</td>
+        <td>₹${totalSubscription.toLocaleString()}</td>
+        <td>${totalMembers.toLocaleString()}</td>
         <td>₹${totalValue.toLocaleString()}</td>
       </tr>
     </tfoot>

@@ -1,22 +1,73 @@
 import moment from "moment";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
-export const generateBudgetReport = (data, formData) => {
-  const formatDate = (dateStr) => {
-    if (!dateStr) return "-";
-    const date = new Date(dateStr);
-    if (isNaN(date)) return dateStr;
-    return `${String(date.getDate()).padStart(2, "0")}-${String(
-      date.getMonth() + 1,
-    ).padStart(2, "0")}-${date.getFullYear()}`;
-  };
+const currency = (num) => new Intl.NumberFormat("en-IN").format(num || 0);
 
+const formatDate = (str) => {
+  if (!str) return "-";
+  const date = new Date(str);
+  if (isNaN(date)) return "-";
+  return date.toLocaleDateString("en-GB");
+};
+
+const monthlySubscription = (item) => {
+  const chitValue = Number(item.amount || 0);
+  const members = Number(item.members || item.member || 0);
+  return item.monthly_due || (members ? chitValue / members : 0);
+};
+
+export const generateBudgetReport = (data, formData) => {
   const terminationGroup = data?.terminationGroup.map((item) => ({
     ...item,
+    active_status: "Closed",
     termination_date: moment(item.termination_date)
       .subtract(30, "days")
       .format("YYYY-MM-DD"),
   }));
+  const closedColumns = [
+    {
+      header: "Termination Date",
+      getValue: (item) => formatDate(item.termination_date),
+    },
+    { header: "Status", getValue: (item) => item.active_status || "Closed" },
+    { header: "Group / Chit ID", getValue: (item) => item.chit_id || "-" },
+    { header: "Chit Value", getValue: (item) => currency(item.amount) },
+    {
+      header: "Monthly Subscription",
+      getValue: (item) => currency(monthlySubscription(item)),
+    },
+    { header: "Members", getValue: (item) => item.members || item.member || 0 },
+  ];
+
+  const proposedColumns = [
+    {
+      header: "Proposed Date",
+      getValue: (item) => formatDate(item.proposed_date),
+    },
+    { header: "Status", getValue: (item) => "Proposed" || "-" },
+    {
+      header: "Monthly Subscription",
+      getValue: (item) => currency(monthlySubscription(item)),
+    },
+    { header: "Members", getValue: (item) => item.members || item.member || 0 },
+    { header: "Chit Value", getValue: (item) => currency(item.amount) },
+    { header: "Comments", getValue: (item) => item.comments || "-" },
+  ];
+
+  const commencedColumns = [
+    {
+      header: "Commencement Date",
+      getValue: (item) => formatDate(item.commencement_date),
+    },
+    { header: "Status", getValue: (item) => item.active_status || "Started" },
+    { header: "Group / Chit ID", getValue: (item) => item.chit_id || "-" },
+    {
+      header: "Monthly Subscription",
+      getValue: (item) => currency(monthlySubscription(item)),
+    },
+    { header: "Members", getValue: (item) => item.members || item.member || 0 },
+    { header: "Chit Value", getValue: (item) => currency(item.amount) },
+  ];
 
   return `
 <!DOCTYPE html>
@@ -50,7 +101,6 @@ export const generateBudgetReport = (data, formData) => {
           justify-content: center;
           gap: 6px;
           padding: 10px 0;
-          flex-wrap: wrap; 
         }
         .logo {
           width: 110px;
@@ -140,7 +190,7 @@ export const generateBudgetReport = (data, formData) => {
         margin-top: 20px;
       }
 
-      tfoot td {
+      .totals-row td {
         background-color: #d1e7dd;
         font-weight: bold;
       }
@@ -151,6 +201,13 @@ export const generateBudgetReport = (data, formData) => {
       }
       @page { size: A5 landscape; margin: 6mm; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      thead { display: table-header-group; }
+
+      tr { page-break-inside: avoid; break-inside: avoid; }
+
+      tr.keep-with-next { page-break-after: avoid; break-after: avoid; }
+      tr.keep-with-prev { page-break-before: avoid; break-before: avoid; }
     }
     </style>
   </head>
@@ -178,37 +235,32 @@ export const generateBudgetReport = (data, formData) => {
 
     <!-- CLOSED GROUPS -->
     <h4 class="section-title">Closed Groups FY Report</h4>
-    ${generateTable(terminationGroup, "termination_date", "Closed")}
+    ${generateTable(terminationGroup, closedColumns)}
 
     <!-- PROPOSED GROUPS -->
     <h4 class="section-title">Proposed Groups Report</h4>
-    ${generateTable(data.proposedGroup, "proposed_date", "Proposed")}
+    ${generateTable(data.proposedGroup, proposedColumns)}
 
     <!-- COMMENCED GROUPS -->
     <h4 class="section-title">Commenced Groups Report</h4>
-    ${generateTable(data.commencementGroup, "commencement_date", "Started")}
+    ${generateTable(data.commencementGroup, commencedColumns)}
 
   </body>
 </html>
 `;
 };
 
-const formatDate = (str) => {
-  if (!str) return "-";
-  const date = new Date(str);
-  if (isNaN(date)) return "-";
-  return date.toLocaleDateString("en-GB");
-};
+export const generateTable = (records = [], columns) => {
+  const colCount = columns.length;
 
-const currency = (num) => new Intl.NumberFormat("en-IN").format(num || 0);
-
-// ========== TABLE RENDER FUNCTION ==========
-export const generateTable = (records = [], dateField, statusLabel) => {
   if (!records || records.length === 0) {
     return `
       <table>
+        <thead>
+          <tr>${columns.map((c) => `<th>${c.header}</th>`).join("")}</tr>
+        </thead>
         <tbody>
-          <tr><td colspan="6">No records available.</td></tr>
+          <tr><td colspan="${colCount}">No records available.</td></tr>
         </tbody>
       </table>`;
   }
@@ -216,52 +268,40 @@ export const generateTable = (records = [], dateField, statusLabel) => {
   let totalMembers = 0;
   let totalAmount = 0;
 
-  const rows = records
-    .map((item) => {
-      const chitValue = Number(item.amount || 0);
-      const members = Number(item.members || item.member || 0);
+  const dataRowsHtml = records
+    .map((item, idx) => {
+      totalMembers += Number(item.members || item.member || 0);
+      totalAmount += Number(item.amount || 0);
 
-      totalMembers += members;
-      totalAmount += chitValue;
+      const cells = columns
+        .map((c) => `<td>${c.getValue(item) ?? "-"}</td>`)
+        .join("");
 
-      const monthly = item.monthly_due || (members ? chitValue / members : 0);
+      const isLastDataRow = idx === records.length - 1;
+      const rowClass = isLastDataRow ? ' class="keep-with-next"' : "";
 
-      return `
-        <tr>
-          <td>${formatDate(item[dateField])}</td>
-          <td>${currency(monthly)}</td>
-          <td>${members}</td>
-          <td>${item.active_status || statusLabel}</td>
-          <td>${currency(chitValue)}</td>
-        </tr>
-      `;
+      return `<tr${rowClass}>${cells}</tr>`;
     })
     .join("");
+
+  const totalsRowHtml = `
+    <tr class="totals-row keep-with-prev">
+      <td colspan="${colCount}" style="text-align:right; padding:8px;">
+        <strong>Total Members: ${totalMembers}</strong> &nbsp; | &nbsp;
+        <strong>Total Value: ₹${currency(totalAmount)}</strong>
+      </td>
+    </tr>`;
 
   return `
   <table>
     <thead>
-      <tr>
-        <th>${dateField.replace("_", " ").toUpperCase()}</th>
-        <th>Monthly Subscription</th>
-        <th>Members</th>
-        <th>Status</th>
-        <th>Chit Value</th>
-      </tr>
+      <tr>${columns.map((c) => `<th>${c.header}</th>`).join("")}</tr>
     </thead>
 
     <tbody>
-      ${rows}
+      ${dataRowsHtml}
+      ${totalsRowHtml}
     </tbody>
-
-    <tfoot>
-      <tr>
-        <td colspan="6" style="text-align:right; padding:8px;">
-          <strong>Total Members: ${totalMembers}</strong> &nbsp; | &nbsp;
-          <strong>Total Value: ₹${currency(totalAmount)}</strong>
-        </td>
-      </tr>
-    </tfoot>
   </table>
   `;
 };

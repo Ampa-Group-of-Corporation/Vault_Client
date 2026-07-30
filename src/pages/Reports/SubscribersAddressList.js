@@ -1,32 +1,67 @@
+import logoImage from "../../components/assets/Images/xlsLogo.png";
+
+const capitalizeWord = (w) =>
+  w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : "";
+
+const buildEntryLines = (item, index) => {
+  const salutation = item.salutation
+    ? `${capitalizeWord(item.salutation)}. `
+    : "";
+
+  const isMarried = item.marital_status === "married";
+  const relationLabel =
+    item.salutation === "mrs"
+      ? "W/o"
+      : item.salutation === "mr"
+        ? "S/o"
+        : item.salutation === "miss"
+          ? "D/o"
+          : "";
+
+  const relatedName = isMarried
+    ? item.spouse_name || "-"
+    : item.father_name || "-";
+
+  const cityState = [item.city, item.state].filter(Boolean).join(", ");
+  const cityLine = [cityState, item.pincode].filter(Boolean).join(" - ");
+
+  return [
+    `${item.lot_no} . ${salutation}${item.full_name || "-"} ,`,
+    `${relationLabel} ${relatedName},`,
+    item.address ? `${item.address},` : null,
+    cityLine ? `${cityLine}.` : null,
+    item.mobile_no || "-",
+  ].filter(Boolean);
+};
+
+const escapeHtml = (str) =>
+  String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
 function generateSubscriberAddressList(data, formData) {
-  let rows = "";
+  const records = Array.isArray(data) ? data : [];
 
-  data.forEach((item, index) => {
-    const relation =
-      item.marital_status === "married"
-        ? `W/o ${item.spouse_name || ""}`
-        : `S/o ${item.father_name || ""}`;
+  const cardsHtml = [...records]
+    .sort((a, b) => {
+      const lotA = parseInt((a.lot_no || "").match(/\d+$/)?.[0] || 0, 10);
+      const lotB = parseInt((b.lot_no || "").match(/\d+$/)?.[0] || 0, 10);
 
-    const address = [
-      item.address,
-      item.city,
-      item.state,
-      item.country,
-      item.pincode,
-    ]
-      .filter(Boolean)
-      .join(", ");
+      return lotA - lotB;
+    })
+    .map((item, index) => {
+      const lines = buildEntryLines(item, index)
+        .map((line) => escapeHtml(line))
+        .join("<br/>");
 
-    rows += `
-      <tr>
-        <td>${index + 1}</td>
-        <td>${item.full_name || "-"}</td>
-        <td>${relation || "-"}</td>
-        <td style="white-space:pre-line;">${address}</td>
-        <td>${item.mobile_no || "-"}</td>
-      </tr>
-    `;
-  });
+      return `<div class="card">${lines}</div>`;
+    })
+    .join("");
+
+  const bodyHtml = records.length
+    ? `<div class="cards-grid">${cardsHtml}</div>`
+    : `<p style="text-align:center; font-style:italic;">No records found.</p>`;
 
   return `
 <!DOCTYPE html>
@@ -34,53 +69,90 @@ function generateSubscriberAddressList(data, formData) {
 <head>
   <title>Subscribers Address List</title>
   <style>
-    body { font-family: Arial; margin: 40px 60px; font-size: 13px; }
-    h2, p { text-align: center; margin: 4px 0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-    th, td { border: 1px solid #000; padding: 6px; text-align: left; }
-    th { background: #cfd8dc; }
+    body {
+      font-family: 'Calibri Light', Arial, sans-serif;
+      margin: 30px 40px;
+      font-size: 13px;
+      color: #000;
+      background: #fff;
+    }
+    h1, h2, p { text-align: center; margin: 4px 0; }
+    .company-name { font-size: 18px; font-weight: bold; }
+    .header-flex {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 10px;
+      }
+
+      .logo {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+      }
+
+      .header-text {
+        flex: 1;
+        text-align: center;
+      }
+
+      .header-text h2 {
+        margin: 5px 0;
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      .header-text p {
+        font-size: 13px;
+        margin: 2px 0;
+      }
+    .company-address { font-size: 14px; font-weight: bold; }
+    .list-title { font-size: 16px; font-weight: bold; margin-top: 14px; }
+    .group-id { font-size: 14px; font-weight: bold; margin-bottom: 14px; }
+
+    /* Two subscriber "cards" per row, same pairing as the xlsx A/B columns */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .card {
+      border: 1px solid #444;
+      padding: 10px 12px;
+      font-weight: bold;
+      font-size: 13px;
+      line-height: 1.6;
+      /* keep a whole entry from being split across a page break */
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
     @media print {
       body { background: #ffffff; }
-      .page {
-        padding: 10mm;
-      }
-      @page { size: A5 landscape; margin: 6mm; }
+      .page { padding: 10mm; }
+      @page { size: A4 portrait; margin: 10mm; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  }
+    }
   </style>
 </head>
 
 <body>
-  <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
-  <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001</p>
+   <div class="header-flex">
+      <img src="${logoImage}" class="logo" />
+      <div class="header-text">
+        <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
+        <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
+      </div>
+    </div>
 
-  <p style="font-weight:bold; margin-top:15px;">
-    LEDGER TO BE MAINTAINED UNDER SECTION 23 OF THE CHIT FUNDS ACT 1982
-  </p>
+  <p class="list-title">Subscribers Address List</p>
+  ${formData?.chit_id ? `<p class="group-id">Group ID : ${escapeHtml(formData.chit_id)}</p>` : ""}
 
-  <p><strong>Chit ID :</strong> ${formData.chit_id}</p>
-  <p><strong>Total Members :</strong> ${data.length}</p>
-
-  <h3 style="text-align:center; background:#eee; padding:6px;">
-    Subscribers Address List
-  </h3>
-
-  <table>
-    <thead>
-      <tr>
-        <th>S.No</th>
-        <th>Full Name</th>
-        <th>Father / Spouse</th>
-        <th>Address</th>
-        <th>Mobile No</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${rows}
-    </tbody>
-  </table>
+  ${bodyHtml}
 </body>
 </html>
 `;
 }
+
 export default generateSubscriberAddressList;

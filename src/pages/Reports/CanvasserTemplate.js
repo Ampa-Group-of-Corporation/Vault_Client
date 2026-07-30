@@ -1,6 +1,6 @@
-export const generateCanvasserTemplate = (data, formData) => {
-  // const MfcLogo = "../../assets/Images/logo-mfc.png";
+import logoImage from "../../components/assets/Images/logo-mfc.png";
 
+export const generateCanvasserTemplate = (data, formData) => {
   const formatCurrency = (amount) =>
     new Intl.NumberFormat("en-IN", {
       style: "currency",
@@ -85,6 +85,35 @@ export const generateCanvasserTemplate = (data, formData) => {
       font-size: 13px;
       margin-top: 4px;
     }
+
+    .header-flex {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 10px;
+      }
+
+      .logo {
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+      }
+
+      .header-text {
+        flex: 1;
+        text-align: center;
+      }
+
+      .header-text h2 {
+        margin: 5px 0;
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      .header-text p {
+        font-size: 13px;
+        margin: 2px 0;
+      }
 
     /* RULE */
     .rule {
@@ -178,10 +207,13 @@ export const generateCanvasserTemplate = (data, formData) => {
 
 <body>
 
-  <div class="header-container">
-    <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
-    <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
-  </div>
+  <div class="header-flex">
+       <img src="${logoImage}" class="logo" />
+       <div class="header-text">
+         <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
+         <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
+       </div>
+     </div>
 
   <div class="rule">
     LEDGER TO BE MAINTAINED UNDER SECTION 23 OF THE CHIT FUNDS ACT 1982 (ACT 40/82)

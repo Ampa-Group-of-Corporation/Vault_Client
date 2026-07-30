@@ -97,7 +97,7 @@ export function useDividendForm({ onClose, selectedData }) {
     const payload = {
       ...dividendQuery,
       dividend_grant_date: moment(dividendQuery.dividend_grant_date).format(
-        "DD-MM-YYYY",
+        "YYYY-MM-DD",
       ),
     };
     const finalData = Helpers.createFormData(payload);
