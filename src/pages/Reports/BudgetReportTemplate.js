@@ -31,12 +31,12 @@ export const generateBudgetReport = (data, formData) => {
     },
     { header: "Status", getValue: (item) => item.active_status || "Closed" },
     { header: "Group / Chit ID", getValue: (item) => item.chit_id || "-" },
-    { header: "Chit Value", getValue: (item) => currency(item.amount) },
     {
       header: "Monthly Subscription",
       getValue: (item) => currency(monthlySubscription(item)),
     },
     { header: "Members", getValue: (item) => item.members || item.member || 0 },
+    { header: "Chit Value", getValue: (item) => currency(item.amount) },
   ];
 
   const proposedColumns = [
@@ -51,7 +51,6 @@ export const generateBudgetReport = (data, formData) => {
     },
     { header: "Members", getValue: (item) => item.members || item.member || 0 },
     { header: "Chit Value", getValue: (item) => currency(item.amount) },
-    { header: "Comments", getValue: (item) => item.comments || "-" },
   ];
 
   const commencedColumns = [

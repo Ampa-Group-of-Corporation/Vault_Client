@@ -20,8 +20,8 @@ import Cookies from "universal-cookie";
 import instance from "../../utills/instance.js";
 
 const OrderData = [
-  { id: 1, name: "Business Value" },
-  { id: 2, name: "Application Count" },
+  { id: 1, name: "Business value" },
+  { id: 2, name: "Application count" },
 ];
 
 const groupStatusList = [
@@ -1571,45 +1571,23 @@ const ReportForm = ({ modules }) => {
           </>,
         );
       }
-      // if (reportValue === "Groupwise subscribers payments summary") {
-      //   fields.push(
-      //     <>
-      //       <Grid item xs={12} key={"group_status"}>
-      //         <DropDown
-      //           isLabel
-      //           isSearch
-      //           label={"Group Status"}
-      //           name={"group_status"}
-      //           value={formData.group_status || ""}
-      //           data={groupStatusList}
-      //           onChange={handleInputChange}
-      //         />
-      //       </Grid>
-      //       <Grid item xs={12} key={"ticket_status"}>
-      //         <DropDown
-      //           isLabel
-      //           isSearch
-      //           label={"Ticket Status"}
-      //           name={"ticket_status"}
-      //           value={formData.ticket_status || ""}
-      //           data={ticketStatusList}
-      //           onChange={handleInputChange}
-      //         />
-      //       </Grid>
-      //       <Grid item xs={12} key={"branch"}>
-      //         <DropDown
-      //           isLabel
-      //           isSearch
-      //           label={"Branch"}
-      //           name={"branch"}
-      //           value={formData.branch || ""}
-      //           data={branchList}
-      //           onChange={handleInputChange}
-      //         />
-      //       </Grid>
-      //     </>,
-      //   );
-      // }
+      if (reportValue === "Groupwise subscribers payments summary") {
+        fields.push(
+          <>
+            <Grid item xs={12} key={"branch"}>
+              <DropDown
+                isLabel
+                isSearch
+                label={"Branch"}
+                name={"branch"}
+                value={formData.branch || ""}
+                data={filteredBranchList}
+                onChange={handleInputChange}
+              />
+            </Grid>
+          </>,
+        );
+      }
       if (reportValue === "Groupwise subscribers Receipts summary") {
         fields.push(
           <>
@@ -1642,7 +1620,7 @@ const ReportForm = ({ modules }) => {
                 label={"Branch"}
                 name={"branch"}
                 value={formData.branch || ""}
-                data={branchList}
+                data={filteredBranchList}
                 onChange={handleInputChange}
               />
             </Grid>

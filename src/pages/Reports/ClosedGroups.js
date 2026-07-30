@@ -218,7 +218,7 @@ export const generateTable = (records = [], dateField, statusLabel) => {
       return `
         <tr>
           <td>${formatDate(item[dateField])}</td>
-          <td>${item.active_status || statusLabel}</td>
+          <td>Closed</td>
           <td>${item.chit_id}</td>
           <td>${currency(monthly)}</td>
           <td>${members}</td>

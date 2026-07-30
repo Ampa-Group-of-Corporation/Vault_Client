@@ -1596,8 +1596,6 @@ class ReportAPI {
           "Monthly Subscription",
           "Members",
           "Chit Value",
-          "Comments",
-          
         ];
         const proposedHeaderRow = sheet.getRow(currentRow);
         proposedHeaderRow.values = proposedHeaders;
@@ -1624,7 +1622,6 @@ class ReportAPI {
               "",
             item.members || "",
             `${Helpers.priceFormate(Number(item.amount))}` || 0,
-            item.comments || "",
            
           ];
           row.eachCell((cell) => {
@@ -1637,17 +1634,15 @@ class ReportAPI {
         });
 
         // Total row for Proposed Groups
-        sheet.mergeCells(`A${currentRow}:D${currentRow}`);
+        sheet.mergeCells(`A${currentRow}:C${currentRow}`);
         sheet.getCell(`A${currentRow}`).value = "";
-        sheet.mergeCells(`E${currentRow}:F${currentRow}`);
-        sheet.getCell(`E${currentRow}`).value =
+        sheet.mergeCells(`D${currentRow}:E${currentRow}`);
+        sheet.getCell(`D${currentRow}`).value =
           `Total Members: ${totalProposedMembers} | Total Value: ₹${totalProposedValue.toLocaleString("en-IN")}`;
         sheet.getCell(`E${currentRow}`).font = totalRowFont;
         sheet.getCell(`E${currentRow}`).alignment = centerAlignment;
         sheet.getCell(`A${currentRow}`).border = thinBorder;
         sheet.getCell(`D${currentRow}`).border = thinBorder;
-        sheet.getCell(`E${currentRow}`).border = thinBorder;
-        sheet.getCell(`F${currentRow}`).border = thinBorder;
         sheet.getRow(currentRow).fill = lightGrayFill;
         currentRow += 2; // Space after table
       } else {
@@ -3646,6 +3641,8 @@ class ReportAPI {
       const params = new URLSearchParams({
         branch: branch,
         chit_id: formData.chit_id,
+        from_date:moment(formData.from_date).format("YYYY-MM-DD"),
+        to_date:moment(formData.to_date).format("YYYY-MM-DD")
       });
 
       const url = `${baseUrl}/generateGroupwisePaymentsSummaryReport?${params.toString()}`;

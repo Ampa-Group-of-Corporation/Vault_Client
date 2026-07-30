@@ -105,10 +105,10 @@ export const generateTransferExcel = async (
         lot_no: item.lot_no || "-",
         old_member: item.old_member || "-",
         branch: item.branch || formData?.branch || "-",
-        old_introducer: item.old_canvasser_name || "-",
+        old_introducer: item.new_canvasser_name  || "-",
         new_member: item.full_name || "-",
         new_introducer: item.new_canvasser_name || "-",
-        transferred_on: formatDate(item.removal_date),
+        transferred_on: formatDate(item.transfered_date),
       };
     });
 
@@ -281,12 +281,6 @@ export const generateTransferExcel = async (
         },
       };
     }
-
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(link.href);
 
     return {
       success: true,

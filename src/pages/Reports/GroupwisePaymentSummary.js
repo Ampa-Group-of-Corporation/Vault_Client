@@ -60,7 +60,7 @@ export function generateGroupwisePaymentSummaryTemplate(data, formData) {
         (cheque) => `
       <tr>
         <td>${index + 1}</td>
-        <td>${item.branch || formData?.branch || "-"}</td>
+        <td>${item.branch || "-"}</td>
         <td>${winner.winner_name || "-"}</td>
         <td>${item.chit_id || "-"} -<br/>(${item.lot_no || "-"})</td>
         <td>${winner.auction_no ?? "-"}</td>

@@ -51,7 +51,7 @@ export function generateTransferModel(data, formData = {}) {
         <td class="col-branch">${item.branch || formData?.branch || "-"}</td>
         <td class="col-introducer">${item.new_canvasser_name || "-"}</td>
         <td class="col-name">${item.full_name || "-"}</td>
-        <td class="col-introducer">${item.substituted_introducer_name || "-"}</td>
+        <td class="col-introducer">${item.new_canvasser_name || "-"}</td>
         <td class="col-date">${formatDate(item.transfered_date)}</td>
       </tr>
     `;

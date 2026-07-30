@@ -37,7 +37,7 @@ export const generateCanvasserTemplate = (data, formData) => {
       return `
       <tr>
         <td>${item.canvasser_name || "-"}</td>
-        <td>${formData?.branch || item.branch || "-"}</td>
+        <td>${item.branch || "-"}</td>
         <td>${old}</td>
         <td>${newVal}</td>
         <td>${total}</td>

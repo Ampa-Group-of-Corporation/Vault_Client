@@ -200,7 +200,7 @@ export const generateClosedGroupsExcel = async (data, formData = {}) => {
       const dataRow = sheet.getRow(r);
       const values = [
         formatDateExcel(item[dateField]),
-        item.active_status || statusLabel,
+        "Closed",
         item.chit_id,
         Math.round(monthly),
         members,
