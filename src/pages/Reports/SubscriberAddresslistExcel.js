@@ -161,28 +161,14 @@ export const generateSubscriberAddressListExcel = async (
     }
 
     const buffer = await workbook.xlsx.writeBuffer();
+
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
 
-    const filename = "Subscriber_Address_List.xlsx";
-
-    if (returnBlob) {
-      return {
-        success: true,
-        data: {
-          blob,
-          type: "xlsx",
-          filename,
-        },
-      };
-    }
-
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const filename = `Subscriber_Address_List_${new Date()
+      .toLocaleDateString("en-IN")
+      .replace(/\//g, "-")}.xlsx`;
 
     return {
       success: true,
@@ -190,6 +176,7 @@ export const generateSubscriberAddressListExcel = async (
       data: {
         blob,
         filename,
+        type: "xlsx",
       },
     };
   } catch (error) {

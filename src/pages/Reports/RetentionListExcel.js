@@ -185,6 +185,7 @@ export async function generateRetentionListExcel(
     const headers = [
       "S.No",
       "Full Name",
+      "Introducer Name",
       "Branch",
       "Last Group Details",
       "Mobile",
@@ -216,6 +217,7 @@ export async function generateRetentionListExcel(
       const rowData = [
         { v: index + 1, halign: "center" },
         { v: item.full_name || "-", halign: "left" },
+        { v: item.employee_name || "-", halign: "left" },
         { v: formData?.branch || item.branch || "-", halign: "center" },
         { v: groupDetails, halign: "left", wrap: true },
         { v: item.mobile || "-", halign: "center" },

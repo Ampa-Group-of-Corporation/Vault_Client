@@ -48,11 +48,15 @@ export const REPORTS_DATA = {
         { id: 1, name: "Application List" },
         { id: 2, name: "Arrear Member List" },
         { id: 3, name: "Budget Report" },
-        { id: 4, name: "Canvasser Report" },
+        { id: 4, name: "Commenced Groups" },
+        { id: 5, name: "Closed Groups" },
+        { id: 6, name: "Canvasser Report" },
         { id: 7, name: "Future Closed Group Summery" },
         { id: 8, name: "Retention List" },
         { id: 9, name: "Subscribers Address List" },
         { id: 10, name: "Individual Canvasser List" },
+        { id: 11, name: "Substitute" },
+        { id: 12, name: "Transfer" },
       ],
     },
     {
@@ -84,7 +88,6 @@ export const REPORTS_DATA = {
         { id: 6, name: "Main balance sheet" },
         { id: 7, name: "Subscriber Details summary" },
         { id: 8, name: "Subscription Statement" },
-        { id: 9, name: "Substitute and transfer" },
       ],
     },
     {
@@ -102,7 +105,6 @@ export const REPORTS_DATA = {
         { id: 1, name: "Collection dashboard" },
         { id: 2, name: "Collection due details" },
         { id: 3, name: "Collection paid details" },
-        { id: 4, name: "Daybook Report" },
       ],
     },
     {
@@ -172,9 +174,13 @@ export const REPORTS_DATA = {
     "Banking Dashboard",
     "Budget Report",
     "Closed Group Summery",
+    "Commenced Groups",
+    "Closed Groups",
     "Canvasser Report",
     "Commenced Groups Summery",
     "Retention List",
+    "Substitute",
+    "Transfer",
     "Auction Statement",
     "Arrear Member List",
     "Individual Canvasser List",
@@ -214,7 +220,7 @@ export const API_CONFIG = {
   // Module-specific endpoints
   endpoints: {
     "Account Transation": {
-      "Daybook Report": "/reports/accounts/daybook",
+      "Daybook Report": "/reports/receipt/day-book",
       "General Ledger": "/reports/accounts/general-ledger",
       "General Ledger V2": "/reports/accounts/general-ledger-v2",
       "Trail Balance": "/reports/accounts/trail-balance",
@@ -254,6 +260,8 @@ export const API_CONFIG = {
         "/reports/development/future-closed-group-summary",
       "Retention List": "/reports/development/retention",
       "Subscribers Address List": "/reports/development/subscribers-address",
+      "Substitute": "/reports/group/substitute-transfer",
+      "Transfer": "/reports/group/substitute-transfer",
     },
     Group: {
       "Branchwise Subscriber Statement": "/reports/group/branchwise-subscriber",
@@ -266,7 +274,6 @@ export const API_CONFIG = {
       "Main balance sheet": "/reports/group/balance-sheet",
       "Subscriber Details summary": "/reports/group/subscriber-details",
       "Subscription Statement": "/reports/group/subscription-statement",
-      "Substitute and transfer": "/reports/group/substitute-transfer",
     },
     Payments: {
       Memo: "/reports/payments/memo",
@@ -284,7 +291,6 @@ export const API_CONFIG = {
       "Collection due details": "/reports/receipt/collection-due",
       "Collection paid details": "/reports/receipt/collection-paid",
       // "Daily report": "/reports/receipt/daily",
-      "Daybook Report": "/reports/receipt/day-book",
     },
     Banking: {
       "Banking Dashboard": "/reports/banking/dashboard",

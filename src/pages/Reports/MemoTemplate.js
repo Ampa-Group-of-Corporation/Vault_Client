@@ -1,52 +1,125 @@
-export const generateMemoTemplate = (data, formData = {}) => {
-  const formatDate = (dateStr) => {
-    if (!dateStr) return "-";
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return "-";
-    const day = String(d.getDate()).padStart(2, "0");
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    return `${day}-${month}-${d.getFullYear()}`;
-  };
+import Helpers from "../../utills/Helpers";
 
-  const buildAddress = (item) =>
-    [item?.address, item?.city, item?.state, item?.pincode, item?.country]
-      .filter(Boolean)
-      .join(", ") || "-";
+const formatDate = (dateStr) => {
+  if (!dateStr) return "-";
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return "-";
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  return `${day}-${month}-${d.getFullYear()}`;
+};
 
-  // GST split helper (9% CGST + 9% SGST for intra-state, or 18% IGST for
-  // inter-state). Adjust the base amount if your business logic charges
-  // GST on something other than company_commission.
-  const splitGst = (baseAmount, isIgst) => {
-    const base = Number(baseAmount) || 0;
-    if (isIgst) {
-      return { cgst: 0, sgst: 0, igst: Math.round(base * 0.18) };
-    }
+const buildAddress = (item) =>
+  [item?.address, item?.city, item?.state, item?.pincode, item?.country]
+    .filter(Boolean)
+    .join(", ") || "-";
+
+const splitGst = (companyCommission, isIgst = false) => {
+  const commission = Number(companyCommission) || 0;
+
+  if (isIgst) {
     return {
-      cgst: Math.round(base * 0.09),
-      sgst: Math.round(base * 0.09),
-      igst: 0,
+      cgst: 0,
+      sgst: 0,
+      igst: +(commission * 0.18).toFixed(2),
     };
+  }
+
+  return {
+    cgst: +(commission * 0.09).toFixed(2),
+    sgst: +(commission * 0.09).toFixed(2),
+    igst: 0,
   };
+};
 
-  const applicant = Array.isArray(data) ? data[0] : data;
+const formatINR = (val) => {
+  if (val === "-" || val === null || val === undefined || val === "")
+    return "-";
+  const num = Number(val);
+  if (isNaN(num)) return String(val);
+  return num.toLocaleString("en-IN");
+};
 
+const securityItems = [
+  { label: "Bank Guarantee", key: "bankGuarantee" },
+  { label: "Ampa Aishwariya Nidhi Ltd", key: "ampaAishwariyaNidhi" },
+  { label: "Gold Surety", key: "goldSurety" },
+  { label: "House Property", key: "houseProperty" },
+  { label: "Vacant Site", key: "vacantSite" },
+  { label: "Employees Surety", key: "employeesSurety" },
+  { label: "Govt./Bank", key: "govtBank" },
+  { label: "Businessman Surety", key: "businessmanSurety" },
+  { label: "LIC Policy", key: "licPolicy" },
+  { label: "Chit Undertaking", key: "chitUndertaking" },
+  { label: "Model Letter", key: "modelLetter" },
+  { label: "Full Settlement", key: "fullSettlement" },
+  { label: "Final Payment", key: "finalPayment" },
+  { label: "Own Signature", key: "ownSignature" },
+  { label: "SIP Guarantee", key: "sipGuarantee" },
+];
+
+const checkBox = (checked) =>
+  checked
+    ? `<span style="display:inline-block;width:14px;height:14px;border:1.5px solid #1a2e5a;border-radius:3px;background:#1a2e5a;color:#fff;font-size:11px;line-height:14px;text-align:center;">&#10003;</span>`
+    : `<span style="display:inline-block;width:14px;height:14px;border:1.5px solid #aab0c6;border-radius:3px;background:#fff;"></span>`;
+
+const row = (label, value, bold = false) => `
+    <tr>
+      <td style="padding:5px 10px;font-size:11.5px;color:#555;font-weight:500;width:160px;white-space:nowrap;">${label}</td>
+      <td style="padding:5px 4px;font-size:11px;color:#888;width:10px;">:</td>
+      <td style="padding:5px 10px;font-size:11.5px;color:#1a2e5a;font-weight:${bold ? "700" : "500"};">${value}</td>
+    </tr>`;
+
+const dateRow = (label, no, noVal, date, dateVal) => `
+    <tr>
+      <td style="padding:4px 10px;font-size:11px;color:#555;font-weight:500;">${label}</td>
+      <td style="padding:4px 6px;font-size:11px;color:#888;">${no}</td>
+      <td style="padding:4px 6px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${noVal}</td>
+      <td style="padding:4px 10px;font-size:11px;color:#555;">Date</td>
+      <td style="padding:4px 6px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${dateVal}</td>
+    </tr>`;
+
+const renderSingleMemo = (applicant, formData = {}) => {
   console.log("applicant..", applicant);
+
+  const { icCharges, sgst, cgst, total } = Helpers.getIncidentalCharges(
+    Number(applicant?.chit_value),
+  );
+
+  console.log("gsttt.", icCharges, sgst, cgst, total);
 
   const latestCheque =
     Array.isArray(applicant.trans_details) && applicant.trans_details.length > 0
       ? applicant.trans_details[applicant.trans_details.length - 1]
       : null;
 
+  // const gst = splitGst(applicant.company_commission);
   const gst = splitGst(applicant.company_commission, applicant.is_igst);
+
   const totalIlc =
     (Number(applicant.company_commission) || 0) +
     gst.cgst +
     gst.sgst +
     gst.igst;
 
+    const auctionNo = Number(applicant.auction_no) || 0;
+const chitDuration = Number(applicant.chit_duration) || 0;
+
+// Remaining installments
+const remainingInstallments = Math.max(chitDuration - auctionNo, 0);
+
+// Future dues
+const installmentAmount = Number(applicant.ins_actual_due) || 0;
+const futureDues = remainingInstallments * installmentAmount;
+
+
+const chitValue = Number(applicant.chit_value) || 0;
+const creditAmount = Number(applicant.total_paid_before_winning) || 0;
+
+const balance = chitValue - creditAmount;
+
   const rows = {
-    // ── Top bar / header ────────────────────────────────────────────────
-    branch: applicant.branch || "-",
+    branch: applicant.branch || formData?.branch || "-",
     name: applicant.full_name || "-",
     sio: applicant.father_name || "-",
     address: buildAddress(applicant),
@@ -56,39 +129,33 @@ export const generateMemoTemplate = (data, formData = {}) => {
     chit_no: applicant.chit_id || "-",
     chit_value: applicant.chit_value ?? "-",
     auc_no: applicant.auction_no ?? "-",
+    chit_duration: applicant.chit_duration ?? "-",
     auc_date: formatDate(applicant.winning_date),
     prize_amount: applicant.prize_amount ?? "-",
-    future_dues: data.future_due ?? "0",
+    future_dues: futureDues ?? "0",
     date_of_deposit_bank: latestCheque
       ? `${latestCheque.cheque_bank_name || "-"} (${formatDate(latestCheque.cheque_date)})`
       : "-",
 
-    // ── Regular / Defaulter box ──────────────────────────────────────────
-    // isRegular: Number(applicant.future_due) === 0,
     credit_as_on_date:
       formatDate(applicant.trans_date) !== "-"
         ? formatDate(applicant.trans_date)
         : formatDate(new Date()),
-    credit_amount: applicant.total_paid ?? "-",
-    balance: applicant.future_due ?? "0",
-
-    // ── I.L.C Signature section ─────────────────────────────────────────
-    // NOTE: the raw API data has no direct equivalent for these — derived
-    // from company_commission + a GST split. Replace with real values if
-    // your backend calculates these separately.
-    ic: applicant.company_commission ?? "-",
-    cgst_ilc: gst.cgst || "-",
-    sgst_ilc: gst.sgst || "-",
-    total_ilc: totalIlc || "-",
-    rt_no_date_1: "-", // not present in raw data
-    veri_fees_adv: "-", // not present in raw data
-    rt_no_date_2: "-", // not present in raw data
+    credit_amount: applicant.total_paid_before_winning ?? "-",
+    balance: balance ?? "0",
+    company_commission: applicant.company_commission || "-",
+    ic: icCharges ?? "-",
+    cgst_ilc: cgst || "-",
+    sgst_ilc: sgst || "-",
+    total_ilc: total || "-",
+    rt_no_date_1: "-",
+    veri_fees_adv: "-",
+    rt_no_date_2: "-",
     cgst_9: gst.cgst || "-",
     sgst_9: gst.sgst || "-",
     igst_18: gst.igst || "-",
     canvassed_by: applicant.employee_name || "-",
 
-    // ── Section Report (bottom-left) ─────────────────────────────────────
     prize_amount_report: applicant.prize_amount ?? "-",
     less_cgst_9: gst.cgst || "-",
     less_sgst_9: gst.sgst || "-",
@@ -98,7 +165,6 @@ export const generateMemoTemplate = (data, formData = {}) => {
         ? Number(applicant.prize_amount) - (gst.cgst + gst.sgst + gst.igst)
         : "-",
 
-    // ── Registration & Agreement details (bottom-right) ──────────────────
     pso_no: applicant.pso_no || "-",
     pso_date: formatDate(applicant.pso_date),
     ag_no: applicant.registration_no || "-",
@@ -107,10 +173,6 @@ export const generateMemoTemplate = (data, formData = {}) => {
     dt_of_commencement: formatDate(applicant.commencement_date),
     dt_of_termination: formatDate(applicant.termination_date),
 
-    // ── Nature of Security checkboxes ────────────────────────────────────
-    // NOTE: not present anywhere in the raw API data — defaulting to false
-    // so the memo still renders. Replace with real values if/when your
-    // surety records are available.
     security: {
       bankGuarantee: false,
       ampaAishwariyaNidhi: false,
@@ -129,113 +191,220 @@ export const generateMemoTemplate = (data, formData = {}) => {
       sipGuarantee: false,
     },
   };
+  
 
   const {
-    branch = "-",
-    name = "-",
-    sio = "-",
-    address = "-",
-    subs = "-",
-    group_no = "-",
-    chit_no = "-",
-    chit_value = "-",
-    auc_no = "-",
-    auc_date = "-",
-    prize_amount = "-",
-    future_dues = "-",
-    date_of_deposit_bank = "-",
-    isRegular = "-",
-    credit_as_on_date = "-",
-    credit_amount = "-",
-    balance = "-",
-    rt_no_date_1 = "-",
-    veri_fees_adv = "-",
-    rt_no_date_2 = "-",
-    cgst_9 = "-",
-    sgst_9 = "-",
-    igst_18 = "-",
-    canvassed_by = "-",
-    // Section Report
-    prize_amount_report = "-",
-    less_cgst_9 = "-",
-    less_sgst_9 = "-",
-    less_igst_18 = "-",
-    cheque_for = "-",
-    // Right side dates
-    pso_no = "-",
-    pso_date = "-",
-    ag_no = "-",
-    ag_date = "-",
-    commencement_cert_date = "-",
-    dt_of_commencement = "-",
-    dt_of_termination = "-",
-
-    // Nature of Security checkboxes
-    security = {
-      bankGuarantee: false,
-      ampaAishwariyaNidhi: false,
-      goldSurety: false,
-      houseProperty: false,
-      vacantSite: false,
-      employeesSurety: false,
-      govtBank: false,
-      businessmanSurety: false,
-      licPolicy: false,
-      chitUndertaking: false,
-      modelLetter: false,
-      fullSettlement: false,
-      finalPayment: false,
-      ownSignature: false,
-      sipGuarantee: false,
-    },
+    branch,
+    name,
+    sio,
+    address,
+    subs,
+    group_no,
+    chit_no,
+    chit_value,
+    auc_no,
+    chit_duration,
+    auc_date,
+    prize_amount,
+    future_dues,
+    date_of_deposit_bank,
+    credit_as_on_date,
+    credit_amount,
+    rt_no_date_1,
+    veri_fees_adv,
+    rt_no_date_2,
+    cgst_9,
+    sgst_9,
+    igst_18,
+    canvassed_by,
+    prize_amount_report,
+    less_cgst_9,
+    less_sgst_9,
+    less_igst_18,
+    cheque_for,
+    pso_no,
+    pso_date,
+    ag_no,
+    ag_date,
+    commencement_cert_date,
+    dt_of_commencement,
+    dt_of_termination,
+    security,
   } = rows;
 
-  const formatINR = (val) => {
-    if (val === "-" || val === null || val === undefined || val === "")
-      return "-";
-    const num = Number(val);
-    if (isNaN(num)) return String(val); 
-    return num.toLocaleString("en-IN");
-  };
+  return `
+<div class="memo-wrap">
 
-  const securityItems = [
-    { label: "Bank Guarantee", key: "bankGuarantee" },
-    { label: "Ampa Aishwariya Nidhi Ltd", key: "ampaAishwariyaNidhi" },
-    { label: "Gold Surety", key: "goldSurety" },
-    { label: "House Property", key: "houseProperty" },
-    { label: "Vacant Site", key: "vacantSite" },
-    { label: "Employees Surety", key: "employeesSurety" },
-    { label: "Govt./Bank", key: "govtBank" },
-    { label: "Businessman Surety", key: "businessmanSurety" },
-    { label: "LIC Policy", key: "licPolicy" },
-    { label: "Chit Undertaking", key: "chitUndertaking" },
-    { label: "Model Letter", key: "modelLetter" },
-    { label: "Full Settlement", key: "fullSettlement" },
-    { label: "Final Payment", key: "finalPayment" },
-    { label: "Own Signature", key: "ownSignature" },
-    { label: "SIP Guarantee", key: "sipGuarantee" },
-  ];
+  <!-- ── TOP BAR ── -->
+  <div class="top-bar">
+    <span class="corp-name">The Mayavaram Financial Chit Corporation Limited — Mayiladuturai</span>
+    <span class="branch-box">Branch : ${branch}</span>
+  </div>
 
-  const checkBox = (checked) =>
-    checked
-      ? `<span style="display:inline-block;width:14px;height:14px;border:1.5px solid #1a2e5a;border-radius:3px;background:#1a2e5a;color:#fff;font-size:11px;line-height:14px;text-align:center;">&#10003;</span>`
-      : `<span style="display:inline-block;width:14px;height:14px;border:1.5px solid #aab0c6;border-radius:3px;background:#fff;"></span>`;
+  <!-- ── SUB HEADER ── -->
+  <div class="sub-header">
+    <span class="section-tag">Payment Section</span>
+    <span class="memo-badge">Memo Slip</span>
+  </div>
 
-  const row = (label, value, bold = false) => `
-    <tr>
-      <td style="padding:5px 10px;font-size:11.5px;color:#555;font-weight:500;width:160px;white-space:nowrap;">${label}</td>
-      <td style="padding:5px 4px;font-size:11px;color:#888;width:10px;">:</td>
-      <td style="padding:5px 10px;font-size:11.5px;color:#1a2e5a;font-weight:${bold ? "700" : "500"};">${value}</td>
-    </tr>`;
+  <!-- ── NAME BLOCK ── -->
+  <div class="name-block">
+    <div class="name-row">
+      <span class="name-label">Name</span>
+      <span class="name-val">${name}</span>
+      <span class="father-val">s/o &nbsp;${sio}</span>
+    </div>
+    <div class="address-val">${address}</div>
+  </div>
 
-  const dateRow = (label, no, noVal, date, dateVal) => `
-    <tr>
-      <td style="padding:4px 10px;font-size:11px;color:#555;font-weight:500;">${label}</td>
-      <td style="padding:4px 6px;font-size:11px;color:#888;">${no}</td>
-      <td style="padding:4px 6px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${noVal}</td>
-      <td style="padding:4px 10px;font-size:11px;color:#555;">Date</td>
-      <td style="padding:4px 6px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${dateVal}</td>
-    </tr>`;
+  <!-- ── CHIT TABLE ── -->
+  <div class="main-table-wrap">
+    <table class="chit-table">
+      <thead>
+        <tr>
+          <th>SUBS</th>
+          <th>Group No</th>
+          <th>Chit No</th>
+          <th>Chit Value</th>
+          <th>Auc No</th>
+          <th>Auc Date</th>
+          <th>Prize Amount</th>
+          <th>Future Dues</th>
+          <th>Date of Deposit &amp; Bank</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>${subs}</td>
+          <td>${group_no}</td>
+          <td>${chit_no}</td>
+          <td>${formatINR(chit_value)}</td>
+          <td>${auc_no}/${chit_duration}</td>
+          <td>${auc_date}</td>
+          <td>${formatINR(prize_amount)}</td>
+          <td>${formatINR(futureDues)}</td>
+          <td>-</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── BODY TWO COLUMNS ── -->
+  <div class="body-cols">
+
+    <!-- LEFT — Regular/Defaulter + ILC -->
+    <div class="left-col">
+      <div class="sec-title">Regular / Defaulter</div>
+      <table style="width:100%;border-collapse:collapse;color:#000000;">
+      ${row('<span style="color:#000000;">Chit Value</span>', formatINR(chit_value))}
+      ${row(`<span style="color:#000000;">Credit as on ${auc_date}</span>`, formatINR(credit_amount))}
+      ${row('<span style="color:#000000;">Balance</span>', formatINR(balance))}
+      </table>
+
+      <div class="sec-title" style="margin-top:10px;">I.L.C Signature</div>
+      <table style="width:100%;border-collapse:collapse;color:#000000;">
+        ${row(
+          '<span style="color:#000000;">IC + CGST + SGST</span>',
+          `${formatINR(icCharges)} + ${formatINR(sgst)} + ${formatINR(cgst)} = ${formatINR(total)}`,
+        )}
+        ${row('<span style="color:#000000;">RT No and Date</span>', rt_no_date_1)}
+        ${row('<span style="color:#000000;">Veri. Fees &amp; Adv.</span>', veri_fees_adv)}
+        ${row('<span style="color:#000000;">RT No and Date</span>', rt_no_date_2)}
+        ${row('<span style="color:#000000;">CGST 9%</span>', cgst_9)}
+        ${row('<span style="color:#000000;">SGST 9%</span>', sgst_9)}
+        ${row('<span style="color:#000000;">IGST 18%</span>', igst_18)}
+        ${row('<span style="color:#000000;">Canvassed by</span>', canvassed_by)}
+      </table>
+    </div>
+
+    <!-- RIGHT — Nature of Security -->
+    <div class="right-col">
+      <div class="sec-title">Nature of Security</div>
+      <div class="security-grid">
+        ${securityItems
+          .map(
+            (item) => `
+          <div class="security-item">
+            ${checkBox(security[item.key])}
+            <span style="color:#000000;">${item.label}</span>
+          </div>`,
+          )
+          .join("")}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BOTTOM TWO COLUMNS ── -->
+  <div class="bottom-cols">
+
+    <!-- LEFT — Section Report -->
+    <div class="bottom-left">
+      <div class="sec-title">Section Report</div>
+      <table style="width:100%;border-collapse:collapse;color:#000000;">
+        ${row('<span style="color:#000000;">Prize Amount</span>', formatINR(prize_amount_report), true)}
+        <tr><td colspan="3" style="padding:3px 10px;font-size:11px;color:#000;font-style:italic;">Less</td></tr>
+        ${row('<span style="color:#000000;">CGST 9%</span>', less_cgst_9)}
+        ${row('<span style="color:#000000;">SGST 9%</span>', less_sgst_9)}
+        ${row('<span style="color:#000000;">IGST 18%</span>', less_igst_18)}
+      </table>
+      <div class="cheque-bar">
+        <span class="label">Cheque For</span>
+        <span class="value">₹ ${formatINR(cheque_for)}</span>
+      </div>
+    </div>
+
+    <!-- RIGHT — Dates -->
+    <div class="bottom-right">
+      <div class="sec-title">Registration &amp; Agreement Details</div>
+      <table class="date-info-table">
+        ${dateRow('<span style="color:#000000;">P.SO.NO</span>', "", pso_no, '<span style="color:#000000;">Date</span>', pso_date)}
+        ${dateRow('<span style="color:#000000;">AG.NO</span>', "", ag_no, '<span style="color:#000000;">Date</span>', ag_date)}
+        <tr>
+          <td style="padding:4px 10px;font-size:11px;color:#000000;font-weight:500;">Commencement Certificate Date</td>
+          <td colspan="4" style="padding:4px 10px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${commencement_cert_date}</td>
+        </tr>
+        <tr>
+          <td style="padding:4px 10px;font-size:11px;color:#000000;font-weight:500;">Dt. Of Commencement of Chit</td>
+          <td colspan="4" style="padding:4px 10px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${dt_of_commencement}</td>
+        </tr>
+        <tr>
+          <td style="padding:4px 10px;font-size:11px;color:#000000;font-weight:500;">Dt. Of Termination of Chit</td>
+          <td colspan="4" style="padding:4px 10px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${dt_of_termination}</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <div class="memo-footer">
+    <div class="line"></div>
+    <span class="footer-text">The Mayavaram Financial Chit Corporation Limited</span>
+    <div class="line"></div>
+  </div>
+
+</div>`;
+};
+
+export const generateMemoTemplate = (data, formData = {}) => {
+  const rawList = Array.isArray(data) ? data : data ? [data] : [];
+
+  const seen = new Set();
+  const applicants = rawList.filter((item) => {
+    const id = item?.applicant_id;
+    if (id && seen.has(id)) return false;
+    if (id) seen.add(id);
+    return true;
+  });
+
+  const pages = applicants
+    .map(
+      (applicant) => `
+    <div class="print-page">
+      ${renderSingleMemo(applicant, formData)}
+    </div>
+  `,
+    )
+    .join("");
 
   return `<!DOCTYPE html>
 <html>
@@ -246,8 +415,14 @@ export const generateMemoTemplate = (data, formData = {}) => {
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
       background: #fff;
-      width: 1050px;
-      padding: 20px;
+    }
+
+    .print-page {
+      width: 1122px;   
+      min-height: 793px; 
+      padding: 12px;
+      overflow:hidden;
+      box-sizing: border-box;
     }
 
     /* ── OUTER WRAPPER ── */
@@ -260,28 +435,28 @@ export const generateMemoTemplate = (data, formData = {}) => {
 
     /* ── TOP HEADER BAR ── */
     .top-bar {
-      background: #1a2e5a;
+      border: 1px solid #1a2e5a;
       padding: 10px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
     .top-bar .corp-name {
-      color: #fff;
+      color: #1a2e5a;
       font-size: 13.5px;
       font-weight: 700;
       letter-spacing: 1.2px;
       text-transform: uppercase;
     }
     .top-bar .branch-box {
-      background: rgba(255,255,255,0.15);
-      border: 1px solid rgba(255,255,255,0.4);
+      border: 1px solid #1a2e5a;
       border-radius: 6px;
       padding: 4px 14px;
-      color: #fff;
       font-size: 12px;
-      font-weight: 600;
       letter-spacing: 0.5px;
+      font-weight: 700;
+      color: #000000;
+      text-transform: uppercase;
     }
 
     /* ── SUB HEADER ── */
@@ -301,8 +476,8 @@ export const generateMemoTemplate = (data, formData = {}) => {
       text-transform: uppercase;
     }
     .sub-header .memo-badge {
-      background: #1a2e5a;
-      color: #fff;
+      border: 1px solid #1a2e5a;
+      color: #1a2e5a;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 3px;
@@ -360,8 +535,8 @@ export const generateMemoTemplate = (data, formData = {}) => {
       font-size: 12px;
     }
     .chit-table thead tr {
-      background: #1a2e5a;
-      color: #fff;
+      border: 1px solid #1a2e5a;
+      color: #1a2e5a;
     }
     .chit-table thead th {
       padding: 8px 10px;
@@ -416,10 +591,11 @@ export const generateMemoTemplate = (data, formData = {}) => {
 
     /* ── SECURITY GRID ── */
     .security-grid {
-      display: grid;
+      display: column;
       grid-template-columns: 1fr 1fr;
       gap: 5px 10px;
-      margin-top: 4px;
+      column-gap: 20px;
+      margin-bottom: 10px;
     }
     .security-item {
       display: flex;
@@ -427,6 +603,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
       gap: 7px;
       font-size: 11px;
       color: #000000;
+      margin-bottom: 10px;
     }
 
     /* ── BOTTOM COLS ── */
@@ -434,6 +611,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
       display: flex;
       padding: 0 24px 12px;
       gap: 0;
+      margin-bottom: 150px;
     }
     .bottom-left {
       flex: 1;
@@ -449,21 +627,21 @@ export const generateMemoTemplate = (data, formData = {}) => {
     .cheque-bar {
       display: flex;
       align-items: center;
-      background: #1a2e5a;
+      border: 1px solid #1a2e5a;
       border-radius: 6px;
       padding: 8px 14px;
       margin-top: 8px;
       gap: 10px;
     }
     .cheque-bar .label {
-      color: rgba(255,255,255,0.75);
+      color: #1a2e5a;
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 1px;
       text-transform: uppercase;
     }
     .cheque-bar .value {
-      color: #fff;
+      color: #1a2e5a;
       font-size: 17px;
       font-weight: 700;
       margin-left: auto;
@@ -499,162 +677,15 @@ export const generateMemoTemplate = (data, formData = {}) => {
       letter-spacing: 2px;
       text-transform: uppercase;
     }
+
+    @media print {
+      .print-page { page-break-after: always; }
+      .print-page:last-child { page-break-after: auto; }
+    }
   </style>
 </head>
 <body>
-<div class="memo-wrap">
-
-  <!-- ── TOP BAR ── -->
-  <div class="top-bar">
-    <span class="corp-name">The Mayavaram Financial Chit Corporation Limited — Mayiladuturai</span>
-    <span class="branch-box">Branch : ${branch}</span>
-  </div>
-
-  <!-- ── SUB HEADER ── -->
-  <div class="sub-header">
-    <span class="section-tag">Payment Section</span>
-    <span class="memo-badge">Memo Slip</span>
-    <span style="font-size:11px;color:#000000;font-weight:500;width:120px;text-align:right;">
-      ${applicant.is_employee_chit ? "👤 Employee" : "✔ Regular"}
-    </span>
-  </div>
-
-  <!-- ── NAME BLOCK ── -->
-  <div class="name-block">
-    <div class="name-row">
-      <span class="name-label">Name</span>
-      <span class="name-val">${name}</span>
-      <span class="father-val">s/o &nbsp;${sio}</span>
-    </div>
-    <div class="address-val">${address}</div>
-  </div>
-
-  <!-- ── CHIT TABLE ── -->
-  <div class="main-table-wrap">
-    <table class="chit-table">
-      <thead>
-        <tr>
-          <th>SUBS</th>
-          <th>Group No</th>
-          <th>Chit No</th>
-          <th>Chit Value</th>
-          <th>Auc No</th>
-          <th>Auc Date</th>
-          <th>Prize Amount</th>
-          <th>Future Dues</th>
-          <th>Date of Deposit &amp; Bank</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>${subs}</td>
-          <td>${group_no}</td>
-          <td>${chit_no}</td>
-          <td>${formatINR(chit_value)}</td>
-          <td>${auc_no}</td>
-          <td>${auc_date}</td>
-          <td>${formatINR(prize_amount)}</td>
-          <td>${formatINR(future_dues)}</td>
-          <td>${date_of_deposit_bank}</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- ── BODY TWO COLUMNS ── -->
-  <div class="body-cols">
-
-    <!-- LEFT — Regular/Defaulter + ILC -->
-    <div class="left-col">
-      <div class="sec-title">Regular / Defaulter</div>
-      <table style="width:100%;border-collapse:collapse;color:#000000;">
-      ${row('<span style="color:#000000;">Chit Value</span>', formatINR(chit_value))}
-      ${row(`<span style="color:#000000;">Credit as on ${credit_as_on_date}</span>`, formatINR(credit_amount))}
-      ${row('<span style="color:#000000;">Balance</span>', formatINR(balance))}
-      </table>
-
-      <div class="sec-title" style="margin-top:10px;">I.L.C Signature</div>
-      <table style="width:100%;border-collapse:collapse;color:#000000;">
-        ${row(
-          '<span style="color:#000000;">IC + CGST + SGST</span>',
-          `${formatINR(rows.ic)} + ${formatINR(rows.cgst_ilc)} + ${formatINR(rows.sgst_ilc)} = ${formatINR(rows.total_ilc)}`,
-        )}
-        ${row('<span style="color:#000000;">RT No and Date</span>', rt_no_date_1)}
-        ${row('<span style="color:#000000;">Veri. Fees &amp; Adv.</span>', veri_fees_adv)}
-        ${row('<span style="color:#000000;">RT No and Date</span>', rt_no_date_2)}
-        ${row('<span style="color:#000000;">CGST 9%</span>', cgst_9)}
-        ${row('<span style="color:#000000;">SGST 9%</span>', sgst_9)}
-        ${row('<span style="color:#000000;">IGST 18%</span>', igst_18)}
-        ${row('<span style="color:#000000;">Canvassed by</span>', canvassed_by)}
-      </table>
-    </div>
-
-    <!-- RIGHT — Nature of Security -->
-    <div class="right-col">
-      <div class="sec-title">Nature of Security</div>
-      <div class="security-grid">
-        ${securityItems
-          .map(
-            (item) => `
-          <div class="security-item">
-            ${checkBox(security[item.key])}
-            <span style="color:#000000;">${item.label}</span>
-          </div>`,
-          )
-          .join("")}
-      </div>
-    </div>
-  </div>
-
-  <!-- ── BOTTOM TWO COLUMNS ── -->
-  <div class="bottom-cols">
-
-    <!-- LEFT — Section Report -->
-    <div class="bottom-left">
-      <div class="sec-title">Section Report</div>
-      <table style="width:100%;border-collapse:collapse;color:#000000;">
-        ${row('<span style="color:#000000;">Prize Amount</span>', formatINR(prize_amount_report), true)}
-        <tr><td colspan="3" style="padding:3px 10px;font-size:11px;color:#888;font-style:italic;">Less</td></tr>
-        ${row('<span style="color:#000000;">CGST 9%</span>', less_cgst_9)}
-        ${row('<span style="color:#000000;">SGST 9%</span>', less_sgst_9)}
-        ${row('<span style="color:#000000;">IGST 18%</span>', less_igst_18)}
-      </table>
-      <div class="cheque-bar">
-        <span class="label">Cheque For</span>
-        <span class="value">₹ ${formatINR(cheque_for)}</span>
-      </div>
-    </div>
-
-    <!-- RIGHT — Dates -->
-    <div class="bottom-right">
-      <div class="sec-title">Registration &amp; Agreement Details</div>
-      <table class="date-info-table">
-        ${dateRow('<span style="color:#000000;">P.SO.NO</span>', "", pso_no, '<span style="color:#000000;">Date</span>', pso_date)}
-        ${dateRow('<span style="color:#000000;">AG.NO</span>', "", ag_no, '<span style="color:#000000;">Date</span>', ag_date)}
-        <tr>
-          <td style="padding:4px 10px;font-size:11px;color:#000000;font-weight:500;">Commencement Certificate Date</td>
-          <td colspan="4" style="padding:4px 10px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${commencement_cert_date}</td>
-        </tr>
-        <tr>
-          <td style="padding:4px 10px;font-size:11px;color:#000000;font-weight:500;">Dt. Of Commencement of Chit</td>
-          <td colspan="4" style="padding:4px 10px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${dt_of_commencement}</td>
-        </tr>
-        <tr>
-          <td style="padding:4px 10px;font-size:11px;color:#000000;font-weight:500;">Dt. Of Termination of Chit</td>
-          <td colspan="4" style="padding:4px 10px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${dt_of_termination}</td>
-        </tr>
-      </table>
-    </div>
-  </div>
-
-  <!-- ── FOOTER ── -->
-  <div class="memo-footer">
-    <div class="line"></div>
-    <span class="footer-text">The Mayavaram Financial Chit Corporation Limited</span>
-    <div class="line"></div>
-  </div>
-
-</div>
+${pages}
 </body>
 </html>`;
 };

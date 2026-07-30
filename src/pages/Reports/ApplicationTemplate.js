@@ -252,12 +252,12 @@ export function generateApplicationTemplate(data, formData) {
       <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
     </div>
     </div>
-
     <div class="rule">
       LEDGER TO BE MAINTAINED UNDER SECTION 23 OF THE CHIT FUNDS ACT 1982 (ACT 40/82)
       AND RULES 25 OF THE TAMILNADU CHIT FUNDS RULES 1984 / PUDUCHERRY CHIT FUNDS RULES
     </div>
         <h2 class="section-title">Application List</h2>
+        <h4 class="section-text">Chit ID:${formData.chit_id}</h4>
       <table>
         <thead>
           <tr>

@@ -30,11 +30,9 @@ import { generateConfirmationPaymentExcel } from "./ConfirmationPaymentExcel.js"
 // import { generateGroupwiseAuctionSummaryTemplate } from "./GroupwiseAuctionSummary.js";
 // import { DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA } from "./Dummygroupwisedata.js";
 import { generateGroupwisePaymentSummaryTemplate } from "./GroupwisePaymentSummary.js";
-// import { generateGroupwiseReceiptSummaryTemplate } from "./GroupwiseReceiptSummary .js";
 import generateCollectionDueTemplate from "./CollectionDue.js";
 import generateCollectionPaidTemplate from "./CollectionPaid.js";
 import generateDayBookTemplate from "./DayBook.js";
-// import DUMMY_DAY_BOOK_DATA from "./DummyDayBookData.js";
 import generateMemoTemplate from "./MemoTemplate.js";
 import { generateCollectionPaidExcel } from "./CollectionPaidExcel.js";
 import { generateCollectionDueExcel } from "./CollectionDueExcel.js";
@@ -49,7 +47,30 @@ import generateMemoTemplateExcel from "./MemoTemplateExcel.js";
 import generatePendingPrizedDetailsTemplate from "./PendingPrizedDetails.js";
 import generatePendingPrizedDetailsExcel from "./PendingPrizedDetailsExcel.js";
 import Helpers from "../../utills/Helpers.js";
+import generateDayBookExcel from "./DayBookExcel.js";
+import { generateGroupwiseReceiptSummary } from "./GroupwiseReceiptSummary .js";
+import { generateGroupwiseReceiptSummaryExcel } from "./GroupwiseReceiptSummaryExcel.js";
+import generateTransferModel from "./TransferModel.js";
+import generateSubstituteModel from "./SubstituteModel.js";
+import { generateTransferExcel } from "./TransferExcel.js";
+import generateSubstituteExcel from "./SubstituteExcel.js";
+import logoImage from "../../components/assets/Images/xlsLogo.png";
+import generateCommencedReport from "./CommencedGroups.js";
+import generateClosedReport from "./ClosedGroups.js";
+import generateCommencedGroupsExcel from "./CommencedGroupsExcel.js";
+import generateClosedGroupsExcel from "./ClosedGroupsExcel.js";
 
+// Fetch the logo as an ArrayBuffer so ExcelJS can embed it
+const getImageBuffer = async (url) => {
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    return await blob.arrayBuffer();
+  } catch (err) {
+    console.error("Failed to load logo for Excel:", err);
+    return null;
+  }
+};
 const cookies = new Cookies();
 
 const formatIncome = (income) => {
@@ -117,6 +138,20 @@ class ReportAPI {
             returnBlob,
           );
         }
+        if (reportValue === "Commenced Groups") {
+          return await this.generateCommencedGroupsReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Closed Groups") {
+          return await this.generateClosedGroupsReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
         if (reportValue === "Application List") {
           return await this.generateApplicationListReport(
             formData,
@@ -140,6 +175,20 @@ class ReportAPI {
         }
         if (reportValue === "Future Closed Group Summery") {
           return await this.generatedFutureClosedGroupReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Substitute") {
+          return await this.generatedSubstituteReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Transfer") {
+          return await this.generatedTransferReport(
             formData,
             exportType,
             returnBlob,
@@ -200,13 +249,6 @@ class ReportAPI {
             returnBlob,
           );
         }
-        if (reportValue === "Daybook Report") {
-          return await this.generateDayBookReport(
-            formData,
-            exportType,
-            returnBlob,
-          );
-        }
       }
       if (subModule === "Payments") {
         if (reportValue === "Memo") {
@@ -218,6 +260,15 @@ class ReportAPI {
         }
         if (reportValue === "Pending Prize Amount Details") {
           return await this.generatePendingPrizeAmountDetailsReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+      }
+      if (subModule === "Account Transation") {
+        if (reportValue === "Daybook Report") {
+          return await this.generateDayBookReport(
             formData,
             exportType,
             returnBlob,
@@ -466,6 +517,11 @@ class ReportAPI {
     sheet.getCell("A5").value = "Application List";
     sheet.getCell("A5").font = { bold: true, underline: true };
     sheet.getCell("A5").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("A6:K6");
+    sheet.getCell("A6").value = `Chit ID:${formData.chit_id}`;
+    sheet.getCell("A6").font = { bold: true, };
+    sheet.getCell("A6").alignment = { horizontal: "center" };
 
     const headerRowIndex = 7;
     const headerRow = sheet.getRow(headerRowIndex);
@@ -1719,6 +1775,505 @@ class ReportAPI {
       throw new Error("Failed to generate Budget Excel: " + error.message);
     }
   }
+
+  static async generateCommencedGroupsReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData?.branch || formData?.branch.trim() === "") {
+      throw new Error("Branch is required");
+    } else if (!formData.from_date) {
+      throw new Error("From Date is required");
+    } else if (!formData.to_date) {
+      throw new Error("To Date is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
+      const formatDate = (date) => {
+        if (!date) return "";
+        return new Date(date).toISOString().split("T")[0];
+      };
+
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? formData?.branch === "Head Office"
+          ? "All"
+          : formData?.branch
+        : loggedInBranch;
+
+      const params = new URLSearchParams({
+        branch: branch,
+        from_date: formatDate(formData.from_date),
+        to_date: formatDate(formData.to_date),
+        export_type: exportType === "PDF" ? "pdf" : "excel",
+      });
+
+      const apiUrl = `${baseUrl}/groupReport?${params.toString()}`;
+
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+      if (!response.ok) {
+        throw new Error("Failed to fetch Budget Report data");
+      }
+
+      const json = await response.json();
+      if (!json.data || json.data.length === 0) {
+        throw new Error("No data found for selected date range");
+      }
+
+      // ---------- PDF ----------
+      if (exportType === "PDF") {
+        try {
+          const html = await generateCommencedReport(json?.data, formData);
+
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
+          );
+          await new Promise((resolve) => setTimeout(resolve, 200));
+
+          if (!window.html2canvas || !window.jspdf)
+            throw new Error("Required libraries failed to load");
+
+          if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
+            throw new Error("autoTable plugin failed to attach to jsPDF");
+
+          const iframe = document.createElement("iframe");
+          iframe.style.cssText = `
+          position: absolute;
+          left: -9999px;
+          top: -9999px;
+          width: 1400px;
+          height: auto;
+          border: none;
+          visibility: hidden;
+        `;
+          document.body.appendChild(iframe);
+
+          const iframeDoc =
+            iframe.contentDocument || iframe.contentWindow.document;
+          iframeDoc.open();
+          iframeDoc.write(html);
+          iframeDoc.close();
+
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+
+          const tableEl = iframeDoc.getElementById("collectionTable");
+
+          if (!tableEl) {
+            document.body.removeChild(iframe);
+            throw new Error(
+              'Table with id "collectionTable" not found in template',
+            );
+          }
+
+          const headerCells = Array.from(
+            tableEl.querySelectorAll(
+              "thead tr:last-child th, thead tr:last-child td",
+            ),
+          );
+          const tableHeaders = headerCells.map((th) => th.textContent.trim());
+
+          const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
+          const tableBody = bodyRows.map((tr) =>
+            Array.from(tr.querySelectorAll("td")).map((td) =>
+              td.textContent.trim(),
+            ),
+          );
+
+          // ── ✅ FIX applied here ──────────────────────────────────────
+          let headerImgData = null;
+          let headerImgRatio = 1;
+          const headerContainer = iframeDoc.createElement("div");
+          Array.from(iframeDoc.body.childNodes).forEach((node) => {
+            if (node === tableEl || node.contains?.(tableEl)) return;
+            headerContainer.appendChild(node.cloneNode(true));
+          });
+
+          if (headerContainer.childNodes.length) {
+            const tempWrapper = iframeDoc.createElement("div");
+            tempWrapper.style.cssText =
+              "position:absolute; top:-99999px; left:0; width:1400px; background:#ffffff;";
+            tempWrapper.appendChild(headerContainer);
+            iframeDoc.body.appendChild(tempWrapper);
+
+            const headerCanvas = await window.html2canvas(tempWrapper, {
+              scale: window.devicePixelRatio > 2 ? 2 : 3,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#ffffff",
+              logging: false,
+            });
+
+            headerImgData = headerCanvas.toDataURL("image/png");
+            headerImgRatio = headerCanvas.height / headerCanvas.width;
+
+            iframeDoc.body.removeChild(tempWrapper);
+          }
+          // ── end fix ──────────────────────────────────────────────────
+
+          document.body.removeChild(iframe);
+
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "px",
+            format: [PAGE_W, PAGE_H],
+          });
+
+          const ROWS_PER_PAGE = 50;
+          const margin = { top: 24, left: 24, right: 24, bottom: 24 };
+
+          let startY = margin.top;
+
+          if (headerImgData) {
+            const headerImgWidth = PAGE_W - margin.left - margin.right;
+            const headerImgHeight = headerImgWidth * headerImgRatio;
+            pdf.addImage(
+              headerImgData,
+              "PNG",
+              margin.left,
+              startY,
+              headerImgWidth,
+              headerImgHeight,
+              undefined,
+              "FAST",
+            );
+            startY += headerImgHeight + 16;
+          }
+
+          const rowChunks = [];
+          for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
+            rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
+          }
+
+          if (rowChunks.length === 0) {
+            rowChunks.push([]);
+          }
+
+          rowChunks.forEach((chunk, chunkIndex) => {
+            pdf.autoTable({
+              head: [tableHeaders],
+              body: chunk,
+              startY: chunkIndex === 0 ? startY : margin.top,
+              margin: {
+                left: margin.left,
+                right: margin.right,
+                bottom: margin.bottom,
+              },
+              startNewPage: chunkIndex > 0,
+              styles: {
+                fontSize: 7.5,
+                cellPadding: 4,
+                overflow: "linebreak",
+              },
+              headStyles: {
+                fillColor: [230, 230, 230],
+                textColor: [0, 0, 0],
+                fontStyle: "bold",
+                fontSize: 7.5,
+              },
+              didDrawPage: () => {
+                const pageCount = pdf.internal.getNumberOfPages();
+                pdf.setFontSize(8);
+                pdf.text(
+                  `Page ${pageCount}`,
+                  PAGE_W - margin.right - 40,
+                  PAGE_H - 10,
+                );
+              },
+            });
+
+            if (chunkIndex < rowChunks.length - 1) {
+              pdf.addPage();
+            }
+          });
+
+          if (returnBlob) {
+            const blob = pdf.output("blob");
+            return { success: true, data: { blob, type: "pdf" } };
+          }
+
+          pdf.save(`commenced-group-${Date.now()}.pdf`);
+          return { success: true };
+        } catch (err) {
+          console.error("PDF generation failed:", err.message);
+          console.error(err.stack);
+          return { success: false, error: err.message };
+        }
+      }
+
+      // ---------- EXCEL ----------
+      if (exportType === "XLS") {
+        return await generateCommencedGroupsExcel(json.data, formData, returnBlob);
+      }
+    } catch (error) {
+      console.error("Budget report error:", error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  static async generateClosedGroupsReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData?.branch || formData?.branch.trim() === "") {
+      throw new Error("Branch is required");
+    } else if (!formData.from_date) {
+      throw new Error("From Date is required");
+    } else if (!formData.to_date) {
+      throw new Error("To Date is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
+      const formatDate = (date) => {
+        if (!date) return "";
+        return new Date(date).toISOString().split("T")[0];
+      };
+
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? formData?.branch === "Head Office"
+          ? "All"
+          : formData?.branch
+        : loggedInBranch;
+
+      const params = new URLSearchParams({
+        branch: branch,
+        from_date: formatDate(formData.from_date),
+        to_date: formatDate(formData.to_date),
+        export_type: exportType === "PDF" ? "pdf" : "excel",
+      });
+
+      const apiUrl = `${baseUrl}/groupReport?${params.toString()}`;
+
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+      if (!response.ok) {
+        throw new Error("Failed to fetch Budget Report data");
+      }
+
+      const json = await response.json();
+      if (!json.data || json.data.length === 0) {
+        throw new Error("No data found for selected date range");
+      }
+
+      // ---------- PDF ----------
+      if (exportType === "PDF") {
+        try {
+          const html = await generateClosedReport(json?.data, formData);
+
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
+          );
+          await new Promise((resolve) => setTimeout(resolve, 200));
+
+          if (!window.html2canvas || !window.jspdf)
+            throw new Error("Required libraries failed to load");
+
+          if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
+            throw new Error("autoTable plugin failed to attach to jsPDF");
+
+          const iframe = document.createElement("iframe");
+          iframe.style.cssText = `
+          position: absolute;
+          left: -9999px;
+          top: -9999px;
+          width: 1400px;
+          height: auto;
+          border: none;
+          visibility: hidden;
+        `;
+          document.body.appendChild(iframe);
+
+          const iframeDoc =
+            iframe.contentDocument || iframe.contentWindow.document;
+          iframeDoc.open();
+          iframeDoc.write(html);
+          iframeDoc.close();
+
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+
+          const tableEl = iframeDoc.getElementById("collectionTable");
+
+          if (!tableEl) {
+            document.body.removeChild(iframe);
+            throw new Error(
+              'Table with id "collectionTable" not found in template',
+            );
+          }
+
+          const headerCells = Array.from(
+            tableEl.querySelectorAll(
+              "thead tr:last-child th, thead tr:last-child td",
+            ),
+          );
+          const tableHeaders = headerCells.map((th) => th.textContent.trim());
+
+          const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
+          const tableBody = bodyRows.map((tr) =>
+            Array.from(tr.querySelectorAll("td")).map((td) =>
+              td.textContent.trim(),
+            ),
+          );
+
+          // ── ✅ FIX applied here ──────────────────────────────────────
+          let headerImgData = null;
+          let headerImgRatio = 1;
+          const headerContainer = iframeDoc.createElement("div");
+          Array.from(iframeDoc.body.childNodes).forEach((node) => {
+            if (node === tableEl || node.contains?.(tableEl)) return;
+            headerContainer.appendChild(node.cloneNode(true));
+          });
+
+          if (headerContainer.childNodes.length) {
+            const tempWrapper = iframeDoc.createElement("div");
+            tempWrapper.style.cssText =
+              "position:absolute; top:-99999px; left:0; width:1400px; background:#ffffff;";
+            tempWrapper.appendChild(headerContainer);
+            iframeDoc.body.appendChild(tempWrapper);
+
+            const headerCanvas = await window.html2canvas(tempWrapper, {
+              scale: window.devicePixelRatio > 2 ? 2 : 3,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#ffffff",
+              logging: false,
+            });
+
+            headerImgData = headerCanvas.toDataURL("image/png");
+            headerImgRatio = headerCanvas.height / headerCanvas.width;
+
+            iframeDoc.body.removeChild(tempWrapper);
+          }
+          // ── end fix ──────────────────────────────────────────────────
+
+          document.body.removeChild(iframe);
+
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "px",
+            format: [PAGE_W, PAGE_H],
+          });
+
+          const ROWS_PER_PAGE = 50;
+          const margin = { top: 24, left: 24, right: 24, bottom: 24 };
+
+          let startY = margin.top;
+
+          if (headerImgData) {
+            const headerImgWidth = PAGE_W - margin.left - margin.right;
+            const headerImgHeight = headerImgWidth * headerImgRatio;
+            pdf.addImage(
+              headerImgData,
+              "PNG",
+              margin.left,
+              startY,
+              headerImgWidth,
+              headerImgHeight,
+              undefined,
+              "FAST",
+            );
+            startY += headerImgHeight + 16;
+          }
+
+          const rowChunks = [];
+          for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
+            rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
+          }
+
+          if (rowChunks.length === 0) {
+            rowChunks.push([]);
+          }
+
+          rowChunks.forEach((chunk, chunkIndex) => {
+            pdf.autoTable({
+              head: [tableHeaders],
+              body: chunk,
+              startY: chunkIndex === 0 ? startY : margin.top,
+              margin: {
+                left: margin.left,
+                right: margin.right,
+                bottom: margin.bottom,
+              },
+              startNewPage: chunkIndex > 0,
+              styles: {
+                fontSize: 7.5,
+                cellPadding: 4,
+                overflow: "linebreak",
+              },
+              headStyles: {
+                fillColor: [230, 230, 230],
+                textColor: [0, 0, 0],
+                fontStyle: "bold",
+                fontSize: 7.5,
+              },
+              didDrawPage: () => {
+                const pageCount = pdf.internal.getNumberOfPages();
+                pdf.setFontSize(8);
+                pdf.text(
+                  `Page ${pageCount}`,
+                  PAGE_W - margin.right - 40,
+                  PAGE_H - 10,
+                );
+              },
+            });
+
+            if (chunkIndex < rowChunks.length - 1) {
+              pdf.addPage();
+            }
+          });
+
+          if (returnBlob) {
+            const blob = pdf.output("blob");
+            return { success: true, data: { blob, type: "pdf" } };
+          }
+
+          pdf.save(`closed-group-${Date.now()}.pdf`);
+          return { success: true };
+        } catch (err) {
+          console.error("PDF generation failed:", err.message);
+          console.error(err.stack);
+          return { success: false, error: err.message };
+        }
+      }
+
+      // ---------- EXCEL ----------
+      if (exportType === "XLS") {
+        return await generateClosedGroupsExcel(json.data, formData, returnBlob);
+      }
+    } catch (error) {
+      console.error("Budget report error:", error);
+      return { success: false, error: error.message };
+    }
+  }
+
   static async generatedFutureClosedGroupReport(
     formData,
     exportType,
@@ -1881,7 +2436,16 @@ class ReportAPI {
         return `${y}-${m}-${day}`;
       };
 
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? formData?.branch === "Head Office"
+          ? "All"
+          : formData?.branch
+        : loggedInBranch;
+
       const params = new URLSearchParams({
+        branch: branch,
         ref_code: formData.ref_code?.split(" ")[1] || "",
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
@@ -1907,80 +2471,199 @@ class ReportAPI {
       }
 
       if (exportType === "PDF") {
-        const html = await generateIndividualCanvasserReport(json, formData);
+        try {
+          // Template is async (base64 logo conversion)
+          const html = await generateIndividualCanvasserReport(json, formData);
 
-        if (returnBlob) {
-          return {
-            success: true,
-            data: { html: html, type: "html" },
-          };
-        }
+          // ── Load libraries ───────────────────────────────────────────
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
+          );
+          await new Promise((resolve) => setTimeout(resolve, 200));
 
-        // Generate filename
-        const fromDate = formatDate(formData.from_date).replace(/\//g, "-");
-        const toDate = formatDate(formData.to_date).replace(/\//g, "-");
-        const refCode = formData.ref_code?.split(" ")[1] || "Unknown";
-        const branchName = (formData.branch || "Head_Office").replace(
-          /\s+/g,
-          "_",
-        );
-        const filename = `Individual_Canvasser_Report_${refCode}_${branchName}_${fromDate}_to_${toDate}.pdf`;
+          if (!window.html2canvas || !window.jspdf)
+            throw new Error("Required libraries failed to load");
 
-        // Remove any existing print iframe
-        const existingIframe = document.getElementById(
-          "print-iframe-individual",
-        );
-        if (existingIframe) {
-          existingIframe.remove();
-        }
+          if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
+            throw new Error("autoTable plugin failed to attach to jsPDF");
 
-        // Create a hidden iframe for printing
-        const iframe = document.createElement("iframe");
-        iframe.id = "print-iframe-individual";
-        iframe.style.position = "fixed";
-        iframe.style.right = "0";
-        iframe.style.bottom = "0";
-        iframe.style.width = "0";
-        iframe.style.height = "0";
-        iframe.style.border = "none";
-        document.body.appendChild(iframe);
+          // ── iframe: render full HTML so we can read the real table rows ──
+          const iframe = document.createElement("iframe");
+          iframe.style.cssText = `
+          position: absolute;
+          left: -9999px;
+          top: -9999px;
+          width: 1400px;
+          height: auto;
+          border: none;
+          visibility: hidden;
+        `;
+          document.body.appendChild(iframe);
 
-        // Write content to iframe
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
+          const iframeDoc =
+            iframe.contentDocument || iframe.contentWindow.document;
+          iframeDoc.open();
+          iframeDoc.write(html);
+          iframeDoc.close();
 
-        // Add title tag for PDF filename suggestion
-        const htmlWithTitle = html.replace(
-          "<head>",
-          `<head><title>${filename}</title>`,
-        );
+          // Wait for render — large datasets need more time
+          await new Promise((resolve) => setTimeout(resolve, 1500));
 
-        iframeDoc.open();
-        iframeDoc.write(htmlWithTitle);
-        iframeDoc.close();
+          const tableEl = iframeDoc.getElementById("collectionTable");
 
-        // Wait for content to load, then print
-        iframe.onload = () => {
-          try {
-            iframeDoc.title = filename;
-
-            iframe.contentWindow.focus();
-            setTimeout(() => {
-              iframe.contentWindow.print();
-            }, 300);
-
-            setTimeout(() => {
-              if (iframe && iframe.parentNode) {
-                iframe.remove();
-              }
-            }, 1000);
-          } catch (printError) {
-            console.error("Print error:", printError);
-            iframe.remove();
+          if (!tableEl) {
+            document.body.removeChild(iframe);
+            throw new Error(
+              'Table with id "collectionTable" not found in template',
+            );
           }
-        };
 
-        return { success: true, filename };
+          // ── Extract headers + rows directly from the DOM (no canvas involved) ──
+          const headerCells = Array.from(
+            tableEl.querySelectorAll(
+              "thead tr:last-child th, thead tr:last-child td",
+            ),
+          );
+          const tableHeaders = headerCells.map((th) => th.textContent.trim());
+
+          const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
+          const tableBody = bodyRows.map((tr) =>
+            Array.from(tr.querySelectorAll("td")).map((td) =>
+              td.textContent.trim(),
+            ),
+          );
+
+          let headerImgData = null;
+          let headerImgRatio = 1;
+          const headerContainer = iframeDoc.createElement("div");
+
+          // ✅ FIX: was querying `.page` which doesn't exist in this template —
+          // iterate iframeDoc.body's direct children instead (header-row, rule,
+          // meta, section-title — everything before the table).
+          Array.from(iframeDoc.body.childNodes).forEach((node) => {
+            if (node === tableEl || node.contains?.(tableEl)) return;
+            headerContainer.appendChild(node.cloneNode(true));
+          });
+
+          if (headerContainer.childNodes.length) {
+            const tempWrapper = iframeDoc.createElement("div");
+            tempWrapper.style.cssText =
+              "position:absolute; top:-99999px; left:0; width:1400px; background:#ffffff;";
+            tempWrapper.appendChild(headerContainer);
+            iframeDoc.body.appendChild(tempWrapper);
+
+            const headerCanvas = await window.html2canvas(tempWrapper, {
+              scale: window.devicePixelRatio > 2 ? 2 : 3,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#ffffff",
+              logging: false,
+            });
+
+            headerImgData = headerCanvas.toDataURL("image/png");
+            headerImgRatio = headerCanvas.height / headerCanvas.width;
+
+            iframeDoc.body.removeChild(tempWrapper);
+          }
+
+          document.body.removeChild(iframe);
+
+          // ── Build PDF with autoTable, 50 rows per page ────────────
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "px",
+            format: [PAGE_W, PAGE_H],
+          });
+
+          const ROWS_PER_PAGE = 50;
+          const margin = { top: 24, left: 24, right: 24, bottom: 24 };
+
+          let startY = margin.top;
+
+          if (headerImgData) {
+            const headerImgWidth = PAGE_W - margin.left - margin.right;
+            const headerImgHeight = headerImgWidth * headerImgRatio;
+            pdf.addImage(
+              headerImgData,
+              "PNG",
+              margin.left,
+              startY,
+              headerImgWidth,
+              headerImgHeight,
+              undefined,
+              "FAST",
+            );
+            startY += headerImgHeight + 16;
+          }
+
+          const rowChunks = [];
+          for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
+            rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
+          }
+
+          if (rowChunks.length === 0) {
+            rowChunks.push([]);
+          }
+
+          rowChunks.forEach((chunk, chunkIndex) => {
+            pdf.autoTable({
+              head: [tableHeaders],
+              body: chunk,
+              startY: chunkIndex === 0 ? startY : margin.top,
+              margin: {
+                left: margin.left,
+                right: margin.right,
+                bottom: margin.bottom,
+              },
+              startNewPage: chunkIndex > 0,
+              styles: {
+                fontSize: 7.5,
+                cellPadding: 4,
+                overflow: "linebreak",
+              },
+              headStyles: {
+                fillColor: [230, 230, 230],
+                textColor: [0, 0, 0],
+                fontStyle: "bold",
+                fontSize: 7.5,
+              },
+              didDrawPage: () => {
+                const pageCount = pdf.internal.getNumberOfPages();
+                pdf.setFontSize(8);
+                pdf.text(
+                  `Page ${pageCount}`,
+                  PAGE_W - margin.right - 40,
+                  PAGE_H - 10,
+                );
+              },
+            });
+
+            if (chunkIndex < rowChunks.length - 1) {
+              pdf.addPage();
+            }
+          });
+
+          // ✅ Preview — return blob
+          if (returnBlob) {
+            const blob = pdf.output("blob");
+            return { success: true, data: { blob, type: "pdf" } };
+          }
+
+          // ✅ Export — direct save
+          pdf.save(`Individual_Canvasser_Report-${Date.now()}.pdf`);
+          return { success: true };
+        } catch (err) {
+          console.error("PDF generation failed:", err.message);
+          console.error(err.stack);
+          return { success: false, error: err.message };
+        }
       }
 
       if (exportType === "XLS") {
@@ -1997,6 +2680,7 @@ class ReportAPI {
       return { success: false, error: error.message };
     }
   }
+
   static async generateIndividualCanvasserExcel(
     data,
     formData,
@@ -2007,52 +2691,237 @@ class ReportAPI {
         throw new Error("Invalid API response format");
       }
 
-      // Excel Header
-      const wsData = [
-        [
-          "S.No",
-          "Chit ID",
-          "Lot No",
-          "Prized",
-          "Surety Type",
-          "Status",
-          "Arrear",
-          "Subscriber Name",
+      const workbook = new ExcelJS.Workbook();
+      const sheet = workbook.addWorksheet("Individual Report", {
+        pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true },
+      });
+
+      const headers = [
+        "S.No",
+        "Chit ID",
+        "Lot No",
+        "Branch",
+        "Prized",
+        "Surety Type",
+        "Status",
+        "Arrear",
+        "Subscriber Name",
+      ];
+
+      sheet.columns = [
+        { width: 6 }, // S.No
+        { width: 18 }, // Chit ID
+        { width: 10 }, // Lot No
+        { width: 16 }, // Branch
+        { width: 12 }, // Prized
+        { width: 16 }, // Surety Type
+        { width: 14 }, // Status
+        { width: 12 }, // Arrear
+        { width: 22 }, // Subscriber Name
+      ];
+      const formatDate = (d) => {
+        if (!d) return d;
+
+        const date = new Date(d);
+        if (isNaN(date.getTime())) return d;
+
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const year = date.getFullYear();
+
+        return `${day}-${month}-${year}`;
+      };
+      const totalCols = headers.length;
+      let r = 1;
+
+      // ── LOGO + COMPANY NAME HEADER ──────────────────────────────────
+      const imageBuffer = await getImageBuffer(logoImage);
+      let logoRowSpan = 0;
+
+      if (imageBuffer) {
+        const imageId = workbook.addImage({
+          buffer: imageBuffer,
+          extension: "png",
+        });
+        // Place logo in top-left, spanning a few rows tall
+        sheet.addImage(imageId, {
+          tl: { col: 0.1, row: 0.1 },
+          ext: { width: 60, height: 60 },
+        });
+        logoRowSpan = 3; // reserve 3 rows of height for the logo
+      }
+
+      sheet.mergeCells(`B${r}:${sheet.getColumn(totalCols).letter}${r}`);
+      sheet.getCell(`B${r}`).value =
+        "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED";
+      sheet.getCell(`B${r}`).font = { bold: true, size: 14 };
+      sheet.getCell(`B${r}`).alignment = {
+        horizontal: "center",
+        vertical: "middle",
+      };
+      sheet.getRow(r).height = 20;
+      r++;
+
+      sheet.mergeCells(`B${r}:${sheet.getColumn(totalCols).letter}${r}`);
+      sheet.getCell(`B${r}`).value =
+        "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu";
+      sheet.getCell(`B${r}`).font = { size: 10 };
+      sheet.getCell(`B${r}`).alignment = {
+        horizontal: "center",
+        vertical: "middle",
+      };
+      sheet.getRow(r).height = 18;
+      r++;
+
+      sheet.mergeCells(`B${r}:${sheet.getColumn(totalCols).letter}${r}`);
+      sheet.getCell(`B${r}`).value =
+        "LEDGER TO BE MAINTAINED UNDER SECTION 23 OF THE CHIT FUNDS ACT 1982 (ACT 40/82) AND RULE 25 OF THE TAMILNADU CHIT FUNDS RULES 1984";
+      sheet.getCell(`B${r}`).font = { size: 9, italic: true };
+      sheet.getCell(`B${r}`).alignment = {
+        horizontal: "center",
+        vertical: "middle",
+        wrapText: true,
+      };
+      sheet.getRow(r).height = 18;
+      r++;
+
+      // Make sure the logo has enough vertical room even if text rows above were short
+      r = Math.max(r, logoRowSpan + 1);
+      r++;
+
+      // ── META INFO (Branch / From Date / To Date / Ref Code) ────────
+      sheet.mergeCells(`A${r}:${sheet.getColumn(totalCols).letter}${r}`);
+      sheet.getCell(`A${r}`).value = {
+        richText: [
+          { text: "Branch: ", font: { bold: true, size: 10 } },
+          {
+            text: `${formData.branch || "Head Office"}    `,
+            font: { size: 10 },
+          },
+          { text: "From Date: ", font: { bold: true, size: 10 } },
+          {
+            text: `${formatDate(formData.from_date || "-")}    `,
+            font: { size: 10 },
+          },
+          { text: "To Date: ", font: { bold: true, size: 10 } },
+          {
+            text: `${formatDate(formData.to_date || "-")}    `,
+            font: { size: 10 },
+          },
+          { text: "Reference Code: ", font: { bold: true, size: 10 } },
+          { text: `${formData.ref_code || "-"}`, font: { size: 10 } },
         ],
-        ...data.map((item, index) => [
+      };
+      r += 2;
+
+      // ── SECTION TITLE ─────────────────────────────────────────────
+      sheet.mergeCells(`A${r}:${sheet.getColumn(totalCols).letter}${r}`);
+      sheet.getCell(`A${r}`).value = "INDIVIDUAL CANVASSER REPORT";
+      sheet.getCell(`A${r}`).font = { bold: true, size: 12 };
+      sheet.getCell(`A${r}`).alignment = { horizontal: "center" };
+      sheet.getCell(`A${r}`).fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FFECEFF1" },
+      };
+      r += 2;
+
+      // ── TABLE HEADER ─────────────────────────────────────────────
+      const headerRow = sheet.getRow(r);
+      headers.forEach((h, i) => {
+        const cell = headerRow.getCell(i + 1);
+        cell.value = h;
+        cell.font = { bold: true, size: 10.5 };
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FFCFD8DC" },
+        };
+        cell.border = {
+          top: { style: "thin" },
+          bottom: { style: "thin" },
+          left: { style: "thin" },
+          right: { style: "thin" },
+        };
+      });
+      headerRow.height = 20;
+      r++;
+
+      // ── TABLE ROWS ───────────────────────────────────────────────
+      let totalArrears = 0;
+      data.forEach((item, index) => {
+        const arrear = Number(item.arrears) || 0;
+        totalArrears += arrear;
+
+        const dataRow = sheet.getRow(r);
+        const values = [
           index + 1,
           item.chit_id || "-",
           item.lot_no || "-",
+          item.branch || "-",
           item.is_auction_winner ? "Winner" : "Non-Winner",
           item.surety_type || "-",
           item.group_status || "-",
-          item.arrears || 0,
+          arrear,
           item.full_name || "-",
-        ]),
-      ];
+        ];
 
-      // Create Excel sheet
-      const worksheet = XLSX.utils.aoa_to_sheet(wsData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Individual Report");
+        values.forEach((v, idx) => {
+          const cell = dataRow.getCell(idx + 1);
+          cell.value = v;
+          cell.font = { size: 10 };
+          cell.alignment = { horizontal: "center", vertical: "middle" };
+          cell.border = {
+            top: { style: "thin", color: { argb: "FFB9C0CC" } },
+            bottom: { style: "thin", color: { argb: "FFB9C0CC" } },
+            left: { style: "thin", color: { argb: "FFB9C0CC" } },
+            right: { style: "thin", color: { argb: "FFB9C0CC" } },
+          };
+          if (idx === 7) cell.numFmt = "₹#,##0"; // Arrear column
+        });
+        r++;
+      });
 
-      const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
+      // ── TOTAL ROW ────────────────────────────────────────────────
+      const totalRow = sheet.getRow(r);
+      sheet.mergeCells(`A${r}:G${r}`);
+      sheet.getCell(`A${r}`).value = "Total Arrears:";
+      sheet.getCell(`A${r}`).font = { bold: true, size: 10.5 };
+      sheet.getCell(`A${r}`).alignment = { horizontal: "right" };
+      sheet.getCell(`A${r}`).fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FFEEF6EE" },
+      };
 
-      const wbout = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
-      const blob = new Blob([wbout], {
+      const totalValCell = totalRow.getCell(8);
+      totalValCell.value = totalArrears;
+      totalValCell.numFmt = "₹#,##0";
+      totalValCell.font = { bold: true, size: 10.5 };
+      totalValCell.alignment = { horizontal: "center" };
+      totalValCell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FFEEF6EE" },
+      };
+
+      sheet.getCell(`I${r}`).fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FFEEF6EE" },
+      };
+
+      // ── OUTPUT ───────────────────────────────────────────────────
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
 
       const filename = "Individual_Canvasser_Report.xlsx";
+
       if (returnBlob) {
-        return {
-          success: true,
-          data: {
-            blob,
-            type: "xlsx",
-            filename,
-          },
-        };
+        return { success: true, data: { blob, type: "xlsx", filename } };
       }
 
       // const link = document.createElement("a");
@@ -2061,14 +2930,7 @@ class ReportAPI {
       // link.click();
       // URL.revokeObjectURL(link.href);
 
-      return {
-        success: true,
-        type: "file",
-        data: {
-          blob,
-          filename,
-        },
-      };
+      return { success: true };
     } catch (error) {
       console.error("Individual Canvasser Excel report error:", error);
       return { success: false, error: error.message };
@@ -2228,6 +3090,519 @@ class ReportAPI {
     } catch (error) {
       console.error("Subscriber Address List error:", error);
       return { success: false };
+    }
+  }
+
+  static async generatedSubstituteReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const lotNoOnly = formData.lot_no
+        ? formData.lot_no.split(" - (")[0].trim()
+        : formData.lot_no;
+
+      const formatDate = (d) => {
+        if (!d) return d;
+        const date = new Date(d);
+        if (isNaN(date.getTime())) return d;
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      };
+
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? formData?.branch === "Head Office"
+          ? "All"
+          : formData?.branch
+        : loggedInBranch;
+
+      const params = new URLSearchParams({
+        branch: branch,
+        chit_id: formData.chit_id,
+        from_date: formatDate(formData.from_date),
+        to_date: formatDate(formData.to_date),
+        type: "substitute",
+      });
+
+      const url = `${baseUrl}/substituteandtransferdetailsreport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+
+      const json = await response.json();
+
+      // FIX: `json?.data == []` never works (array reference comparison is always
+      // false). Use a proper length check instead.
+      if (!json?.data || json.data.length === 0) {
+        alert("No data found");
+        return;
+      }
+
+      if (exportType === "PDF") {
+        try {
+          const html = await generateSubstituteModel(json?.data, formData);
+
+          // ── Load libraries ───────────────────────────────────────────
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
+          );
+          await new Promise((resolve) => setTimeout(resolve, 200));
+
+          if (!window.html2canvas || !window.jspdf)
+            throw new Error("Required libraries failed to load");
+
+          if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
+            throw new Error("autoTable plugin failed to attach to jsPDF");
+
+          // ── iframe: render full HTML so we can read the real table rows ──
+          const iframe = document.createElement("iframe");
+          iframe.style.cssText = `
+          position: absolute;
+          left: -9999px;
+          top: -9999px;
+          width: 1400px;
+          height: auto;
+          border: none;
+          visibility: hidden;
+        `;
+          document.body.appendChild(iframe);
+
+          const iframeDoc =
+            iframe.contentDocument || iframe.contentWindow.document;
+          iframeDoc.open();
+          iframeDoc.write(html);
+          iframeDoc.close();
+
+          // Wait for render — large datasets need more time
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+
+          const tableEl = iframeDoc.getElementById("collectionTable");
+
+          if (!tableEl) {
+            document.body.removeChild(iframe);
+            throw new Error(
+              'Table with id "collectionTable" not found in template',
+            );
+          }
+
+          // ── Extract headers + rows directly from the DOM (no canvas involved) ──
+          const headerCells = Array.from(
+            tableEl.querySelectorAll(
+              "thead tr:last-child th, thead tr:last-child td",
+            ),
+          );
+          const tableHeaders = headerCells.map((th) => th.textContent.trim());
+
+          const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
+          const tableBody = bodyRows.map((tr) =>
+            Array.from(tr.querySelectorAll("td")).map((td) =>
+              td.textContent.trim(),
+            ),
+          );
+
+          let headerImgData = null;
+          let headerImgRatio = 1;
+          const headerContainer = iframeDoc.createElement("div");
+          Array.from(
+            iframeDoc.body.querySelector(".page")?.childNodes || [],
+          ).forEach((node) => {
+            if (node === tableEl || node.contains?.(tableEl)) return;
+            headerContainer.appendChild(node.cloneNode(true));
+          });
+
+          if (headerContainer.childNodes.length) {
+            const tempWrapper = iframeDoc.createElement("div");
+            tempWrapper.style.cssText =
+              "position:absolute; top:-99999px; left:0; width:1400px; background:#ffffff;";
+            tempWrapper.appendChild(headerContainer);
+            iframeDoc.body.appendChild(tempWrapper);
+
+            const headerCanvas = await window.html2canvas(tempWrapper, {
+              scale: window.devicePixelRatio > 2 ? 2 : 3,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#ffffff",
+              logging: false,
+            });
+
+            headerImgData = headerCanvas.toDataURL("image/png");
+            headerImgRatio = headerCanvas.height / headerCanvas.width;
+
+            iframeDoc.body.removeChild(tempWrapper);
+          }
+
+          document.body.removeChild(iframe);
+
+          // ── Build PDF with autoTable, 50 rows per page ────────────
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "px",
+            format: [PAGE_W, PAGE_H],
+          });
+
+          const ROWS_PER_PAGE = 50;
+          const margin = { top: 24, left: 24, right: 24, bottom: 24 };
+
+          let startY = margin.top;
+
+          if (headerImgData) {
+            const headerImgWidth = PAGE_W - margin.left - margin.right;
+            const headerImgHeight = headerImgWidth * headerImgRatio;
+            pdf.addImage(
+              headerImgData,
+              "PNG",
+              margin.left,
+              startY,
+              headerImgWidth,
+              headerImgHeight,
+              undefined,
+              "FAST",
+            );
+            startY += headerImgHeight + 16;
+          }
+
+          const rowChunks = [];
+          for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
+            rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
+          }
+
+          if (rowChunks.length === 0) {
+            rowChunks.push([]);
+          }
+
+          rowChunks.forEach((chunk, chunkIndex) => {
+            pdf.autoTable({
+              head: [tableHeaders],
+              body: chunk,
+              startY: chunkIndex === 0 ? startY : margin.top,
+              margin: {
+                left: margin.left,
+                right: margin.right,
+                bottom: margin.bottom,
+              },
+              startNewPage: chunkIndex > 0,
+              styles: {
+                fontSize: 7.5,
+                cellPadding: 4,
+                overflow: "linebreak",
+              },
+              headStyles: {
+                fillColor: [230, 230, 230],
+                textColor: [0, 0, 0],
+                fontStyle: "bold",
+                fontSize: 7.5,
+              },
+              didDrawPage: () => {
+                const pageCount = pdf.internal.getNumberOfPages();
+                pdf.setFontSize(8);
+                pdf.text(
+                  `Page ${pageCount}`,
+                  PAGE_W - margin.right - 40,
+                  PAGE_H - 10,
+                );
+              },
+            });
+
+            if (chunkIndex < rowChunks.length - 1) {
+              pdf.addPage();
+            }
+          });
+
+          // ✅ Preview — return blob
+          if (returnBlob) {
+            const blob = pdf.output("blob");
+            return { success: true, data: { blob, type: "pdf" } };
+          }
+
+          // ✅ Export — direct save
+          pdf.save(`SubstituteReport-Report-${Date.now()}.pdf`);
+          return { success: true };
+        } catch (err) {
+          console.error("PDF generation failed:", err.message);
+          console.error(err.stack);
+          return { success: false, error: err.message };
+        }
+      }
+
+      if (exportType === "XLS") {
+        return await generateSubstituteExcel(json.data, formData, returnBlob);
+      }
+      return { success: true };
+    } catch (error) {
+      console.error("Groupwise Payments Summary Report error:", error);
+    }
+  }
+  static async generatedTransferReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const lotNoOnly = formData.lot_no
+        ? formData.lot_no.split(" - (")[0].trim()
+        : formData.lot_no;
+
+      const formatDate = (d) => {
+        if (!d) return d;
+        const date = new Date(d);
+        if (isNaN(date.getTime())) return d;
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      };
+
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? formData?.branch === "Head Office"
+          ? "All"
+          : formData?.branch
+        : loggedInBranch;
+
+      const params = new URLSearchParams({
+        // branch: branch,
+        // chit_id: formData.chit_id,
+        type: "transfer",
+      });
+
+      const url = `${baseUrl}/substituteandtransferdetailsreport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+
+      const json = await response.json();
+
+      // FIX: `json?.data == []` never works (array reference comparison is always
+      // false). Use a proper length check instead.
+      if (!json?.data || json.data.length === 0) {
+        alert("No data found");
+        return;
+      }
+
+      if (exportType === "PDF") {
+        try {
+          const html = await generateTransferModel(json?.data, formData);
+
+          // ── Load libraries ───────────────────────────────────────────
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
+          );
+          await new Promise((resolve) => setTimeout(resolve, 200));
+
+          if (!window.html2canvas || !window.jspdf)
+            throw new Error("Required libraries failed to load");
+
+          if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
+            throw new Error("autoTable plugin failed to attach to jsPDF");
+
+          // ── iframe: render full HTML so we can read the real table rows ──
+          const iframe = document.createElement("iframe");
+          iframe.style.cssText = `
+          position: absolute;
+          left: -9999px;
+          top: -9999px;
+          width: 1400px;
+          height: auto;
+          border: none;
+          visibility: hidden;
+        `;
+          document.body.appendChild(iframe);
+
+          const iframeDoc =
+            iframe.contentDocument || iframe.contentWindow.document;
+          iframeDoc.open();
+          iframeDoc.write(html);
+          iframeDoc.close();
+
+          // Wait for render — large datasets need more time
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+
+          const tableEl = iframeDoc.getElementById("collectionTable");
+
+          if (!tableEl) {
+            document.body.removeChild(iframe);
+            throw new Error(
+              'Table with id "collectionTable" not found in template',
+            );
+          }
+
+          // ── Extract headers + rows directly from the DOM (no canvas involved) ──
+          const headerCells = Array.from(
+            tableEl.querySelectorAll(
+              "thead tr:last-child th, thead tr:last-child td",
+            ),
+          );
+          const tableHeaders = headerCells.map((th) => th.textContent.trim());
+
+          const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
+          const tableBody = bodyRows.map((tr) =>
+            Array.from(tr.querySelectorAll("td")).map((td) =>
+              td.textContent.trim(),
+            ),
+          );
+
+          let headerImgData = null;
+          let headerImgRatio = 1;
+          const headerContainer = iframeDoc.createElement("div");
+          Array.from(
+            iframeDoc.body.querySelector(".page")?.childNodes || [],
+          ).forEach((node) => {
+            if (node === tableEl || node.contains?.(tableEl)) return;
+            headerContainer.appendChild(node.cloneNode(true));
+          });
+
+          if (headerContainer.childNodes.length) {
+            const tempWrapper = iframeDoc.createElement("div");
+            tempWrapper.style.cssText =
+              "position:absolute; top:-99999px; left:0; width:1400px; background:#ffffff;";
+            tempWrapper.appendChild(headerContainer);
+            iframeDoc.body.appendChild(tempWrapper);
+
+            const headerCanvas = await window.html2canvas(tempWrapper, {
+              scale: window.devicePixelRatio > 2 ? 2 : 3,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#ffffff",
+              logging: false,
+            });
+
+            headerImgData = headerCanvas.toDataURL("image/png");
+            headerImgRatio = headerCanvas.height / headerCanvas.width;
+
+            iframeDoc.body.removeChild(tempWrapper);
+          }
+
+          document.body.removeChild(iframe);
+
+          // ── Build PDF with autoTable, 50 rows per page ────────────
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "px",
+            format: [PAGE_W, PAGE_H],
+          });
+
+          const ROWS_PER_PAGE = 50;
+          const margin = { top: 24, left: 24, right: 24, bottom: 24 };
+
+          let startY = margin.top;
+
+          if (headerImgData) {
+            const headerImgWidth = PAGE_W - margin.left - margin.right;
+            const headerImgHeight = headerImgWidth * headerImgRatio;
+            pdf.addImage(
+              headerImgData,
+              "PNG",
+              margin.left,
+              startY,
+              headerImgWidth,
+              headerImgHeight,
+              undefined,
+              "FAST",
+            );
+            startY += headerImgHeight + 16;
+          }
+
+          const rowChunks = [];
+          for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
+            rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
+          }
+
+          if (rowChunks.length === 0) {
+            rowChunks.push([]);
+          }
+
+          rowChunks.forEach((chunk, chunkIndex) => {
+            pdf.autoTable({
+              head: [tableHeaders],
+              body: chunk,
+              startY: chunkIndex === 0 ? startY : margin.top,
+              margin: {
+                left: margin.left,
+                right: margin.right,
+                bottom: margin.bottom,
+              },
+              startNewPage: chunkIndex > 0,
+              styles: {
+                fontSize: 7.5,
+                cellPadding: 4,
+                overflow: "linebreak",
+              },
+              headStyles: {
+                fillColor: [230, 230, 230],
+                textColor: [0, 0, 0],
+                fontStyle: "bold",
+                fontSize: 7.5,
+              },
+              didDrawPage: () => {
+                const pageCount = pdf.internal.getNumberOfPages();
+                pdf.setFontSize(8);
+                pdf.text(
+                  `Page ${pageCount}`,
+                  PAGE_W - margin.right - 40,
+                  PAGE_H - 10,
+                );
+              },
+            });
+
+            if (chunkIndex < rowChunks.length - 1) {
+              pdf.addPage();
+            }
+          });
+
+          // ✅ Preview — return blob
+          if (returnBlob) {
+            const blob = pdf.output("blob");
+            return { success: true, data: { blob, type: "pdf" } };
+          }
+
+          // ✅ Export — direct save
+          pdf.save(`TransferReport-Report-${Date.now()}.pdf`);
+          return { success: true };
+        } catch (err) {
+          console.error("PDF generation failed:", err.message);
+          console.error(err.stack);
+          return { success: false, error: err.message };
+        }
+      }
+
+      if (exportType === "XLS") {
+        return await generateTransferExcel(json.data, formData, returnBlob);
+      }
+      return { success: true };
+    } catch (error) {
+      console.error("Groupwise Payments Summary Report error:", error);
     }
   }
 
@@ -2478,7 +3853,7 @@ class ReportAPI {
           }
 
           // ✅ Export — direct save
-          pdf.save(`collection-due-${Date.now()}.pdf`);
+          pdf.save(`Payments-Summary-Report-${Date.now()}.pdf`);
           return { success: true };
         } catch (err) {
           console.error("PDF generation failed:", err.message);
@@ -2499,202 +3874,279 @@ class ReportAPI {
       console.error("Groupwise Payments Summary Report error:", error);
     }
   }
-  // static async generateGroupwiseReceiptsSummaryReport(
-  //   formData,
-  //   exportType,
-  //   returnBlob = false,
-  // ) {
-  //   try {
-  //     if (!formData?.from_date) throw new Error("From Date is required");
-  //     if (!formData?.to_date) throw new Error("To Date is required");
+  static async generateGroupwiseReceiptsSummaryReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData?.branch) {
+      throw new Error("Branch is required");
+    } else if (!formData.from_date) {
+      throw new Error("From Date is required");
+    } else if (!formData.to_date) {
+      throw new Error("To Date is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
 
-  //     // normalise dates — template reads fromDate/toDate (camelCase)
-  //     const normalisedFormData = {
-  //       ...formData,
-  //       fromDate: formData.from_date,
-  //       toDate: formData.to_date,
-  //     };
+      const lotNoOnly = formData.lot_no
+        ? formData.lot_no.split(" - (")[0].trim()
+        : formData.lot_no;
 
-  //     let data;
+      const formatDate = (d) => {
+        if (!d) return d;
+        const date = new Date(d);
+        if (isNaN(date.getTime())) return d;
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      };
 
-  //     if (USE_DUMMY_DATA) {
-  //       data = DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA;
-  //     } else {
-  //       const baseUrl = getApiBaseUrl();
-  //       const params = new URLSearchParams({
-  //         from_date: formData.from_date,
-  //         to_date: formData.to_date,
-  //         group_status: formData.group_status,
-  //         ticket_status: formData.ticket_status,
-  //         branch: formData.branch,
-  //         export_type: exportType === "PDF" ? "pdf" : "excel",
-  //       });
-  //       const apiUrl = `${baseUrl}/groupwisePaymentsSummaryReport?${params.toString()}`;
-  //       const response = await fetch(apiUrl);
-  //       const json = await response.json();
-  //       data = json.data;
-  //     }
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? formData?.branch === "Head Office"
+          ? "All"
+          : formData?.branch
+        : loggedInBranch;
 
-  //     if (exportType === "PDF") {
-  //       const html = generateGroupwiseReceiptSummaryTemplate(
-  //         data,
-  //         normalisedFormData,
-  //       );
+      const params = new URLSearchParams({
+        branch: branch,
+        chit_id: formData.chit_id,
+      });
 
-  //       // ── Load libraries ───────────────────────────────────────────
-  //       await loadScript(
-  //         "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-  //       );
-  //       await loadScript(
-  //         "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-  //       );
-  //       await new Promise((resolve) => setTimeout(resolve, 200));
+      const url = `${baseUrl}/generateGroupwisePaymentReceiptSummaryReport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
 
-  //       if (!window.html2canvas || !window.jspdf)
-  //         throw new Error("Required libraries failed to load");
+      const json = await response.json();
 
-  //       // ── iframe: start with auto height to measure real content ──
-  //       const iframe = document.createElement("iframe");
-  //       iframe.style.cssText = `
-  //       position: absolute;
-  //       left: -9999px;
-  //       top: -9999px;
-  //       width: ${PAGE_W * 2}px;
-  //       height: auto;
-  //       border: none;
-  //       visibility: hidden;
-  //     `;
-  //       document.body.appendChild(iframe);
+      // FIX: `json?.data == []` never works (array reference comparison is always
+      // false). Use a proper length check instead.
+      if (!json?.data || json.data.length === 0) {
+        alert("No data found");
+        return;
+      }
 
-  //       const iframeDoc =
-  //         iframe.contentDocument || iframe.contentWindow.document;
-  //       iframeDoc.open();
-  //       iframeDoc.write(html);
-  //       iframeDoc.close();
+      if (exportType === "PDF") {
+        try {
+          const html = await generateGroupwiseReceiptSummary(
+            json?.data,
+            formData,
+          );
 
-  //       // Wait for full render
-  //       await new Promise((resolve) => setTimeout(resolve, 1200));
+          // ── Load libraries ───────────────────────────────────────────
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
+          );
+          await new Promise((resolve) => setTimeout(resolve, 200));
 
-  //       // ── Measure actual content height ────────────────────────────
-  //       const contentHeight = Math.max(
-  //         iframeDoc.body.scrollHeight,
-  //         iframeDoc.documentElement.scrollHeight,
-  //         iframeDoc.body.offsetHeight,
-  //       );
+          if (!window.html2canvas || !window.jspdf)
+            throw new Error("Required libraries failed to load");
 
-  //       // Set iframe to exact content height so nothing is clipped
-  //       iframe.style.height = `${contentHeight}px`;
-  //       await new Promise((resolve) => setTimeout(resolve, 300));
+          if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
+            throw new Error("autoTable plugin failed to attach to jsPDF");
 
-  //       // ── Capture FULL canvas at actual content height ─────────────
-  //       const canvas = await window.html2canvas(iframeDoc.body, {
-  //         scale: window.devicePixelRatio > 2 ? 2 : 3,
-  //         useCORS: true,
-  //         allowTaint: true,
+          // ── iframe: render full HTML so we can read the real table rows ──
+          const iframe = document.createElement("iframe");
+          iframe.style.cssText = `
+          position: absolute;
+          left: -9999px;
+          top: -9999px;
+          width: 1400px;
+          height: auto;
+          border: none;
+          visibility: hidden;
+        `;
+          document.body.appendChild(iframe);
 
-  //         backgroundColor: "#ffffff",
+          const iframeDoc =
+            iframe.contentDocument || iframe.contentWindow.document;
+          iframeDoc.open();
+          iframeDoc.write(html);
+          iframeDoc.close();
 
-  //         logging: false,
+          // Wait for render — large datasets need more time
+          await new Promise((resolve) => setTimeout(resolve, 1500));
 
-  //         letterRendering: true,
+          const tableEl = iframeDoc.getElementById("collectionTable");
 
-  //         imageTimeout: 0,
+          if (!tableEl) {
+            document.body.removeChild(iframe);
+            throw new Error(
+              'Table with id "collectionTable" not found in template',
+            );
+          }
 
-  //         removeContainer: true,
+          // ── Extract headers + rows directly from the DOM (no canvas involved) ──
+          const headerCells = Array.from(
+            tableEl.querySelectorAll(
+              "thead tr:last-child th, thead tr:last-child td",
+            ),
+          );
+          const tableHeaders = headerCells.map((th) => th.textContent.trim());
 
-  //         scrollX: 0,
-  //         scrollY: 0,
+          const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
+          const tableBody = bodyRows.map((tr) =>
+            Array.from(tr.querySelectorAll("td")).map((td) =>
+              td.textContent.trim(),
+            ),
+          );
 
-  //         width: iframeDoc.documentElement.scrollWidth,
-  //         height: iframeDoc.documentElement.scrollHeight,
+          let headerImgData = null;
+          let headerImgRatio = 1;
+          const headerContainer = iframeDoc.createElement("div");
 
-  //         windowWidth: iframeDoc.documentElement.scrollWidth,
-  //         windowHeight: iframeDoc.documentElement.scrollHeight,
-  //       });
+          const header = iframeDoc.querySelector(".header-container");
+          const title = iframeDoc.querySelector(".section-title");
 
-  //       document.body.removeChild(iframe);
+          if (header) {
+            headerContainer.appendChild(header.cloneNode(true));
+          }
 
-  //       // ── Split full canvas into A4 Landscape pages ────────────────
-  //       const { jsPDF } = window.jspdf;
-  //       const pdf = new jsPDF({
-  //         orientation: "landscape",
-  //         unit: "px",
-  //         format: [PAGE_W, PAGE_H],
-  //       });
+          if (title) {
+            headerContainer.appendChild(title.cloneNode(true));
+          }
 
-  //       const canvasWidth = canvas.width;
-  //       const canvasHeight = canvas.height;
+          if (headerContainer.childNodes.length) {
+            const tempWrapper = iframeDoc.createElement("div");
+            tempWrapper.style.cssText =
+              "position:absolute; top:-99999px; left:0; width:1400px; background:#ffffff;";
+            tempWrapper.appendChild(headerContainer);
+            iframeDoc.body.appendChild(tempWrapper);
 
-  //       // How many canvas-px correspond to one PDF page height?
-  //       const scale = canvasWidth / PAGE_W; // canvas px per pdf px
-  //       const pageSliceH = Math.floor(PAGE_H * scale); // canvas rows per page
-  //       const totalPages = Math.ceil(canvasHeight / pageSliceH);
+            const headerCanvas = await window.html2canvas(tempWrapper, {
+              scale: window.devicePixelRatio > 2 ? 2 : 3,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#ffffff",
+              logging: false,
+            });
 
-  //       for (let page = 0; page < totalPages; page++) {
-  //         if (page > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
+            headerImgData = headerCanvas.toDataURL("image/png");
+            headerImgRatio = headerCanvas.height / headerCanvas.width;
 
-  //         const srcY = page * pageSliceH;
-  //         const sliceH = Math.min(pageSliceH, canvasHeight - srcY);
+            iframeDoc.body.removeChild(tempWrapper);
+          }
 
-  //         // Create a per-page slice canvas
-  //         const slice = document.createElement("canvas");
-  //         slice.width = canvasWidth;
-  //         slice.height = sliceH;
-  //         const ctx = slice.getContext("2d");
-  //         ctx.drawImage(
-  //           canvas,
-  //           0,
-  //           srcY,
-  //           canvasWidth,
-  //           sliceH,
-  //           0,
-  //           0,
-  //           canvasWidth,
-  //           sliceH,
-  //         );
+          document.body.removeChild(iframe);
 
-  //         const sliceImg = slice.toDataURL("image/jpeg");
-  //         const renderedH = sliceH / scale; // pdf px height of this slice
+          // ── Build PDF with autoTable, 50 rows per page ────────────
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "px",
+            format: [PAGE_W, PAGE_H],
+          });
 
-  //         pdf.addImage(
-  //           sliceImg,
-  //           "PNG",
-  //           0,
-  //           0,
-  //           PAGE_W,
-  //           renderedH,
-  //           undefined,
-  //           "NONE",
-  //         );
-  //       }
+          const ROWS_PER_PAGE = 50;
+          const margin = { top: 24, left: 24, right: 24, bottom: 24 };
 
-  //       // ✅ Preview — return blob
-  //       if (returnBlob) {
-  //         const blob = pdf.output("blob");
-  //         return { success: true, data: { blob, type: "pdf" } };
-  //       }
+          let startY = margin.top;
 
-  //       // ✅ Export — popup print
-  //       const popup = window.open("", "_blank");
-  //       popup.document.write(html);
-  //       popup.document.close();
-  //       popup.onload = () => {
-  //         popup.focus();
-  //         setTimeout(() => popup.print(), 300);
-  //       };
-  //       return { success: true };
-  //     }
+          if (headerImgData) {
+            const headerImgWidth = PAGE_W - margin.left - margin.right;
+            const headerImgHeight = headerImgWidth * headerImgRatio;
+            pdf.addImage(
+              headerImgData,
+              "PNG",
+              margin.left,
+              startY,
+              headerImgWidth,
+              headerImgHeight,
+              undefined,
+              "FAST",
+            );
+            startY += headerImgHeight + 16;
+          }
 
-  //     if (exportType === "XLS") {
-  //       return await this.generateGroupwisePaymentsSummaryExcel(
-  //         data,
-  //         normalisedFormData,
-  //       );
-  //     }
-  //   } catch (error) {
-  //     console.error("Groupwise Payments Summary Report error:", error);
-  //   }
-  // }
+          const rowChunks = [];
+          for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
+            rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
+          }
+
+          if (rowChunks.length === 0) {
+            rowChunks.push([]);
+          }
+
+          rowChunks.forEach((chunk, chunkIndex) => {
+            pdf.autoTable({
+              head: [tableHeaders],
+              body: chunk,
+              startY: chunkIndex === 0 ? startY : margin.top,
+              margin: {
+                left: margin.left,
+                right: margin.right,
+                bottom: margin.bottom,
+              },
+              startNewPage: chunkIndex > 0,
+              styles: {
+                fontSize: 7.5,
+                cellPadding: 4,
+                overflow: "linebreak",
+              },
+              headStyles: {
+                fillColor: [230, 230, 230],
+                textColor: [0, 0, 0],
+                fontStyle: "bold",
+                fontSize: 7.5,
+              },
+              didDrawPage: () => {
+                const pageCount = pdf.internal.getNumberOfPages();
+                pdf.setFontSize(8);
+                pdf.text(
+                  `Page ${pageCount}`,
+                  PAGE_W - margin.right - 40,
+                  PAGE_H - 10,
+                );
+              },
+            });
+
+            if (chunkIndex < rowChunks.length - 1) {
+              pdf.addPage();
+            }
+          });
+
+          // ✅ Preview — return blob
+          if (returnBlob) {
+            const blob = pdf.output("blob");
+            return { success: true, data: { blob, type: "pdf" } };
+          }
+
+          // ✅ Export — direct save
+          pdf.save(`Payment-Receipt-SummaryReport-${Date.now()}.pdf`);
+          return { success: true };
+        } catch (err) {
+          console.error("PDF generation failed:", err.message);
+          console.error(err.stack);
+          return { success: false, error: err.message };
+        }
+      }
+
+      if (exportType === "XLS") {
+        return await generateGroupwiseReceiptSummaryExcel(
+          json.data,
+          formData,
+          returnBlob,
+        );
+      }
+      return { success: true };
+    } catch (error) {
+      console.error("Groupwise Payments Summary Report error:", error);
+    }
+  }
   static async generateCollectionDueDetailsReport(
     formData,
     exportType,
@@ -3470,7 +4922,7 @@ class ReportAPI {
           }
 
           // ✅ Export — direct save
-          pdf.save(`collection-paid-${Date.now()}.pdf`);
+          pdf.save(`day-book-${Date.now()}.pdf`);
           return { success: true };
         } catch (err) {
           console.error("PDF generation failed:", err.message);
@@ -3480,7 +4932,7 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await generateCollectionPaidExcel(json.data, formData);
+        return await generateDayBookExcel(json.data, formData);
       }
     } catch (error) {
       console.error("Collection Paid Report error:", error);
@@ -3869,15 +5321,6 @@ class ReportAPI {
         ? formData.lot_no.split(" - (")[0].trim()
         : formData.lot_no;
 
-      const formatDate = (d) => {
-        if (!d) return d;
-        const date = new Date(d);
-        if (isNaN(date.getTime())) return d;
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        return `${y}-${m}-${day}`;
-      };
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
@@ -3886,8 +5329,20 @@ class ReportAPI {
           : formData?.branch
         : loggedInBranch;
 
+      const formatDate = (dateStr) => {
+        if (!dateStr) return "-";
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) return "-";
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const year = date.getFullYear();
+        return `${year}-${month}-${day}`;
+      };
+
       const params = new URLSearchParams({
         chit_id: formData.chit_id,
+        from_date: formatDate(formData.from_date),
+        to_date: formatDate(formData.to_date),
       });
 
       const url = `${baseUrl}/generatePaymentMemoReport?${params.toString()}`;
@@ -3905,6 +5360,7 @@ class ReportAPI {
         alert("No data found");
         return;
       }
+
       if (exportType === "PDF") {
         const html = await generateMemoTemplate(json.data, formData);
 
@@ -3920,17 +5376,20 @@ class ReportAPI {
         if (!window.html2canvas || !window.jspdf)
           throw new Error("Required libraries failed to load");
 
-        // ── iframe: start with auto height to measure real content ──
+        // ── iframe — match .print-page width (1122px) exactly ────────
+        // Using PAGE_W * 2 was causing the left-alignment issue.
+        const MEMO_PAGE_W = 1122;
+
         const iframe = document.createElement("iframe");
         iframe.style.cssText = `
-        position: absolute;
-        left: -9999px;
-        top: -9999px;
-        width: ${PAGE_W * 2}px;
-        height: auto;
-        border: none;
-        visibility: hidden;
-      `;
+          position: absolute;
+          left: -9999px;
+          top: -9999px;
+          width: ${MEMO_PAGE_W}px;
+          height: auto;
+          border: none;
+          visibility: hidden;
+        `;
         document.body.appendChild(iframe);
 
         const iframeDoc =
@@ -3939,41 +5398,20 @@ class ReportAPI {
         iframeDoc.write(html);
         iframeDoc.close();
 
-        // Wait for full render
-        await new Promise((resolve) => setTimeout(resolve, 1200));
+        // Wait for all memo blocks to finish rendering
+        await new Promise((resolve) => setTimeout(resolve, 1500));
 
-        // ── Measure actual content height ────────────────────────────
-        const contentHeight = Math.max(
-          iframeDoc.body.scrollHeight,
-          iframeDoc.documentElement.scrollHeight,
-          iframeDoc.body.offsetHeight,
+        // ── Find all individual memo page blocks ─────────────────────
+        const printPages = Array.from(
+          iframeDoc.querySelectorAll(".print-page"),
         );
 
-        // Set iframe to exact content height so nothing is clipped
-        iframe.style.height = `${contentHeight}px`;
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        if (printPages.length === 0) {
+          document.body.removeChild(iframe);
+          throw new Error("No .print-page elements found in memo template");
+        }
 
-        // ── Capture FULL canvas at actual content height ─────────────
-        const canvas = await window.html2canvas(iframeDoc.body, {
-          scale: window.devicePixelRatio > 2 ? 2 : 3,
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: "#ffffff",
-          logging: false,
-          letterRendering: true,
-          imageTimeout: 0,
-          removeContainer: true,
-          scrollX: 0,
-          scrollY: 0,
-          width: iframeDoc.documentElement.scrollWidth,
-          height: iframeDoc.documentElement.scrollHeight,
-          windowWidth: iframeDoc.documentElement.scrollWidth,
-          windowHeight: iframeDoc.documentElement.scrollHeight,
-        });
-
-        document.body.removeChild(iframe);
-
-        // ── Split full canvas into A4 Landscape pages ────────────────
+        // ── Build PDF: one page per memo block, no slicing ──────────
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({
           orientation: "landscape",
@@ -3981,51 +5419,64 @@ class ReportAPI {
           format: [PAGE_W, PAGE_H],
         });
 
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
+        for (let i = 0; i < printPages.length; i++) {
+          const pageEl = printPages[i];
 
-        // How many canvas-px correspond to one PDF page height?
-        const scale = canvasWidth / PAGE_W; // canvas px per pdf px
-        const pageSliceH = Math.floor(PAGE_H * scale); // canvas rows per page
-        const totalPages = Math.ceil(canvasHeight / pageSliceH);
+          // Measure this memo's actual rendered size
+          const elW = pageEl.scrollWidth || MEMO_PAGE_W;
+          const elH = pageEl.scrollHeight || pageEl.offsetHeight;
 
-        for (let page = 0; page < totalPages; page++) {
-          if (page > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
+          // Capture ONLY this memo block — no slicing needed
+          const canvas = await window.html2canvas(pageEl, {
+            scale: 1.8,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: "#ffffff",
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            width: elW,
+            height: elH,
+            windowWidth: elW,
+            windowHeight: elH,
+          });
 
-          const srcY = page * pageSliceH;
-          const sliceH = Math.min(pageSliceH, canvasHeight - srcY);
+          if (i > 0) {
+            pdf.addPage([PAGE_W, PAGE_H], "landscape");
+          }
 
-          // Create a per-page slice canvas
-          const slice = document.createElement("canvas");
-          slice.width = canvasWidth;
-          slice.height = sliceH;
-          const ctx = slice.getContext("2d");
-          ctx.drawImage(
-            canvas,
-            0,
-            srcY,
-            canvasWidth,
-            sliceH,
-            0,
-            0,
-            canvasWidth,
-            sliceH,
+          const margin = 12;
+
+          const maxWidth = PAGE_W - margin * 2;
+          const maxHeight = PAGE_H - margin * 2;
+
+          const ratio = Math.min(
+            maxWidth / canvas.width,
+            maxHeight / canvas.height,
           );
 
-          const sliceImg = slice.toDataURL("image/jpeg");
-          const renderedH = sliceH / scale; // pdf px height of this slice
+          const imgWidth = canvas.width * ratio;
+          const imgHeight = canvas.height * ratio;
+
+          // Center horizontally & vertically
+          const x = (PAGE_W - imgWidth) / 2;
+          const y = (PAGE_H - imgHeight) / 2;
 
           pdf.addImage(
-            sliceImg,
-            "PNG",
-            0,
-            0,
-            PAGE_W,
-            renderedH,
+            canvas.toDataURL("image/jpeg", 1.0),
+            "JPEG",
+            x,
+            y,
+            imgWidth,
+            imgHeight,
             undefined,
-            "NONE",
+            "FAST",
           );
         }
+
+        document.body.removeChild(iframe);
+
+        // ✅ Preview — return blob
         if (returnBlob) {
           const blob = pdf.output("blob");
           return { success: true, data: { blob, type: "pdf" } };
@@ -4040,7 +5491,8 @@ class ReportAPI {
         return await generateMemoTemplateExcel(json.data, formData);
       }
     } catch (error) {
-      console.error("Groupwise Payments Summary Report error:", error);
+      console.error("Memo Report error:", error);
+      return { success: false, error: error.message };
     }
   }
   static async generatePendingPrizeAmountDetailsReport(
