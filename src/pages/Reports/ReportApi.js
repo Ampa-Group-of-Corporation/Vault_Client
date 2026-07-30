@@ -520,7 +520,7 @@ class ReportAPI {
 
     sheet.mergeCells("A6:K6");
     sheet.getCell("A6").value = `Chit ID:${formData.chit_id}`;
-    sheet.getCell("A6").font = { bold: true, };
+    sheet.getCell("A6").font = { bold: true };
     sheet.getCell("A6").alignment = { horizontal: "center" };
 
     const headerRowIndex = 7;
@@ -750,8 +750,8 @@ class ReportAPI {
     });
 
     sheet.addImage(logoId, {
-      tl: { col: 3.5, row: 0 },
-      ext: { width: 150, height: 90 },
+      tl: { col: 0.2, row: 0.2 },
+      ext: { width: 100, height: 90 },
     });
 
     sheet.mergeCells("C1:H1");
@@ -768,22 +768,50 @@ class ReportAPI {
     sheet.getCell("C3").value = "Ph. 04364 - 223132, 223360";
     sheet.getCell("C3").alignment = { horizontal: "center" };
 
+    // Report Title
     sheet.mergeCells("A5:F5");
     sheet.getCell("A5").value = "Arrears Members Report";
-    sheet.getCell("A5").font = { bold: true, };
-    sheet.getCell("A5").alignment = { horizontal: "center" };
+    sheet.getCell("A5").font = { bold: true, size: 14 };
+    sheet.getCell("A5").alignment = {
+      horizontal: "center",
+      vertical: "middle",
+    };
 
+    // Branch
     sheet.mergeCells("A6:F6");
-    sheet.getCell("A6").value = `From Date:${moment(formData.from_date).format("DD-MM-YYYY")}`;
-    sheet.getCell("A6").font = { bold: true,};
-    sheet.getCell("A6").alignment = { horizontal: "left" };
+    sheet.getCell("A6").value = `Branch : ${formData?.branch || "All"}`;
+    sheet.getCell("A6").font = { bold: true };
+    sheet.getCell("A6").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
 
+    // From Date
     sheet.mergeCells("A7:F7");
-    sheet.getCell("A7").value = `To Date:${moment(formData.to_date).format("DD-MM-YYYY")}`;
-    sheet.getCell("A7").font = { bold: true,  };
-    sheet.getCell("A7").alignment = { horizontal: "left" };
+    sheet.getCell("A7").value = `From Date : ${
+      formData?.from_date
+        ? moment(formData.from_date).format("DD-MM-YYYY")
+        : "-"
+    }`;
+    sheet.getCell("A7").font = { bold: true };
+    sheet.getCell("A7").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
 
-    const headerRowIndex = 9;
+    // To Date
+    sheet.mergeCells("A8:F8");
+    sheet.getCell("A8").value = `To Date : ${
+      formData?.to_date ? moment(formData.to_date).format("DD-MM-YYYY") : "-"
+    }`;
+    sheet.getCell("A8").font = { bold: true };
+    sheet.getCell("A8").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
+
+    // Header row starts after the filter rows
+    const headerRowIndex = 10;
     const headerRow = sheet.getRow(headerRowIndex);
 
     headerRow.values = [
@@ -1548,7 +1576,6 @@ class ReportAPI {
             Helpers.priceFormate(item.monthly_due) || "", // Corrected field name
             item.member || "", // Corrected field name
             Helpers.priceFormate(item.amount) || 0, // Corrected field name
-            
           ];
           row.eachCell((cell) => {
             cell.alignment = centerAlignment;
@@ -1597,7 +1624,6 @@ class ReportAPI {
           "Members",
           "Chit Value",
           "Comments",
-          
         ];
         const proposedHeaderRow = sheet.getRow(currentRow);
         proposedHeaderRow.values = proposedHeaders;
@@ -1619,13 +1645,12 @@ class ReportAPI {
             item.proposed_date
               ? moment(item.proposed_date).format("DD-MM-YYYY")
               : "", // Assuming a proposed_date field
-             "Proposed",
+            "Proposed",
             Helpers.priceFormate(Number(item.amount) / Number(item.members)) ||
               "",
             item.members || "",
             `${Helpers.priceFormate(Number(item.amount))}` || 0,
             item.comments || "",
-           
           ];
           row.eachCell((cell) => {
             cell.alignment = centerAlignment;
@@ -1673,7 +1698,6 @@ class ReportAPI {
           "Monthly Subscription",
           "Members",
           "Chit Value",
-          
         ];
         const commencedHeaderRow = sheet.getRow(currentRow);
         commencedHeaderRow.values = commencedHeaders;
@@ -1695,7 +1719,7 @@ class ReportAPI {
             item.commencement_date
               ? new Date(item.commencement_date).toLocaleDateString("en-GB")
               : "",
-              item.active_status || "",
+            item.active_status || "",
             item.chit_id || "",
             Helpers.priceFormate(item.monthly_due) || "",
             item.member || "",
@@ -2017,7 +2041,11 @@ class ReportAPI {
 
       // ---------- EXCEL ----------
       if (exportType === "XLS") {
-        return await generateCommencedGroupsExcel(json.data, formData, returnBlob);
+        return await generateCommencedGroupsExcel(
+          json.data,
+          formData,
+          returnBlob,
+        );
       }
     } catch (error) {
       console.error("Budget report error:", error);

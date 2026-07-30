@@ -513,7 +513,8 @@ export const generateMemoTemplate = (data, formData = {}) => {
     .name-block .father-val {
       font-size: 12px;
       color: #000000;
-      margin-left: auto;
+      font-weight: 700;
+      margin-left: 48rem;
     }
     .name-block .address-val {
       font-size: 11px;
