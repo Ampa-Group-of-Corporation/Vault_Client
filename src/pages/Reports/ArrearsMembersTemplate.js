@@ -142,9 +142,8 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
         margin-top: 10px; 
         }
       .page-box {
-        width: 80%;
+        width: 120%;
         background: #fff;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
         border-radius: 6px;
         padding: 20px;
         margin-bottom: 20px;
@@ -216,7 +215,7 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
 
       /* TABLE */
       table {
-        width: 100%;
+        width: 120%;
         border-collapse: collapse;
         font-size: 12px;
         margin-top: 10px;

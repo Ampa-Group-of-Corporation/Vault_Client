@@ -90,6 +90,8 @@ export const generateTransferExcel = async (
         getSortableTime(a.removal_date) - getSortableTime(b.removal_date),
     );
 
+    let currentRow = 1;
+
     const dataRows = sortedList.map((item) => {
       // Same "MC3L/2025/0003(10,000 X 30 )" Group ID format as the PDF.
       const groupId = item.chit_id
@@ -175,6 +177,32 @@ export const generateTransferExcel = async (
       });
     }
 
+    // Branch
+    ws.mergeCells(`A${currentRow}:C${currentRow}`);
+    ws.getCell(`A${currentRow}`).value =
+      `Branch : ${formData?.branch || "All"}`;
+    ws.getCell(`A${currentRow}`).font = { bold: true };
+    currentRow++;
+
+    // From Date
+    ws.mergeCells(`A${currentRow}:C${currentRow}`);
+    ws.getCell(`A${currentRow}`).value =
+      `From Date : ${formatDate(formData?.from_date)}`;
+    ws.getCell(`A${currentRow}`).font = { bold: true };
+    currentRow++;
+
+    // To Date
+    ws.mergeCells(`A${currentRow}:C${currentRow}`);
+    ws.getCell(`A${currentRow}`).value =
+      `To Date : ${formatDate(formData?.to_date)}`;
+    ws.getCell(`A${currentRow}`).font = { bold: true };
+    currentRow++;
+
+    // Blank row
+    currentRow++;
+
+    // Column headers
+    const headerRow = ws.getRow(currentRow);
     // ─────────────────────────────────────────────────────────────────────
     // ROW 4 — Title band (matches .report-title, grey band)
     // ─────────────────────────────────────────────────────────────────────
@@ -198,7 +226,7 @@ export const generateTransferExcel = async (
     // ─────────────────────────────────────────────────────────────────────
     // ROW 5 — Column headers (matches thead th)
     // ─────────────────────────────────────────────────────────────────────
-    const headerRow = ws.getRow(5);
+    // const headerRow = ws.getRow(5);
     headerRow.height = 26;
     COLUMNS.forEach((col, idx) => {
       const cell = headerRow.getCell(idx + 1);

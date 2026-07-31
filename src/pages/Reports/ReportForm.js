@@ -331,7 +331,6 @@ const ReportForm = ({ modules }) => {
     setSuccess("");
   };
 
-
   const handleExport = async () => {
     setLoading(true);
     try {
@@ -364,6 +363,63 @@ const ReportForm = ({ modules }) => {
             `getAllParticipants?chit_id=${formData?.chit_id}&auction_no=${formData?.auction_no}`,
           );
 
+          // const participants = AuctionParticipants.data || [];
+
+          // if (!participants.length) {
+          //   toast.error("No auction participants found.", {
+          //     position: "top-center",
+          //   });
+          //   setLoading(false);
+          //   return;
+          // }
+
+          // // Auction Type
+          // const isByLot = participants[0]?.is_by_lot ?? false;
+
+          // // Same Bid Amount
+          // const bidAmounts = participants.map((item) =>
+          //   Number(item.bid_amount || 0),
+          // );
+          // const uniqueBidAmounts = [...new Set(bidAmounts)];
+          // const bidAmount = uniqueBidAmounts.length !== bidAmounts.length;
+
+          // // ---------------- Ordinary Tender Auction ----------------
+          // if (reportValue === "Ordinary Tender Auction") {
+          //   if (isByLot || bidAmount) {
+          //     toast.error("This auction is not an Ordinary Tender Auction.", {
+          //       position: "top-center",
+          //     });
+          //     setLoading(false);
+          //     return;
+          //   }
+          // }
+          // // ---------------- Tender Receive ByLot Auction ----------------
+          // if (reportValue === "Tender Receive ByLot Auction") {
+          //   if (isByLot || !bidAmount) {
+          //     toast.error(
+          //       "This auction is not a Tender Receive ByLot Auction.",
+          //       {
+          //         position: "top-center",
+          //       },
+          //     );
+          //     setLoading(false);
+          //     return;
+          //   }
+          // }
+          // // ---------------- Tender Receive Invalid Bylot Auction ----------------
+          // if (reportValue === "Tender Receive Invalid Bylot Auction") {
+          //   if (!isByLot || !bidAmount) {
+          //     toast.error(
+          //       "This auction is not a Tender Receive Invalid Bylot Auction.",
+          //       {
+          //         position: "top-center",
+          //       },
+          //     );
+          //     setLoading(false);
+          //     return;
+          //   }
+          // }
+
           const participants = AuctionParticipants.data || [];
 
           if (!participants.length) {
@@ -374,19 +430,19 @@ const ReportForm = ({ modules }) => {
             return;
           }
 
-          // Auction Type
-          const isByLot = participants[0]?.is_by_lot ?? false;
+          const isByLot = participants[0]?.is_by_lot === true;
 
-          // Same Bid Amount
+          // Duplicate bid amount exists?
           const bidAmounts = participants.map((item) =>
             Number(item.bid_amount || 0),
           );
-          const uniqueBidAmounts = [...new Set(bidAmounts)];
-          const bidAmount = uniqueBidAmounts.length !== bidAmounts.length;
+          const hasDuplicateBid =
+            new Set(bidAmounts).size !== bidAmounts.length;
 
-          // ---------------- Ordinary Tender Auction ----------------
+          // Single participant?
+          const isSingleParticipant = participants.length === 1;
           if (reportValue === "Ordinary Tender Auction") {
-            if (isByLot || bidAmount) {
+            if (isByLot || (!isSingleParticipant && hasDuplicateBid)) {
               toast.error("This auction is not an Ordinary Tender Auction.", {
                 position: "top-center",
               });
@@ -394,9 +450,8 @@ const ReportForm = ({ modules }) => {
               return;
             }
           }
-          // ---------------- Tender Receive ByLot Auction ----------------
           if (reportValue === "Tender Receive ByLot Auction") {
-            if (isByLot || !bidAmount) {
+            if (isByLot || isSingleParticipant || !hasDuplicateBid) {
               toast.error(
                 "This auction is not a Tender Receive ByLot Auction.",
                 {
@@ -407,9 +462,8 @@ const ReportForm = ({ modules }) => {
               return;
             }
           }
-          // ---------------- Tender Receive Invalid Bylot Auction ----------------
           if (reportValue === "Tender Receive Invalid Bylot Auction") {
-            if (!isByLot || !bidAmount) {
+            if (!isByLot) {
               toast.error(
                 "This auction is not a Tender Receive Invalid Bylot Auction.",
                 {
@@ -500,6 +554,137 @@ const ReportForm = ({ modules }) => {
         ...formData,
         branch: formData.branch || loggedInBranch || "",
       };
+      if (
+        reportValue === "Ordinary Tender Auction" ||
+        reportValue === "Tender Receive ByLot Auction" ||
+        reportValue === "Tender Receive Invalid Bylot Auction"
+      ) {
+        try {
+          const AuctionParticipants = await instance.get(
+            `getAllParticipants?chit_id=${formData?.chit_id}&auction_no=${formData?.auction_no}`,
+          );
+
+          // const participants = AuctionParticipants.data || [];
+
+          // if (!participants.length) {
+          //   toast.error("No auction participants found.", {
+          //     position: "top-center",
+          //   });
+          //   setLoading(false);
+          //   return;
+          // }
+
+          // // Auction Type
+          // const isByLot = participants[0]?.is_by_lot ;
+
+          // // Same Bid Amount
+          // const bidAmounts = participants.map((item) =>
+          //   Number(item.bid_amount || 0),
+          // );
+
+          // const uniqueBidAmounts = [...new Set(bidAmounts)];
+          // const bidAmount = uniqueBidAmounts.length !== bidAmounts.length;
+          // // ---------------- Ordinary Tender Auction ----------------
+          // if (reportValue === "Ordinary Tender Auction") {
+          //   if (isByLot || bidAmount) {
+          //     toast.error("This auction is not an Ordinary Tender Auction.", {
+          //       position: "top-center",
+          //     });
+          //     setLoading(false);
+          //     return;
+          //   }
+          // }
+          // // ---------------- Tender Receive ByLot Auction ----------------
+          // if (reportValue === "Tender Receive ByLot Auction") {
+          //   if (isByLot || !bidAmount) {
+          //     toast.error(
+          //       "This auction is not a Tender Receive ByLot Auction.",
+          //       {
+          //         position: "top-center",
+          //       },
+          //     );
+          //     setLoading(false);
+          //     return;
+          //   }
+          // }
+          // // ---------------- Tender Receive Invalid Bylot Auction ----------------
+          // if (reportValue === "Tender Receive Invalid Bylot Auction") {
+          //   if (!isByLot || !bidAmount) {
+          //     toast.error(
+          //       "This auction is not a Tender Receive Invalid Bylot Auction.",
+          //       {
+          //         position: "top-center",
+          //       },
+          //     );
+          //     setLoading(false);
+          //     return;
+          //   }
+          // }
+          const participants = AuctionParticipants.data || [];
+
+          if (!participants.length) {
+            toast.error("No auction participants found.", {
+              position: "top-center",
+            });
+            setLoading(false);
+            return;
+          }
+
+          const isByLot = participants[0]?.is_by_lot === true;
+
+          // Duplicate bid amount exists?
+          const bidAmounts = participants.map((item) =>
+            Number(item.bid_amount || 0),
+          );
+          const hasDuplicateBid =
+            new Set(bidAmounts).size !== bidAmounts.length;
+
+          // Single participant?
+          const isSingleParticipant = participants.length === 1;
+          if (reportValue === "Ordinary Tender Auction") {
+            if (isByLot || (!isSingleParticipant && hasDuplicateBid)) {
+              toast.error("This auction is not an Ordinary Tender Auction.", {
+                position: "top-center",
+              });
+              setLoading(false);
+              return;
+            }
+          }
+          if (reportValue === "Tender Receive ByLot Auction") {
+            if (isByLot || isSingleParticipant || !hasDuplicateBid) {
+              toast.error(
+                "This auction is not a Tender Receive ByLot Auction.",
+                {
+                  position: "top-center",
+                },
+              );
+              setLoading(false);
+              return;
+            }
+          }
+          if (reportValue === "Tender Receive Invalid Bylot Auction") {
+            if (!isByLot) {
+              toast.error(
+                "This auction is not a Tender Receive Invalid Bylot Auction.",
+                {
+                  position: "top-center",
+                },
+              );
+              setLoading(false);
+              return;
+            }
+          }
+        } catch (auctionCheckError) {
+          console.error("Auction validation failed:", auctionCheckError);
+
+          toast.error("Failed to verify auction details. Please try again.", {
+            position: "top-center",
+          });
+
+          setLoading(false);
+          return;
+        }
+      }
 
       const result = await ReportAPI.generateReport(
         subModules,
@@ -1397,7 +1582,7 @@ const ReportForm = ({ modules }) => {
         reportValue === "Commenced Groups" ||
         reportValue === "Closed Groups" ||
         reportValue === "Substitute" ||
-        reportValue === "Transfer" 
+        reportValue === "Transfer"
       )
         if (canSelectBranch) {
           // fields.push(
@@ -1591,28 +1776,6 @@ const ReportForm = ({ modules }) => {
       if (reportValue === "Groupwise subscribers Receipts summary") {
         fields.push(
           <>
-            <Grid item xs={12} key={"group_status"}>
-              <DropDown
-                isLabel
-                isSearch
-                label={"Group Status"}
-                name={"group_status"}
-                value={formData.group_status || ""}
-                data={groupStatusList}
-                onChange={handleInputChange}
-              />
-            </Grid>
-            <Grid item xs={12} key={"ticket_status"}>
-              <DropDown
-                isLabel
-                isSearch
-                label={"Ticket Status"}
-                name={"ticket_status"}
-                value={formData.ticket_status || ""}
-                data={ticketStatusList}
-                onChange={handleInputChange}
-              />
-            </Grid>
             <Grid item xs={12} key={"branch"}>
               <DropDown
                 isLabel

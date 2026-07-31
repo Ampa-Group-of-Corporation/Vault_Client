@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
+import Helpers from "../../utills/Helpers";
 
 async function getLogoBase64(src) {
   try {
@@ -75,6 +76,7 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
     const chitValue = fmtAmount(groupDetails.amount);
     const duration = fmt(groupDetails.duration);
     const prizeAmount = fmtAmount(winnerDetails.prize_amount);
+    const prizeAmountInWords = Helpers.numberToWords(Number(winnerDetails.prize_amount) ?? 0)
     const discount = fmtAmount(winnerDetails.bid_amount);
     const commission = fmtAmount(winnerDetails.company_commission);
     const dividend = fmtAmount(winnerDetails.total_dividend);
@@ -306,7 +308,7 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
     applyStyle(ws.getCell(8, 1), {
       value:
         `${winnerName}, ${winnerAddr} has been declared as prized subscriber for ` +
-        `Rs.${prizeAmount}/- in the ${auctionNo}th auction held on ${aucDate} ` +
+        `Rs.${prizeAmount}/-(${prizeAmountInWords}) in the ${auctionNo}th auction held on ${aucDate} ` +
         `between ${startTime} and ${endTime} at No.13-A1, Cutchery Road, Mayiladuturai.`,
       sz: 10,
       halign: "justify",
