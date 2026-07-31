@@ -204,7 +204,6 @@ export const REPORTS_DATA = {
     "SIP Guarantee Surety",
     "Sufficient Surety",
     "Daily report",
-    "Collection due details",
     "Collection paid details",
     "Collection dashboard",
   ],

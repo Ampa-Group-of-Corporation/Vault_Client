@@ -59,6 +59,7 @@ import generateCommencedReport from "./CommencedGroups.js";
 import generateClosedReport from "./ClosedGroups.js";
 import generateCommencedGroupsExcel from "./CommencedGroupsExcel.js";
 import generateClosedGroupsExcel from "./ClosedGroupsExcel.js";
+import generateAuctionMinutesExcel from "./AuctionMinutesExcel.js";
 
 // Fetch the logo as an ArrayBuffer so ExcelJS can embed it
 const getImageBuffer = async (url) => {
@@ -1167,6 +1168,79 @@ class ReportAPI {
       const titleStartCol = CONTENT_START_COL_OFFSET + 1; // C
       const titleEndCol = CONTENT_START_COL_OFFSET + 6; // C + 6-1 = H (Covers 6 columns of data)
       const titleEndColLetter = getColLetter(titleEndCol);
+
+       // Financial Year
+      sheet.mergeCells(
+        `${getColLetter(headerStartCol)}${currentRow}:${headerEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).value =
+        `Financial Year : ${formData?.financial_year}`;
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).font = {
+        bold: true,
+      };
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).alignment =
+        {
+          horizontal: "left",
+          vertical: "middle",
+        };
+      currentRow++;
+
+
+      // Branch
+      sheet.mergeCells(
+        `${getColLetter(headerStartCol)}${currentRow}:${headerEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).value =
+        `Branch : ${formData?.branch || "All"}`;
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).font = {
+        bold: true,
+      };
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).alignment =
+        {
+          horizontal: "left",
+          vertical: "middle",
+        };
+      currentRow++;
+
+      // From Date
+      sheet.mergeCells(
+        `${getColLetter(headerStartCol)}${currentRow}:${headerEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).value =
+        `From Date : ${
+          formData?.from_date
+            ? moment(formData.from_date).format("DD-MM-YYYY")
+            : "-"
+        }`;
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).font = {
+        bold: true,
+      };
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).alignment =
+        {
+          horizontal: "left",
+          vertical: "middle",
+        };
+      currentRow++;
+
+      // To Date
+      sheet.mergeCells(
+        `${getColLetter(headerStartCol)}${currentRow}:${headerEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).value =
+        `To Date : ${
+          formData?.to_date
+            ? moment(formData.to_date).format("DD-MM-YYYY")
+            : "-"
+        }`;
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).font = {
+        bold: true,
+      };
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).alignment =
+        {
+          horizontal: "left",
+          vertical: "middle",
+        };
+      currentRow++;
 
       sheet.mergeCells(
         `${getColLetter(titleStartCol)}${currentRow}:${titleEndColLetter}${currentRow}`,
@@ -2952,11 +3026,11 @@ class ReportAPI {
         return { success: true, data: { blob, type: "xlsx", filename } };
       }
 
-      // const link = document.createElement("a");
-      // link.href = URL.createObjectURL(blob);
-      // link.download = filename;
-      // link.click();
-      // URL.revokeObjectURL(link.href);
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(link.href);
 
       return { success: true };
     } catch (error) {
@@ -4182,10 +4256,8 @@ class ReportAPI {
   ) {
     if (!formData?.branch) {
       throw new Error("Branch is required");
-    } else if (!formData.from_date) {
-      throw new Error("From Date is required");
-    } else if (!formData.to_date) {
-      throw new Error("To Date is required");
+    } else if (!formData.date) {
+      throw new Error("Date is required");
     }
     try {
       const baseUrl = getApiBaseUrl();
@@ -4216,8 +4288,7 @@ class ReportAPI {
         branch: branch,
         chit_id: formData.chit_id,
         lot_no: lotNoOnly,
-        from_date: moment(formData.from_date).format("YYYY-MM-DD"),
-        to_date: moment(formData.to_date).format("YYYY-MM-DD"),
+        from_date: moment(formData.date).format("YYYY-MM-DD"),
       });
 
       const url = `${baseUrl}/collectionDueReport?${params.toString()}`;
@@ -5369,6 +5440,8 @@ class ReportAPI {
 
       const params = new URLSearchParams({
         chit_id: formData.chit_id,
+        lot_no: formData.lot_no,
+        auction_no: formData.auction_no,
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
       });
@@ -5516,7 +5589,11 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await generateMemoTemplateExcel(json.data, formData);
+        return await generateMemoTemplateExcel(
+          json.data,
+          formData,
+          (returnBlob = true),
+        );
       }
     } catch (error) {
       console.error("Memo Report error:", error);
@@ -6543,14 +6620,7 @@ class ReportAPI {
     try {
       const baseUrl = getApiBaseUrl();
 
-      const loggedInBranch = cookies.get("branch");
-      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
-      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? ""
-        : loggedInBranch;
-
       const params = new URLSearchParams({
-        branch: branch,
         chit_id: formData.chit_id,
         auction_no: formData.auction_no,
       });
@@ -6695,14 +6765,7 @@ class ReportAPI {
     try {
       const baseUrl = getApiBaseUrl();
 
-      const loggedInBranch = cookies.get("branch");
-      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
-      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? ""
-        : loggedInBranch;
-
       const params = new URLSearchParams({
-        branch: branch,
         chit_id: formData.chit_id,
         auction_no: formData.auction_no,
       });
@@ -6827,7 +6890,56 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await generateOrdinaryTenderAuctionExcel(json, formData);
+        const ordinaryExcel = await generateOrdinaryTenderAuctionExcel(
+          json,
+          formData,
+          true,
+        );
+
+        const minutesExcel = await generateAuctionMinutesExcel(
+          json,
+          formData,
+          true,
+        );
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: [
+              {
+                ...ordinaryExcel.data,
+                type: "xlsx",
+              },
+              {
+                ...minutesExcel.data,
+                type: "xlsx",
+              },
+            ],
+          };
+        }
+
+        const downloadFile = ({ blob, filename }) => {
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+
+        downloadFile(ordinaryExcel.data);
+
+        // Small delay so browsers don't ignore the second download
+        setTimeout(() => {
+          downloadFile(minutesExcel.data);
+        }, 300);
+
+        return { success: true };
       }
     } catch (error) {
       console.error("Ordinary Tender Auction Report error:", error);
@@ -6999,14 +7111,7 @@ class ReportAPI {
     try {
       const baseUrl = getApiBaseUrl();
 
-      const loggedInBranch = cookies.get("branch");
-      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
-      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? ""
-        : loggedInBranch;
-
       const params = new URLSearchParams({
-        branch: branch,
         chit_id: formData.chit_id,
         auction_no: formData.auction_no,
       });

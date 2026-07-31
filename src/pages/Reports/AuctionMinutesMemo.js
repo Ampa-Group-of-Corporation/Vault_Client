@@ -277,9 +277,6 @@ export const generateAuctionMinutesMemo = (data, formData) => {
   <div class="sec-tag">Sec. 17 (2c)</div>
 
   <!-- ══════════ PAGE 2 ══════════ -->
-
-  <div class="sec-tag">Sec. 17 (2c)</div>
-
   <div class="dividend-title">DIVIDEND ASSESSMENT MEMO</div>
 
   <table class="dividend-outer">
