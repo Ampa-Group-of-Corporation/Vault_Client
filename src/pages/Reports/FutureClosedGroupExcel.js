@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
+import moment from "moment";
 
 // ── helpers ────────────────────────────────────────────────────────────────
 const fmtDate = (d) => {
@@ -41,7 +42,6 @@ const COLUMNS = [
   { header: "Monthly Subscription", key: "monthly_due", width: 20 },
   { header: "Members", key: "members", width: 12 },
   { header: "Chit Value", key: "amount", width: 18 },
-  
 ];
 const COL_COUNT = COLUMNS.length;
 
@@ -105,7 +105,6 @@ export const generateFutureClosedGroupExcel = async (
           item.amount !== undefined && item.amount !== null
             ? Number(item.amount)
             : null,
-        
       };
     });
 
@@ -283,37 +282,47 @@ export const generateFutureClosedGroupExcel = async (
     // ─────────────────────────────────────────────────────────────────────
     // DATA ROWS (start at row 10) — matches tbody
     // ─────────────────────────────────────────────────────────────────────
-    dataRows.forEach((data, rowIdx) => {
-      const excelRow = ws.getRow(10 + rowIdx);
-      excelRow.height = 18;
+    dataRows
+      .sort(
+        (a, b) =>
+          moment(a.termination_date).valueOf() -
+          moment(b.termination_date).valueOf(),
+      )
+      .forEach((data, rowIdx) => {
+        const excelRow = ws.getRow(10 + rowIdx);
+        excelRow.height = 18;
 
-      COLUMNS.forEach((col, colIdx) => {
-        const cell = excelRow.getCell(colIdx + 1);
-        const val = data[col.key];
+        COLUMNS.forEach((col, colIdx) => {
+          const cell = excelRow.getCell(colIdx + 1);
+          const val = data[col.key];
 
-        if (col.key === "monthly_due" || col.key === "amount") {
-          cell.value = typeof val === "number" ? val : null;
-          cell.numFmt = '""#,##0';
-        } else if (col.key === "members") {
-          cell.value = typeof val === "number" ? val : "-";
-        } else {
-          cell.value = val ?? "-";
-        }
+          if (col.key === "monthly_due" || col.key === "amount") {
+            cell.value = typeof val === "number" ? val : null;
+            cell.numFmt = '""#,##0';
+          } else if (col.key === "members") {
+            cell.value = typeof val === "number" ? val : "-";
+          } else {
+            cell.value = val ?? "-";
+          }
 
-        cell.alignment = {
-          horizontal: "center",
-          vertical: "middle",
-          wrapText: true,
-        };
-        cell.font = { name: "Arial", size: 10, color: { argb: "FF" + BLACK } };
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: "FF" + WHITE },
-        };
-        applyBorder(cell);
+          cell.alignment = {
+            horizontal: "center",
+            vertical: "middle",
+            wrapText: true,
+          };
+          cell.font = {
+            name: "Arial",
+            size: 10,
+            color: { argb: "FF" + BLACK },
+          };
+          cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FF" + WHITE },
+          };
+          applyBorder(cell);
+        });
       });
-    });
 
     // If there's no data at all, show the same "No records found." row the
     // PDF shows.

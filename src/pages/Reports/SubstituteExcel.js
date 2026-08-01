@@ -29,10 +29,10 @@ const COLUMNS = [
   { header: "Lot No", key: "lot_no", width: 10 },
   { header: "Removed Member", key: "old_member", width: 22 },
   { header: "Branch", key: "branch", width: 16 },
-  { header: "Introducer Name", key: "old_canvasser", width: 22 },
+  { header: "Introducer Name(Old)", key: "old_canvasser", width: 22 },
   { header: "Substituted Member", key: "full_name", width: 22 },
   { header: "Branch", key: "old_branch", width: 16 },
-  { header: "Introducer Name", key: "new_canvasser", width: 22 },
+  { header: "Introducer Name(New)", key: "new_canvasser", width: 22 },
   { header: "Substituted On", key: "removal_date", width: 14 },
 ];
 const COL_COUNT = COLUMNS.length;
@@ -82,7 +82,7 @@ const buildDataRows = (data, formData) => {
       chit_id: groupId,
       lot_no: item.lot_no || "-",
       old_member: item.old_member || "-",
-      branch: item.branch || formData?.branch || "-",
+      branch: item.branch || "-",
       old_canvasser: item.old_canvasser_name || "-",
       full_name: item.full_name || "-",
       old_branch: item.old_branch || "-",

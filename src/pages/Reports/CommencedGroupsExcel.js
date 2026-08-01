@@ -1,6 +1,8 @@
 // generateCommencedGroupsExcel.js
 import ExcelJS from "exceljs";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
+import moment from "moment";
+import Helpers from "../../utills/Helpers";
 
 const getImageBuffer = async (url) => {
   try {
@@ -45,7 +47,7 @@ export const generateCommencedGroupsExcel = async (data, formData = {}) => {
     pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true },
   });
 
-  const totalCols = 5;
+  const totalCols = 6;
   sheet.columns = [
     { width: 18 }, // Date field
     { width: 20 }, // Monthly Subscription
@@ -181,41 +183,47 @@ export const generateCommencedGroupsExcel = async (data, formData = {}) => {
     sheet.getCell(`A${r}`).border = allBorders;
     r++;
   } else {
-    records.forEach((item) => {
-      const chitValue = Number(item.amount || 0);
-      const members = Number(item.members || item.member || 0);
-      const monthly = item.monthly_due || (members ? chitValue / members : 0);
+    records
+      .sort(
+        (a, b) =>
+          moment(a.commencement_date).valueOf() -
+          moment(b.commencement_date).valueOf(),
+      )
+      .forEach((item) => {
+        const chitValue = Number(item.amount || 0);
+        const members = Number(item.members || item.member || 0);
+        const monthly = item.monthly_due || (members ? chitValue / members : 0);
 
-      totalMembers += members;
-      totalAmount += chitValue;
+        totalMembers += members;
+        totalAmount += chitValue;
 
-      const dataRow = sheet.getRow(r);
-      const values = [
-        formatDateExcel(item[dateField]),
-        item.active_status || statusLabel,
-        item.chit_id,
-        Math.round(monthly),
-        members,
-        chitValue,
-      ];
+        const dataRow = sheet.getRow(r);
+        const values = [
+          formatDateExcel(item[dateField]),
+          item.active_status || statusLabel,
+          item.chit_id,
+          Helpers.priceFormate(Math.round(monthly)),
+          members,
+          Helpers.priceFormate(chitValue),
+        ];
 
-      values.forEach((v, idx) => {
-        const cell = dataRow.getCell(idx + 1);
-        cell.value = v;
-        cell.font = { size: 10 };
-        cell.alignment = { horizontal: "center", vertical: "middle" };
-        cell.border = allBorders;
-        if (idx === 1 || idx === 4) {
-          cell.numFmt = "#,##0";
-        }
+        values.forEach((v, idx) => {
+          const cell = dataRow.getCell(idx + 1);
+          cell.value = v;
+          cell.font = { size: 10 };
+          cell.alignment = { horizontal: "center", vertical: "middle" };
+          cell.border = allBorders;
+          if (idx === 1 || idx === 4) {
+            cell.numFmt = "#,##0";
+          }
+        });
+        r++;
       });
-      r++;
-    });
   }
 
   // ── TOTAL ROW ────────────────────────────────────────────────────────
-  sheet.mergeCells(`A${r}:${sheet.getColumn(totalCols).letter}${r}`);
-  const totalCell = sheet.getCell(`A${r}`);
+  sheet.mergeCells(`E${r}:${sheet.getColumn(totalCols).letter}${r}`);
+  const totalCell = sheet.getCell(`E${r}`);
   totalCell.value = {
     richText: [
       {

@@ -111,6 +111,9 @@ export function generateGroupwisePaymentSummaryTemplate(data, formData) {
         font-size: 18px;
       }
       .date-range {
+        display:flex;
+        flex-direction:column;
+        gap:4px;
         text-align: center;
         font-size: 12px;
         font-weight: bold;
@@ -197,9 +200,9 @@ export function generateGroupwisePaymentSummaryTemplate(data, formData) {
 
     <h2 class="section-title">Groupwise Subscribers Payments Summary Report</h2>
     <div class="date-range">
-      FROM DATE : ${formatDate(formData?.from_date)} &nbsp;&nbsp; TO DATE : ${formatDate(formData?.to_date)}
+      <div>Branch : ${formData?.branch}</div>
+      <div>FROM DATE : ${formatDate(formData?.from_date)} &nbsp;&nbsp; TO DATE : ${formatDate(formData?.to_date)}</div>
     </div>
-
     <div class="table-container">
       <table id="collectionTable">
         <thead>

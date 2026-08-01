@@ -48,7 +48,7 @@ export function generateSubstituteModel(data, formData = {}) {
         <td class="col-group">${groupId}</td>
         <td class="col-lot">${item.lot_no || "-"}</td>
         <td class="col-name">${item.old_member || "-"}</td>
-        <td class="col-branch">${item.branch || formData?.branch || "-"}</td>
+        <td class="col-branch">${item.branch || "-"}</td>
         <td class="col-introducer">${item.old_canvasser_name || "-"}</td>
         <td class="col-name">${item.full_name || "-"}</td>
         <td class="col-branch">${item.old_branch || "-"}</td>
@@ -213,10 +213,10 @@ export function generateSubstituteModel(data, formData = {}) {
             <th class="col-lot">Lot No</th>
             <th class="col-name">Removed Member</th>
             <th class="col-branch">Branch</th>
-            <th class="col-introducer">Introducer Name</th>
+            <th class="col-introducer">Introducer Name(Old)</th>
             <th class="col-name">Substituted Member</th>
             <th class="col-branch">Branch</th>
-            <th class="col-introducer">Introducer Name</th>
+            <th class="col-introducer">Introducer Name(New)</th>
             <th class="col-date">Substituted On</th>
           </tr>
         </thead>

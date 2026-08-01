@@ -8,6 +8,17 @@ export function generateGroupwiseReceiptSummary(data, formData) {
     return n.toLocaleString("en-IN");
   };
 
+  const formatDate = (d) => {
+    if (!d) return d;
+    const date = new Date(d);
+    if (isNaN(date.getTime())) return d;
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = date.getFullYear();
+
+    return `${day}-${month}-${year}`;
+  };
+
   const rows = data
     .map(
       (item) => `
@@ -70,6 +81,16 @@ export function generateGroupwiseReceiptSummary(data, formData) {
         margin-bottom: 10px;
         gap: 10px;
       }
+
+      .date-range {
+        display:flex;
+        flex-direction:column;
+        gap:4px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: bold;
+        margin: 6px 0 10px 0;
+      }
       .logo {
         width: 80px;
         height: 70px;
@@ -100,7 +121,6 @@ export function generateGroupwiseReceiptSummary(data, formData) {
       /* ── TABLE ── */
       .table-container {
         width: 100%;
-        overflow-x: auto;
       }
 
       table {
@@ -188,9 +208,7 @@ export function generateGroupwiseReceiptSummary(data, formData) {
         <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu Ph. 04364 - 223132, 223360</p>
       </div>
     </div>
-
-    <h2 class="section-title">Groupwise Subcribers Receipt Summary</h2>
-
+      <h2 class="section-title">Groupwise Subcribers Receipt Summary</h2>
     <div class="table-container">
       <table id="collectionTable">
         <thead>

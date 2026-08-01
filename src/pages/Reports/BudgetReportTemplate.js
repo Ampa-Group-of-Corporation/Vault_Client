@@ -17,13 +17,30 @@ const monthlySubscription = (item) => {
 };
 
 export const generateBudgetReport = (data, formData) => {
-  const terminationGroup = data?.terminationGroup.map((item) => ({
-    ...item,
-    active_status: "Closed",
-    termination_date: moment(item.termination_date)
-      .subtract(30, "days")
-      .format("YYYY-MM-DD"),
-  }));
+  const terminationGroup = data?.terminationGroup
+    ?.sort(
+      (a, b) =>
+        moment(a.termination_date).valueOf() -
+        moment(b.termination_date).valueOf(),
+    )
+    .map((item) => ({
+      ...item,
+      active_status: "Closed",
+      termination_date: moment(item.termination_date)
+        .subtract(30, "days")
+        .format("YYYY-MM-DD"),
+    }));
+
+  const proposedGroup = data.proposedGroup?.sort(
+    (a, b) =>
+      moment(a.proposed_date).valueOf() -
+      moment(b.proposed_date).valueOf(),
+  );
+  const commencementGroup = data.commencementGroup?.sort(
+    (a, b) =>
+      moment(a.commencement_date).valueOf() -
+      moment(b.commencement_date).valueOf(),
+  );
   const closedColumns = [
     {
       header: "Termination Date",
@@ -238,11 +255,11 @@ export const generateBudgetReport = (data, formData) => {
 
     <!-- PROPOSED GROUPS -->
     <h4 class="section-title">Proposed Groups Report</h4>
-    ${generateTable(data.proposedGroup, proposedColumns)}
+    ${generateTable(proposedGroup, proposedColumns)}
 
     <!-- COMMENCED GROUPS -->
     <h4 class="section-title">Commenced Groups Report</h4>
-    ${generateTable(data.commencementGroup, commencedColumns)}
+    ${generateTable(commencementGroup, commencedColumns)}
 
   </body>
 </html>

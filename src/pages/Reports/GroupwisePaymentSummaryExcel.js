@@ -99,7 +99,7 @@ export const generateGroupwisePaymentSummaryExcel = async (
 
       return cheques.map((cheque) => ({
         sno: index + 1,
-        branch: item.branch || formData?.branch || "-",
+        branch: item.branch || "-",
         winner_name: winner.winner_name || "-",
         chit_id: `${item.chit_id || "-"} (${item.lot_no || "-"})`,
         auc_no: winner.auction_no ?? "-",
@@ -208,17 +208,26 @@ export const generateGroupwisePaymentSummaryExcel = async (
     // ─────────────────────────────────────────────────────────────────────
     // ROW 5 — Date range (matches .date-range)
     // ─────────────────────────────────────────────────────────────────────
+
     ws.mergeCells(5, 1, 5, COL_COUNT);
-    const dateCell = ws.getCell("A5");
+    const branchCell = ws.getCell("A5");
+    branchCell.value = `Branch: ${formData.branch}`;
+    branchCell.font = { name: "Arial", size: 11, bold: true };
+    branchCell.alignment = { horizontal: "center", vertical: "middle" };
+    ws.getRow(5).height = 20;
+
+
+    ws.mergeCells(6, 1, 6, COL_COUNT);
+    const dateCell = ws.getCell("A6");
     dateCell.value = `FROM DATE : ${formatDate(formData?.from_date)}     To DATE : ${formatDate(formData?.to_date)}`;
     dateCell.font = { name: "Arial", size: 11, bold: true };
     dateCell.alignment = { horizontal: "center", vertical: "middle" };
-    ws.getRow(5).height = 20;
+    ws.getRow(6).height = 20;
 
     // ─────────────────────────────────────────────────────────────────────
     // ROW 6 — Column headers (matches thead th)
     // ─────────────────────────────────────────────────────────────────────
-    const headerRow = ws.getRow(6);
+    const headerRow = ws.getRow(7);
     headerRow.height = 30;
     COLUMNS.forEach((col, idx) => {
       const cell = headerRow.getCell(idx + 1);
@@ -245,7 +254,7 @@ export const generateGroupwisePaymentSummaryExcel = async (
     // ─────────────────────────────────────────────────────────────────────
     // DATA ROWS (start at row 7) — matches tbody
     // ─────────────────────────────────────────────────────────────────────
-    const dataStartRow = 7;
+    const dataStartRow = 8;
 
     dataRows.forEach((data, rowIdx) => {
       const excelRow = ws.getRow(dataStartRow + rowIdx);
@@ -257,7 +266,7 @@ export const generateGroupwisePaymentSummaryExcel = async (
 
         if (col.key === "prize_amount" || col.key === "cheque_amount") {
           cell.value = typeof val === "number" ? val : 0;
-          cell.numFmt = '"₹"#,##0';
+          cell.numFmt = '""#,##0';
         } else {
           cell.value = val ?? "-";
         }

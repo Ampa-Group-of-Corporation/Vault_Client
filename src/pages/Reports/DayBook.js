@@ -141,7 +141,7 @@ export const generateDayBookTemplate = (data, formData = {}) => {
         <td class="center">${row.rec_jv_no || "-"}</td>
         <td class="center">${row.account_type || "-"}</td>
         <td class="center">${row.trans_type || "-"}</td>
-        <td class="right">${fmt(row.dividend)}</td>
+        <td class="right">${fmt(row.ins_dividend)}</td>
         <td class="right">${fmt(row.subscription_amount)}</td>
         <td class="right">${fmt(row.charges)}</td>
         <td class="right">${fmt(row.net_dividend)}</td>

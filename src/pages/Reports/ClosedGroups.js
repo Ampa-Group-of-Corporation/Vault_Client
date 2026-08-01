@@ -206,9 +206,14 @@ export const generateTable = (records = [], dateField, statusLabel) => {
   let totalAmount = 0;
 
   const rows = records
+    .sort(
+      (a, b) =>
+        moment(a.termination_date).valueOf() -
+        moment(b.termination_date).valueOf(),
+    )
     .map((item) => {
       const chitValue = Number(item.amount || 0);
-      const members = Number(item.members || item.member || 0);
+      const members = Number(item.member || 0);
 
       totalMembers += members;
       totalAmount += chitValue;
@@ -228,6 +233,15 @@ export const generateTable = (records = [], dateField, statusLabel) => {
     })
     .join("");
 
+   const totalRow = `
+<tr>
+  <td colspan="6" style="text-align:right; padding:8px;">
+    <strong>Total Members: ${totalMembers}</strong> | 
+    <strong>Total Value: ${currency(totalAmount)}</strong>
+  </td>
+</tr>
+`;
+
   return `
   <table id = "collectionTable">
     <thead>
@@ -243,16 +257,8 @@ export const generateTable = (records = [], dateField, statusLabel) => {
 
     <tbody>
       ${rows}
+      ${totalRow}
     </tbody>
-
-    <tfoot>
-      <tr>
-        <td colspan="6" style="text-align:right; padding:8px;">
-          <strong>Total Members: ${totalMembers}</strong> &nbsp; | &nbsp;
-          <strong>Total Value: ₹${currency(totalAmount)}</strong>
-        </td>
-      </tr>
-    </tfoot>
   </table>
   `;
 };

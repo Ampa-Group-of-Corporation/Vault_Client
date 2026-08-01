@@ -109,7 +109,7 @@ const chitDuration = Number(applicant.chit_duration) || 0;
 const remainingInstallments = Math.max(chitDuration - auctionNo, 0);
 
 // Future dues
-const installmentAmount = Number(applicant.ins_actual_due) || 0;
+const installmentAmount = Number(applicant.monthly_subscription) || 0;
 const futureDues = remainingInstallments * installmentAmount;
 
 
@@ -124,7 +124,7 @@ const balance = chitValue - creditAmount;
     sio: applicant.father_name || "-",
     address: buildAddress(applicant),
 
-    subs: applicant.ins_actual_due ?? "-",
+    subs: applicant.monthly_subscription ?? "-",
     group_no: applicant.lot_no || "-",
     chit_no: applicant.chit_id || "-",
     chit_value: applicant.chit_value ?? "-",
@@ -484,6 +484,8 @@ export const generateMemoTemplate = (data, formData = {}) => {
       padding: 4px 18px;
       border-radius: 20px;
       text-transform: uppercase;
+      position: absolute;
+      left: 30rem;
     }
 
     /* ── NAME BLOCK ── */
@@ -521,6 +523,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
       color: #000000;
       margin-top: 4px;
       padding-left: 58px;
+      margin-bottom: 40px;
     }
 
     /* ── MAIN TABLE SECTION ── */

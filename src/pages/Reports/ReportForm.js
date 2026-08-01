@@ -504,20 +504,34 @@ const ReportForm = ({ modules }) => {
       }
 
       if (result.success) {
-        if (result.type === "file" && result.data?.blob) {
-          ReportAPI.downloadFile(
-            result.data.blob,
-            result.data.filename || "Report.pdf",
-          );
+        if (result.type === "file") {
+          // Multiple files
+          if (Array.isArray(result.data)) {
+            for (const file of result.data) {
+              ReportAPI.downloadFile(file.blob, file.filename || "Report.xlsx");
+
+              // Small delay so browser doesn't block downloads
+              await new Promise((resolve) => setTimeout(resolve, 200));
+            }
+          }
+
+          // Single file
+          else if (result.data?.blob) {
+            ReportAPI.downloadFile(
+              result.data.blob,
+              result.data.filename || "Report.pdf",
+            );
+          }
         }
-        toast.success("Report generated and downloaded successfully!", {
+
+        toast.success("Report generated successfully!", {
           position: "top-center",
         });
-        setLoading(false);
-        // setFormData(initialFormState);
+
         setFilteredChitIds("");
         setError("");
         setSuccess("");
+        setLoading(false);
       } else {
         toast.error(result.error || "Failed to generate report", {
           position: "top-center",
@@ -715,14 +729,28 @@ const ReportForm = ({ modules }) => {
           setPreviewHtml("");
           setShowPreview(true);
         } else if (
-          (result.data.type === "xlsx" || result.data.type === "xls") &&
-          result.data.blob
+          Array.isArray(result.data) ||
+          result.data?.type === "xlsx" ||
+          result.data?.type === "xls"
         ) {
+          const excelFiles = Array.isArray(result.data)
+            ? result.data
+            : [result.data];
+
+          // Preview first workbook
+          const excelFile = excelFiles[0];
+
+          if (!excelFile?.blob) {
+            toast.error("No Excel file available for preview");
+            return;
+          }
+
           const getLogoBase64 = async (src) => {
             try {
               const res = await fetch(src);
               const blob = await res.blob();
-              return new Promise((resolve) => {
+
+              return await new Promise((resolve) => {
                 const reader = new FileReader();
                 reader.onloadend = () => resolve(reader.result);
                 reader.readAsDataURL(blob);
@@ -731,8 +759,11 @@ const ReportForm = ({ modules }) => {
               return null;
             }
           };
+
           const logoBase64 = await getLogoBase64(xlsLogoImg);
-          const buffer = await result.data.blob.arrayBuffer();
+
+          const buffer = await excelFile.blob.arrayBuffer();
+
           const workbook = XLSX.read(buffer, {
             type: "array",
             cellStyles: true,
@@ -2058,6 +2089,16 @@ const ReportForm = ({ modules }) => {
               onChange={handleInputChange}
             />
           </Grid>
+          {reportValue === "Collection due details" && (
+            <Grid item xs={12} key="date">
+              <DateComponent
+                label="Date"
+                value={formData.date || ""}
+                name="date"
+                onChange={handleDateChange}
+              />
+            </Grid>
+          )}
         </>,
       );
     }

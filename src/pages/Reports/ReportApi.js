@@ -59,6 +59,7 @@ import generateCommencedReport from "./CommencedGroups.js";
 import generateClosedReport from "./ClosedGroups.js";
 import generateCommencedGroupsExcel from "./CommencedGroupsExcel.js";
 import generateClosedGroupsExcel from "./ClosedGroupsExcel.js";
+import generateAuctionMinutesExcel from "./AuctionMinutesExcel.js";
 
 // Fetch the logo as an ArrayBuffer so ExcelJS can embed it
 const getImageBuffer = async (url) => {
@@ -1168,6 +1169,78 @@ class ReportAPI {
       const titleEndCol = CONTENT_START_COL_OFFSET + 6; // C + 6-1 = H (Covers 6 columns of data)
       const titleEndColLetter = getColLetter(titleEndCol);
 
+      // Financial Year
+      sheet.mergeCells(
+        `${getColLetter(headerStartCol)}${currentRow}:${headerEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).value =
+        `Financial Year : ${formData?.financial_year}`;
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).font = {
+        bold: true,
+      };
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).alignment =
+        {
+          horizontal: "left",
+          vertical: "middle",
+        };
+      currentRow++;
+
+      // Branch
+      sheet.mergeCells(
+        `${getColLetter(headerStartCol)}${currentRow}:${headerEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).value =
+        `Branch : ${formData?.branch || "All"}`;
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).font = {
+        bold: true,
+      };
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).alignment =
+        {
+          horizontal: "left",
+          vertical: "left",
+        };
+      currentRow++;
+
+      // From Date
+      sheet.mergeCells(
+        `${getColLetter(headerStartCol)}${currentRow}:${headerEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).value =
+        `From Date : ${
+          formData?.from_date
+            ? moment(formData.from_date).format("DD-MM-YYYY")
+            : "-"
+        }`;
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).font = {
+        bold: true,
+      };
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).alignment =
+        {
+          horizontal: "left",
+          vertical: "left",
+        };
+      currentRow++;
+
+      // To Date
+      sheet.mergeCells(
+        `${getColLetter(headerStartCol)}${currentRow}:${headerEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).value =
+        `To Date : ${
+          formData?.to_date
+            ? moment(formData.to_date).format("DD-MM-YYYY")
+            : "-"
+        }`;
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).font = {
+        bold: true,
+      };
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).alignment =
+        {
+          horizontal: "left",
+          vertical: "left",
+        };
+      currentRow++;
+
       sheet.mergeCells(
         `${getColLetter(titleStartCol)}${currentRow}:${titleEndColLetter}${currentRow}`,
       );
@@ -1563,28 +1636,34 @@ class ReportAPI {
         let totalClosedMembers = 0;
         let totalClosedValue = 0;
 
-        data.terminationGroup.forEach((item) => {
-          const row = sheet.getRow(currentRow);
-          row.values = [
-            item.termination_date
-              ? moment(item.termination_date)
-                  .subtract(30, "days")
-                  .format("YYYY-MM-DD")
-              : "",
-            "Closed" || "",
-            item.chit_id || "", // Corrected field name
-            Helpers.priceFormate(item.monthly_due) || "", // Corrected field name
-            item.member || "", // Corrected field name
-            Helpers.priceFormate(item.amount) || 0, // Corrected field name
-          ];
-          row.eachCell((cell) => {
-            cell.alignment = centerAlignment;
-            cell.border = thinBorder;
+        data.terminationGroup
+          .sort(
+            (a, b) =>
+              moment(a.termination_date).valueOf() -
+              moment(b.termination_date).valueOf(),
+          )
+          .forEach((item) => {
+            const row = sheet.getRow(currentRow);
+            row.values = [
+              item.termination_date
+                ? moment(item.termination_date)
+                    .subtract(30, "days")
+                    .format("YYYY-MM-DD")
+                : "",
+              "Closed" || "",
+              item.chit_id || "", // Corrected field name
+              Helpers.priceFormate(item.monthly_due) || "", // Corrected field name
+              item.member || "", // Corrected field name
+              Helpers.priceFormate(item.amount) || 0, // Corrected field name
+            ];
+            row.eachCell((cell) => {
+              cell.alignment = centerAlignment;
+              cell.border = thinBorder;
+            });
+            totalClosedMembers += parseInt(item.member || 0); // Parse to int for calculation
+            totalClosedValue += parseFloat(item.amount || 0); // Parse to float for calculation
+            currentRow++;
           });
-          totalClosedMembers += parseInt(item.member || 0); // Parse to int for calculation
-          totalClosedValue += parseFloat(item.amount || 0); // Parse to float for calculation
-          currentRow++;
-        });
 
         // Total row for Closed Groups
         sheet.mergeCells(`A${currentRow}:D${currentRow}`);
@@ -1638,27 +1717,33 @@ class ReportAPI {
         let totalProposedMembers = 0;
         let totalProposedValue = 0;
 
-        data.proposedGroup.forEach((item) => {
-          const row = sheet.getRow(currentRow);
-          row.values = [
-            item.proposed_date
-              ? moment(item.proposed_date).format("DD-MM-YYYY")
-              : "", // Assuming a proposed_date field
-            "Proposed",
-            Helpers.priceFormate(Number(item.amount) / Number(item.members)) ||
-              "",
-            item.members || "",
-            `${Helpers.priceFormate(Number(item.amount))}` || 0,
-           
-          ];
-          row.eachCell((cell) => {
-            cell.alignment = centerAlignment;
-            cell.border = thinBorder;
+        data.proposedGroup
+          .sort(
+            (a, b) =>
+              moment(a.proposed_date).valueOf() -
+              moment(b.proposed_date).valueOf(),
+          )
+          .forEach((item) => {
+            const row = sheet.getRow(currentRow);
+            row.values = [
+              item.proposed_date
+                ? moment(item.proposed_date).format("DD-MM-YYYY")
+                : "", // Assuming a proposed_date field
+              "Proposed",
+              Helpers.priceFormate(
+                Number(item.amount) / Number(item.members),
+              ) || "",
+              item.members || "",
+              `${Helpers.priceFormate(Number(item.amount))}` || 0,
+            ];
+            row.eachCell((cell) => {
+              cell.alignment = centerAlignment;
+              cell.border = thinBorder;
+            });
+            totalProposedMembers += parseInt(item.members || 0);
+            totalProposedValue += parseFloat(item.amount || 0);
+            currentRow++;
           });
-          totalProposedMembers += parseInt(item.members || 0);
-          totalProposedValue += parseFloat(item.amount || 0);
-          currentRow++;
-        });
 
         // Total row for Proposed Groups
         sheet.mergeCells(`A${currentRow}:C${currentRow}`);
@@ -1710,26 +1795,32 @@ class ReportAPI {
         let totalCommencedMembers = 0;
         let totalCommencedValue = 0;
 
-        data.commencementGroup.forEach((item) => {
-          const row = sheet.getRow(currentRow);
-          row.values = [
-            item.commencement_date
-              ? new Date(item.commencement_date).toLocaleDateString("en-GB")
-              : "",
-            item.active_status || "",
-            item.chit_id || "",
-            Helpers.priceFormate(item.monthly_due) || "",
-            item.member || "",
-            Helpers.priceFormate(item.amount) || 0,
-          ];
-          row.eachCell((cell) => {
-            cell.alignment = centerAlignment;
-            cell.border = thinBorder;
+        data.commencementGroup
+          .sort(
+            (a, b) =>
+              moment(a.commencement_date).valueOf() -
+              moment(b.commencement_date).valueOf(),
+          )
+          .forEach((item) => {
+            const row = sheet.getRow(currentRow);
+            row.values = [
+              item.commencement_date
+                ? new Date(item.commencement_date).toLocaleDateString("en-GB")
+                : "",
+              item.active_status || "",
+              item.chit_id || "",
+              Helpers.priceFormate(item.monthly_due) || "",
+              item.member || "",
+              Helpers.priceFormate(item.amount) || 0,
+            ];
+            row.eachCell((cell) => {
+              cell.alignment = centerAlignment;
+              cell.border = thinBorder;
+            });
+            totalCommencedMembers += parseInt(item.member || 0);
+            totalCommencedValue += parseFloat(item.amount || 0);
+            currentRow++;
           });
-          totalCommencedMembers += parseInt(item.member || 0);
-          totalCommencedValue += parseFloat(item.amount || 0);
-          currentRow++;
-        });
 
         // Total row for Commenced Groups
         sheet.mergeCells(`A${currentRow}:D${currentRow}`);
@@ -2949,11 +3040,11 @@ class ReportAPI {
         return { success: true, data: { blob, type: "xlsx", filename } };
       }
 
-      // const link = document.createElement("a");
-      // link.href = URL.createObjectURL(blob);
-      // link.download = filename;
-      // link.click();
-      // URL.revokeObjectURL(link.href);
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(link.href);
 
       return { success: true };
     } catch (error) {
@@ -3671,8 +3762,8 @@ class ReportAPI {
       const params = new URLSearchParams({
         branch: branch,
         chit_id: formData.chit_id,
-        from_date:moment(formData.from_date).format("YYYY-MM-DD"),
-        to_date:moment(formData.to_date).format("YYYY-MM-DD")
+        from_date: moment(formData.from_date).format("YYYY-MM-DD"),
+        to_date: moment(formData.to_date).format("YYYY-MM-DD"),
       });
 
       const url = `${baseUrl}/generateGroupwisePaymentsSummaryReport?${params.toString()}`;
@@ -3908,9 +3999,7 @@ class ReportAPI {
   ) {
     if (!formData?.branch) {
       throw new Error("Branch is required");
-    } else if (!formData.from_date) {
-      throw new Error("From Date is required");
-    } else if (!formData.to_date) {
+    }  else if (!formData.to_date) {
       throw new Error("To Date is required");
     }
     try {
@@ -3939,13 +4028,13 @@ class ReportAPI {
         : loggedInBranch;
 
       const params = new URLSearchParams({
-        branch: branch,
+        // branch: branch,
         chit_id: formData.chit_id,
-        from_date:formData.from_date,
-        to_date:formData.to_date
+        // from_date:  moment(formData.from_date).format("YYYY-MM-DD"),
+        to_date: moment(formData.to_date).format("YYYY-MM-DD"),
       });
 
-      const url = `${baseUrl}/generateGroupwisePaymentReceiptSummaryReport?${params.toString()}`;
+      const url = `${baseUrl}/subscribersreceiptsummary?${params.toString()}`;
       const loggedEmpID = cookies.get("emp_id");
       const response = await fetch(url, {
         method: "GET",
@@ -4183,10 +4272,8 @@ class ReportAPI {
   ) {
     if (!formData?.branch) {
       throw new Error("Branch is required");
-    } else if (!formData.from_date) {
-      throw new Error("From Date is required");
-    } else if (!formData.to_date) {
-      throw new Error("To Date is required");
+    } else if (!formData.date) {
+      throw new Error("Date is required");
     }
     try {
       const baseUrl = getApiBaseUrl();
@@ -4217,8 +4304,7 @@ class ReportAPI {
         branch: branch,
         chit_id: formData.chit_id,
         lot_no: lotNoOnly,
-        from_date: moment(formData.from_date).format("YYYY-MM-DD"),
-        to_date: moment(formData.to_date).format("YYYY-MM-DD"),
+        from_date: moment(formData.date).format("YYYY-MM-DD"),
       });
 
       const url = `${baseUrl}/collectionDueReport?${params.toString()}`;
@@ -5370,6 +5456,8 @@ class ReportAPI {
 
       const params = new URLSearchParams({
         chit_id: formData.chit_id,
+        lot_no: formData.lot_no,
+        auction_no: formData.auction_no,
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
       });
@@ -5517,7 +5605,11 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await generateMemoTemplateExcel(json.data, formData);
+        return await generateMemoTemplateExcel(
+          json.data,
+          formData,
+          (returnBlob = true),
+        );
       }
     } catch (error) {
       console.error("Memo Report error:", error);
@@ -6544,14 +6636,7 @@ class ReportAPI {
     try {
       const baseUrl = getApiBaseUrl();
 
-      const loggedInBranch = cookies.get("branch");
-      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
-      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? ""
-        : loggedInBranch;
-
       const params = new URLSearchParams({
-        branch: branch,
         chit_id: formData.chit_id,
         auction_no: formData.auction_no,
       });
@@ -6696,14 +6781,7 @@ class ReportAPI {
     try {
       const baseUrl = getApiBaseUrl();
 
-      const loggedInBranch = cookies.get("branch");
-      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
-      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? ""
-        : loggedInBranch;
-
       const params = new URLSearchParams({
-        branch: branch,
         chit_id: formData.chit_id,
         auction_no: formData.auction_no,
       });
@@ -6828,7 +6906,56 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await generateOrdinaryTenderAuctionExcel(json, formData);
+        const ordinaryExcel = await generateOrdinaryTenderAuctionExcel(
+          json,
+          formData,
+          true,
+        );
+
+        const minutesExcel = await generateAuctionMinutesExcel(
+          json,
+          formData,
+          true,
+        );
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: [
+              {
+                ...ordinaryExcel.data,
+                type: "xlsx",
+              },
+              {
+                ...minutesExcel.data,
+                type: "xlsx",
+              },
+            ],
+          };
+        }
+
+        const downloadFile = ({ blob, filename }) => {
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+
+        downloadFile(ordinaryExcel.data);
+
+        // Small delay so browsers don't ignore the second download
+        setTimeout(() => {
+          downloadFile(minutesExcel.data);
+        }, 300);
+
+        return { success: true };
       }
     } catch (error) {
       console.error("Ordinary Tender Auction Report error:", error);
@@ -7000,14 +7127,7 @@ class ReportAPI {
     try {
       const baseUrl = getApiBaseUrl();
 
-      const loggedInBranch = cookies.get("branch");
-      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
-      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? ""
-        : loggedInBranch;
-
       const params = new URLSearchParams({
-        branch: branch,
         chit_id: formData.chit_id,
         auction_no: formData.auction_no,
       });

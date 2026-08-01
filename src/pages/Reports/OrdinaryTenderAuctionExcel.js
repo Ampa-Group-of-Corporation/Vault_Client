@@ -22,7 +22,11 @@ async function getLogoBase64(src) {
   }
 }
 
-export async function generateOrdinaryTenderAuctionExcel(data, formData) {
+export async function generateOrdinaryTenderAuctionExcel(
+  data,
+  formData,
+  returnBlob = false,
+) {
   try {
     // ── API field mapping ─────────────────────────────────────────
     const participants = data?.participants || [];
@@ -648,18 +652,38 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
 
     // ── Export ────────────────────────────────────────────────────
     const buffer = await wb.xlsx.writeBuffer();
+
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
-    saveAs(
-      blob,
-      `AuctionReport_${chitId}_${auctionNo}_${new Date().toLocaleDateString("en-IN").replace(/\//g, "-")}.xlsx`,
-    );
 
-    return { success: true, type: "file" };
+    const filename = `AuctionReport_${chitId}_${auctionNo}_${new Date()
+      .toLocaleDateString("en-IN")
+      .replace(/\//g, "-")}.xlsx`;
+
+    if (returnBlob) {
+      return {
+        success: true,
+        data: {
+          blob,
+          filename,
+          type: "xlsx",
+        },
+      };
+    }
+
+    saveAs(blob, filename);
+
+    return {
+      success: true,
+      data: {
+        blob,
+        filename,
+        type: "xlsx",
+      },
+    };
   } catch (error) {
     console.error("Excel generation error:", error);
     return { success: false, error: error.message };
   }
 }
- 

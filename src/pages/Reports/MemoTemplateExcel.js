@@ -110,8 +110,6 @@ const mergeAndSet = (ws, r, c1, c2, value, opts = {}) => {
   return cell;
 };
 
-// Writes a "Label : Value" row across a given column range, split roughly
-// 40/8/52 (label / colon / value), matching the PDF's row() helper.
 const writeLabelValueRow = (
   ws,
   r,
@@ -136,7 +134,8 @@ const writeLabelValueRow = (
 };
 
 // ─────────────────────────────────────────────────────────────────────────
-// Renders ONE applicant's memo onto its own worksheet
+// Renders ONE applicant's memo onto a worksheet in the given workbook
+// (unchanged from before — this is per-sheet content only)
 // ─────────────────────────────────────────────────────────────────────────
 const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   const { icCharges, sgst, cgst, total } = Helpers.getIncidentalCharges(
@@ -150,11 +149,8 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
 
   const gst = splitGst(applicant.company_commission, applicant.is_igst);
 
-  const auctionNo = Number(applicant.auction_no) || 0;
-  const chitDuration = Number(applicant.chit_duration) || 0;
-  const remainingInstallments = Math.max(chitDuration - auctionNo, 0);
-  const installmentAmount = Number(applicant.ins_actual_due) || 0;
-  const futureDues = remainingInstallments * installmentAmount;
+
+  const futureDues = applicant.future_due ?? 0;
 
   const chitValue = Number(applicant.chit_value) || 0;
   const creditAmount = Number(applicant.total_paid_before_winning) || 0;
@@ -165,17 +161,10 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
       ? Number(applicant.prize_amount) - (gst.cgst + gst.sgst + gst.igst)
       : "-";
 
-  // ── sheet name: unique per applicant, Excel sheet names max 31 chars ──
-  const rawName = applicant.full_name || applicant.applicant_id || "Memo";
-  const sheetName =
-    String(rawName)
-      .replace(/[\\/*?:[\]]/g, "")
-      .slice(0, 28) || "Memo";
-
-  const ws = workbook.addWorksheet(sheetName, {
+  const ws = workbook.addWorksheet("Memo", {
     views: [{ showGridLines: false }],
     pageSetup: {
-      paperSize: 9, // A4
+      paperSize: 9,
       orientation: "landscape",
       fitToPage: true,
       fitToWidth: 1,
@@ -193,7 +182,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
 
   ws.columns = Array.from({ length: COL_COUNT }, () => ({ width: 13 }));
 
-  // ── ROW 1 — Top bar: company name + branch box ─────────────────────────
+  // ── ROW 1 — Top bar ─────────────────────────────────────────────────────
   mergeAndSet(
     ws,
     1,
@@ -212,7 +201,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   );
   ws.getRow(1).height = 22;
 
-  // ── ROW 3 — Sub header: Payment Section + Memo Slip badge ─────────────
+  // ── ROW 3 — Sub header ───────────────────────────────────────────────────
   mergeAndSet(ws, 3, 1, 6, "PAYMENT SECTION", {
     size: 10,
     bold: true,
@@ -229,7 +218,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   });
   ws.getRow(3).height = 20;
 
-  // ── ROW 5-6 — Name block ───────────────────────────────────────────────
+  // ── ROW 5-6 — Name block ─────────────────────────────────────────────────
   mergeAndSet(ws, 5, 1, 1, "NAME", { size: 9.5, bold: true });
   mergeAndSet(ws, 5, 2, 5, applicant.full_name || "-", {
     size: 12,
@@ -245,7 +234,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     wrap: true,
   });
 
-  // ── ROW 8-9 — Chit table (matches the 9-column .chit-table) ────────────
+  // ── ROW 8-9 — Chit table ─────────────────────────────────────────────────
   const chitHeaders = [
     "SUBS",
     "Group No",
@@ -260,7 +249,6 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   const chitHeaderRow = ws.getRow(8);
   chitHeaderRow.height = 20;
   chitHeaders.forEach((h, idx) => {
-    // last header spans 2 columns (9 headers across 10 columns)
     const c1 = idx + 1;
     const c2 = idx === chitHeaders.length - 1 ? COL_COUNT : idx + 1;
     mergeAndSet(ws, 8, c1, c2, h, {
@@ -276,7 +264,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     ? `${latestCheque.cheque_bank_name || "-"} (${formatDate(latestCheque.cheque_date)})`
     : "-";
   const chitValues = [
-    applicant.ins_actual_due ?? "-",
+    applicant.monthly_subscription ?? "-",
     applicant.lot_no || "-",
     applicant.chit_id || "-",
     formatINR(applicant.chit_value),
@@ -301,7 +289,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     });
   });
 
-  // ── ROW 11 — Section titles: Regular/Defaulter | Nature of Security ────
+  // ── ROW 11 — Section titles ──────────────────────────────────────────────
   mergeAndSet(ws, 11, 1, 5, "REGULAR / DEFAULTER", {
     size: 9.5,
     bold: true,
@@ -313,7 +301,6 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     color: NAVY,
   });
 
-  // Left column — Regular/Defaulter (rows 12-14)
   writeLabelValueRow(
     ws,
     12,
@@ -332,7 +319,6 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   );
   writeLabelValueRow(ws, 14, 1, 5, "Balance", formatINR(balance));
 
-  // Left column — I.L.C Signature (rows 16-24)
   mergeAndSet(ws, 16, 1, 5, "I.L.C SIGNATURE", {
     size: 9.5,
     bold: true,
@@ -361,21 +347,19 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     applicant.employee_name || "-",
   );
 
-  // Right column — Nature of Security checkboxes (2 per row, rows 12-19)
   securityItems.forEach((item, idx) => {
-    const pairIndex = Math.floor(idx / 2); // which row (0-based)
+    const pairIndex = Math.floor(idx / 2);
     const isSecondCol = idx % 2 === 1;
     const r = 12 + pairIndex;
     const c1 = isSecondCol ? 9 : 6;
     const c2 = isSecondCol ? COL_COUNT : 8;
-    // checkbox char in first cell of the pair, label merged across the rest
-    ws.getCell(r, c1).value = "☐"; // unchecked box — matches PDF default (none checked)
+    ws.getCell(r, c1).value = "☐";
     ws.getCell(r, c1).font = { size: 10, color: { argb: "FF" + NAVY } };
     ws.getCell(r, c1).alignment = { horizontal: "center", vertical: "middle" };
     mergeAndSet(ws, r, c1 + 1, c2, item.label, { size: 9 });
   });
 
-  // ── ROW 26 — Section titles: Section Report | Registration & Agreement ──
+  // ── ROW 26 — Bottom section titles ───────────────────────────────────────
   const bottomTitleRow = 26;
   mergeAndSet(ws, bottomTitleRow, 1, 5, "SECTION REPORT", {
     size: 9.5,
@@ -391,7 +375,6 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     { size: 9.5, bold: true, color: NAVY },
   );
 
-  // Left — Section Report (rows 27-31)
   writeLabelValueRow(
     ws,
     27,
@@ -406,7 +389,6 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   writeLabelValueRow(ws, 30, 1, 5, "SGST 9%", formatINR(gst.sgst));
   writeLabelValueRow(ws, 31, 1, 5, "IGST 18%", formatINR(gst.igst));
 
-  // Cheque For — highlighted bar (row 32)
   mergeAndSet(ws, 32, 1, 3, "CHEQUE FOR", {
     size: 10,
     bold: true,
@@ -422,7 +404,6 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   });
   ws.getRow(32).height = 22;
 
-  // Right — Registration & Agreement Details (rows 27-31)
   const dateRow = (r, label, no, noVal, dateVal) => {
     mergeAndSet(ws, r, 6, 7, label, { size: 9, color: "555555" });
     mergeAndSet(ws, r, 8, 8, noVal, { size: 9.5, bold: true, color: NAVY });
@@ -472,7 +453,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     formatDate(applicant.termination_date),
   );
 
-  // ── ROW 34 — Footer ─────────────────────────────────────────────────────
+  // ── ROW 34 — Footer ───────────────────────────────────────────────────────
   mergeAndSet(
     ws,
     34,
@@ -493,8 +474,11 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────
-// MAIN EXPORT — one worksheet PER unique applicant, matching the PDF's
-// "one page per applicant" behaviour.
+// MAIN EXPORT — ✅ CHANGED: instead of one workbook with many sheets, this
+// now creates a SEPARATE .xlsx FILE (own workbook + own blob) for every
+// unique (applicant_id + winning_date) combination — "applicant_id and
+// winning_date vantha enaku mutiple xls file varanum" — exactly as many
+// files as there are unique combos, each with the same single-memo design.
 // ─────────────────────────────────────────────────────────────────────────
 export const generateMemoTemplateExcel = async (
   data,
@@ -504,42 +488,69 @@ export const generateMemoTemplateExcel = async (
   try {
     const rawList = Array.isArray(data) ? data : data ? [data] : [];
 
-    // ✅ Same de-duplication by applicant_id as the PDF template.
+    // ✅ Group/de-duplicate by applicant_id + winning_date combo — this is
+    // the unique key that decides how many separate files get produced.
     const seen = new Set();
     const applicants = rawList.filter((item) => {
-      const id = item?.applicant_id;
-      if (id && seen.has(id)) return false;
-      if (id) seen.add(id);
+      const key = `${item?.applicant_id || ""}__${item?.winning_date || ""}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
       return true;
     });
 
-    const workbook = new ExcelJS.Workbook();
-    workbook.creator = "MFC System";
-
-    applicants.forEach((applicant) => {
-      renderSingleMemoSheet(workbook, applicant, formData);
-    });
-
     if (applicants.length === 0) {
+      const workbook = new ExcelJS.Workbook();
       const ws = workbook.addWorksheet("Memo");
       ws.getCell("A1").value = "No records found.";
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+      return {
+        success: true,
+        type: "file",
+        data: [
+          { blob, filename: `Payment_Memo_${Date.now()}.xlsx`, type: "xlsx" },
+        ],
+      };
     }
 
-    const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
+    // ✅ Build ONE workbook (= one file) PER unique applicant_id+winning_date
+    const files = [];
+    for (const applicant of applicants) {
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = "MFC System";
 
-    const filename = `Payment_Memo_${Date.now()}.xlsx`;
+      renderSingleMemoSheet(workbook, applicant, formData);
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+
+      const safeName = String(
+        applicant.full_name || applicant.applicant_id || "Memo",
+      )
+        .replace(/[^\w\- ]+/g, "")
+        .trim()
+        .replace(/\s+/g, "_");
+      const safeDate = applicant.winning_date
+        ? formatDate(applicant.winning_date).replace(/-/g, "")
+        : "NA";
+
+      files.push({
+        blob,
+        filename: `Payment_Memo_${safeName}_${safeDate}_${applicant.applicant_id || ""}.xlsx`,
+        type: "xlsx",
+      });
+    }
 
     return {
       success: true,
       type: "file",
-      data: {
-        blob,
-        filename,
-        type: "xlsx",
-      },
+      // ✅ data is now an ARRAY of files — one per unique combo, instead of
+      // a single { blob, filename, type } object.
+      data: files,
     };
   } catch (error) {
     console.error("Payment Memo Excel error:", error);

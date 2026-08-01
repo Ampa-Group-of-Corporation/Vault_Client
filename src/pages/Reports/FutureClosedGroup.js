@@ -1,3 +1,4 @@
+import moment from "moment";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 import Helpers from "../../utills/Helpers";
 
@@ -19,8 +20,13 @@ export const generateFutureClosedGroupReport = (
 
   const rows = data.length
     ? data
+        .sort(
+          (a, b) =>
+            moment(a.termination_date).valueOf() -
+            moment(b.termination_date).valueOf(),
+        )
         .map((item) => {
-          const date = item.termination_date || item.future_date || "";
+          const date = item.termination_date || "";
           return `
           <tr>
             <td>${fmtDate(date)}</td>

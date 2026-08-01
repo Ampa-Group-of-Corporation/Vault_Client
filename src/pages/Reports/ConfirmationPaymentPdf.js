@@ -1,4 +1,5 @@
 import logoImage from "../../components/assets/Images/xlsLogo.png";
+import Signature from "../../components/assets/Signature.jpg";
 import Helpers from "../../utills/Helpers";
 
 const formatDate = (dateStr) => {
@@ -166,6 +167,10 @@ const getStyles = () => `
   .sign-section {
     margin-top: 24px;
     font-size: 13px;
+  }
+
+  .sign-img {
+    width:100px;
   }
 
   .sign-name {
@@ -551,6 +556,8 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
     recipientName: rawItem.full_name || "-",
     recipientRelation: "s/o",
     recipientFatherName: rawItem.father_name,
+    recipientMaritalStatus: rawItem.marrital_status,
+    recipientSpouseName: rawItem.spouse_name,
     recipientAddress1: rawItem.address || "-",
     recipientAddress2: "",
     recipientCity: rawItem.city || "-",
@@ -580,7 +587,7 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
     signatoryDesignation: "ASST. GENL. MANAGER",
     signatoryDept: "PAYMENT",
 
-    copyBranch: rawItem.branch || formData?.branch || "-",
+    copyBranch: rawItem.branch || "-",
 
     logoUrl: logoImage,
   };
@@ -588,11 +595,14 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
   const ctx = { ...mapped, rawItem };
 
   const subjectSuffix = getSubjectSuffix(rawItem);
-  const subjectLine = `Monthly Rs. ${ctx.monthly} / Group ${ctx.groupNo} /Chit No. ${ctx.chitNo} / Chit Value Rs. ${ctx.chitValue}/- Prize amount Rs. ${ctx.prizeAmount}/- Future dues Rs. ${ctx.futureDues}/- ${subjectSuffix}`;
+  const subjectLine = `Monthly Rs. ${ctx.monthly} / Group ${ctx.chitNo} /Lot No. ${ctx.groupNo} / Chit Value Rs. ${ctx.chitValue}/- Prize amount Rs. ${ctx.prizeAmount}/- Future dues Rs. ${ctx.futureDues}/- ${subjectSuffix}`;
   const suretyBody = getSuretyBody(rawItem, ctx);
   const refSection = getRefSection(rawItem, ctx);
   const miniNoteSection = getMiniNoteSection(rawItem, ctx);
   const noteSection = getNoteSection(rawItem);
+  const isMarried =
+    ctx.recipientMaritalStatus === "married" ||
+    ctx.recipientMaritalStatus === "widowed";
 
   return `
   <div class="print-page">
@@ -627,7 +637,7 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
     <div class="page-body">
       <div class="recipient">
         ${ctx.recipientName},<br/>
-        ${ctx.recipientRelation} ${ctx.recipientFatherName},<br/>
+        ${ctx.recipientRelation} ${isMarried ? ctx.recipientSpouseName : ctx.recipientFatherName},<br/>
         ${ctx.recipientAddress1},<br/>
         ${ctx.recipientAddress2 ? ctx.recipientAddress2 + ",<br/>" : ""}
         ${ctx.recipientCity} - ${ctx.recipientPincode}.
@@ -650,7 +660,9 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
       <div class="sign-section">
         <div class="thanks">Thanking you,</div>
         <div class="thanks">Yours faithfully,</div>
-        <div class="sign-img"><br/></div>
+        <div>
+         <img class="sign-img" src="${Signature}" alt='sign'/>
+        </div>
         <div class="sign-name">(${ctx.signatoryName})</div>
         <div class="sign-desig">${ctx.signatoryDesignation}</div>
         <div class="sign-dept">(${ctx.signatoryDept})</div>
@@ -672,7 +684,10 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
 };
 
 /** Full HTML document for ONE record. */
-export const buildPaymentHtml = (rawItem = {}, formData = {}) => `<!DOCTYPE html>
+export const buildPaymentHtml = (
+  rawItem = {},
+  formData = {},
+) => `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8"/>
@@ -701,7 +716,10 @@ ${pages}
 </html>`;
 };
 
-export const generateConfirmationPaymentTemplate = async (data, formData = {}) => {
+export const generateConfirmationPaymentTemplate = async (
+  data,
+  formData = {},
+) => {
   const items = resolveItemsForData(data, formData);
 
   if (items.length === 0) {
@@ -747,11 +765,19 @@ export const buildFilename = (item, index) => {
           : "";
 
   const prefix = filenameMap[key];
-  return prefix ? `${prefix}_${chitId}_${lotNo}.pdf` : `Payment_Confirmation_${chitId}_${lotNo}.pdf`;
+  return prefix
+    ? `${prefix}_${chitId}_${lotNo}.pdf`
+    : `Payment_Confirmation_${chitId}_${lotNo}.pdf`;
 };
 
-export const buildReportFilename = (items = [], reportValue = "Payment_Confirmation") => {
-  const safeLabel = String(reportValue || "Payment_Confirmation").replace(/\s+/g, "_");
+export const buildReportFilename = (
+  items = [],
+  reportValue = "Payment_Confirmation",
+) => {
+  const safeLabel = String(reportValue || "Payment_Confirmation").replace(
+    /\s+/g,
+    "_",
+  );
 
   if (!items || items.length === 0) {
     return `${safeLabel}_${Date.now()}.pdf`;
