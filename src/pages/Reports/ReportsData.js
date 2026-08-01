@@ -259,8 +259,8 @@ export const API_CONFIG = {
         "/reports/development/future-closed-group-summary",
       "Retention List": "/reports/development/retention",
       "Subscribers Address List": "/reports/development/subscribers-address",
-      "Substitute": "/reports/group/substitute-transfer",
-      "Transfer": "/reports/group/substitute-transfer",
+      Substitute: "/reports/group/substitute-transfer",
+      Transfer: "/reports/group/substitute-transfer",
     },
     Group: {
       "Branchwise Subscriber Statement": "/reports/group/branchwise-subscriber",

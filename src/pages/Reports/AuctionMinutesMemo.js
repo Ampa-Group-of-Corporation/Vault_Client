@@ -40,6 +40,7 @@ const numberToWords = (num) => {
 export const generateAuctionMinutesMemo = (data, formData) => {
   const winner = data?.winner_details || {};
   const group = data?.group_details || {};
+  const groupRoc = data?.group_roc_details || {};
   const nextAuction = data?.next_auction || {};
   const applicant = data?.applicant_details || {};
   const participants = data?.participants || [];
@@ -212,8 +213,8 @@ export const generateAuctionMinutesMemo = (data, formData) => {
       <th>Instalment No / T.Inst</th>
     </tr>
     <tr>
-      <td>${psoNumber}</td>
-      <td>${agreementNumber}/${agreementDate}</td>
+      <td>${groupRoc.pso_no}</td>
+      <td>${groupRoc.registration_no}/${groupRoc.registration_date}</td>
       <td>${auctionNo} / ${group.duration || "-"}</td>
     </tr>
   </table>
