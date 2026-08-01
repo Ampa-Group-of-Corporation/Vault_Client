@@ -554,9 +554,16 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
     date: formatDate(new Date()),
 
     recipientName: rawItem.full_name || "-",
-    recipientRelation: "s/o",
+    recipientRelation:
+      rawItem.salutation === "mrs"
+        ? "W/o"
+        : rawItem.salutation === "mr"
+          ? "S/o"
+          : rawItem.salutation === "miss"
+            ? "D/o"
+            : "",
     recipientFatherName: rawItem.father_name,
-    recipientMaritalStatus: rawItem.marrital_status,
+    recipientMaritalStatus: rawItem.marital_status,
     recipientSpouseName: rawItem.spouse_name,
     recipientAddress1: rawItem.address || "-",
     recipientAddress2: "",
@@ -569,7 +576,7 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
     prizeAmount: rawItem.prize_amount ?? "-",
     futureDues: rawItem.future_due ?? "-",
 
-    monthly: rawItem.monthly_subscription || "-",
+    monthly: rawItem.ins_actual_due || "-",
     surety_type: rawItem.surety_type ?? "-",
     consentLetterDate: formatDate(rawItem.applicant_created_date),
     declaredDate: formatDate(rawItem.winning_date),

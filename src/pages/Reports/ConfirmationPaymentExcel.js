@@ -301,6 +301,14 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
     date: formatDate(new Date()),
     recipientName: rawItem.full_name || "-",
     recipientFatherName: rawItem.father_name,
+    recipientRelation:
+      rawItem.salutation === "mrs"
+        ? "W/o"
+        : rawItem.salutation === "mr"
+          ? "S/o"
+          : rawItem.salutation === "miss"
+            ? "D/o"
+            : "",
     recipientAddress1: rawItem.address || "-",
     recipientCity: rawItem.city || "-",
     recipientPincode: rawItem.pincode ?? "-",
@@ -324,7 +332,9 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
     signatoryName: "V.BALAMURUGAN",
     signatoryDesignation: "ASST. GENL. MANAGER",
     signatoryDept: "PAYMENT",
-    copyBranch: rawItem.branch || formData?.branch || "-",
+    copyBranch: rawItem.branch || "-",
+    SpouseName:rawItem.spouse_name || '-',
+    isMarried:["married", "widowed"].includes(rawItem.salutation),
   };
   const ctx = { ...mapped, rawItem };
 
@@ -403,9 +413,9 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
   /* ---------- recipient ---------- */
   const recipientLines = [
     `${ctx.recipientName},`,
-    `s/o ${ctx.recipientFatherName},`,
+    `${ctx.recipientRelation} ${ctx.isMarried ? ctx.SpouseName : ctx.recipientFatherName},`,
     `${ctx.recipientAddress1},`,
-    `${ctx.recipientCity} - ${ctx.recipientPincode}.`,
+    `${ctx.recipientPincode}.`,
   ];
   recipientLines.forEach((line) => {
     ws.mergeCells(`A${row}:H${row}`);
