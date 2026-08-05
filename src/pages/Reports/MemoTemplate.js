@@ -104,7 +104,7 @@ const renderSingleMemo = (applicant, formData = {}) => {
   const remainingInstallments = Math.max(chitDuration - auctionNo, 0);
 
   // Future dues
-  const installmentAmount = Number(applicant.monthly_subscription) || 0;
+  const installmentAmount = Number(applicant.ins_due) || 0;
   const futureDues = remainingInstallments * installmentAmount;
 
   const chitValue = Number(applicant.chit_value) || 0;
@@ -118,7 +118,7 @@ const renderSingleMemo = (applicant, formData = {}) => {
     sio: applicant.father_name || "-",
     address: buildAddress(applicant),
 
-    subs: applicant.monthly_subscription ?? "-",
+    subs: applicant.ins_due ?? "-",
     group_no: applicant.lot_no || "-",
     chit_no: applicant.chit_id || "-",
     chit_value: applicant.chit_value ?? "-",

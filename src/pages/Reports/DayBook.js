@@ -12,6 +12,7 @@ const AMOUNT_TYPE_COLUMN_MAP = {
 };
 
 export const generateDayBookTemplate = (data, formData = {}) => {
+  console.log("data", data);
   const rawRows = Array.isArray(data)
     ? data
     : Array.isArray(data?.data)
@@ -46,7 +47,7 @@ export const generateDayBookTemplate = (data, formData = {}) => {
     return isNaN(t) ? Number.MAX_SAFE_INTEGER : t;
   };
 
-  const rows = rawRows.map((r) => {
+  const rows = rawRows.map((r, idx) => {
     const hasAmountType =
       r.amount_type !== null &&
       r.amount_type !== undefined &&
@@ -59,23 +60,23 @@ export const generateDayBookTemplate = (data, formData = {}) => {
 
     const row = {
       transaction_date: r.transaction_date || "-",
-      branch: r.branch || formData?.branch || "-",
+      branch: r.branch || "-",
       chit_id: r.chit_id || "-",
       tkt_no: r.lot_no || "-",
       member_name: r.full_name || "-",
       rec_jv_no: r.receipt_no || "-",
       account_type: r.account_type || "-",
       trans_type: r.transaction_type || "-",
-      dividend: 0,
-      subscription_amount: 0,
-      charges: 0,
+      dividend: Number(r.ins_dividend) || 0,
+      subscription_amount: Number(r.subscription_amount) || 0,
+      charges: Number(r.charges) || 0,
       net_dividend: Number(r.net_dividend) || 0,
       prize_amount: Number(r.prize_amount) || 0,
       company_commission: Number(r.company_commission) || 0,
-      others_dividend_from_auction: 0,
-      cheque_bounce: 0,
-      dividend_withheld: 0,
-      others: 0,
+      others_dividend_from_auction: Number(r.others_dividend_from_auction) || 0,
+      cheque_bounce: Number(r.cheque_bounce) || 0,
+      dividend_withheld: Number(r.dividend_withheld) || 0,
+      others: Number(r.others) || 0,
       total: r.total ?? amountValue,
     };
 
@@ -129,7 +130,7 @@ export const generateDayBookTemplate = (data, formData = {}) => {
       const isRealizedText =
         typeof row.others_dividend_from_auction === "string" &&
         row.others_dividend_from_auction.toLowerCase() === "realized";
-
+      console.log(row, "isRealizedText");
       return `
       <tr>
         <td class="center">${i + 1}</td>
@@ -141,7 +142,7 @@ export const generateDayBookTemplate = (data, formData = {}) => {
         <td class="center">${row.rec_jv_no || "-"}</td>
         <td class="center">${row.account_type || "-"}</td>
         <td class="center">${row.trans_type || "-"}</td>
-        <td class="right">${fmt(row.ins_dividend)}</td>
+        <td class="right">${fmt(row.dividend)}</td>
         <td class="right">${fmt(row.subscription_amount)}</td>
         <td class="right">${fmt(row.charges)}</td>
         <td class="right">${fmt(row.net_dividend)}</td>

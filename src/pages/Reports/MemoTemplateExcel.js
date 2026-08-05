@@ -58,7 +58,6 @@ const securityItems = [
 const NAVY = "1a2e5a";
 const LIGHT_BLUE = "eef1f9";
 const GREY_BORDER = "dde2f0";
-const WHITE = "ffffff";
 const BLACK = "000000";
 
 const NAVY_BORDER = {
@@ -75,10 +74,13 @@ const LIGHT_BORDER = {
   right: { style: "thin", color: { argb: "FF" + GREY_BORDER } },
 };
 
-const COL_COUNT = 10; // A..J
+const COL_COUNT = 18; // A..R
+
+const ROW_HEIGHT_SCALE = 2.3;
+const H = (points) => Math.round(points * ROW_HEIGHT_SCALE);
 
 // ─────────────────────────────────────────────────────────────────────────
-// Small building-block helpers for writing one memo onto a worksheet
+// Small building-block helpers
 // ─────────────────────────────────────────────────────────────────────────
 const mergeAndSet = (ws, r, c1, c2, value, opts = {}) => {
   ws.mergeCells(r, c1, r, c2);
@@ -117,26 +119,24 @@ const writeLabelValueRow = (
   cEnd,
   label,
   value,
-  { bold = false } = {},
+  { bold = true, align = "left" } = {},
 ) => {
   const labelEnd = cStart + 1;
   const colonCol = cStart + 2;
   mergeAndSet(ws, r, cStart, labelEnd, label, {
-    size: 9.5,
-    color: "555555",
+    size: 11,
+    color: BLACK,
   });
-  mergeAndSet(ws, r, colonCol, colonCol, ":", { size: 9.5, color: "888888" });
+  mergeAndSet(ws, r, colonCol, colonCol, ":", { size: 11, color: "888888" });
   mergeAndSet(ws, r, colonCol + 1, cEnd, value, {
-    size: 9.5,
+    size: 11,
     bold,
     color: NAVY,
+    align,
   });
+  ws.getRow(r).height = H(13);
 };
 
-// ─────────────────────────────────────────────────────────────────────────
-// Renders ONE applicant's memo onto a worksheet in the given workbook
-// (unchanged from before — this is per-sheet content only)
-// ─────────────────────────────────────────────────────────────────────────
 const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   const { icCharges, sgst, cgst, total } = Helpers.getIncidentalCharges(
     Number(applicant?.chit_value),
@@ -148,7 +148,6 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
       : null;
 
   const gst = splitGst(applicant.company_commission, applicant.is_igst);
-
 
   const futureDues = applicant.future_due ?? 0;
 
@@ -163,76 +162,90 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
 
   const ws = workbook.addWorksheet("Memo", {
     views: [{ showGridLines: false }],
+    properties: { defaultRowHeight: H(15) }, // 15pt = Excel's own default
     pageSetup: {
-      paperSize: 9,
-      orientation: "landscape",
+      paperSize: 9, // A4
+      orientation: "portrait",
       fitToPage: true,
       fitToWidth: 1,
       fitToHeight: 1,
+      horizontalCentered: true,
+      verticalCentered: true,
+
       margins: {
-        left: 0.3,
-        right: 0.3,
-        top: 0.4,
-        bottom: 0.4,
-        header: 0.2,
-        footer: 0.2,
+        left: 0.15,
+        right: 0.15,
+        top: 0.2,
+        bottom: 0.2,
+        header: 0,
+        footer: 0,
       },
     },
   });
 
-  ws.columns = Array.from({ length: COL_COUNT }, () => ({ width: 13 }));
+  ws.columns = Array.from({ length: COL_COUNT }, () => ({ width: 8.2 }));
+
+  const LAST_ROW = 39; // set after all content below — see printArea at bottom
 
   // ── ROW 1 — Top bar ─────────────────────────────────────────────────────
   mergeAndSet(
     ws,
     1,
     1,
-    6,
+    9,
     "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED — MAYILADUTURAI",
-    { size: 11, bold: true, color: NAVY, align: "left", border: NAVY_BORDER },
+    { size: 12, bold: true, color: NAVY, align: "left", border: NAVY_BORDER },
   );
   mergeAndSet(
     ws,
     1,
-    7,
+    10,
     COL_COUNT,
     `BRANCH : ${applicant.branch || formData?.branch || "-"}`,
-    { size: 10, bold: true, align: "center", border: NAVY_BORDER },
+    { size: 11, bold: true, align: "center", border: NAVY_BORDER },
   );
-  ws.getRow(1).height = 22;
+  ws.getRow(1).height = H(22);
 
   // ── ROW 3 — Sub header ───────────────────────────────────────────────────
-  mergeAndSet(ws, 3, 1, 6, "PAYMENT SECTION", {
-    size: 10,
+  mergeAndSet(ws, 3, 1, 9, "PAYMENT SECTION", {
+    size: 10.5,
     bold: true,
     color: NAVY,
     fill: LIGHT_BLUE,
-    align: "left",
   });
-  mergeAndSet(ws, 3, 7, COL_COUNT, "MEMO SLIP", {
-    size: 10,
+  mergeAndSet(ws, 3, 10, COL_COUNT, "MEMO SLIP", {
+    size: 10.5,
     bold: true,
     color: NAVY,
     align: "center",
     border: NAVY_BORDER,
   });
-  ws.getRow(3).height = 20;
+  ws.getCell("J3").alignment = {
+    horizontal: "center",
+    vertical: "middle",
+    indent: 0,
+    wrapText: false,
+  };
+  ws.getRow(3).height = H(20);
 
   // ── ROW 5-6 — Name block ─────────────────────────────────────────────────
-  mergeAndSet(ws, 5, 1, 1, "NAME", { size: 9.5, bold: true });
-  mergeAndSet(ws, 5, 2, 5, applicant.full_name || "-", {
-    size: 12,
+  mergeAndSet(ws, 5, 1, 2, "NAME:", { size: 11, bold: true });
+  mergeAndSet(ws, 5, 3, 9, applicant.full_name || "-", {
+    size: 14,
     bold: true,
     color: NAVY,
   });
-  mergeAndSet(ws, 5, 6, COL_COUNT, `s/o ${applicant.father_name || "-"}`, {
-    size: 10,
-    align: "right",
+  mergeAndSet(ws, 5, 10, COL_COUNT, `s/o ${applicant.father_name || "-"}`, {
+    size: 11,
+    bold: true,
+    indent: 1,
   });
-  mergeAndSet(ws, 6, 2, COL_COUNT, buildAddress(applicant), {
-    size: 9,
+  mergeAndSet(ws, 6, 3, COL_COUNT, buildAddress(applicant), {
+    size: 10.5,
+    bold: true,
     wrap: true,
   });
+  ws.getRow(6).height = H(18);
 
   // ── ROW 8-9 — Chit table ─────────────────────────────────────────────────
   const chitHeaders = [
@@ -247,12 +260,12 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     "Date of Deposit & Bank",
   ];
   const chitHeaderRow = ws.getRow(8);
-  chitHeaderRow.height = 20;
+  chitHeaderRow.height = H(20);
   chitHeaders.forEach((h, idx) => {
-    const c1 = idx + 1;
-    const c2 = idx === chitHeaders.length - 1 ? COL_COUNT : idx + 1;
+    const c1 = idx * 2 + 1;
+    const c2 = idx === chitHeaders.length - 1 ? COL_COUNT : c1 + 1;
     mergeAndSet(ws, 8, c1, c2, h, {
-      size: 9,
+      size: 10.5,
       bold: true,
       color: NAVY,
       align: "center",
@@ -264,7 +277,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     ? `${latestCheque.cheque_bank_name || "-"} (${formatDate(latestCheque.cheque_date)})`
     : "-";
   const chitValues = [
-    applicant.monthly_subscription ?? "-",
+    applicant.ins_due ?? "-",
     applicant.lot_no || "-",
     applicant.chit_id || "-",
     formatINR(applicant.chit_value),
@@ -272,15 +285,15 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     formatDate(applicant.winning_date),
     formatINR(applicant.prize_amount),
     formatINR(futureDues),
-    dateOfDeposit,
+    "-",
   ];
   const chitValueRow = ws.getRow(9);
-  chitValueRow.height = 20;
+  chitValueRow.height = H(22);
   chitValues.forEach((v, idx) => {
-    const c1 = idx + 1;
-    const c2 = idx === chitValues.length - 1 ? COL_COUNT : idx + 1;
+    const c1 = idx * 2 + 1;
+    const c2 = idx === chitValues.length - 1 ? COL_COUNT : c1 + 1;
     mergeAndSet(ws, 9, c1, c2, v, {
-      size: 9.5,
+      size: 13,
       bold: true,
       color: NAVY,
       align: "center",
@@ -290,13 +303,18 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   });
 
   // ── ROW 11 — Section titles ──────────────────────────────────────────────
-  mergeAndSet(ws, 11, 1, 5, "REGULAR / DEFAULTER", {
-    size: 9.5,
+  mergeAndSet(ws, 11, 1, 9, "REGULAR / DEFAULTER", {
+    size: 10.5,
     bold: true,
     color: NAVY,
   });
-  mergeAndSet(ws, 11, 6, COL_COUNT, "NATURE OF SECURITY", {
-    size: 9.5,
+  ws.getCell(11, 1).alignment = {
+    horizontal: "left",
+    vertical: "middle",
+    indent: 3,
+  };
+  mergeAndSet(ws, 11, 10, COL_COUNT, "NATURE OF SECURITY", {
+    size: 10.5,
     bold: true,
     color: NAVY,
   });
@@ -305,7 +323,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     ws,
     12,
     1,
-    5,
+    9,
     "Chit Value",
     formatINR(applicant.chit_value),
   );
@@ -313,172 +331,230 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     ws,
     13,
     1,
-    5,
+    9,
     `Credit as on ${formatDate(applicant.winning_date)}`,
     formatINR(creditAmount),
   );
-  writeLabelValueRow(ws, 14, 1, 5, "Balance", formatINR(balance));
+  writeLabelValueRow(ws, 14, 1, 9, "Balance", formatINR(balance));
 
-  mergeAndSet(ws, 16, 1, 5, "I.L.C SIGNATURE", {
-    size: 9.5,
+  mergeAndSet(ws, 16, 1, 9, "I.L.C SIGNATURE", {
+    size: 10.5,
     bold: true,
     color: NAVY,
   });
+  ws.getCell("A16").alignment = {
+    horizontal: "left",
+    vertical: "middle",
+    indent: 3,
+  };
   writeLabelValueRow(
     ws,
     17,
     1,
-    5,
+    9,
     "IC + CGST + SGST",
     `${formatINR(icCharges)} + ${formatINR(sgst)} + ${formatINR(cgst)} = ${formatINR(total)}`,
   );
-  writeLabelValueRow(ws, 18, 1, 5, "RT No and Date", "-");
-  writeLabelValueRow(ws, 19, 1, 5, "Veri. Fees & Adv.", "-");
-  writeLabelValueRow(ws, 20, 1, 5, "RT No and Date", "-");
-  writeLabelValueRow(ws, 21, 1, 5, "CGST 9%", formatINR(gst.cgst));
-  writeLabelValueRow(ws, 22, 1, 5, "SGST 9%", formatINR(gst.sgst));
-  writeLabelValueRow(ws, 23, 1, 5, "IGST 18%", formatINR(gst.igst));
+  writeLabelValueRow(ws, 18, 1, 9, "RT No and Date", "-");
+  writeLabelValueRow(ws, 19, 1, 9, "Veri. Fees & Adv.", "-");
+  writeLabelValueRow(ws, 20, 1, 9, "RT No and Date", "-");
+  writeLabelValueRow(ws, 21, 1, 9, "CGST 9%", formatINR(gst.cgst));
+  writeLabelValueRow(ws, 22, 1, 9, "SGST 9%", formatINR(gst.sgst));
+  writeLabelValueRow(ws, 23, 1, 9, "IGST 18%", formatINR(gst.igst));
   writeLabelValueRow(
     ws,
     24,
     1,
-    5,
+    9,
     "Canvassed by",
     applicant.employee_name || "-",
   );
 
-  securityItems.forEach((item, idx) => {
-    const pairIndex = Math.floor(idx / 2);
-    const isSecondCol = idx % 2 === 1;
-    const r = 12 + pairIndex;
-    const c1 = isSecondCol ? 9 : 6;
-    const c2 = isSecondCol ? COL_COUNT : 8;
-    ws.getCell(r, c1).value = "☐";
-    ws.getCell(r, c1).font = { size: 10, color: { argb: "FF" + NAVY } };
-    ws.getCell(r, c1).alignment = { horizontal: "center", vertical: "middle" };
-    mergeAndSet(ws, r, c1 + 1, c2, item.label, { size: 9 });
+  // Left margin for all label rows
+  [12, 13, 14, 17, 18, 19, 20, 21, 22, 23, 24].forEach((row) => {
+    ws.getCell(row, 1).alignment = {
+      horizontal: "left",
+      vertical: "middle",
+      indent: 3, // Increase/decrease as needed
+    };
   });
 
-  // ── ROW 26 — Bottom section titles ───────────────────────────────────────
-  const bottomTitleRow = 26;
-  mergeAndSet(ws, bottomTitleRow, 1, 5, "SECTION REPORT", {
-    size: 9.5,
+  securityItems.forEach((item, idx) => {
+    const r = 12 + idx;
+
+    mergeAndSet(ws, r, 10, COL_COUNT, `☐ ${item.label}`, {
+      size: 11,
+      bold: true,
+    });
+
+    ws.getCell(r, 10).font = {
+      name: "Segoe UI Symbol",
+      size: 11,
+      bold: true,
+      color: { argb: "FF" + BLACK },
+    };
+
+    ws.getCell(r, 10).alignment = {
+      horizontal: "left",
+      vertical: "middle",
+      indent: 0,
+    };
+
+    ws.getRow(r).height = H(11);
+  });
+  // ── ROW 28 — Bottom section titles ───────────────────────────────────────
+  const bottomTitleRow = 28;
+  mergeAndSet(ws, bottomTitleRow, 1, 9, "SECTION REPORT", {
+    size: 10.5,
     bold: true,
     color: NAVY,
   });
   mergeAndSet(
     ws,
     bottomTitleRow,
-    6,
+    10,
     COL_COUNT,
     "REGISTRATION & AGREEMENT DETAILS",
-    { size: 9.5, bold: true, color: NAVY },
+    { size: 10.5, bold: true, color: NAVY },
   );
 
-  writeLabelValueRow(
-    ws,
-    27,
-    1,
-    5,
-    "Prize Amount",
-    formatINR(applicant.prize_amount),
-    { bold: true },
-  );
-  mergeAndSet(ws, 28, 1, 5, "Less", { size: 9, color: "888888" });
-  writeLabelValueRow(ws, 29, 1, 5, "CGST 9%", formatINR(gst.cgst));
-  writeLabelValueRow(ws, 30, 1, 5, "SGST 9%", formatINR(gst.sgst));
-  writeLabelValueRow(ws, 31, 1, 5, "IGST 18%", formatINR(gst.igst));
+  ws.getRow(29).height = H(8);
+  ws.getRow(30).height = H(13);
+  ws.getRow(31).height = H(13);
+  ws.getRow(32).height = H(13);
+  ws.getRow(33).height = H(13);
+  ws.getRow(34).height = H(13);
 
-  mergeAndSet(ws, 32, 1, 3, "CHEQUE FOR", {
-    size: 10,
+  // writeLabelValueRow(
+  //   ws,
+  //   30,
+  //   1,
+  //   9,
+  //   "Prize Amount",
+  //   formatINR(applicant.prize_amount),
+  //   { bold: true, align: "right" },
+  // );
+  // mergeAndSet(ws, 31, 1, 9, "Less", { size: 10.5, bold: true, color: BLACK });
+  // writeLabelValueRow(ws, 32, 1, 9, "CGST 9%", formatINR(gst.cgst),{ align: "right" });
+  // writeLabelValueRow(ws, 33, 1, 9, "SGST 9%", formatINR(gst.sgst),{ align: "right" });
+  // writeLabelValueRow(ws, 34, 1, 9, "IGST 18%", formatINR(gst.igst),{ align: "right" });
+
+  const reportRow = (r, label, value) => {
+    mergeAndSet(ws, r, 1, 3, label, {
+      size: 11,
+      color: BLACK,
+    });
+
+    mergeAndSet(ws, r, 4, 4, ":", {
+      size: 11,
+      color: "888888",
+      align: "center",
+    });
+
+    // Value starts from column 5 instead of stretching till column 9
+    mergeAndSet(ws, r, 5, 7, value, {
+      size: 11,
+      bold: true,
+      color: NAVY,
+      align: "left",
+    });
+  };
+
+  reportRow(30, "Prize Amount", formatINR(applicant.prize_amount));
+  reportRow(32, "CGST 9%", formatINR(gst.cgst));
+  reportRow(33, "SGST 9%", formatINR(gst.sgst));
+  reportRow(34, "IGST 18%", formatINR(gst.igst));
+
+  mergeAndSet(ws, 35, 1, 5, "CHEQUE FOR", {
+    size: 11,
     bold: true,
     color: NAVY,
     border: NAVY_BORDER,
   });
-  mergeAndSet(ws, 32, 4, 5, `₹ ${formatINR(chequeFor)}`, {
-    size: 12,
+  mergeAndSet(ws, 35, 6, 9, `₹ ${formatINR(chequeFor)}`, {
+    size: 14,
     bold: true,
     color: NAVY,
     align: "right",
     border: NAVY_BORDER,
   });
-  ws.getRow(32).height = 22;
+  ws.getRow(35).height = H(24);
 
-  const dateRow = (r, label, no, noVal, dateVal) => {
-    mergeAndSet(ws, r, 6, 7, label, { size: 9, color: "555555" });
-    mergeAndSet(ws, r, 8, 8, noVal, { size: 9.5, bold: true, color: NAVY });
-    mergeAndSet(ws, r, 9, 9, "Date", { size: 9, color: "555555" });
-    mergeAndSet(ws, r, 10, 10, dateVal, {
-      size: 9.5,
+  const dateRow = (r, label, noVal, dateVal) => {
+    mergeAndSet(ws, r, 10, 12, label, { size: 10.5, bold: true, color: BLACK });
+    mergeAndSet(ws, r, 13, 14, noVal, { size: 11, bold: true, color: NAVY });
+    mergeAndSet(ws, r, 15, 15, "Date", {
+      size: 10.5,
+      bold: true,
+      color: BLACK,
+    });
+    mergeAndSet(ws, r, 16, COL_COUNT, dateVal, {
+      size: 11,
       bold: true,
       color: NAVY,
     });
+    ws.getRow(r).height = H(13);
   };
   dateRow(
-    27,
+    30,
     "P.SO.NO",
-    "",
     applicant.pso_no || "-",
     formatDate(applicant.pso_date),
   );
   dateRow(
-    28,
+    31,
     "AG.NO",
-    "",
     applicant.registration_no || "-",
     formatDate(applicant.registration_date),
   );
   writeLabelValueRow(
     ws,
-    29,
-    6,
+    32,
+    10,
     COL_COUNT,
     "Commencement Certificate Date",
     formatDate(applicant.commencement_date),
   );
   writeLabelValueRow(
     ws,
-    30,
-    6,
+    33,
+    10,
     COL_COUNT,
     "Dt. Of Commencement of Chit",
     formatDate(applicant.commencement_date),
   );
   writeLabelValueRow(
     ws,
-    31,
-    6,
+    34,
+    10,
     COL_COUNT,
     "Dt. Of Termination of Chit",
     formatDate(applicant.termination_date),
   );
 
-  // ── ROW 34 — Footer ───────────────────────────────────────────────────────
+  // ── ROW 38 — Footer ───────────────────────────────────────────────────────
   mergeAndSet(
     ws,
-    34,
+    38,
     1,
     COL_COUNT,
     "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED",
     {
-      size: 8.5,
+      size: 9.5,
       bold: true,
       color: NAVY,
       align: "center",
       fill: LIGHT_BLUE,
     },
   );
-  ws.getRow(34).height = 16;
+  ws.getRow(38).height = H(16);
+  ws.pageSetup.printArea = `A1:${ws.getColumn(COL_COUNT).letter}38`;
 
   return ws;
 };
 
 // ─────────────────────────────────────────────────────────────────────────
-// MAIN EXPORT — ✅ CHANGED: instead of one workbook with many sheets, this
-// now creates a SEPARATE .xlsx FILE (own workbook + own blob) for every
-// unique (applicant_id + winning_date) combination — "applicant_id and
-// winning_date vantha enaku mutiple xls file varanum" — exactly as many
-// files as there are unique combos, each with the same single-memo design.
+// MAIN EXPORT — one workbook (= one file) PER unique applicant_id+winning_date
 // ─────────────────────────────────────────────────────────────────────────
 export const generateMemoTemplateExcel = async (
   data,
@@ -488,8 +564,6 @@ export const generateMemoTemplateExcel = async (
   try {
     const rawList = Array.isArray(data) ? data : data ? [data] : [];
 
-    // ✅ Group/de-duplicate by applicant_id + winning_date combo — this is
-    // the unique key that decides how many separate files get produced.
     const seen = new Set();
     const applicants = rawList.filter((item) => {
       const key = `${item?.applicant_id || ""}__${item?.winning_date || ""}`;
@@ -515,7 +589,6 @@ export const generateMemoTemplateExcel = async (
       };
     }
 
-    // ✅ Build ONE workbook (= one file) PER unique applicant_id+winning_date
     const files = [];
     for (const applicant of applicants) {
       const workbook = new ExcelJS.Workbook();
@@ -548,8 +621,6 @@ export const generateMemoTemplateExcel = async (
     return {
       success: true,
       type: "file",
-      // ✅ data is now an ARRAY of files — one per unique combo, instead of
-      // a single { blob, filename, type } object.
       data: files,
     };
   } catch (error) {

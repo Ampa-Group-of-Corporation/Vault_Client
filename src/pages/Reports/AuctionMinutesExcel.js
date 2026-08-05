@@ -1,17 +1,105 @@
 import ExcelJS from "exceljs";
 
 const safeStr = (v) => (v === null || v === undefined ? "-" : String(v));
-const COLS = 8; // A–H
 const FONT = "Arial";
 
-const THIN = { style: "thin", color: { argb: "FF888888" } };
-const DOTTED = { style: "dotted", color: { argb: "FF000000" } };
+// ── exact column widths copied from the reference template (cols A..AW) ────
+const COL_WIDTHS = [
+  0.14, 8.43, 2.86, 0.57, 4.86, 0.14, 1.71, 0.86, 2.71, 3.43, 0.14, 7.29, 2.86,
+  1.86, 0.71, 3.43, 3.71, 8.71, 0.29, 2.14, 0.14, 8.43, 1.0, 8.43, 1.57, 1.0,
+  8.43, 2.14, 0.14, 0.57, 8.43, 1.14, 1.71, 4.43, 1.0, 3.43, 5.57, 0.14, 8.43,
+  1.86, 0.29, 1.57, 2.86, 1.71, 5.29, 2.14, 2.57, 0.14, 8.43,
+];
+const COLS = COL_WIDTHS.length; // 49 -> A..AW
 
-// A single rich-text run
-const run = (text, { bold = false, sz = 9, italic = false } = {}) => ({
-  text: safeStr(text),
-  font: { name: FONT, size: sz, bold, italic },
-});
+const formatDate = (value) => {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (isNaN(date.getTime())) return "-";
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+  return `${day}.${month}.${year}`;
+};
+
+const formatAmount = (value) => {
+  if (!value && value !== 0) return "-";
+  const num = Number(value);
+  if (isNaN(num)) return String(value);
+  return num.toLocaleString("en-IN");
+};
+
+const numberToWords = (num) => {
+  const ones = [
+    "",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+    "Thirteen",
+    "Fourteen",
+    "Fifteen",
+    "Sixteen",
+    "Seventeen",
+    "Eighteen",
+    "Nineteen",
+  ];
+  const tens = [
+    "",
+    "",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
+  ];
+  if (!num || num === 0) return "Zero";
+  const n = Number(num);
+  if (isNaN(n)) return "-";
+  const convert = (n) => {
+    if (n < 20) return ones[n];
+    if (n < 100)
+      return tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+    if (n < 1000)
+      return (
+        ones[Math.floor(n / 100)] +
+        " Hundred" +
+        (n % 100 ? " " + convert(n % 100) : "")
+      );
+    if (n < 100000)
+      return (
+        convert(Math.floor(n / 1000)) +
+        " Thousand" +
+        (n % 1000 ? " " + convert(n % 1000) : "")
+      );
+    if (n < 10000000)
+      return (
+        convert(Math.floor(n / 100000)) +
+        " Lakh" +
+        (n % 100000 ? " " + convert(n % 100000) : "")
+      );
+    return (
+      convert(Math.floor(n / 10000000)) +
+      " Crore" +
+      (n % 10000000 ? " " + convert(n % 10000000) : "")
+    );
+  };
+  return "Rupees " + convert(n) + " Only";
+};
+
+const MEDIUM = { style: "medium", color: { argb: "FF000000" } };
+const DASHED = { style: "dashed", color: { argb: "FF000000" } };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MAIN EXPORT
@@ -21,576 +109,569 @@ export const generateAuctionMinutesExcel = async (
   formData,
   returnBlob = false,
 ) => {
+  const winner = data?.winner_details || {};
+  const group = data?.group_details || {};
+  const groupRoc = data?.group_roc_details || {};
+  const nextAuction = data?.next_auction || {};
+  const applicant = data?.applicant_details || {};
+  const participants = Array.isArray(data?.tenders)
+    ? data.tenders
+    : Array.isArray(data?.participants)
+      ? data.participants
+      : [];
+  const nextInstalment = data?.next_installment_amount || 0;
+  const previousAuction = data?.previousWinner || {};
+  const chitId = formData?.chit_id || "-";
+  const auctionNo = formData?.auction_no || "-";
+  const bankDepositPrize = data?.bank_deposit_prize_amount || "-";
+  const bankDepositMoney = data?.bank_deposit_money || "-";
+  const bankWithdrawnName = data?.bank_withdrawn_name || "-";
+  const bankWithdrawnPurpose = data?.bank_withdrawn_purpose || "-";
+  const signaturePlace = data?.signature_place || "Mayiladuturai";
+  const signatureDate = data?.signature_date || new Date();
+
+  const auctionDate = formatDate(winner.auction_date);
+  const nextAuctionDate = formatDate(nextAuction.auction_date);
+  const chequeIssuedDate = formatDate(data?.cheque_issued_date);
+  const commission = formatAmount(winner.company_commission);
+  const dividendTotal = formatAmount(winner.total_dividend);
+  const dividendDistributable = formatAmount(winner.total_dividend);
+  const dividendPerSub = formatAmount(winner.dividend_per_person);
+  const discountVal = formatAmount(winner.bid_amount);
+  const auctionAmount = formatAmount(group.amount);
+  const prizeAmount = winner?.prize_amount ?? 0;
+
+  // winner's row is shown first & bold, same as the reference (Elango's row is bold)
+  const sorted = [...participants].sort((a, b) => {
+    const aIsWinner = a.lot_no === winner.lot_no;
+    const bIsWinner = b.lot_no === winner.lot_no;
+    if (aIsWinner) return -1;
+    if (bIsWinner) return 1;
+    return (Number(b.bid_amount) || 0) - (Number(a.bid_amount) || 0);
+  });
+  const tenderCount = Math.max(sorted.length, 1);
+
+  // reference template has 2 tender rows (17,18); every fixed row after the
+  // tender block shifts down/up by this delta so the rest of the layout
+  // keeps its exact spacing regardless of how many tenders there are.
+  const delta = tenderCount - 2;
+  const R = (origRow) => (origRow <= 18 ? origRow : origRow + delta);
+
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet("Auction Minutes", {
-    views: [{ showGridLines: false }], // clean white background, like the PDF
+  const ws = wb.addWorksheet("ordinnay auc minuts", {
+    views: [{ showGridLines: false }],
     pageSetup: {
       paperSize: 9, // A4
       orientation: "portrait",
       fitToPage: true,
       fitToWidth: 1,
-      fitToHeight: 0,
+      fitToHeight: 2,
       margins: {
-        left: 0.4,
-        right: 0.4,
-        top: 0.4,
-        bottom: 0.4,
-        header: 0.2,
-        footer: 0.2,
+        left: 0.3,
+        right: 0.3,
+        top: 0.25,
+        bottom: 0.2,
+        header: 0.1,
+        footer: 0.1,
       },
     },
   });
 
-  ws.columns = [
-    { width: 8 }, // A - S.No
-    { width: 14 }, // B - C.No / Monthly Rs.
-    { width: 26 }, // C - Name / Group No.
-    { width: 18 }, // D - Chit No. / Agreement
-    { width: 14 }, // E - Auc No.
-    { width: 20 }, // F - Branch / text
-    { width: 14 }, // G - Chit Value / Discount
-    { width: 20 }, // H - right labels
-  ];
+  ws.columns = COL_WIDTHS.map((w) => ({ width: w }));
 
-  let r = 1;
-
-  const writeRange = (row, c1, c2, value, opts = {}) => {
+  // ── style helper: write + merge a rectangular range exactly like the template ──
+  const cell = (r1, c1, r2, c2, value, opts = {}) => {
     const {
       bold = false,
-      sz = 9,
-      align = "center",
+      sz = 10,
+      align = "left",
+      valign = "middle",
       wrap = true,
-      border = false,
-      dottedBottom = false,
       underline = false,
+      box = false,
+      dashedTop = false,
+      dashedBottom = false,
+      richText = null,
     } = opts;
 
-    for (let c = c1; c <= c2; c++) {
-      const cell = ws.getCell(row, c);
-      cell.font = {
-        name: FONT,
-        size: sz,
-        bold,
-        underline: underline || undefined,
-      };
-      cell.alignment = {
-        horizontal: align,
-        vertical: "middle",
-        wrapText: wrap,
-      };
-      if (border) {
-        cell.border = { top: THIN, bottom: THIN, left: THIN, right: THIN };
-      } else if (dottedBottom) {
-        cell.border = { bottom: DOTTED };
+    for (let r = r1; r <= r2; r++) {
+      for (let c = c1; c <= c2; c++) {
+        const cc = ws.getCell(r, c);
+        cc.font = {
+          name: FONT,
+          size: sz,
+          bold,
+          underline: underline || undefined,
+        };
+        cc.alignment = { horizontal: align, vertical: valign, wrapText: wrap };
+        if (box) {
+          cc.border = {
+            top: MEDIUM,
+            bottom: MEDIUM,
+            left: MEDIUM,
+            right: MEDIUM,
+          };
+        }
+        if (r === r1 && dashedTop)
+          cc.border = { ...(cc.border || {}), top: DASHED };
+        if (r === r2 && dashedBottom)
+          cc.border = { ...(cc.border || {}), bottom: DASHED };
       }
     }
 
-    const topLeft = ws.getCell(row, c1);
-    topLeft.value =
-      typeof value === "object" && value?.richText ? value : safeStr(value);
-    // re-apply alignment on top-left in case richText object overwrote font default
-    topLeft.alignment = {
-      horizontal: align,
-      vertical: "middle",
-      wrapText: wrap,
-    };
+    const topLeft = ws.getCell(r1, c1);
+    topLeft.value = richText ? { richText } : safeStr(value);
+    topLeft.alignment = { horizontal: align, vertical: valign, wrapText: wrap };
 
-    if (c2 > c1) ws.mergeCells(row, c1, row, c2);
+    if (r2 > r1 || c2 > c1) ws.mergeCells(r1, c1, r2, c2);
   };
 
-  const setRow = (row, cells) => {
-    cells.forEach(({ c1, c2, value, opts }) =>
-      writeRange(row, c1, c2, value, opts),
-    );
+  const run = (text, { bold = false, sz = 10, italic = false } = {}) => ({
+    text: safeStr(text),
+    font: { name: FONT, size: sz, bold, italic },
+  });
+
+  const rowH = (r, h) => {
+    ws.getRow(r).height = h;
   };
 
-  // ── Row 1: Company Name ────────────────────────────────────────────────
-  writeRange(r, 1, COLS, "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD", {
+  // ── Header block ─────────────────────────────────────────────────────────
+  cell(2, 10, 2, 42, "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD", {
     bold: true,
-    sz: 13,
+    align: "center",
   });
-  r++;
-
-  // ── Row 2: Address ────────────────────────────────────────────────────
-  writeRange(r, 1, COLS, "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001", {
-    sz: 9,
+  cell(3, 10, 3, 42, "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001", {
+    align: "center",
   });
-  r++;
-
-  // ── Row 3: Phone/Email ────────────────────────────────────────────────
-  writeRange(
-    r,
-    1,
-    COLS,
-    `Ph. ${safeStr(data.phone || "04364 - 223132, 223360")}    E-mail : auction@thinkmfc.com`,
-    { sz: 9 },
+  cell(
+    4,
+    10,
+    4,
+    42,
+    `Ph. ${safeStr(data?.phone || "04364 - 223132, 223360")}    E-mail : auction@thinkmfc.com`,
+    { align: "center" },
   );
-  r++;
-
-  // ── Row 4: Title ──────────────────────────────────────────────────────
-  writeRange(r, 1, COLS, "MINUTES OF AUCTION PROCEEDINGS", {
+  cell(5, 1, 5, 47, "MINUTES OF AUCTION PROCEEDINGS", {
     bold: true,
-    sz: 12,
+    align: "center",
   });
-  r++;
-
-  // ── Row 5: Subtitle ───────────────────────────────────────────────────
-  writeRange(
-    r,
+  cell(
+    6,
     1,
-    COLS,
+    6,
+    47,
     "to be filled u/s 18 of the Central Chit Funds Act. 40/ 1982",
-    {
-      sz: 8,
-    },
+    { align: "center" },
   );
-  r++;
+  for (const r of [2, 3, 4, 5, 6]) rowH(r, 20.1);
 
-  // ── Row 6: Header row 1 (PSO | Agreement | Instalment) — boxed ────────
-  setRow(r, [
-    {
-      c1: 1,
-      c2: 2,
-      value: "P. S. O Number",
-      opts: { bold: true, border: true },
-    },
-    {
-      c1: 3,
-      c2: 5,
-      value: "Agreement Number/Date",
-      opts: { bold: true, border: true },
-    },
-    {
-      c1: 6,
-      c2: 8,
-      value: "Instalment No / T.Inst",
-      opts: { bold: true, border: true },
-    },
-  ]);
-  r++;
-
-  // ── Row 7: Data row 1 ─────────────────────────────────────────────────
-  const instNo = data.installment_range
-    ? `${data.installment_range.min} / ${data.installment_range.max}`
-    : safeStr(data.installment_no);
-  setRow(r, [
-    {
-      c1: 1,
-      c2: 2,
-      value: safeStr(data.group_roc_details.pso_no || "-"),
-      opts: { border: true },
-    },
-    {
-      c1: 3,
-      c2: 5,
-      value: safeStr(
-        data.group_roc_details.registration_no ||
-          data.group_roc_details.registration_date,
-      ),
-      opts: { border: true },
-    },
-    { c1: 6, c2: 8, value: instNo, opts: { border: true } },
-  ]);
-  r++;
-
-  // ── Row 8: Auc label — its own boxed row, bold ─────────────────────────
-  const aucLabel = `Auc. ${safeStr(data.auction_no)} / ${safeStr(data.auction_no)} / ${safeStr(data.auction_no)}`;
-  writeRange(r, 1, COLS, aucLabel, { bold: true, border: true });
-  r++;
-
-  // ── Row 9: Sec 17(2b) — right aligned, no border ──────────────────────
-  writeRange(r, 1, COLS, "Sec. 17 (2b)", { bold: true, sz: 8, align: "right" });
-  r++;
-
-  // ── Row 10: Header row 2 — boxed ───────────────────────────────────────
-  setRow(r, [
-    { c1: 1, c2: 1, value: "Monthly Rs.", opts: { bold: true, border: true } },
-    { c1: 2, c2: 3, value: "Group No.", opts: { bold: true, border: true } },
-    { c1: 4, c2: 4, value: "Chit No.", opts: { bold: true, border: true } },
-    {
-      c1: 5,
-      c2: 6,
-      value: "Auc No / T.Inst",
-      opts: { bold: true, border: true },
-    },
-    {
-      c1: 7,
-      c2: 8,
-      value: "Chit Value Rs.",
-      opts: { bold: true, border: true },
-    },
-  ]);
-  r++;
-
-  // ── Row 11: Data row 2 ────────────────────────────────────────────────
-  const monthlyRs = safeStr(
-    data.group_details.monthly_due
-      ? Number(data.group_details.monthly_due).toLocaleString("en-IN") + "/-"
-      : data.group_details.monthly_due || "-",
-  );
-  const chitValue = safeStr(
-    data.group_details.amount
-      ? Number(data.group_details.amount).toLocaleString("en-IN") + "/-"
-      : data.group_details.amount || "-",
-  );
-  const aucNoInst =
-    data.current_auction.auction_no && data.group_details.duration
-      ? `${data.current_auction.auction_no} / ${data.group_details.duration}`
-      : safeStr(data.group_details.duration || "-");
-
-  setRow(r, [
-    { c1: 1, c2: 1, value: monthlyRs, opts: { border: true } },
-    {
-      c1: 2,
-      c2: 3,
-      value: safeStr(formData?.chit_id || formData?.chit_id || "-"),
-      opts: { border: true },
-    },
-    {
-      c1: 4,
-      c2: 4,
-      value: safeStr(
-        data.winner_details.lot_no || data.winner_details.lot_no || "-",
-      ),
-      opts: { border: true },
-    },
-    { c1: 5, c2: 6, value: aucNoInst, opts: { border: true } },
-    { c1: 7, c2: 8, value: chitValue, opts: { border: true } },
-  ]);
-  r++;
-
-  // ── Row 12: Winner paragraph — TRUE inline bold via rich text ─────────
-  const prizeWords = safeStr(data.prize_amount_words || "");
-  const prizeAmt = safeStr(
-    data.prize_amount
-      ? "Rs." + Number(data.prize_amount).toLocaleString("en-IN") + "/-"
-      : data.prize_amount_display || "-",
-  );
-  const winnerName = safeStr(data.winner_name || data.full_name);
-  const auctionOrdinal = safeStr(data.auction_no_text || data.auction_no);
-  const auctionDate = safeStr(data.auction_date);
-
-  writeRange(
-    r,
-    1,
-    COLS,
-    {
-      richText: [
-        run("Sri. "),
-        run(winnerName, { bold: true }),
-        run(`, No.${safeStr(data.winner_no || "-")}, `),
-        run(
-          `${safeStr(data.winner_address || data.address || "-")} has been declared as prized subscriber for `,
-        ),
-        run(prizeAmt, { bold: true }),
-        run(` (${prizeWords}) in the `),
-        run(`${auctionOrdinal}th`, { bold: true }),
-        run(" auction held on "),
-        run(auctionDate, { bold: true }),
-        run(
-          ` ${safeStr(data.auction_time || "between 3:30 and 3:45 P.M")} at ${safeStr(
-            data.auction_place || "No.13-A1, Cutchery Road, Mayiladuturai",
-          )}..whose bid is the highest amount of discount.`,
-        ),
-      ],
-    },
-    { sz: 9, align: "left" },
-  );
-  ws.getRow(r).height = 42;
-  r++;
-
-  // ── Row 13: Sec 17(2a, 2d) ───────────────────────────────────────────
-  writeRange(r, 1, COLS, "Sec. 17 (2a, 2d)", {
+  // ── P.S.O / Agreement / Instalment box ──────────────────────────────────
+  cell(7, 8, 7, 13, "P. S. O Number", {
     bold: true,
-    sz: 8,
     align: "right",
+    box: true,
   });
-  r++;
-
-  // ── Row 14: TENDERS RECEIVED ──────────────────────────────────────────
-  writeRange(r, 1, COLS, "TENDERS RECEIVED", {
+  cell(7, 14, 7, 27, "Agreement Number/Date", {
     bold: true,
-    sz: 10,
-    underline: true,
+    align: "center",
+    box: true,
   });
-  r++;
-
-  // ── Row 15: Tenders table header — no grid border, like the PDF ───────
-  setRow(r, [
-    { c1: 1, c2: 1, value: "S.No.", opts: { bold: true } },
-    { c1: 2, c2: 2, value: "C.No.", opts: { bold: true } },
-    {
-      c1: 3,
-      c2: 5,
-      value: "Name of the Subscribers",
-      opts: { bold: true, align: "left" },
-    },
-    { c1: 6, c2: 7, value: "", opts: { bold: true } },
-    {
-      c1: 8,
-      c2: 8,
-      value: "Discount Rs.",
-      opts: { bold: true, align: "right" },
-    },
-  ]);
-  r++;
-
-  // ── Tender data rows (no border) ───────────────────────────────────────
-  const tenders = Array.isArray(data.tenders)
-    ? data.tenders
-    : Array.isArray(data.participants)
-      ? data.participants
-      : [];
-
-  tenders.forEach((t, idx) => {
-    const discount = t.discount || t.bid_amount || t.discount_amount || "-";
-    setRow(r, [
-      { c1: 1, c2: 1, value: idx + 1, opts: {} },
-      {
-        c1: 2,
-        c2: 2,
-        value: safeStr(t.c_no || t.lot_no || t.chit_no || "-"),
-        opts: { bold: true },
-      },
-      {
-        c1: 3,
-        c2: 5,
-        value: safeStr(t.name || t.full_name || "-"),
-        opts: { bold: true, align: "left" },
-      },
-      {
-        c1: 6,
-        c2: 7,
-        value: safeStr(t.branch || t.office || "Head Office"),
-        opts: {},
-      },
-      {
-        c1: 8,
-        c2: 8,
-        value:
-          typeof discount === "number"
-            ? Number(discount).toLocaleString("en-IN")
-            : safeStr(discount),
-        opts: { bold: true, align: "right" },
-      },
-    ]);
-    r++;
-  });
-
-  // ── Sec 17(2c) × 2 ───────────────────────────────────────────────────
-  for (let i = 0; i < 1; i++) {
-    writeRange(r, 1, COLS, "Sec. 17 (2c)", {
-      bold: true,
-      sz: 8,
-      align: "right",
-    });
-    r++;
-  }
-
-  // ── DIVIDEND ASSESSMENT MEMO ──────────────────────────────────────────
-  writeRange(r, 1, COLS, "DIVIDEND ASSESSMENT MEMO", {
+  cell(7, 28, 7, 40, "Instalment No / T.Inst", {
     bold: true,
-    sz: 10,
-    underline: true,
+    align: "center",
+    box: true,
   });
-  r++;
+  rowH(7, 20.1);
 
-  // Dividend / Discount get a dotted underline (fill-in-blank), exactly as
-  // in the PDF; Prize Amount / Commission / Auction Amount do not.
-  const fmtNum = (n) => (n ? Number(n).toLocaleString("en-IN") : "-");
-  const divRows = [
-    {
-      label: "Prize Amount",
-      value: fmtNum(data.winner_details.prize_amount),
-      dotted: false,
-      rightLabel: "Dividend Distributable",
-      rightVal: fmtNum(data.winner_details.total_dividend),
-    },
-    {
-      label: "Commission",
-      value: fmtNum(data.winner_details.company_commission),
-      dotted: false,
-      rightLabel: "Dividend for each\nSubscriber",
-      rightVal: fmtNum(data.winner_details.dividend_per_person),
-    },
-    {
-      label: "Dividend",
-      value: fmtNum(data.winner_details.total_dividend),
-      dotted: true,
-      rightLabel: "",
-      rightVal: "",
-    },
-    {
-      label: "Discount",
-      value: fmtNum(data.winner_details.bid_amount),
-      dotted: true,
-      rightLabel: "",
-      rightVal: "",
-    },
-    {
-      label: "Auction Amount",
-      value: fmtNum(data.group_details.amount),
-      dotted: false,
-      rightLabel: "",
-      rightVal: "",
-    },
-  ];
-
-  divRows.forEach(({ label, value, dotted, rightLabel, rightVal }) => {
-    writeRange(r, 1, 1, label, { bold: true, align: "left" });
-    writeRange(r, 2, 2, "Rs.", {});
-    writeRange(r, 3, 3, value, { align: "right", dottedBottom: dotted });
-    if (rightLabel) {
-      writeRange(r, 5, 6, rightLabel, { bold: true, align: "left" });
-      writeRange(r, 7, 7, "Rs.", {});
-      writeRange(r, 8, 8, rightVal, { align: "right" });
-      if (rightLabel.includes("\n")) ws.getRow(r).height = 26;
-    }
-    r++;
-  });
-
-  // ── Next auction paragraph — bold date/time ────────────────────────────
-  writeRange(
-    r,
-    1,
-    COLS,
-    {
-      richText: [
-        run("The next auction will be held on "),
-        run(safeStr(data.next_auction_date), { bold: true }),
-        run(" between "),
-        run(safeStr(data.next_auction_time?.split(" and ")[0] || "03:30"), {
-          bold: true,
-        }),
-        run(" and "),
-        run(
-          safeStr(data.next_auction_time?.split(" and ")[1] || "03:45 P.M."),
-          { bold: true },
-        ),
-        run(
-          ` at ${safeStr(data.next_auction_place || "No.13-A1, Cutchery Road, Mayiladuturai")}.`,
-        ),
-      ],
-    },
-    { sz: 9, align: "left" },
-  );
-  ws.getRow(r).height = 20;
-  r++;
-
-  // Subscriber reminder — bold amount/date
-  writeRange(
-    r,
-    1,
-    COLS,
-    {
-      richText: [
-        run(
-          "Therefore Subscribers are requested to remit the next instalment due ",
-        ),
-        run(safeStr(data.next_installment_amt || "-"), { bold: true }),
-        run(" on or before "),
-        run(safeStr(data.next_due_date || "-"), { bold: true }),
-        run(
-          " and maintain the schedule amount. On failure of payment, the dividend will be penalised.",
-        ),
-      ],
-    },
-    { sz: 9, align: "left" },
-  );
-  ws.getRow(r).height = 20;
-  r++;
-
-  const prizePara =
-    `The prize amount of Rs.${safeStr(data.prev_prize_amount || "-/-")} in the auction No.${safeStr(data.prev_auction_no || "-")} ` +
-    `held on ${safeStr(data.prev_auction_date || "-")} was paid to the subscriber - Chit No.- of - on -.`;
-  writeRange(r, 1, COLS, prizePara, { sz: 9, align: "left" });
-  ws.getRow(r).height = 18;
-  r++;
-
-  // ── Sec 17(2e, 2f) ────────────────────────────────────────────────────
-  writeRange(r, 1, COLS, "Sec. 17 (2e, 2f)", {
+  const instNo = `${auctionNo} / ${group.duration || "-"}`;
+  cell(8, 8, 8, 13, groupRoc.pso_no || "-", {
     bold: true,
-    sz: 8,
     align: "right",
+    box: true,
   });
-  r++;
-
-  // ── Previous month ────────────────────────────────────────────────────
-  writeRange(
-    r,
-    1,
-    COLS,
-    `The Auction Minutes of Previous Month was filed on ${safeStr(data.prev_minutes_date || "-")} -`,
-    { bold: true, sz: 9, align: "left" },
+  cell(
+    8,
+    14,
+    8,
+    27,
+    `${safeStr(groupRoc.registration_no)}/${formatDate(groupRoc.registration_date)}`,
+    { bold: true, align: "center", box: true },
   );
-  r++;
+  cell(8, 28, 8, 40, instNo, { bold: true, align: "center", box: true });
+  rowH(8, 20.1);
 
-  const particulars = [
-    "Particulars of deposit, if any of the prize\nAmount u/s/22(2) of the Central Chit Funds\nAct 40/1982 since the date of the Previous draw",
-    "Particulars of deposit, if any, money u/s/22(1)\n30(1) & 33(4) of the Central Chit Funds\nAct 40/1982 Since the date of the previous draw",
-  ];
-  particulars.forEach((para) => {
-    writeRange(r, 1, 6, para, { sz: 9, align: "left" });
-    writeRange(r, 7, 8, "-    ---", { sz: 9, align: "right" });
-    ws.getRow(r).height = 40;
-    r++;
+  // ── Auc label box ────────────────────────────────────────────────────────
+  cell(9, 3, 9, 48, `Auc. 194 / 1366 / ${auctionDate}`, {
+    align: "center",
+    box: true,
   });
+  rowH(9, 20.1);
 
-  writeRange(r, 1, COLS, "Amount withdrawn from the approved bank", {
+  cell(10, 38, 10, 47, "Sec. 17 (2b)", { bold: true, align: "right" });
+  rowH(10, 20.1);
+
+  // ── Monthly / Group / Chit No / Auc No / Chit Value box ────────────────
+  cell(11, 2, 11, 10, "Monthly Rs.", { bold: true, align: "right", box: true });
+  cell(11, 11, 11, 17, "Group No.", { bold: true, align: "center", box: true });
+  cell(11, 18, 11, 23, "Chit No.", { bold: true, align: "center", box: true });
+  cell(11, 24, 11, 38, "Auc No / T.Inst", {
     bold: true,
-    sz: 9,
+    align: "center",
+    box: true,
+  });
+  cell(11, 39, 11, 48, "Chit Value Rs.", {
+    bold: true,
+    align: "right",
+    box: true,
+  });
+  rowH(11, 20.1);
+
+  cell(12, 2, 12, 10, `${formatAmount(group.monthly_due)}/-`, {
+    bold: true,
+    align: "right",
+    box: true,
+  });
+  cell(12, 11, 12, 17, chitId, { bold: true, align: "center", box: true });
+  cell(12, 18, 12, 23, winner.lot_no || "-", {
+    bold: true,
+    align: "center",
+    box: true,
+  });
+  cell(12, 24, 12, 38, `${auctionNo} / ${group.duration || "-"}`, {
+    bold: true,
+    align: "center",
+    box: true,
+  });
+  cell(12, 39, 12, 48, `${formatAmount(group.amount)}/-`, {
+    bold: true,
+    align: "right",
+    box: true,
+  });
+  rowH(12, 20.1);
+
+  // ── Winner paragraph ─────────────────────────────────────────────────────
+  const prizeAmt = prizeAmount ? `Rs.${formatAmount(prizeAmount)}/-` : "-";
+  cell(13, 1, 13, 47, null, {
+    align: "justify",
+    richText: [
+      run("Sri. "),
+      run(applicant.full_name || "-", { bold: true }),
+      run(
+        `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${safeStr(applicant.city || "")}${applicant.pincode ? " - " + applicant.pincode : ""} has been declared as prized subscriber for `,
+      ),
+      run(prizeAmt, { bold: true }),
+      run(` (${numberToWords(prizeAmount)}) in the `),
+      run(`${auctionNo}th`, { bold: true }),
+      run(" auction held on "),
+      run(auctionDate, { bold: true }),
+      run(
+        ` between 3:30 and 3:45 P.M at No.13-A1, Cutchery Road, Mayiladuturai..whose bid is the highest amount of discount.`,
+      ),
+    ],
+  });
+  rowH(13, 58);
+
+  cell(14, 40, 14, 49, "Sec. 17 (2a, 2d)", { bold: true, align: "right" });
+  rowH(14, 20.1);
+
+  // ── TENDERS RECEIVED ─────────────────────────────────────────────────────
+  cell(15, 1, 15, 47, "TENDERS RECEIVED", {
+    bold: true,
+    underline: true,
+    align: "center",
+  });
+  rowH(15, 17.1);
+
+  cell(16, 2, 16, 5, "S.No.", { bold: true, align: "center" });
+  cell(16, 6, 16, 10, "C.No.", { bold: true, align: "center" });
+  cell(16, 11, 16, 28, "Name of the Subscribers", {
+    bold: true,
     align: "left",
   });
-  r++;
+  cell(16, 39, 16, 48, "Discount Rs.", { bold: true, align: "right" });
+  rowH(16, 20.1);
 
-  const bankItems = [
-    "1. The name of the Bank",
-    "2. The purpose for which the amount was\n   withdrawn since the date of the previous draw",
-  ];
-  bankItems.forEach((item) => {
-    writeRange(r, 1, 6, item, { sz: 9, align: "left" });
-    writeRange(r, 7, 8, "-    ---", { sz: 9, align: "right" });
-    ws.getRow(r).height = item.includes("\n") ? 26 : 16;
-    r++;
+  let tr = 17;
+  const rows = sorted.length > 0 ? sorted : [{}];
+  rows.forEach((p, i) => {
+    const isWinner = i === 0;
+    cell(tr, 2, tr, 4, i + 1, { bold: isWinner, align: "center" });
+    cell(tr, 7, tr, 11, p.lot_no || p.c_no || "-", {
+      bold: isWinner,
+      align: "center",
+    });
+    cell(tr, 12, tr, 29, p.full_name || p.name || "-", {
+      bold: isWinner,
+      align: "left",
+    });
+    cell(tr, 30, tr, 39, formData?.branch || p.branch || p.office || "-", {
+      bold: isWinner,
+      align: "left",
+    });
+    cell(tr, 40, tr, 49, formatAmount(p.bid_amount || p.discount), {
+      bold: isWinner,
+      align: "right",
+    });
+    rowH(tr, 20.1);
+    tr++;
   });
 
-  // ── Signature header ──────────────────────────────────────────────────
-  writeRange(
-    r,
-    6,
-    7,
-    "Signature of the Subscribers present\nChit Agreement number",
-    { bold: true, sz: 9, align: "right" },
-  );
-  ws.getRow(r).height = 26;
-  r++;
+  // spacer rows (matches the small gap before "Sec. 17 (2c)" in the template)
+  rowH(tr, 15);
+  tr++;
+  rowH(tr, 15);
+  tr++;
+  cell(tr, 3, tr, 49, "", {});
+  rowH(tr, 0.75);
+  tr++; // tr now equals R(22)
 
-  // Signature table header (no border)
-  writeRange(r, 1, 1, "S. No", { bold: true });
-  writeRange(r, 2, 3, "C.NO", { bold: true });
-  writeRange(r, 8, 8, "Sd . . .", { align: "right" });
-  r++;
+  // ── Sec 17(2c) / DIVIDEND ASSESSMENT MEMO ───────────────────────────────
+  cell(R(22), 38, R(22), 47, "Sec. 17 (2c)", { bold: true, align: "right" });
+  rowH(R(22), 20.1);
 
-  const sigs = Array.isArray(data.signatures)
-    ? data.signatures
-    : [
-        { sno: 1, c_no: "" },
-        { sno: 2, c_no: "" },
-      ];
-  sigs.forEach((sig, idx) => {
-    writeRange(r, 1, 1, sig.sno || idx + 1, {});
-    writeRange(r, 2, 3, safeStr(sig.c_no || ""), {});
-    writeRange(r, 8, 8, idx > 0 ? "Sd .." : "", { align: "right" });
-    r++;
-  });
-
-  // ── Footer ────────────────────────────────────────────────────────────
-  writeRange(r, 6, COLS, "For and behalf of Foreman", {
+  cell(R(23), 2, R(23), 48, "DIVIDEND ASSESSMENT MEMO", {
     bold: true,
-    sz: 9,
+    underline: true,
+    align: "center",
+  });
+  rowH(R(23), 21.95);
+
+  cell(R(24), 2, R(24), 15, "Prize Amount", { bold: true, align: "left" });
+  cell(R(24), 16, R(24), 16, "Rs.", { align: "right" });
+  cell(R(24), 17, R(24), 23, formatAmount(prizeAmount), { align: "right" });
+  cell(R(24), 27, R(24), 38, "Dividend Distributable", {
+    bold: true,
+    align: "left",
+  });
+  cell(R(24), 39, R(24), 39, "Rs.", { align: "right" });
+  cell(R(24), 43, R(24), 47, dividendDistributable, { align: "right" });
+  rowH(R(24), 20.1);
+
+  cell(R(25), 2, R(25), 9, "Commission", { bold: true, align: "left" });
+  cell(R(25), 10, R(25), 10, "Rs.", { align: "right" });
+  cell(R(25), 11, R(25), 15, commission, { align: "right" });
+  cell(R(25), 27, R(26), 38, "Dividend for each Subscriber", {
+    bold: true,
+    align: "left",
+  });
+  cell(R(25), 39, R(26), 42, "Rs.", { align: "right" });
+  cell(R(25), 43, R(26), 47, dividendPerSub, { align: "right" });
+  rowH(R(25), 20.1);
+
+  cell(R(26), 2, R(26), 9, "Dividend", { bold: true, align: "left" });
+  cell(R(26), 10, R(26), 10, "Rs.", { align: "right" });
+  cell(R(26), 11, R(26), 15, dividendTotal, { align: "right" });
+  rowH(R(26), 20.1);
+
+  cell(R(27), 11, R(27), 15, "", { dashedTop: true });
+  rowH(R(27), 10.5);
+
+  cell(R(28), 2, R(28), 15, "Discount", { bold: true, align: "left" });
+  cell(R(28), 16, R(28), 16, "Rs.", { align: "right" });
+  cell(R(28), 17, R(28), 23, discountVal, { align: "right" });
+  rowH(R(28), 20.1);
+
+  cell(R(29), 2, R(29), 15, "Auction Amount", { bold: true, align: "left" });
+  cell(R(29), 16, R(29), 16, "Rs.", { align: "right" });
+  cell(R(29), 17, R(29), 23, auctionAmount, {
+    align: "right",
+    dashedTop: true,
+    dashedBottom: true,
+  });
+  rowH(R(29), 20.1);
+
+  rowH(R(30), 18);
+  cell(R(31), 2, R(31), 48, "", {});
+  ws.getRow(R(31)).height = 0.95;
+  for (let c = 2; c <= 48; c++) ws.getCell(R(31), c).border = { top: MEDIUM };
+  rowH(R(32), 6.0);
+
+  cell(R(33), 2, R(33), 48, null, {
+    align: "justify",
+    richText: [
+      run("The next auction will be held on "),
+      run(nextAuctionDate, { bold: true }),
+      run(" between "),
+      run("03:30", { bold: true }),
+      run(" and "),
+      run("03:45 P.M.", { bold: true }),
+      run(" at No.13-A1, Cutchery Road, Mayiladuturai."),
+    ],
+  });
+  rowH(R(33), 30);
+
+  cell(R(34), 2, R(34), 48, null, {
+    align: "justify",
+    richText: [
+      run(
+        "Therefore Subscribers are requested to remit the next instalment due ",
+      ),
+      run(`Rs.${formatAmount(nextInstalment)}/-`, { bold: true }),
+      run(" on or before "),
+      run(nextAuctionDate, { bold: true }),
+      run(
+        " and maintain the schedule amount. On failure of payment, the dividend will be penalised.",
+      ),
+    ],
+  });
+  rowH(R(34), 37.5);
+
+  cell(
+    R(35),
+    2,
+    R(35),
+    48,
+    `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction.auction_no || "-"} held on ${formatDate(previousAuction.auction_date || "-")} was paid to the subscriber ${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`,
+    { align: "justify" },
+  );
+  rowH(R(35), 38.25);
+
+  cell(R(36), 39, R(36), 48, "Sec. 17 (2e, 2f)", {
+    bold: true,
     align: "right",
   });
-  r++;
+  rowH(R(36), 20.1);
+
+  rowH(R(37), 12);
+  rowH(R(38), 16);
+
+  cell(
+    R(39),
+    3,
+    R(39),
+    49,
+    `The Auction Minutes of Previous Month was filed on `,
+    { bold: true, align: "left" },
+  );
+  rowH(R(39), 20.1);
+
+  // ── Deposit particulars block ───────────────────────────────────────────
+  cell(
+    R(40),
+    4,
+    R(42),
+    18,
+    "Particulars of deposit, if any of the prize\nAmount u/s/22(2) of the Central Chit Funds\nAct 40/1982 since the date of the Previous draw",
+    { valign: "center" },
+  );
+  cell(R(41), 26, R(41), 26, "-", { align: "center" });
+  cell(
+    R(40),
+    35,
+    R(42),
+    45,
+    bankDepositPrize === "-" ? "---" : bankDepositPrize,
+    { align: "center" },
+  );
+  rowH(R(40), 9.95);
+  rowH(R(41), 20.1);
+  rowH(R(42), 17.1);
+
+  cell(
+    R(43),
+    4,
+    R(45),
+    18,
+    "Particulars of deposit, if any, money u/s/22(1)\n30(1) & 33(4) of the Central Chit Funds\nAct 40/1982 Since the date of the previous draw",
+    { valign: "center" },
+  );
+  cell(R(44), 26, R(44), 26, "-", { align: "center" });
+  cell(
+    R(43),
+    35,
+    R(45),
+    45,
+    bankDepositMoney === "-" ? "---" : bankDepositMoney,
+    { align: "center" },
+  );
+  rowH(R(43), 17.1);
+  rowH(R(44), 20.1);
+  rowH(R(45), 9.95);
+
+  cell(
+    R(46),
+    4,
+    R(50),
+    18,
+    "Amount withdrawn from the approved bank\n\n1. The name of the Bank\n\n2. The purpose for which the amount was\n    withdrawn since the date of the previous\n    draw",
+    { valign: "center" },
+  );
+  cell(R(48), 26, R(48), 26, "-", { align: "center" });
+  cell(
+    R(47),
+    35,
+    R(49),
+    45,
+    [bankWithdrawnName, bankWithdrawnPurpose]
+      .filter((v) => v && v !== "-")
+      .join(" / ") || "---",
+    { align: "center" },
+  );
+  rowH(R(46), 17.25);
+  rowH(R(47), 18.0);
+  rowH(R(48), 17.1);
+  rowH(R(49), 12.0);
+  rowH(R(50), 26.1);
+
+  // ── Signature block ──────────────────────────────────────────────────────
+  cell(R(51), 23, R(51), 46, "Signature of the Subscribers present", {
+    bold: true,
+    align: "left",
+  });
+  rowH(R(51), 20.1);
+  cell(R(52), 23, R(52), 43, "Chit Agreement number", {
+    bold: true,
+    align: "left",
+  });
+  rowH(R(52), 20.1);
+
+  cell(R(53), 22, R(53), 32, "S. No", { bold: true, align: "left" });
+  cell(R(53), 33, R(53), 35, "C.NO", { bold: true, align: "left" });
+  cell(R(53), 37, R(53), 43, "Sd . . .", { bold: true, align: "left" });
+  rowH(R(53), 20.1);
+
+  const sigs =
+    Array.isArray(data?.signatures) && data.signatures.length
+      ? data.signatures
+      : [
+          { sno: 1, c_no: "" },
+          { sno: 2, c_no: "" },
+        ];
+
+  cell(R(54), 21, R(54), 24, safeStr(sigs[0]?.sno ?? 1), {
+    bold: true,
+    align: "center",
+  });
+  rowH(R(54), 34.5);
+  cell(R(55), 21, R(55), 24, safeStr(sigs[1]?.sno ?? 2), {
+    bold: true,
+    align: "center",
+  });
+  rowH(R(55), 36.75);
+
+  cell(R(56), 15, R(57), 19, "True Copy", { bold: true, align: "center" });
+  cell(R(56), 34, R(57), 41, "Sd ..", { bold: true, align: "center" });
+  rowH(R(56), 15.75);
+  rowH(R(57), 15.0);
+
+  cell(R(57), 5, R(58), 8, "Place:", { bold: true, align: "left" });
+  cell(R(57), 9, R(58), 12, signaturePlace, { align: "left" });
+  cell(R(58), 32, R(60), 46, "For and behalf of Foreman", {
+    bold: true,
+    align: "left",
+  });
+  rowH(R(58), 5.1);
+  rowH(R(59), 9.95);
+
+  cell(R(60), 5, R(61), 8, "Date:", { bold: true, align: "left" });
+  cell(R(60), 9, R(61), 12, formatDate(signatureDate), { align: "left" });
+  cell(R(61), 32, R(62), 44, "AUTHORISED OFFICER", {
+    bold: true,
+    align: "left",
+  });
+  rowH(R(60), 6.95);
+  rowH(R(61), 12.95);
+  rowH(R(62), 9.0);
 
   // ── Build workbook ────────────────────────────────────────────────────
   const buffer = await wb.xlsx.writeBuffer();
@@ -598,8 +679,7 @@ export const generateAuctionMinutesExcel = async (
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   });
 
-  const chitId = data.chit_id || formData?.chit_id || "Chit";
-  const aucNo = data.auction_no || formData?.auction_no || "Auc";
+  const aucNo = data?.auction_no || formData?.auction_no || "Auc";
   const dateStr = new Date().toLocaleDateString("en-IN").replace(/\//g, "-");
   const filename = `AuctionMinutes_${chitId}_${aucNo}_${dateStr}.xlsx`;
 

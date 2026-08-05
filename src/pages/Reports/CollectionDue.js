@@ -117,7 +117,7 @@ export const generateCollectionDueTemplate = (rows, formData) => {
       (row, i) => `
       <tr>
         <td class="center">${i + 1}</td>
-        <td class="left">${row.branch || formData?.branch || "-"}</td>
+        <td class="left">${row.branch || "-"}</td>
         <td class="left">${row.chit_id || "-"}</td>
         <td class="center">${row.lot_no || "-"}</td>
         <td class="left">${row.full_name || "-"}</td>

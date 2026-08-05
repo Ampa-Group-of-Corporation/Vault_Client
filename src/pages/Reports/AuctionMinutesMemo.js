@@ -48,6 +48,8 @@ export const generateAuctionMinutesMemo = (data, formData) => {
   const previousAuction = data?.previousWinner || {};
   const chitId = formData?.chit_id || "-";
   const auctionNo = formData?.auction_no || "-";
+  const chequeIssuedDate = formatDate(data?.cheque_issued_date);
+
 
   const auctionDate = formatDate(winner.auction_date);
   const nextAuctionDate = formatDate(nextAuction.auction_date);
@@ -57,7 +59,6 @@ export const generateAuctionMinutesMemo = (data, formData) => {
   const agreementNumber = data?.agreement_number || "-";
   const agreementDate = formatDate(data?.agreement_date);
   const overallAucSerial = data?.auction_serial_no || auctionNo; 
-  const prevMinutesFiledDate = formatDate(data?.previous_minutes_filed_date);
   const bankDepositPrize = data?.bank_deposit_prize_amount || "-";
   const bankDepositMoney = data?.bank_deposit_money || "-";
   const bankWithdrawnName = data?.bank_withdrawn_name || "-";
@@ -84,7 +85,7 @@ export const generateAuctionMinutesMemo = (data, formData) => {
             <td style="${fw}text-align:center;padding:3px 6px;">${i + 1}</td>
             <td style="${fw}text-align:center;padding:3px 6px;">${p.lot_no || "-"}</td>
             <td style="${fw}padding:3px 6px;">${p.full_name || "-"}</td>
-            <td style="${fw}padding:3px 6px;">${formData?.branch || p.branch || "-"}</td>
+            <td style="${fw}padding:3px 6px;">${p.branch || "-"}</td>
             <td style="${fw}text-align:right;padding:3px 6px;">${formatAmount(p.bid_amount)}</td>
           </tr>
         `;
@@ -214,7 +215,7 @@ export const generateAuctionMinutesMemo = (data, formData) => {
     </tr>
     <tr>
       <td>${groupRoc.pso_no}</td>
-      <td>${groupRoc.registration_no}/${groupRoc.registration_date}</td>
+      <td>${groupRoc.registration_no}/${formatDate(groupRoc.registration_date)}</td>
       <td>${auctionNo} / ${group.duration || "-"}</td>
     </tr>
   </table>
@@ -339,10 +340,10 @@ export const generateAuctionMinutesMemo = (data, formData) => {
   </p>
 
   <p class="prev-paid-txt">
-    The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction.auction_no || "-"}
-    held on ${formatDate(previousAuction.auction_date || previousAuction.first_auction_date)} was paid to the subscriber
-    <b>${previousAuction.full_name || "-"}</b> Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"}
-    on ${formatDate(previousAuction.paid_date)}.
+    The prize amount of Rs.${formatAmount(winner.prize_amount)}/- in the auction No.${auctionNo || "-"}
+    held on ${auctionDate} was paid to the subscriber
+    <b>${applicant.full_name || "-"}</b> Chit No.${winner.lot_no || "-"} of ${participants.branch || "-"}
+    on ${chequeIssuedDate}.
   </p>
 
   <div class="sec-tag">Sec. 17 (2e, 2f)</div>
@@ -350,7 +351,7 @@ export const generateAuctionMinutesMemo = (data, formData) => {
   <!-- ══════════ PAGE 3 ══════════ -->
 
   <div class="minutes-filed">
-    The Auction Minutes of Previous Month was filed on ${prevMinutesFiledDate}
+    The Auction Minutes of Previous Month was filed on 
   </div>
 
   <div class="deposit-item">

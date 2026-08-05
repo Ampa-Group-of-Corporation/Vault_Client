@@ -60,6 +60,9 @@ import generateClosedReport from "./ClosedGroups.js";
 import generateCommencedGroupsExcel from "./CommencedGroupsExcel.js";
 import generateClosedGroupsExcel from "./ClosedGroupsExcel.js";
 import generateAuctionMinutesExcel from "./AuctionMinutesExcel.js";
+import { generateTenderNotReceiveBYLOTAuctionExcel } from "./TenderNotReceiveBYLOTAuctionExcel.js";
+import generateTenderNotReceiveBYLOTMinutesExcel from "./TenderNotReceiveBYLOTMinutesExcel.js";
+import { generateTenderReceiveBYLOTAuctionExcel } from "./TenderReceiveBYLOTAuctionExcel.js";
 
 // Fetch the logo as an ArrayBuffer so ExcelJS can embed it
 const getImageBuffer = async (url) => {
@@ -5530,12 +5533,14 @@ class ReportAPI {
 
         // ── Build PDF: one page per memo block, no slicing ──────────
         const { jsPDF } = window.jspdf;
+        const PAGE_W = 794;   // A4 Portrait width (px @96dpi)
+        const PAGE_H = 1123;  // A4 Portrait height
+
         const pdf = new jsPDF({
-          orientation: "landscape",
+          orientation: "portrait",
           unit: "px",
           format: [PAGE_W, PAGE_H],
         });
-
         for (let i = 0; i < printPages.length; i++) {
           const pageEl = printPages[i];
 
@@ -5559,7 +5564,7 @@ class ReportAPI {
           });
 
           if (i > 0) {
-            pdf.addPage([PAGE_W, PAGE_H], "landscape");
+            pdf.addPage([PAGE_W, PAGE_H], "portrait");
           }
 
           const margin = 12;
@@ -6760,8 +6765,57 @@ class ReportAPI {
         return { success: true };
       }
 
-      if (exportType === "XLS") {
-        return await generateOrdinaryTenderAuctionExcel(json, formData);
+     if (exportType === "XLS") {
+        const ordinaryExcel = await generateTenderNotReceiveBYLOTAuctionExcel(
+          json,
+          formData,
+          true,
+        );
+
+        const minutesExcel = await generateTenderNotReceiveBYLOTMinutesExcel(
+          json,
+          formData,
+          true,
+        );
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: [
+              {
+                ...ordinaryExcel.data,
+                type: "xlsx",
+              },
+              {
+                ...minutesExcel.data,
+                type: "xlsx",
+              },
+            ],
+          };
+        }
+
+        const downloadFile = ({ blob, filename }) => {
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+
+        downloadFile(ordinaryExcel.data);
+
+        // Small delay so browsers don't ignore the second download
+        setTimeout(() => {
+          downloadFile(minutesExcel.data);
+        }, 300);
+
+        return { success: true };
       }
     } catch (error) {
       console.error("Ordinary Tender Auction Report error:", error);
@@ -7216,9 +7270,9 @@ class ReportAPI {
           .replace(/\//g, "-");
 
         // ── 1️⃣ Auction Proceedings Memo ────────────────────────────
-        const memoHtml = generateTenderReceiveByLot(json, formData);
+        const memoHtml = generateOrdinaryTenderAuction(json, formData);
         const memoPdf = await htmlToPdf(memoHtml);
-        const memoFilename = `AuctionSpinnerByLot_${formData?.chit_id || ""}_${formData?.auction_no || ""}_${dateTag}.pdf`;
+        const memoFilename = `OrdinaryTender_${formData?.chit_id || ""}_${formData?.auction_no || ""}_${dateTag}.pdf`;
 
         // ── 2️⃣ Minutes of Auction Proceedings (same data) ─────────
         const minutesHtml = generateAuctionMinutesMemo(json, formData);
@@ -7252,7 +7306,56 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await generateOrdinaryTenderAuctionExcel(json, formData);
+        const ordinaryExcel = await generateTenderReceiveBYLOTAuctionExcel(
+          json,
+          formData,
+          true,
+        );
+
+        const minutesExcel = await generateAuctionMinutesExcel(
+          json,
+          formData,
+          true,
+        );
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: [
+              {
+                ...ordinaryExcel.data,
+                type: "xlsx",
+              },
+              {
+                ...minutesExcel.data,
+                type: "xlsx",
+              },
+            ],
+          };
+        }
+
+        const downloadFile = ({ blob, filename }) => {
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+
+        downloadFile(ordinaryExcel.data);
+
+        // Small delay so browsers don't ignore the second download
+        setTimeout(() => {
+          downloadFile(minutesExcel.data);
+        }, 300);
+
+        return { success: true };
       }
     } catch (error) {
       console.error("Ordinary Tender Auction Report error:", error);
@@ -7487,13 +7590,13 @@ class ReportAPI {
       }
     }
 
-    if (subModule === "Receipt" && reportValue === "Collection due details") {
-      if (!formData.from_date) {
-        errors.push("From Date is required");
-      } else if (!formData.to_date) {
-        errors.push("To Date is required");
-      }
-    }
+    // if (subModule === "Receipt" && reportValue === "Collection due details") {
+    //   if (!formData.from_date) {
+    //     errors.push("From Date is required");
+    //   } else if (!formData.to_date) {
+    //     errors.push("To Date is required");
+    //   }
+    // }
 
     if (subModule === "Receipt" && reportValue === "Collection paid details") {
       if (!formData.from_date) {
