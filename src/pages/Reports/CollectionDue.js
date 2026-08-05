@@ -1,3 +1,4 @@
+import moment from "moment";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
 export const generateCollectionDueTemplate = (rows, formData) => {
@@ -7,11 +8,6 @@ export const generateCollectionDueTemplate = (rows, formData) => {
 
   const fmt = (n) =>
     Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 0 });
-
-  const totalUnapproved = rows.reduce(
-    (sum, r) => sum + Number(r.unapproved || 0),
-    0,
-  );
 
   const formatDate = (date) => {
     if (!date) return "-";
@@ -56,60 +52,18 @@ export const generateCollectionDueTemplate = (rows, formData) => {
       ? value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
       : "-";
 
-  const groupedRows = Object.values(
-    rows.reduce((acc, row) => {
-      const key = row.applicant_id;
-
-      const lastIns = Number(row.applicantDetial?.last_ins || 0);
-      const currentIns = Number(row.ins_no || 0);
-
-      if (currentIns <= lastIns) return acc;
-
-      if (!acc[key]) {
-        acc[key] = {
-          ...row,
-          ins_no: currentIns,
-          ins_due: 0,
-          excess_amount: 0,
-          dueCount: 0,
-        };
-      }
-
-      acc[key].dueCount++;
-      acc[key].ins_due += getRowAmount(row);
-      acc[key].excess_amount += Number(row.excess_amount || 0);
-
-      acc[key].ins_no = Math.max(acc[key].ins_no, currentIns);
-
-      // Keep the latest due date for this applicant
-      if (
-        !acc[key].ins_due_date ||
-        new Date(row.ins_due_date) > new Date(acc[key].ins_due_date)
-      ) {
-        acc[key].ins_due_date = row.ins_due_date;
-      }
-
-      return acc;
-    }, {}),
-  ).sort((a, b) => {
-    const dateA = a.ins_due_date ? new Date(a.ins_due_date) : new Date(0);
-    const dateB = b.ins_due_date ? new Date(b.ins_due_date) : new Date(0);
-
-    return dateA - dateB;
-  });
-
-  const totalInsDue = groupedRows.reduce(
-    (sum, r) => sum + Number(r.ins_due || 0),
+  const totalInsDue = rows.reduce(
+    (sum, r) => sum + Number(r.total_due || 0),
     0,
   );
 
-  const totalExcess = groupedRows.reduce(
+  const totalExcess = rows.reduce(
     (sum, r) => sum + Number(r.excess_amount || 0),
     0,
   );
 
-  const soretedRows = groupedRows?.sort(
-    (a, b) => new Date(a.ins_due_date) - new Date(b.ins_due_date),
+  const soretedRows = rows?.sort(
+    (a, b) => moment(a.due_date).valueOf() - moment(b.due_date).valueOf(),
   );
 
   const tableRows = soretedRows
@@ -117,24 +71,17 @@ export const generateCollectionDueTemplate = (rows, formData) => {
       (row, i) => `
       <tr>
         <td class="center">${i + 1}</td>
-        <td class="left">${row.branch || formData?.branch || "-"}</td>
+        <td class="left">${row.branch || "-"}</td>
         <td class="left">${row.chit_id || "-"}</td>
         <td class="center">${row.lot_no || "-"}</td>
         <td class="left">${row.full_name || "-"}</td>
-        <td class="center">${row.dueCount || "-"}</td>
-        <td class="right">${row.ins_due ? fmt(row.ins_due) : "0"}</td>
+        <td class="center">${row.total_ins || "-"}</td>
+        <td class="right">${row.total_due ? fmt(row.total_due) : "0"}</td>
         <td class="right">${row.excess_amount ? "" + fmt(row.excess_amount) : "0"}</td>
-        <td class="center">${text(formatText(row.ins_approval_status) || "-")}</td>
-        <td class="center">${formatDate(row.ins_due_date) || "-"}</td>
-        <td class="left">${row.applicantDetial?.employee_name || "-"}</td>
+        <td class="center">${formatDate(row.due_date) || "-"}</td>
+        <td class="left">${row.excutive_name || "-"}</td>
         <td class="center">
-          ${
-            row.applicantDetial?.is_auction_winner === true
-              ? "Prized"
-              : row.applicantDetial?.is_auction_winner === false
-                ? "Non Prized"
-                : "-"
-          }
+          ${row.is_auction_winner === true ? "Prized" : "Non Prized"}
         </td>
       </tr>`,
     )
@@ -198,6 +145,12 @@ export const generateCollectionDueTemplate = (rows, formData) => {
       background: #f0f2f5;
       padding: 12px 0;
       margin-bottom: 14px;
+    }
+
+    .report-filters{
+     display:flex;
+     flex-direction:column;
+     gap:8px;
     }
 
     .report-title {
@@ -285,6 +238,10 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     <div class="report-title">Collection Dues List</div>
   </div>
 
+   <div class="report-filters">
+   <p><strong>Branch:</strong> ${formData.branch}</p>
+    <p><strong>To Date:</strong> ${formatDate(formData.date)}</p>
+    </div>
   <table id = "collectionTable">
     <thead>
       <tr>
@@ -296,7 +253,6 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <th style="width:10%">No of Ins.Due</th>
         <th style="width:12%">Net Due</th>
         <th style="width:8%">Excess</th>
-        <th style="width:10%">Approval Status</th>
         <th style="width:10%">Due Date</th>
         <th style="width:15%">Executive</th>
         <th style="width:9%">Winner</th>

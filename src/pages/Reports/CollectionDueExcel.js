@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
+import moment from "moment";
 
 // ── helpers ────────────────────────────────────────────────────────────────
 const fmt = (n) =>
@@ -35,7 +36,7 @@ const applyBorder = (cell) => {
 
 // ── column definitions — SAME 12 columns/order as the PDF thead ────────────
 const COLUMNS = [
-  { header: "#", key: "sno", width: 5 },
+  { header: "S.No", key: "sno", width: 5 },
   { header: "Branch", key: "branch", width: 16 },
   { header: "Chit ID", key: "chit_id", width: 18 },
   { header: "Lot No", key: "lot_no", width: 12 },
@@ -43,7 +44,6 @@ const COLUMNS = [
   { header: "No of Ins.Due", key: "due_count", width: 14 },
   { header: "Net Due", key: "ins_due", width: 14 },
   { header: "Excess", key: "excess_amount", width: 12 },
-  { header: "Approval Status", key: "ins_approval_status", width: 16 },
   { header: "Due Date", key: "ins_due_date", width: 12 },
   { header: "Executive", key: "executive", width: 18 },
   { header: "Winner", key: "winner_status", width: 12 },
@@ -71,101 +71,36 @@ const fetchLogoBuffer = async (src) => {
   }
 };
 
-// ── SAME row-amount logic as the PDF template ───────────────────────────────
-const getRowAmount = (row) => {
-  if (Array.isArray(row.partial_payment) && row.partial_payment.length > 0) {
-    return row.partial_payment.reduce(
-      (sum, p) =>
-        sum + Number(p.amount_paid || 0) + Number(p.excess_amount || 0),
-      0,
-    );
-  }
-  return Number(row.ins_due || 0) + Number(row.excess_amount || 0);
-};
-
-// ── SAME grouping logic as the PDF template ─────────────────────────────────
-const buildGroupedRows = (rows) => {
-  const grouped = rows.reduce((acc, row) => {
-    const key = row.applicant_id;
-
-    // Use the current row's last_ins (don't use rows[0])
-    const lastIns = Number(row.applicantDetial?.last_ins || 0);
-    const currentIns = Number(row.ins_no || 0);
-
-    if (currentIns <= lastIns) return acc;
-
-    if (!acc[key]) {
-      acc[key] = {
-        ...row,
-        ins_no: currentIns,
-        ins_due: 0,
-        excess_amount: 0,
-        dueCount: 0,
-      };
-    }
-
-    acc[key].dueCount++;
-    acc[key].ins_due += getRowAmount(row);
-    acc[key].excess_amount += Number(row.excess_amount || 0);
-    acc[key].ins_no = Math.max(acc[key].ins_no, currentIns);
-
-    // Keep the latest due date for the applicant
-    if (
-      !acc[key].ins_due_date ||
-      new Date(row.ins_due_date) > new Date(acc[key].ins_due_date)
-    ) {
-      acc[key].ins_due_date = row.ins_due_date;
-    }
-
-    return acc;
-  }, {});
-
-  // Sort by Due Date (Ascending)
-  return Object.values(grouped).sort((a, b) => {
-    const dateA = a.ins_due_date
-      ? new Date(a.ins_due_date)
-      : new Date(8640000000000000);
-    const dateB = b.ins_due_date
-      ? new Date(b.ins_due_date)
-      : new Date(8640000000000000);
-
-    return dateA - dateB;
-  });
-};
-
-// ─────────────────────────────────────────────────────────────────────────────
-// MAIN EXPORT
-// ─────────────────────────────────────────────────────────────────────────────
 export const generateCollectionDueExcel = async (rows, formData) => {
   if (!Array.isArray(rows)) {
     return { success: false, error: "No data returned to export" };
   }
 
-  try {
-    // ── build grouped rows — identical to the PDF template ────────────────
-    const groupedRows = buildGroupedRows(rows);
+  const soretedRows = rows?.sort(
+    (a, b) =>
+      moment(a.due_date).valueOf() - moment(b.due_date).valueOf(),
+  );
 
-    const dataRows = groupedRows.map((row, i) => ({
+  try {
+    const dataRows = soretedRows.map((row, i) => ({
       sno: i + 1,
       branch: row.branch || formData?.branch || "-",
       chit_id: row.chit_id || "-",
       lot_no: row.lot_no || "-",
       full_name: row.full_name || "-",
-      due_count: row.dueCount || 0,
-      ins_due: Number(row.ins_due || 0),
+      due_count: row.total_ins || 0,
+      ins_due: Number(row.total_due || 0),
       excess_amount: Number(row.excess_amount || 0),
-      ins_approval_status: row.ins_approval_status || "-",
-      ins_due_date: formatDate(row.ins_due_date),
-      executive: row.applicantDetial?.employee_name || "-",
+      ins_due_date: formatDate(row.due_date),
+      executive: row.excutive_name || "-",
       winner_status:
-        row.applicantDetial?.is_auction_winner === true
+        row.is_auction_winner === true
           ? "Prized"
-          : row.applicantDetial?.is_auction_winner === false
-            ? "Non Prized"
-            : "-",
+          : "Non Prized"
+           
     }));
 
-    const totalInsDue = dataRows.reduce((sum, r) => sum + (r.ins_due || 0), 0);
+    const totalInsDue = rows.reduce((sum, r) => sum + Number(r.total_due), 0);
 
     // ── create workbook ─────────────────────────────────────────────────
     const workbook = new ExcelJS.Workbook();
@@ -251,10 +186,33 @@ export const generateCollectionDueExcel = async (rows, formData) => {
     titleCell.alignment = { horizontal: "center", vertical: "middle" };
     ws.getRow(4).height = 26;
 
+     ws.mergeCells(5, 1, 5, COL_COUNT);
+    const dateCell = ws.getCell("A5");
+    dateCell.value = `Branch: ${formData.branch}`;
+    dateCell.font = {
+      name: "Arial",
+      size: 12,
+      color: { argb: "FF" + BLACK },
+    };
+    dateCell.alignment = { horizontal: "center", vertical: "middle" };
+    ws.getRow(5).height = 26;
+
+    
+     ws.mergeCells(6, 1, 6, COL_COUNT);
+    const branchCell = ws.getCell("A6");
+    branchCell.value = `To Date: ${moment(formData.date).format("DD-MM-YYYY")}`;
+    branchCell.font = {
+      name: "Arial",
+      size: 12,
+      color: { argb: "FF" + BLACK },
+    };
+    branchCell.alignment = { horizontal: "center", vertical: "middle" };
+    ws.getRow(6).height = 26;
+
     // ─────────────────────────────────────────────────────────────────────
-    // ROW 5 — Column headers (matches thead th)
+    // ROW 7 — Column headers (matches thead th)
     // ─────────────────────────────────────────────────────────────────────
-    const headerRow = ws.getRow(5);
+    const headerRow = ws.getRow(7);
     headerRow.height = 32;
     COLUMNS.forEach((col, idx) => {
       const cell = headerRow.getCell(idx + 1);
@@ -287,7 +245,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
       COLUMNS.findIndex((c) => c.key === "excess_amount") + 1;
 
     dataRows.forEach((data, rowIdx) => {
-      const excelRow = ws.getRow(6 + rowIdx);
+      const excelRow = ws.getRow(8 + rowIdx);
       excelRow.height = 18;
 
       COLUMNS.forEach((col, colIdx) => {
@@ -319,14 +277,14 @@ export const generateCollectionDueExcel = async (rows, formData) => {
     // ─────────────────────────────────────────────────────────────────────
     // TOTAL ROW (matches tfoot — "Total" spans cols 1-6, Net Due in col 7)
     // ─────────────────────────────────────────────────────────────────────
-    const totalRowNum = 6 + dataRows.length;
+    const totalRowNum = 8 + dataRows.length;
     const totalRow = ws.getRow(totalRowNum);
     totalRow.height = 22;
 
     // Merge "Total" label across cols 1–6 (matches colspan="6" in tfoot)
-    ws.mergeCells(totalRowNum, 1, totalRowNum, 6);
+    ws.mergeCells(totalRowNum, 1, totalRowNum, 8);
     const labelCell = totalRow.getCell(1);
-    labelCell.value = "Total";
+    labelCell.value = `Total:${totalInsDue}`;
     labelCell.font = { name: "Arial", size: 11, bold: true };
     labelCell.fill = {
       type: "pattern",
@@ -337,7 +295,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
     applyBorder(labelCell);
 
     // Net Due total (col 7) — SUM formula
-    const dataStart = 6;
+    const dataStart = 8;
     const dataEnd = totalRowNum - 1;
     const netDueColLetter = ws.getColumn(netDueColIdx).letter;
     const totalCell = totalRow.getCell(netDueColIdx);
@@ -355,7 +313,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
     applyBorder(totalCell);
 
     // Fill the remaining total-row cells (cols 8-12), matching tfoot's empty cells
-    for (let c = 8; c <= COL_COUNT; c++) {
+    for (let c = 9; c <= COL_COUNT; c++) {
       if (c === netDueColIdx) continue;
       const cell = totalRow.getCell(c);
       cell.fill = {

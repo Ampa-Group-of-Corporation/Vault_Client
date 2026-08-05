@@ -10,7 +10,10 @@ export const generateClosedReport = (data, formData) => {
       date.getMonth() + 1,
     ).padStart(2, "0")}-${date.getFullYear()}`;
   };
-  const terminationGroup = data?.terminationGroup.map((item) => ({
+
+  // Guard against terminationGroup being undefined/null so this never
+  // throws before the table can even render.
+  const terminationGroup = (data?.terminationGroup || []).map((item) => ({
     ...item,
     termination_date: moment(item.termination_date)
       .subtract(30, "days")
@@ -193,9 +196,24 @@ const currency = (num) => new Intl.NumberFormat("en-IN").format(num || 0);
 
 // ========== TABLE RENDER FUNCTION ==========
 export const generateTable = (records = [], dateField, statusLabel) => {
+
+  const headerHtml = `
+    <thead>
+      <tr>
+        <th>${dateField.replace("_", " ").toUpperCase()}</th>
+        <th>Status</th>
+        <th>Chit Id</th>
+        <th>Monthly Subscription</th>
+        <th>Members</th>
+        <th>Chit Value</th>
+      </tr>
+    </thead>
+  `;
+
   if (!records || records.length === 0) {
     return `
-      <table>
+      <table id="collectionTable">
+        ${headerHtml}
         <tbody>
           <tr><td colspan="6">No records available.</td></tr>
         </tbody>
@@ -233,7 +251,7 @@ export const generateTable = (records = [], dateField, statusLabel) => {
     })
     .join("");
 
-   const totalRow = `
+  const totalRow = `
 <tr>
   <td colspan="6" style="text-align:right; padding:8px;">
     <strong>Total Members: ${totalMembers}</strong> | 
@@ -243,17 +261,8 @@ export const generateTable = (records = [], dateField, statusLabel) => {
 `;
 
   return `
-  <table id = "collectionTable">
-    <thead>
-      <tr>
-        <th>${dateField.replace("_", " ").toUpperCase()}</th>
-        <th>Status</th>
-        <th>Chit Id</th>
-        <th>Monthly Subscription</th>
-        <th>Members</th>
-        <th>Chit Value</th>
-      </tr>
-    </thead>
+  <table id="collectionTable">
+    ${headerHtml}
 
     <tbody>
       ${rows}

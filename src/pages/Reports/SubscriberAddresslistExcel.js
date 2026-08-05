@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import logoImage from "../../components/assets/Images/xlsLogo.png";
 
 const THIN_BORDER = {
   top: { style: "thin", color: { argb: "FF444444" } },
@@ -31,14 +32,11 @@ const buildEntryText = (item, index) => {
     ? item.spouse_name || "-"
     : item.father_name || "-";
 
-  const cityState = [item.city, item.state].filter(Boolean).join(", ");
-  const cityLine = [cityState, item.pincode].filter(Boolean).join(" - ");
-
   const lines = [
     `${item.lot_no} . ${salutation}${item.full_name || "-"} ,`,
     `${relationLabel} ${relatedName},`,
     item.address ? `${item.address},` : null,
-    cityLine ? `${cityLine}.` : null,
+    `${item.state} - ${item.pincode}`,
     item.mobile_no || "-",
   ].filter(Boolean);
 
@@ -54,8 +52,6 @@ export const generateSubscriberAddressListExcel = async (
     if (!Array.isArray(data)) {
       throw new Error("Invalid API response format");
     }
-
-    // ── create workbook ─────────────────────────────────────────────────
     const workbook = new ExcelJS.Workbook();
     workbook.creator = "MFC System";
 
@@ -79,42 +75,66 @@ export const generateSubscriberAddressListExcel = async (
     });
 
     ws.columns = [
+      { key: "col_logo", width: 16 },
       { key: "col_a", width: 46 },
       { key: "col_b", width: 46 },
     ];
 
-    ws.mergeCells(1, 1, 1, 2);
-    const nameCell = ws.getCell("A1");
+    ws.mergeCells(1, 2, 1, 3);
+    const nameCell = ws.getCell("B1");
     nameCell.value = "The Mayavaram Financial Chit Corporation Limited";
     nameCell.font = { name: "Calibri Light", size: 14, bold: true };
     nameCell.alignment = { horizontal: "center", vertical: "middle" };
 
-    // ── Row 2 — Company address ──────────────────────────────────────────
-    ws.mergeCells(2, 1, 2, 2);
-    const addrCell = ws.getCell("A2");
+    // ── Row 2 — Company address (merged B2:C2) ────────────────────────────
+    ws.mergeCells(2, 2, 2, 3);
+    const addrCell = ws.getCell("B2");
     addrCell.value = "No.13-A1, Cutchery Road, Mayiladuturai - 609 001.";
-    addrCell.font = { name: "Calibri Light", size: 14, bold: true };
+    addrCell.font = { name: "Calibri Light", size: 12, bold: true };
     addrCell.alignment = { horizontal: "center", vertical: "middle" };
 
     ws.getRow(1).height = 20;
     ws.getRow(2).height = 20;
     ws.getRow(3).height = 10; // spacer
 
-    // ── Row 4 — Section title ────────────────────────────────────────────
-    ws.mergeCells(4, 1, 4, 2);
+    // ── LOGO — placed in column A, spanning rows 1-2, directly to the
+    //    left of the name/address block ─────────────────────────────────
+    try {
+      const logoResponse = await fetch(logoImage);
+      const logoArrayBuffer = await logoResponse.arrayBuffer();
+
+      const logoId = workbook.addImage({
+        buffer: logoArrayBuffer,
+        extension: "png",
+      });
+
+      // tl/br use 0-based row/col indices; col 0 = column A, rows 0-2
+      // cover rows 1-2 (the name + address rows).
+      ws.addImage(logoId, {
+        tl: { col: 0, row: 0 },
+        br: { col: 1, row: 2 },
+        editAs: "oneCell",
+      });
+    } catch (logoErr) {
+      // Don't fail the whole export if the logo can't be fetched/embedded
+      console.error("Logo embed failed:", logoErr.message);
+    }
+
+    // ── Row 4 — Section title (spans all 3 columns) ───────────────────────
+    ws.mergeCells(4, 1, 4, 3);
     const titleCell = ws.getCell("A4");
     titleCell.value = "Subscribers Address List";
     titleCell.font = { name: "Calibri Light", size: 14, bold: true };
     titleCell.alignment = { horizontal: "center", vertical: "middle" };
     ws.getRow(4).height = 20;
 
-    // ── Row 5 — Group ID (only if provided) ──────────────────────────────
+    // ── Row 5 — Group ID (only if provided, spans all 3 columns) ──────────
     let nextRow = 5;
     if (formData?.chit_id) {
-      ws.mergeCells(5, 1, 5, 2);
+      ws.mergeCells(5, 1, 5, 3);
       const groupCell = ws.getCell("A5");
       groupCell.value = `Group ID : ${formData.chit_id}`;
-      groupCell.font = { name: "Calibri Light", size: 14, bold: true };
+      groupCell.font = { name: "Calibri Light", size: 12, bold: true };
       groupCell.alignment = { horizontal: "center", vertical: "middle" };
       ws.getRow(5).height = 20;
       nextRow = 6;
@@ -123,9 +143,11 @@ export const generateSubscriberAddressListExcel = async (
     ws.getRow(nextRow).height = 10; // spacer before entries start
     const dataStartRow = nextRow + 1;
 
+    // Entries now use columns B (2) and C (3) instead of A/B, since
+    // column A is reserved for the logo above.
     if (data.length === 0) {
-      ws.mergeCells(dataStartRow, 1, dataStartRow, 2);
-      const cell = ws.getCell(dataStartRow, 1);
+      ws.mergeCells(dataStartRow, 2, dataStartRow, 3);
+      const cell = ws.getCell(dataStartRow, 2);
       cell.value = "No records found.";
       cell.font = { name: "Calibri Light", size: 11, italic: true };
       cell.alignment = { horizontal: "center", vertical: "middle" };
@@ -139,9 +161,9 @@ export const generateSubscriberAddressListExcel = async (
       });
       sortedData.forEach((item, index) => {
         const row = dataStartRow + Math.floor(index / 2);
-        const col = index % 2 === 0 ? 1 : 2; // A = odd entries, B = even entries
+        const col = index % 2 === 0 ? 2 : 3; // B = odd entries, C = even entries
 
-        if (col === 1) ws.getRow(row).height = 120.75;
+        if (col === 2) ws.getRow(row).height = 120.75;
 
         const cell = ws.getCell(row, col);
         cell.value = buildEntryText(item, index);
@@ -156,7 +178,7 @@ export const generateSubscriberAddressListExcel = async (
 
       if (data.length % 2 === 1) {
         const lastRow = dataStartRow + Math.floor((data.length - 1) / 2);
-        applyBorder(ws.getCell(lastRow, 2));
+        applyBorder(ws.getCell(lastRow, 3));
       }
     }
 

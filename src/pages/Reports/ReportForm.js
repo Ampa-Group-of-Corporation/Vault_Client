@@ -88,6 +88,7 @@ const ReportForm = ({ modules }) => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [filteredChitIds, setFilteredChitIds] = useState("");
+  const [selectedBranch, setSelectedBranch] = useState("");
   const [key, setKey] = useState(0);
   const [showPreview, setShowPreview] = useState(false);
   const [previewBlobUrl, setPreviewBlobUrl] = useState(null);
@@ -304,15 +305,18 @@ const ReportForm = ({ modules }) => {
     const { name, value } = e.target;
     setFormData((prev) => {
       let updated = { ...prev, [name]: value };
-      if (name === "chit_id") {
-        updated.applicant_id = "";
-        const selectedGroup = getGroup?.find((item) => item.chit_id === value);
-        updated.from_date = selectedGroup?.commencement_date || "";
-      }
+      // if (name === "chit_id" ) {
+      //   updated.applicant_id = "";
+      //   const selectedGroup = getGroup?.find((item) => item.chit_id === value);
+      //   updated.from_date = selectedGroup?.commencement_date || "";
+      // }
       return updated;
     });
     if (name === "chit_id") {
       setFilteredChitIds(value);
+    }
+    if (name === "branch") {
+      setSelectedBranch(value);
     }
     if (error) setError("");
   };
@@ -1403,47 +1407,49 @@ const ReportForm = ({ modules }) => {
   const renderFormFields = () => {
     const fields = [];
     if (subModules === "Account Transation") {
-      fields.push(
-        <Grid item xs={12} key={"branch"}>
-          <DropDown
-            isSearch
-            isLabel
-            label={"Branch"}
-            name={"branch"}
-            value={formData.branch || ""}
-            data={branchList}
-            onChange={handleInputChange}
-          />
-        </Grid>,
-      );
-
       if (reportValue === "Daybook Report") {
         fields.push(
-          <Grid item xs={12} key={"chit_id"}>
+          ...(canSelectBranch
+            ? [
+                <Grid item xs={12} key="branch">
+                  <DropDown
+                    isSearch
+                    isLabel
+                    label="Branch"
+                    name="branch"
+                    value={selectedBranch || formData.branch || ""}
+                    data={filteredBranchList}
+                    onChange={handleInputChange}
+                  />
+                </Grid>,
+              ]
+            : []),
+
+          <Grid item xs={12} key="chit_id">
             <DropDown
               isLabel
-              label={"Chit Id"}
+              label="Chit Id"
               isSearch
               data={getallChits}
-              name={"chit_id"}
+              name="chit_id"
               value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
             />
           </Grid>,
+
           <Grid item xs={12} key="lot_no">
             <DropDown
               isSearch
               isLabel
-              label={"Lot No"}
+              label="Lot No"
               data={sortedData}
-              name={"lot_no"}
+              name="lot_no"
               value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
           </Grid>,
         );
       }
-
       if (["General Ledger", "General Ledger V2"].includes(reportValue)) {
         fields.push(
           <Grid item xs={12} key="ledger_name">
@@ -1787,7 +1793,10 @@ const ReportForm = ({ modules }) => {
           </>,
         );
       }
-      if (reportValue === "Groupwise subscribers payments summary") {
+      if (
+        reportValue === "Groupwise subscribers payments summary" ||
+        reportValue === "Groupwise subscribers pending payments summary"
+      ) {
         fields.push(
           <>
             <Grid item xs={12} key={"branch"}>

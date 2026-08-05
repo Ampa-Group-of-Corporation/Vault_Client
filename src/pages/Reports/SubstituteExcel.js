@@ -136,9 +136,48 @@ const buildWorkbook = async (data, formData) => {
   titleCell.alignment = { horizontal: "center", vertical: "middle" };
   ws.getRow(3).height = 24;
 
-  // Row 4 — Column headers
+  // ── ✅ NEW: Branch / From Date / To Date meta rows ──────────────────────
+  let currentRow = 4;
+
+  ws.mergeCells(currentRow, 1, currentRow, 3);
+  ws.getCell(currentRow, 1).value = `Branch : ${formData?.branch || "All"}`;
+  ws.getCell(currentRow, 1).font = { name: "Arial", size: 10, bold: true };
+  ws.getCell(currentRow, 1).alignment = {
+    horizontal: "left",
+    vertical: "middle",
+  };
+  ws.getRow(currentRow).height = 16;
+  currentRow++;
+
+  ws.mergeCells(currentRow, 1, currentRow, 3);
+  ws.getCell(currentRow, 1).value =
+    `From Date : ${formatDate(formData?.from_date)}`;
+  ws.getCell(currentRow, 1).font = { name: "Arial", size: 10, bold: true };
+  ws.getCell(currentRow, 1).alignment = {
+    horizontal: "left",
+    vertical: "middle",
+  };
+  ws.getRow(currentRow).height = 16;
+  currentRow++;
+
+  ws.mergeCells(currentRow, 1, currentRow, 3);
+  ws.getCell(currentRow, 1).value =
+    `To Date : ${formatDate(formData?.to_date)}`;
+  ws.getCell(currentRow, 1).font = { name: "Arial", size: 10, bold: true };
+  ws.getCell(currentRow, 1).alignment = {
+    horizontal: "left",
+    vertical: "middle",
+  };
+  ws.getRow(currentRow).height = 16;
+  currentRow++;
+
+  // Blank spacer row
+  currentRow++;
+
+  // ── Row (currentRow) — Column headers — ✅ now dynamic, not hardcoded 4 ──
+  const headerRowIdx = currentRow;
   COLUMNS.forEach((col, ci) => {
-    const cell = ws.getCell(4, ci + 1);
+    const cell = ws.getCell(headerRowIdx, ci + 1);
     cell.value = col.header;
     cell.font = {
       name: "Arial",
@@ -154,11 +193,12 @@ const buildWorkbook = async (data, formData) => {
     };
     cell.border = THIN;
   });
-  ws.getRow(4).height = 30;
+  ws.getRow(headerRowIdx).height = 30;
+  currentRow++;
 
-  // Rows 5+ — Data rows
+  // ── Data rows — ✅ now start right after the header, wherever that is ────
   dataRows.forEach((row, ri) => {
-    const rIdx = 5 + ri;
+    const rIdx = currentRow + ri;
     const isAlt = ri % 2 === 1;
     COLUMNS.forEach((col, ci) => {
       const cell = ws.getCell(rIdx, ci + 1);
@@ -193,8 +233,6 @@ const buildWorkbook = async (data, formData) => {
 };
 
 // ── PREVIEW ──────────────────────────────────────────────────────────────
-// Returns plain data (no ExcelJS objects) so a React table / modal can
-// render an accurate on-screen preview before the user downloads.
 export const previewSubstituteExcel = async (data, formData) => {
   const { dataRows } = await buildWorkbook(data, formData);
 
@@ -227,7 +265,6 @@ export const generateSubstituteExcel = async (
     return { success: true, data: { blob, type: "xlsx" } };
   }
 
-  // Direct download
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;

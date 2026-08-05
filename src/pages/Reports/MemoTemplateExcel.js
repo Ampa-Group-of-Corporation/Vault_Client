@@ -237,8 +237,8 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   // ── ROW 8-9 — Chit table ─────────────────────────────────────────────────
   const chitHeaders = [
     "SUBS",
-    "Group No",
     "Chit No",
+    "Lot No",
     "Chit Value",
     "Auc No",
     "Auc Date",
@@ -264,9 +264,9 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     ? `${latestCheque.cheque_bank_name || "-"} (${formatDate(latestCheque.cheque_date)})`
     : "-";
   const chitValues = [
-    applicant.monthly_subscription ?? "-",
-    applicant.lot_no || "-",
+    applicant.ins_actual_due ?? "-",
     applicant.chit_id || "-",
+    applicant.lot_no || "-",
     formatINR(applicant.chit_value),
     `${applicant.auction_no ?? "-"}/${applicant.chit_duration ?? "-"}`,
     formatDate(applicant.winning_date),

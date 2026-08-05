@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
+import moment from "moment";
 
-// ── Shared column definitions (single source of truth) ────────────────
 const COLUMNS = [
   { header: "Ticket No.", key: "lot_no", width: 12 },
   { header: "Branch", key: "branch", width: 16 },
@@ -125,6 +125,20 @@ export function buildGroupwiseReceiptSummaryWorkbook(data, formData = {}) {
   };
   sheet.getRow(4).height = 20;
 
+  sheet.mergeCells(`A5:${lastColLetter}5`);
+  const branchTitle = sheet.getCell("A5");
+  branchTitle.value = `Branch: ${formData.branch}`;
+  branchTitle.font = { name: "Arial", size: 12, bold: true };
+  branchTitle.alignment = { horizontal: "center", vertical: "middle" };
+  sheet.getRow(5).height = 20;
+
+   sheet.mergeCells(`A6:${lastColLetter}6`);
+  const dateTitle = sheet.getCell("A6");
+  dateTitle.value = `From Date: ${moment(formData.from_date).format("DD-MM-YYYY")} & To Date: ${moment(formData.to_date).format("DD-MM-YYYY")} `;
+  dateTitle.font = { name: "Arial", size: 12, bold: true };
+  dateTitle.alignment = { horizontal: "center", vertical: "middle" };
+  sheet.getRow(6).height = 20;
+
   sheet.addRow([]); // spacer (row 5)
 
   // ── Header row ──
@@ -148,9 +162,31 @@ export function buildGroupwiseReceiptSummaryWorkbook(data, formData = {}) {
   // ── Data rows ──
   const firstDataRowNum = headerRow.number + 1;
 
+  const totals = {
+    chit_value: 0,
+    amount_payable: 0,
+    closing_balance: 0,
+    prize_amount: 0,
+    mc_collection: 0,
+    future_due: 0,
+  };
+
   data.forEach((item, idx) => {
     const rowData = deriveRow(item);
     const row = sheet.addRow(rowData);
+
+    totals.chit_value += rowData.chit_value;
+    totals.amount_payable += rowData.amount_payable;
+    totals.closing_balance += rowData.closing_balance;
+    totals.prize_amount += rowData.prize_amount;
+    // mc_collection / future_due are "-" for rows that don't apply, so
+    // only add when they're actually numeric
+    if (typeof rowData.mc_collection === "number") {
+      totals.mc_collection += rowData.mc_collection;
+    }
+    if (typeof rowData.future_due === "number") {
+      totals.future_due += rowData.future_due;
+    }
 
     RIGHT_ALIGN_KEYS.forEach((key) => {
       const col = COLUMNS.findIndex((c) => c.key === key) + 1;
@@ -183,27 +219,51 @@ export function buildGroupwiseReceiptSummaryWorkbook(data, formData = {}) {
 
   const lastDataRowNum = firstDataRowNum + data.length - 1;
 
-  // ── Total row ──
-  const closingBalCol =
-    COLUMNS.findIndex((c) => c.key === "closing_balance") + 1;
-  const closingBalColLetter = sheet.getColumn(closingBalCol).letter;
+  // ── Column lookups ──
+  const getColInfo = (key) => {
+    const colNum = COLUMNS.findIndex((c) => c.key === key) + 1;
+    if (colNum === 0) return null;
+    return { colNum, colLetter: sheet.getColumn(colNum).letter };
+  };
 
+  const chitValueCol = getColInfo("chit_value");
+  const totalPayableCol = getColInfo("amount_payable");
+  const closingBalCol = getColInfo("closing_balance");
+  const prizedMoneyCol = getColInfo("prize_amount");
+  const mcCollectionCol = getColInfo("mc_collection");
+  const futureDueCol = getColInfo("future_due");
+
+  // ── Total row ──
   const totalRow = sheet.addRow([]);
-  sheet.mergeCells(
-    `A${totalRow.number}:${sheet.getColumn(closingBalCol - 1).letter}${totalRow.number}`,
-  );
+
+  // Label merged across A:E
+  sheet.mergeCells(`A${totalRow.number}:E${totalRow.number}`);
   const totalLabelCell = totalRow.getCell(1);
   totalLabelCell.value = "Total :";
   totalLabelCell.alignment = { horizontal: "right", vertical: "middle" };
   totalLabelCell.font = { name: "Arial", size: 9, bold: true };
 
-  const totalValueCell = totalRow.getCell(closingBalCol);
-  totalValueCell.value = {
-    formula: `SUM(${closingBalColLetter}${firstDataRowNum}:${closingBalColLetter}${lastDataRowNum})`,
+  // Writes a SUM() formula into the given column of the total row, WITH
+  // a cached `result` so the number is visible immediately in any
+  // viewer, not just after Excel recalculates it.
+  const writeTotalFormula = (colInfo, sumValue) => {
+    if (!colInfo) return;
+    const cell = totalRow.getCell(colInfo.colNum);
+    cell.value = {
+      formula: `SUM(${colInfo.colLetter}${firstDataRowNum}:${colInfo.colLetter}${lastDataRowNum})`,
+      result: sumValue,
+    };
+    cell.numFmt = "#,##,##0";
+    cell.alignment = { horizontal: "right", vertical: "middle" };
+    cell.font = { name: "Arial", size: 9, bold: true };
   };
-  totalValueCell.numFmt = "#,##,##0";
-  totalValueCell.alignment = { horizontal: "right", vertical: "middle" };
-  totalValueCell.font = { name: "Arial", size: 9, bold: true };
+
+  writeTotalFormula(chitValueCol, totals.chit_value); // F — Chit Value
+  writeTotalFormula(totalPayableCol, totals.amount_payable); // G — Amount Payable
+  writeTotalFormula(closingBalCol, totals.closing_balance); // H — Closing Balance
+  writeTotalFormula(prizedMoneyCol, totals.prize_amount); // J — Prized Amount
+  writeTotalFormula(mcCollectionCol, totals.mc_collection); // L — MC Collection
+  writeTotalFormula(futureDueCol, totals.future_due); // M — Future Due
 
   totalRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
     if (colNumber <= numCols) {
@@ -223,7 +283,6 @@ export function buildGroupwiseReceiptSummaryWorkbook(data, formData = {}) {
 
 /**
  * Builds the workbook AND writes it to a real .xlsx Blob, ready for download.
- * This is the function that was previously broken (dead code after `return workbook`).
  */
 export async function generateGroupwiseReceiptSummaryExcel(
   data,

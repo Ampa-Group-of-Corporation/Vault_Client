@@ -150,7 +150,7 @@ export const generatePendingPrizedDetailsExcel = async (
       Number(item.prize_amount) || 0,
       item.auction_no ?? "-",
       formatDate(item.auction_date),
-      item.remarks || "-",
+      item.remark || "-",
     ];
 
     values.forEach((v, i) => {

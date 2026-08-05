@@ -31,8 +31,9 @@ const applyBorder = (cell) => {
   cell.border = THIN_BORDER;
 };
 
-// ── same 13 columns/order as the PDF thead ──────────────────────────────────
-const COLUMNS = [
+// ── base columns (same 13 as before) — "Withdrawal Date" is inserted
+//    dynamically after "Payment Date" only when isPending is true ──────────
+const BASE_COLUMNS = [
   { header: "S.No", key: "sno", width: 6 },
   { header: "Branch", key: "branch", width: 14 },
   { header: "Winner Name", key: "winner_name", width: 18 },
@@ -43,11 +44,16 @@ const COLUMNS = [
   { header: "Cheque Amount", key: "cheque_amount", width: 16 },
   { header: "Cheque No/NEFT No.", key: "cheque_no", width: 20 },
   { header: "Cheque Date", key: "cheque_date", width: 14 },
-  { header: "Surety", key: "surety", width: 32 },
+  { header: "Surety Comment", key: "surety", width: 32 },
   { header: "Payment Date", key: "payment_date", width: 14 },
   { header: "Status", key: "status", width: 12 },
 ];
-const COL_COUNT = COLUMNS.length;
+
+const WITHDRAWAL_DATE_COLUMN = {
+  header: "Withdrawal Date",
+  key: "withdrawal_date",
+  width: 16,
+};
 
 // ── logo helper: fetch → ArrayBuffer ───────────────────────────────────────
 const fetchLogoBuffer = async (src) => {
@@ -77,7 +83,28 @@ export const generateGroupwisePaymentSummaryExcel = async (
   data,
   formData,
   returnBlob = false,
+  type
 ) => {
+  const titleHeading =
+    type === "pending_payment_summery"
+      ? "Groupwise Subscribers Pending Payments Summary Report"
+      : "Groupwise Subscribers Payments Summary Report";
+
+  const isPending = type === "pending_payment_summery" ? true : false;
+
+  // Insert "Withdrawal Date" right after "Payment Date" only when pending.
+  const paymentDateIdx = BASE_COLUMNS.findIndex(
+    (c) => c.key === "payment_date",
+  );
+  const COLUMNS = isPending
+    ? [
+        ...BASE_COLUMNS.slice(0, paymentDateIdx + 1),
+        WITHDRAWAL_DATE_COLUMN,
+        ...BASE_COLUMNS.slice(paymentDateIdx + 1),
+      ]
+    : BASE_COLUMNS;
+  const COL_COUNT = COLUMNS.length;
+
   try {
     const rows = Array.isArray(data) ? data : [];
 
@@ -95,31 +122,43 @@ export const generateGroupwisePaymentSummaryExcel = async (
           .filter(Boolean)
           .join(" — ") || "-";
 
-      const statusText = "Paid";
+      const statusText = isPending ? "Pending Withdrawal" : "Paid";
 
-      return cheques.map((cheque) => ({
-        sno: index + 1,
-        branch: item.branch || "-",
-        winner_name: winner.winner_name || "-",
-        chit_id: `${item.chit_id || "-"} (${item.lot_no || "-"})`,
-        auc_no: winner.auction_no ?? "-",
-        auc_date: formatDate(winner.auction_date),
-        prize_amount:
-          winner.prize_amount !== "0" && winner.prize_amount !== null
-            ? Number(winner.prize_amount) || 0
-            : 0,
-        cheque_amount:
-          cheque?.cheque_amount !== "0" && cheque?.cheque_amount !== null
-            ? Number(cheque.cheque_amount) || 0
-            : 0,
-        cheque_no: cheque?.cheque_no || "-",
-        cheque_date: formatDate(cheque?.cheque_date),
-        surety: suretyText,
-        payment_date: cheque?.withdrawan_date
-          ? formatDate(cheque.withdrawan_date)
-          : "-",
-        status: statusText,
-      }));
+      return cheques.map((cheque) => {
+        const row = {
+          sno: index + 1,
+          branch: item.branch || "-",
+          winner_name: winner.winner_name || "-",
+          chit_id: `${item.chit_id || "-"} (${item.lot_no || "-"})`,
+          auc_no: winner.auction_no ?? "-",
+          auc_date: formatDate(winner.auction_date),
+          prize_amount:
+            winner.prize_amount !== "0" && winner.prize_amount !== null
+              ? Number(winner.prize_amount) || 0
+              : 0,
+          cheque_amount:
+            cheque?.cheque_amount !== "0" && cheque?.cheque_amount !== null
+              ? Number(cheque.cheque_amount) || 0
+              : 0,
+          cheque_no: cheque?.cheque_no || "-",
+          cheque_date: formatDate(cheque?.cheque_date),
+          surety: suretyText,
+          payment_date: item?.cheque_issued_date
+            ? formatDate(item.cheque_issued_date)
+            : "-",
+          status: statusText,
+        };
+
+        // Only include withdrawal_date when pending — otherwise the
+        // column doesn't exist so this key is simply never read.
+        if (isPending) {
+          row.withdrawal_date = item?.withdrawal_date
+            ? formatDate(item.withdrawal_date)
+            : "-";
+        }
+
+        return row;
+      });
     });
 
     // ── create workbook ─────────────────────────────────────────────────
@@ -190,7 +229,7 @@ export const generateGroupwisePaymentSummaryExcel = async (
     // ─────────────────────────────────────────────────────────────────────
     ws.mergeCells(4, 1, 4, COL_COUNT);
     const titleCell = ws.getCell("A4");
-    titleCell.value = "Groupwise Subscribers Payments Summary Report";
+    titleCell.value = titleHeading;
     titleCell.font = {
       name: "Arial",
       size: 14,
@@ -206,16 +245,14 @@ export const generateGroupwisePaymentSummaryExcel = async (
     ws.getRow(4).height = 26;
 
     // ─────────────────────────────────────────────────────────────────────
-    // ROW 5 — Date range (matches .date-range)
+    // ROW 5-6 — Branch + Date range
     // ─────────────────────────────────────────────────────────────────────
-
     ws.mergeCells(5, 1, 5, COL_COUNT);
     const branchCell = ws.getCell("A5");
     branchCell.value = `Branch: ${formData.branch}`;
     branchCell.font = { name: "Arial", size: 11, bold: true };
     branchCell.alignment = { horizontal: "center", vertical: "middle" };
     ws.getRow(5).height = 20;
-
 
     ws.mergeCells(6, 1, 6, COL_COUNT);
     const dateCell = ws.getCell("A6");
@@ -225,7 +262,7 @@ export const generateGroupwisePaymentSummaryExcel = async (
     ws.getRow(6).height = 20;
 
     // ─────────────────────────────────────────────────────────────────────
-    // ROW 6 — Column headers (matches thead th)
+    // ROW 7 — Column headers (matches thead th)
     // ─────────────────────────────────────────────────────────────────────
     const headerRow = ws.getRow(7);
     headerRow.height = 30;
@@ -252,7 +289,7 @@ export const generateGroupwisePaymentSummaryExcel = async (
     });
 
     // ─────────────────────────────────────────────────────────────────────
-    // DATA ROWS (start at row 7) — matches tbody
+    // DATA ROWS (start at row 8) — matches tbody
     // ─────────────────────────────────────────────────────────────────────
     const dataStartRow = 8;
 
@@ -318,12 +355,6 @@ export const generateGroupwisePaymentSummaryExcel = async (
         },
       };
     }
-
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(link.href);
 
     return {
       success: true,

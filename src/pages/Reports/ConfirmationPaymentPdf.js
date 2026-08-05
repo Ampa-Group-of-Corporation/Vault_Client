@@ -506,13 +506,13 @@ const getMiniNoteSection = (rawItem, ctx) => {
     return `Copy to The Branch Head, ${ctx.branchName} branch. Please obtain the appropriate and sufficient security particulars to satisfy our payment criteria and submit to HO.`;
   }
   if (rawItem.building_form === "yes") {
-    return ``;
+    return `Copy to: The Branch Head, ${ctx.branchName} branch. Obtain the above documents and particular and submit to HO along with your Inspection Report.`;
   }
   if (key === "property_security:house_property") {
     return `Copy to The Branch Head, &nbsp; ${ctx.copyBranch} branch. &nbsp; Contact the party and Obtain the above particulars &amp; submit to HO with branch value property assessment.`;
   }
   if (key === "property_security:vacant_site") {
-    return `Copy to The Genl. Manager, ${ctx.branchName} branch. Obtain the above documents and particular and submit to HO along with your inspection report.`;
+    return `Copy to The Branch Head, ${ctx.branchName} branch. Obtain the above documents and particular and submit to HO along with your inspection report.`;
   }
   return `Copy to The Branch Head, &nbsp; ${ctx.copyBranch} branch. &nbsp; Contact the party and Obtain the above particulars &amp; submit to HO.`;
 };
@@ -555,11 +555,11 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
 
     recipientName: rawItem.full_name || "-",
     recipientRelation:
-      rawItem.salutation === "mrs"
+      rawItem.Salutation === "mrs"
         ? "W/o"
-        : rawItem.salutation === "mr"
+        : rawItem.Salutation === "mr"
           ? "S/o"
-          : rawItem.salutation === "miss"
+          : rawItem.Salutation === "miss"
             ? "D/o"
             : "",
     recipientFatherName: rawItem.father_name,
@@ -647,7 +647,7 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
         ${ctx.recipientRelation} ${isMarried ? ctx.recipientSpouseName : ctx.recipientFatherName},<br/>
         ${ctx.recipientAddress1},<br/>
         ${ctx.recipientAddress2 ? ctx.recipientAddress2 + ",<br/>" : ""}
-        ${ctx.recipientCity} - ${ctx.recipientPincode}.
+        ${ctx.recipientPincode}.
       </div>
       <div class="salutation">Sir/Madam,</div>
       <table class="sub-ref-table">

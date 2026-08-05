@@ -90,8 +90,6 @@ export const generateTransferExcel = async (
         getSortableTime(a.removal_date) - getSortableTime(b.removal_date),
     );
 
-    let currentRow = 1;
-
     const dataRows = sortedList.map((item) => {
       // Same "MC3L/2025/0003(10,000 X 30 )" Group ID format as the PDF.
       const groupId = item.chit_id
@@ -140,7 +138,7 @@ export const generateTransferExcel = async (
     ws.columns = COLUMNS.map((c) => ({ key: c.key, width: c.width }));
 
     // ─────────────────────────────────────────────────────────────────────
-    // ROW 1-3 — Logo + Company name + address (matches .header-container)
+    // ROWS 1-3 — Logo + Company name + address (matches .header-container)
     // ─────────────────────────────────────────────────────────────────────
     ws.mergeCells(1, 1, 3, 1); // logo area
     ws.mergeCells(1, 2, 1, COL_COUNT); // company name
@@ -177,37 +175,39 @@ export const generateTransferExcel = async (
       });
     }
 
-    // Branch
-    ws.mergeCells(`A${currentRow}:C${currentRow}`);
-    ws.getCell(`A${currentRow}`).value =
-      `Branch : ${formData?.branch || "All"}`;
-    ws.getCell(`A${currentRow}`).font = { bold: true };
+    // ✅ FIX: rows 1-3 are already used above — everything from here on
+    // now uses ONE running counter (`currentRow`) starting at row 4, so
+    // nothing ever tries to merge over an already-merged range again.
+    let currentRow = 4;
+
+    // ── Branch / From Date / To Date ────────────────────────────────────
+    ws.mergeCells(currentRow, 1, currentRow, 3);
+    ws.getCell(currentRow, 1).value = `Branch : ${formData?.branch || "All"}`;
+    ws.getCell(currentRow, 1).font = { bold: true };
     currentRow++;
 
-    // From Date
-    ws.mergeCells(`A${currentRow}:C${currentRow}`);
-    ws.getCell(`A${currentRow}`).value =
+    ws.mergeCells(currentRow, 1, currentRow, 3);
+    ws.getCell(currentRow, 1).value =
       `From Date : ${formatDate(formData?.from_date)}`;
-    ws.getCell(`A${currentRow}`).font = { bold: true };
+    ws.getCell(currentRow, 1).font = { bold: true };
     currentRow++;
 
-    // To Date
-    ws.mergeCells(`A${currentRow}:C${currentRow}`);
-    ws.getCell(`A${currentRow}`).value =
+    ws.mergeCells(currentRow, 1, currentRow, 3);
+    ws.getCell(currentRow, 1).value =
       `To Date : ${formatDate(formData?.to_date)}`;
-    ws.getCell(`A${currentRow}`).font = { bold: true };
+    ws.getCell(currentRow, 1).font = { bold: true };
     currentRow++;
 
-    // Blank row
+    // Blank spacer row
     currentRow++;
 
-    // Column headers
-    const headerRow = ws.getRow(currentRow);
     // ─────────────────────────────────────────────────────────────────────
-    // ROW 4 — Title band (matches .report-title, grey band)
+    // Title band (matches .report-title, grey band) — now uses currentRow
+    // instead of a hardcoded row 4, which is what collided before.
     // ─────────────────────────────────────────────────────────────────────
-    ws.mergeCells(4, 1, 4, COL_COUNT);
-    const titleCell = ws.getCell("A4");
+    const titleRowNum = currentRow;
+    ws.mergeCells(titleRowNum, 1, titleRowNum, COL_COUNT);
+    const titleCell = ws.getCell(titleRowNum, 1);
     titleCell.value = "Transfer Model Report";
     titleCell.font = {
       name: "Arial",
@@ -221,12 +221,14 @@ export const generateTransferExcel = async (
       fgColor: { argb: "FF" + GREY },
     };
     titleCell.alignment = { horizontal: "center", vertical: "middle" };
-    ws.getRow(4).height = 22;
+    ws.getRow(titleRowNum).height = 22;
+    currentRow++;
 
     // ─────────────────────────────────────────────────────────────────────
-    // ROW 5 — Column headers (matches thead th)
+    // Column headers — also now uses currentRow instead of hardcoded row 5.
     // ─────────────────────────────────────────────────────────────────────
-    // const headerRow = ws.getRow(5);
+    const headerRowNum = currentRow;
+    const headerRow = ws.getRow(headerRowNum);
     headerRow.height = 26;
     COLUMNS.forEach((col, idx) => {
       const cell = headerRow.getCell(idx + 1);
@@ -249,11 +251,12 @@ export const generateTransferExcel = async (
       };
       applyBorder(cell);
     });
+    currentRow++;
 
     // ─────────────────────────────────────────────────────────────────────
-    // DATA ROWS (start at row 6)
+    // DATA ROWS — start right after the header row, wherever that landed.
     // ─────────────────────────────────────────────────────────────────────
-    const dataStartRow = 6;
+    const dataStartRow = currentRow;
 
     dataRows.forEach((data, rowIdx) => {
       const excelRow = ws.getRow(dataStartRow + rowIdx);
