@@ -117,10 +117,10 @@ const renderSingleMemo = (applicant, formData = {}) => {
     name: applicant.full_name || "-",
     sio: applicant.father_name || "-",
     address: buildAddress(applicant),
-
-    subs: applicant.ins_due ?? "-",
-    group_no: applicant.lot_no || "-",
+    occupation:applicant.occupation,
+    subs: applicant.ins_actual_due ?? "-",
     chit_no: applicant.chit_id || "-",
+    group_no: applicant.lot_no || "-",
     chit_value: applicant.chit_value ?? "-",
     auc_no: applicant.auction_no ?? "-",
     chit_duration: applicant.chit_duration ?? "-",
@@ -223,6 +223,7 @@ const renderSingleMemo = (applicant, formData = {}) => {
     dt_of_commencement,
     dt_of_termination,
     security,
+    occupation
   } = rows;
 
   return `
@@ -247,7 +248,7 @@ const renderSingleMemo = (applicant, formData = {}) => {
       <span class="name-val">${name}</span>
       <span class="father-val">s/o &nbsp;${sio}</span>
     </div>
-    <div class="address-val">${address}</div>
+    <div class="address-val">${address}<br/>${(occupation || "").toUpperCase() ?? "-"}</div>
   </div>
 
   <!-- ── CHIT TABLE ── -->
@@ -256,8 +257,8 @@ const renderSingleMemo = (applicant, formData = {}) => {
       <thead>
         <tr>
           <th>SUBS</th>
-          <th>Group No</th>
           <th>Chit No</th>
+          <th>Lot No</th>
           <th>Chit Value</th>
           <th>Auc No</th>
           <th>Auc Date</th>
@@ -573,6 +574,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
     /* ── NAME BLOCK ── */
     .name-block {
       padding: 10px 24px 6px;
+      margin-bottom:10px;
       border-bottom: 1px solid #e8ebf4;
       background: #fff;
     }

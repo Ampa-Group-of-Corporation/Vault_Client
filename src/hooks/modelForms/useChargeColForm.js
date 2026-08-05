@@ -99,10 +99,11 @@ export function useChargeColForm({
     "Assistant Manager-Payment",
     "General Manager-Payment",
     "Cashier-Collection",
-    "Branch Manager-Collection",
   ].includes(role);
 
   const Individual = [
+    "Assistant Manager-Individual",
+    "Associates-Individual",
     "General Manager-Individual",
     "Senior Manager-Individual",
   ].includes(role);

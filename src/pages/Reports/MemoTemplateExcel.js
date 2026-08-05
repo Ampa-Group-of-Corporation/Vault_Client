@@ -160,6 +160,25 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
       ? Number(applicant.prize_amount) - (gst.cgst + gst.sgst + gst.igst)
       : "-";
 
+  // const ws = workbook.addWorksheet("Memo", {
+  //   views: [{ showGridLines: false }],
+  //   pageSetup: {
+  //     paperSize: 9,
+  //     orientation: "landscape",
+  //     fitToPage: true,
+  //     fitToWidth: 1,
+  //     fitToHeight: 1,
+  //     margins: {
+  //       left: 0.3,
+  //       right: 0.3,
+  //       top: 0.4,
+  //       bottom: 0.4,
+  //       header: 0.2,
+  //       footer: 0.2,
+  //     },
+  //   },
+  // });
+
   const ws = workbook.addWorksheet("Memo", {
     views: [{ showGridLines: false }],
     properties: { defaultRowHeight: H(15) }, // 15pt = Excel's own default
@@ -181,7 +200,8 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
         footer: 0,
       },
     },
-  });
+  },
+);
 
   ws.columns = Array.from({ length: COL_COUNT }, () => ({ width: 8.2 }));
 
@@ -250,8 +270,8 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   // ── ROW 8-9 — Chit table ─────────────────────────────────────────────────
   const chitHeaders = [
     "SUBS",
-    "Group No",
     "Chit No",
+    "Lot No",
     "Chit Value",
     "Auc No",
     "Auc Date",
@@ -277,9 +297,9 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     ? `${latestCheque.cheque_bank_name || "-"} (${formatDate(latestCheque.cheque_date)})`
     : "-";
   const chitValues = [
-    applicant.ins_due ?? "-",
-    applicant.lot_no || "-",
+    applicant.ins_actual_due ?? "-",
     applicant.chit_id || "-",
+    applicant.lot_no || "-",
     formatINR(applicant.chit_value),
     `${applicant.auction_no ?? "-"}/${applicant.chit_duration ?? "-"}`,
     formatDate(applicant.winning_date),

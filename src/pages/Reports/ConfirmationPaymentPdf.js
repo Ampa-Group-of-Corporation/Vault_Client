@@ -506,13 +506,13 @@ const getMiniNoteSection = (rawItem, ctx) => {
     return `Copy to The Branch Head, ${ctx.branchName} branch. Please obtain the appropriate and sufficient security particulars to satisfy our payment criteria and submit to HO.`;
   }
   if (rawItem.building_form === "yes") {
-    return ``;
+    return `Copy to: The Branch Head, ${ctx.branchName} branch. Obtain the above documents and particular and submit to HO along with your Inspection Report.`;
   }
   if (key === "property_security:house_property") {
     return `Copy to The Branch Head, &nbsp; ${ctx.copyBranch} branch. &nbsp; Contact the party and Obtain the above particulars &amp; submit to HO with branch value property assessment.`;
   }
   if (key === "property_security:vacant_site") {
-    return `Copy to The Genl. Manager, ${ctx.branchName} branch. Obtain the above documents and particular and submit to HO along with your inspection report.`;
+    return `Copy to The Branch Head, ${ctx.branchName} branch. Obtain the above documents and particular and submit to HO along with your inspection report.`;
   }
   return `Copy to The Branch Head, &nbsp; ${ctx.copyBranch} branch. &nbsp; Contact the party and Obtain the above particulars &amp; submit to HO.`;
 };
@@ -554,9 +554,16 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
     date: formatDate(new Date()),
 
     recipientName: rawItem.full_name || "-",
-    recipientRelation: "s/o",
+    recipientRelation:
+      rawItem.Salutation === "mrs"
+        ? "W/o"
+        : rawItem.Salutation === "mr"
+          ? "S/o"
+          : rawItem.Salutation === "miss"
+            ? "D/o"
+            : "",
     recipientFatherName: rawItem.father_name,
-    recipientMaritalStatus: rawItem.marrital_status,
+    recipientMaritalStatus: rawItem.marital_status,
     recipientSpouseName: rawItem.spouse_name,
     recipientAddress1: rawItem.address || "-",
     recipientAddress2: "",
@@ -569,7 +576,7 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
     prizeAmount: rawItem.prize_amount ?? "-",
     futureDues: rawItem.future_due ?? "-",
 
-    monthly: rawItem.monthly_subscription || "-",
+    monthly: rawItem.ins_actual_due || "-",
     surety_type: rawItem.surety_type ?? "-",
     consentLetterDate: formatDate(rawItem.applicant_created_date),
     declaredDate: formatDate(rawItem.winning_date),
@@ -640,7 +647,7 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
         ${ctx.recipientRelation} ${isMarried ? ctx.recipientSpouseName : ctx.recipientFatherName},<br/>
         ${ctx.recipientAddress1},<br/>
         ${ctx.recipientAddress2 ? ctx.recipientAddress2 + ",<br/>" : ""}
-        ${ctx.recipientCity} - ${ctx.recipientPincode}.
+        ${ctx.recipientPincode}.
       </div>
       <div class="salutation">Sir/Madam,</div>
       <table class="sub-ref-table">

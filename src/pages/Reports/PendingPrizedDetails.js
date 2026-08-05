@@ -38,7 +38,7 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         <td class="col-prize">${formatAmount(item.prize_amount)}</td>
         <td class="col-ano">${item.auction_no}</td>
         <td class="col-date">${formatDate(item.auction_date)}</td>
-        <td class="col-remarks">${item.remarks || "-"}</td>
+        <td class="col-remarks">${item.remark || "-"}</td>
       </tr>
     `,
     )

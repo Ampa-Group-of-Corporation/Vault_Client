@@ -4025,7 +4025,6 @@ const ApplicationForm = ({
         const data = Array.isArray(getTerminationDate)
           ? getTerminationDate[0]
           : getTerminationDate;
-
         const formattedTerminationDate =
           data?.termination_date && moment(data.termination_date).isValid()
             ? moment(data.termination_date).format("YYYY-MM-DD")
@@ -6179,7 +6178,6 @@ const ApplicationForm = ({
   }, [editGroupCreation?.commencement_date, duration]);
 
   const [timeError, setTimeError] = useState("");
-
 
   const handleTimeChange = (formatted) => {
     setEditGroupCreation({
@@ -12021,15 +12019,16 @@ const ApplicationForm = ({
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DateComponent
+                              <InputComponent
+                                isLabel
                                 label={"Termination Date"}
                                 name={"termination_date"}
+                                size={"small"}
                                 value={
                                   SuretysetData[index]?.termination_date
                                     ? moment(
-                                        SuretysetData[index]?.termination_date,
-                                        "DD-MM-YYYY",
-                                      ).format("YYYY-MM-DD")
+                                        SuretysetData[index]?.termination_date
+                                      ).format("DD-MM-YYYY")
                                     : ""
                                 }
                                 disabled
@@ -14912,16 +14911,17 @@ const ApplicationForm = ({
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DateComponent
+                              <InputComponent
+                                isLabel
                                 label={"Termination Date"}
                                 name={"termination_date"}
+                                size={"small"}
                                 value={
                                   finalSuretySetdata[index]?.termination_date
                                     ? moment(
                                         finalSuretySetdata[index]
-                                          ?.termination_date,
-                                        "DD-MM-YYYY",
-                                      ).format("YYYY-MM-DD")
+                                          ?.termination_date
+                                      ).format("DD-MM-YYYY")
                                     : ""
                                 }
                                 disabled
@@ -18877,10 +18877,10 @@ const ApplicationForm = ({
                                     isLabel
                                     label="Monthly Income"
                                     size="small"
-                                    name="monthly_income"
-                                    value={editApplication?.monthly_income}
+                                    name="annual_salary"
+                                    value={editApplication?.annual_salary}
                                     errorMessage={
-                                      errorValidation.monthly_income
+                                      errorValidation.annual_salary
                                         ? "Monthly Income is Required *"
                                         : ""
                                     }
@@ -19069,6 +19069,11 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       </Grid>
+                      {local.payment.includes(role) && (
+                        <Box sx={{ float: "right" }} onClick={handleSaveSurety}>
+                          <SubmitButton text={"Update"} />
+                        </Box>
+                      )}
                       <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         {selectedData?.app_final_approval !== true && (
                           <Grid container spacing={2}>

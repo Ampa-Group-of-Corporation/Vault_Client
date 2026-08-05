@@ -230,12 +230,14 @@ const getMiniNoteLine = (rawItem, ctx) => {
   if (rawItem.sufficient_amt === "yes") {
     return `Copy to The Branch Head, ${ctx.branchName} branch. Please obtain the appropriate and sufficient security particulars to satisfy our payment criteria and submit to HO.`;
   }
-  if (rawItem.building_form === "yes") return "";
+  if (rawItem.building_form === "yes") {
+    return `Copy to: The Branch Head, ${ctx.branchName} branch. Obtain the above documents and particular and submit to HO along with your Inspection Report.`;
+  }
   if (key === "property_security:house_property") {
     return `Copy to The Branch Head, ${ctx.copyBranch} branch. Contact the party and Obtain the above particulars & submit to HO with branch value property assessment.`;
   }
   if (key === "property_security:vacant_site") {
-    return `Copy to The Genl. Manager, ${ctx.branchName} branch. Obtain the above documents and particular and submit to HO along with your inspection report.`;
+    return `Copy to The Branch Head, ${ctx.branchName} branch. Obtain the above documents and particular and submit to HO along with your inspection report.`;
   }
   return `Copy to The Branch Head, ${ctx.copyBranch} branch. Contact the party and Obtain the above particulars & submit to HO.`;
 };
@@ -301,6 +303,14 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
     date: formatDate(new Date()),
     recipientName: rawItem.full_name || "-",
     recipientFatherName: rawItem.father_name,
+    recipientRelation:
+      rawItem.Salutation === "mrs"
+        ? "W/o"
+        : rawItem.Salutation === "mr"
+          ? "S/o"
+          : rawItem.Salutation === "miss"
+            ? "D/o"
+            : "",
     recipientAddress1: rawItem.address || "-",
     recipientCity: rawItem.city || "-",
     recipientPincode: rawItem.pincode ?? "-",
@@ -309,7 +319,7 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
     chitNo: rawItem.chit_id || "-",
     prizeAmount: rawItem.prize_amount ?? "-",
     futureDues: rawItem.future_due ?? "-",
-    monthly: rawItem.monthly_subscription || "-",
+    monthly: rawItem.ins_actual_due || "-",
     surety_type: rawItem.surety_type ?? "-",
     consentLetterDate: formatDate(rawItem.applicant_created_date),
     declaredDate: formatDate(rawItem.winning_date),
@@ -324,7 +334,9 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
     signatoryName: "V.BALAMURUGAN",
     signatoryDesignation: "ASST. GENL. MANAGER",
     signatoryDept: "PAYMENT",
-    copyBranch: rawItem.branch || formData?.branch || "-",
+    copyBranch: rawItem.branch || "-",
+    SpouseName:rawItem.spouse_name || '-',
+    isMarried:["married", "widowed"].includes(rawItem.marital_status),
   };
   const ctx = { ...mapped, rawItem };
 
@@ -403,9 +415,9 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
   /* ---------- recipient ---------- */
   const recipientLines = [
     `${ctx.recipientName},`,
-    `s/o ${ctx.recipientFatherName},`,
+    `${ctx.recipientRelation} ${ctx.isMarried ? ctx.SpouseName : ctx.recipientFatherName},`,
     `${ctx.recipientAddress1},`,
-    `${ctx.recipientCity} - ${ctx.recipientPincode}.`,
+    `${ctx.recipientPincode}.`,
   ];
   recipientLines.forEach((line) => {
     ws.mergeCells(`A${row}:H${row}`);

@@ -85,6 +85,18 @@ const formatIncome = (income) => {
   return String(income).replace(numMatch[0], formattedNum);
 };
 
+const removeName = (str) => str?.split(" - (")[0]?.trim();
+
+const formatedDate = (dateStr) => {
+  if (!dateStr) return "";
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) return "";
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+  return `${year}-${month}-${day}`;
+};
+
 const USE_DUMMY_DATA = true;
 const PAGE_W = 1123;
 const PAGE_H = 794;
@@ -202,6 +214,13 @@ class ReportAPI {
       if (subModule === "Group") {
         if (reportValue === "Groupwise subscribers payments summary") {
           return await this.generateGroupwisePaymentsSummaryReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Groupwise subscribers pending payments summary") {
+          return await this.generateGroupwisePendingPaymentsSummaryReport(
             formData,
             exportType,
             returnBlob,
@@ -1451,8 +1470,8 @@ class ReportAPI {
 
       const params = new URLSearchParams({
         branch: branch,
-        from_date: formatDate(formData.from_date),
-        to_date: formatDate(formData.to_date),
+        from_date: moment(formData.from_date).format("DD-MM-YYYY"),
+        to_date: moment(formData.to_date).format("DD-MM-YYYY"),
         export_type: exportType === "PDF" ? "pdf" : "excel",
       });
 
@@ -3224,16 +3243,6 @@ class ReportAPI {
         ? formData.lot_no.split(" - (")[0].trim()
         : formData.lot_no;
 
-      const formatDate = (d) => {
-        if (!d) return d;
-        const date = new Date(d);
-        if (isNaN(date.getTime())) return d;
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        return `${y}-${m}-${day}`;
-      };
-
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
@@ -3245,8 +3254,8 @@ class ReportAPI {
       const params = new URLSearchParams({
         branch: branch,
         chit_id: formData.chit_id,
-        from_date: formatDate(formData.from_date),
-        to_date: formatDate(formData.to_date),
+        from_date: formatedDate(formData.from_date),
+        to_date: formatedDate(formData.to_date),
         type: "substitute",
       });
 
@@ -3481,16 +3490,6 @@ class ReportAPI {
         ? formData.lot_no.split(" - (")[0].trim()
         : formData.lot_no;
 
-      const formatDate = (d) => {
-        if (!d) return d;
-        const date = new Date(d);
-        if (isNaN(date.getTime())) return d;
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        return `${y}-${m}-${day}`;
-      };
-
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
@@ -3500,8 +3499,10 @@ class ReportAPI {
         : loggedInBranch;
 
       const params = new URLSearchParams({
-        // branch: branch,
-        // chit_id: formData.chit_id,
+        branch: branch,
+        chit_id: formData.chit_id,
+        from_date: formatedDate(formData.from_date),
+        to_date: formatedDate(formData.to_date),
         type: "transfer",
       });
 
@@ -3792,6 +3793,7 @@ class ReportAPI {
           const html = await generateGroupwisePaymentSummaryTemplate(
             json?.data,
             formData,
+            "payment_summery",
           );
 
           // ── Load libraries ───────────────────────────────────────────
@@ -3988,6 +3990,7 @@ class ReportAPI {
           json.data,
           formData,
           returnBlob,
+          "payment_summery",
         );
       }
       return { success: true };
@@ -3995,14 +3998,16 @@ class ReportAPI {
       console.error("Groupwise Payments Summary Report error:", error);
     }
   }
-  static async generateGroupwiseReceiptsSummaryReport(
+  static async generateGroupwisePendingPaymentsSummaryReport(
     formData,
     exportType,
     returnBlob = false,
   ) {
     if (!formData?.branch) {
       throw new Error("Branch is required");
-    }  else if (!formData.to_date) {
+    } else if (!formData.from_date) {
+      throw new Error("From Date is required");
+    } else if (!formData.to_date) {
       throw new Error("To Date is required");
     }
     try {
@@ -4031,10 +4036,283 @@ class ReportAPI {
         : loggedInBranch;
 
       const params = new URLSearchParams({
-        // branch: branch,
+        branch: branch,
         chit_id: formData.chit_id,
-        // from_date:  moment(formData.from_date).format("YYYY-MM-DD"),
+        from_date: moment(formData.from_date).format("YYYY-MM-DD"),
         to_date: moment(formData.to_date).format("YYYY-MM-DD"),
+      });
+
+      const url = `${baseUrl}/generateGroupwisePaymentsSummaryReport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+
+      const json = await response.json();
+
+      if (!json?.data || json.data.length === 0) {
+        alert("No data found");
+        return;
+      }
+
+      const filteredWithdrawan = json?.data?.filter(
+        (item) =>
+          Array.isArray(item.trans_details) &&
+          item.trans_details.some((detail) => detail.withdrawan_date === null),
+      );
+      if (exportType === "PDF") {
+        try {
+          const html = await generateGroupwisePaymentSummaryTemplate(
+            filteredWithdrawan,
+            formData,
+            "pending_payment_summery",
+          );
+
+          // ── Load libraries ───────────────────────────────────────────
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
+          );
+          await new Promise((resolve) => setTimeout(resolve, 200));
+
+          if (!window.html2canvas || !window.jspdf)
+            throw new Error("Required libraries failed to load");
+
+          if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
+            throw new Error("autoTable plugin failed to attach to jsPDF");
+
+          // ── iframe: render full HTML so we can read the real table rows ──
+          const iframe = document.createElement("iframe");
+          iframe.style.cssText = `
+          position: absolute;
+          left: -9999px;
+          top: -9999px;
+          width: 1400px;
+          height: auto;
+          border: none;
+          visibility: hidden;
+        `;
+          document.body.appendChild(iframe);
+
+          const iframeDoc =
+            iframe.contentDocument || iframe.contentWindow.document;
+          iframeDoc.open();
+          iframeDoc.write(html);
+          iframeDoc.close();
+
+          // Wait for render — large datasets need more time
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+
+          const tableEl = iframeDoc.getElementById("collectionTable");
+
+          if (!tableEl) {
+            document.body.removeChild(iframe);
+            throw new Error(
+              'Table with id "collectionTable" not found in template',
+            );
+          }
+
+          // ── Extract headers + rows directly from the DOM (no canvas involved) ──
+          const headerCells = Array.from(
+            tableEl.querySelectorAll(
+              "thead tr:last-child th, thead tr:last-child td",
+            ),
+          );
+          const tableHeaders = headerCells.map((th) => th.textContent.trim());
+
+          const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
+          const tableBody = bodyRows.map((tr) =>
+            Array.from(tr.querySelectorAll("td")).map((td) =>
+              td.textContent.trim(),
+            ),
+          );
+
+          let headerImgData = null;
+          let headerImgRatio = 1;
+          const headerContainer = iframeDoc.createElement("div");
+          Array.from(
+            iframeDoc.body.querySelector(".page")?.childNodes || [],
+          ).forEach((node) => {
+            if (node === tableEl || node.contains?.(tableEl)) return;
+            headerContainer.appendChild(node.cloneNode(true));
+          });
+
+          if (headerContainer.childNodes.length) {
+            const tempWrapper = iframeDoc.createElement("div");
+            tempWrapper.style.cssText =
+              "position:absolute; top:-99999px; left:0; width:1400px; background:#ffffff;";
+            tempWrapper.appendChild(headerContainer);
+            iframeDoc.body.appendChild(tempWrapper);
+
+            const headerCanvas = await window.html2canvas(tempWrapper, {
+              scale: window.devicePixelRatio > 2 ? 2 : 3,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#ffffff",
+              logging: false,
+            });
+
+            headerImgData = headerCanvas.toDataURL("image/png");
+            headerImgRatio = headerCanvas.height / headerCanvas.width;
+
+            iframeDoc.body.removeChild(tempWrapper);
+          }
+
+          document.body.removeChild(iframe);
+
+          // ── Build PDF with autoTable, 50 rows per page ────────────
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "px",
+            format: [PAGE_W, PAGE_H],
+          });
+
+          const ROWS_PER_PAGE = 50;
+          const margin = { top: 24, left: 24, right: 24, bottom: 24 };
+
+          let startY = margin.top;
+
+          if (headerImgData) {
+            const headerImgWidth = PAGE_W - margin.left - margin.right;
+            const headerImgHeight = headerImgWidth * headerImgRatio;
+            pdf.addImage(
+              headerImgData,
+              "PNG",
+              margin.left,
+              startY,
+              headerImgWidth,
+              headerImgHeight,
+              undefined,
+              "FAST",
+            );
+            startY += headerImgHeight + 16;
+          }
+
+          const rowChunks = [];
+          for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
+            rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
+          }
+
+          if (rowChunks.length === 0) {
+            rowChunks.push([]);
+          }
+
+          rowChunks.forEach((chunk, chunkIndex) => {
+            pdf.autoTable({
+              head: [tableHeaders],
+              body: chunk,
+              startY: chunkIndex === 0 ? startY : margin.top,
+              margin: {
+                left: margin.left,
+                right: margin.right,
+                bottom: margin.bottom,
+              },
+              startNewPage: chunkIndex > 0,
+              styles: {
+                fontSize: 7.5,
+                cellPadding: 4,
+                overflow: "linebreak",
+              },
+              headStyles: {
+                fillColor: [230, 230, 230],
+                textColor: [0, 0, 0],
+                fontStyle: "bold",
+                fontSize: 7.5,
+              },
+              didDrawPage: () => {
+                const pageCount = pdf.internal.getNumberOfPages();
+                pdf.setFontSize(8);
+                pdf.text(
+                  `Page ${pageCount}`,
+                  PAGE_W - margin.right - 40,
+                  PAGE_H - 10,
+                );
+              },
+            });
+
+            if (chunkIndex < rowChunks.length - 1) {
+              pdf.addPage();
+            }
+          });
+
+          // ✅ Preview — return blob
+          if (returnBlob) {
+            const blob = pdf.output("blob");
+            return { success: true, data: { blob, type: "pdf" } };
+          }
+
+          // ✅ Export — direct save
+          pdf.save(`Payments-Summary-Report-${Date.now()}.pdf`);
+          return { success: true };
+        } catch (err) {
+          console.error("PDF generation failed:", err.message);
+          console.error(err.stack);
+          return { success: false, error: err.message };
+        }
+      }
+
+      if (exportType === "XLS") {
+        return await generateGroupwisePaymentSummaryExcel(
+          filteredWithdrawan,
+          formData,
+          returnBlob,
+          "pending_payment_summery",
+        );
+      }
+      return { success: true };
+    } catch (error) {
+      console.error("Groupwise Payments Summary Report error:", error);
+    }
+  }
+  static async generateGroupwiseReceiptsSummaryReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData?.branch) {
+      throw new Error("Branch is required");
+    } else if (!formData.to_date) {
+      throw new Error("To Date is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const lotNoOnly = formData.lot_no
+        ? formData.lot_no.split(" - (")[0].trim()
+        : formData.lot_no;
+
+      const formatDate = (d) => {
+        if (!d) return d;
+        const date = new Date(d);
+        if (isNaN(date.getTime())) return d;
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      };
+
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? formData?.branch === "Head Office"
+          ? "All"
+          : formData?.branch
+        : loggedInBranch;
+
+      const params = new URLSearchParams({
+        branch: branch ?? "",
+        chit_id: formData.chit_id ?? "",
+        from_date:  moment(formData.from_date).format("YYYY-MM-DD") ?? "",
+        to_date: moment(formData.to_date).format("YYYY-MM-DD") ?? "",
       });
 
       const url = `${baseUrl}/subscribersreceiptsummary?${params.toString()}`;
@@ -4307,7 +4585,7 @@ class ReportAPI {
         branch: branch,
         chit_id: formData.chit_id,
         lot_no: lotNoOnly,
-        from_date: moment(formData.date).format("YYYY-MM-DD"),
+        date: moment(formData.date).format("YYYY-MM-DD"),
       });
 
       const url = `${baseUrl}/collectionDueReport?${params.toString()}`;
@@ -4321,8 +4599,6 @@ class ReportAPI {
 
       const json = await response.json();
 
-      // FIX: `json?.data == []` never works (array reference comparison is always
-      // false). Use a proper length check instead.
       if (!json?.data || json.data.length === 0) {
         alert("No data found");
         return;
@@ -5447,22 +5723,12 @@ class ReportAPI {
           : formData?.branch
         : loggedInBranch;
 
-      const formatDate = (dateStr) => {
-        if (!dateStr) return "-";
-        const date = new Date(dateStr);
-        if (isNaN(date.getTime())) return "-";
-        const day = String(date.getDate()).padStart(2, "0");
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const year = date.getFullYear();
-        return `${year}-${month}-${day}`;
-      };
-
       const params = new URLSearchParams({
         chit_id: formData.chit_id,
-        lot_no: formData.lot_no,
+        lot_no: removeName(formData.lot_no),
         auction_no: formData.auction_no,
-        from_date: formatDate(formData.from_date),
-        to_date: formatDate(formData.to_date),
+        from_date: formatedDate(formData.from_date),
+        to_date: formatedDate(formData.to_date),
       });
 
       const url = `${baseUrl}/generatePaymentMemoReport?${params.toString()}`;
@@ -5634,9 +5900,9 @@ class ReportAPI {
         : formData.lot_no;
 
       const formatDate = (d) => {
-        if (!d) return d;
+        if (!d) return "";
         const date = new Date(d);
-        if (isNaN(date.getTime())) return d;
+        if (isNaN(date.getTime())) return "";
         const y = date.getFullYear();
         const m = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
@@ -5844,12 +6110,17 @@ class ReportAPI {
           : formData?.branch
         : loggedInBranch;
 
-      const fromDate = moment(formData.from_date).format("YYYY-MM-DD");
-      const toDate = moment(formData.to_date).format("YYYY-MM-DD");
+      const fromDate = moment(formData.from_date).isValid()
+        ? moment(formData.from_date).format("YYYY-MM-DD")
+        : "";
+      const toDate = moment(formData.to_date).isValid()
+        ? moment(formData.to_date).format("YYYY-MM-DD")
+        : "";
 
       const params = new URLSearchParams({
-        chit_id: formData.chit_id,
-        auction_no: formData.auction_no,
+        chit_id: formData.chit_id ?? "",
+        auction_no: formData.auction_no ?? "",
+        lot_no: removeName(formData.lot_no) ?? "",
         from_date: fromDate ?? "",
         to_date: toDate ?? "",
         surety_type: surety_type ?? "",
@@ -7583,22 +7854,6 @@ class ReportAPI {
       }
     }
     if (subModule === "Development" && reportValue === "Retention List") {
-      if (!formData.from_date) {
-        errors.push("From Date is required");
-      } else if (!formData.to_date) {
-        errors.push("To Date is required");
-      }
-    }
-
-    // if (subModule === "Receipt" && reportValue === "Collection due details") {
-    //   if (!formData.from_date) {
-    //     errors.push("From Date is required");
-    //   } else if (!formData.to_date) {
-    //     errors.push("To Date is required");
-    //   }
-    // }
-
-    if (subModule === "Receipt" && reportValue === "Collection paid details") {
       if (!formData.from_date) {
         errors.push("From Date is required");
       } else if (!formData.to_date) {

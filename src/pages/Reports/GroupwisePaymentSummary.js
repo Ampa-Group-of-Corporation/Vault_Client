@@ -1,21 +1,20 @@
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
-export function generateGroupwisePaymentSummaryTemplate(data, formData) {
+export function generateGroupwisePaymentSummaryTemplate(data, formData, type) {
   const formatDate = (d) => {
-  if (!d) return d;
-  const date = new Date(d);
-  if (isNaN(date.getTime())) return d;
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const year = date.getFullYear();
+    if (!d) return d;
+    const date = new Date(d);
+    if (isNaN(date.getTime())) return d;
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = date.getFullYear();
 
-  return `${day}-${month}-${year}`;
-};
+    return `${day}-${month}-${year}`;
+  };
 
   const formatSuretyType = (val) =>
     val ? val.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "";
 
-  
   const insertLineBreaks = (text, maxLen = 100) => {
     if (!text) return text;
 
@@ -39,12 +38,19 @@ export function generateGroupwisePaymentSummaryTemplate(data, formData) {
     return lines.join("<br/>");
   };
 
+  const titleHeading =
+    type === "pending_payment_summery"
+      ? "Groupwise Subscribers Pending Payments Summary Report"
+      : "Groupwise Subscribers Payments Summary Report";
+
+  const isPending = type === "pending_payment_summery" ? true : false;
+
   const rows = data
     .flatMap((item, index) => {
       const winner = item.winner_details || {};
       const cheques =
         Array.isArray(item.trans_details) && item.trans_details.length > 0
-          ? item.trans_details 
+          ? item.trans_details
           : [null];
 
       const suretyRaw =
@@ -53,8 +59,7 @@ export function generateGroupwisePaymentSummaryTemplate(data, formData) {
           .join(" — ") || "-";
 
       const suretyText = insertLineBreaks(suretyRaw, 100);
-
-      const statusText = "Paid";
+      const statusText = isPending ? "Pending Withdrawal" : "Paid";
 
       return cheques.map(
         (cheque) => `
@@ -70,7 +75,8 @@ export function generateGroupwisePaymentSummaryTemplate(data, formData) {
         <td>${cheque?.cheque_no || "-"}</td>
         <td>${formatDate(cheque?.cheque_date || "-")}</td>
         <td class="surety-col">${suretyText}</td>
-        <td>${cheque?.withdrawan_date ? formatDate(cheque.withdrawan_date) : "-"}</td>
+        <td>${item?.cheque_issued_date ? formatDate(item.cheque_issued_date) : "-"}</td>
+         ${isPending ? `<td>${cheque?.withdrawan_date ? formatDate(cheque.withdrawan_date) : "-"}</td>` : ""}
         <td>${statusText}</td>
       </tr>
     `,
@@ -83,7 +89,7 @@ export function generateGroupwisePaymentSummaryTemplate(data, formData) {
     <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Groupwise Subscribers Payments Summary Report</title>
+    <title>${titleHeading}</title>
     <style>
       body {
         font-family: Arial, sans-serif;
@@ -198,34 +204,35 @@ export function generateGroupwisePaymentSummaryTemplate(data, formData) {
       </div>
     </div>
 
-    <h2 class="section-title">Groupwise Subscribers Payments Summary Report</h2>
+    <h2 class="section-title">${titleHeading}</h2>
     <div class="date-range">
       <div>Branch : ${formData?.branch}</div>
       <div>FROM DATE : ${formatDate(formData?.from_date)} &nbsp;&nbsp; TO DATE : ${formatDate(formData?.to_date)}</div>
     </div>
     <div class="table-container">
-      <table id="collectionTable">
-        <thead>
-          <tr>
-            <th>S.No</th>
-            <th>Branch Name</th>
-            <th>Winner Name</th>
-            <th>Chit ID / Tck.No</th>
-            <th>Auc. No</th>
-            <th>Auc. date</th>
-            <th>Prized Amount</th>
-            <th>Cheque Amount</th>
-            <th>Cheque No/NEFT No.</th>
-            <th>Cheque Date</th>
-            <th>Surety</th>
-            <th>Payment Date</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows}
-        </tbody>
-      </table>
+<table id="collectionTable">
+  <thead>
+    <tr>
+      <th>S.No</th>
+      <th>Branch Name</th>
+      <th>Winner Name</th>
+      <th>Chit ID / Tck.No</th>
+      <th>Auc. No</th>
+      <th>Auc. Date</th>
+      <th>Prized Amount</th>
+      <th>Cheque Amount</th>
+      <th>Cheque No/NEFT No.</th>
+      <th>Cheque Date</th>
+      <th>Surety Comment</th>
+      <th>Payment Date</th>
+      ${isPending ? "<th>Withdrawal Date</th>" : ""}
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    ${rows}
+  </tbody>
+</table>
     </div>
     </div>
     </body>

@@ -9,9 +9,9 @@ export function generateGroupwiseReceiptSummary(data, formData) {
   };
 
   const formatDate = (d) => {
-    if (!d) return d;
+    if (!d) return "";
     const date = new Date(d);
-    if (isNaN(date.getTime())) return d;
+    if (isNaN(date.getTime())) return "";
     const day = String(date.getDate()).padStart(2, "0");
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const year = date.getFullYear();
@@ -209,6 +209,10 @@ export function generateGroupwiseReceiptSummary(data, formData) {
       </div>
     </div>
       <h2 class="section-title">Groupwise Subcribers Receipt Summary</h2>
+      <div class="date-range">
+      <div>Branch : ${formData?.branch}</div>
+      <div>FROM DATE : ${formatDate(formData?.from_date)} &nbsp;&nbsp; TO DATE : ${formatDate(formData?.to_date)}</div>
+    </div>
     <div class="table-container">
       <table id="collectionTable">
         <thead>

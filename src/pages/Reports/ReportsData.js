@@ -84,6 +84,7 @@ export const REPORTS_DATA = {
         { id: 2, name: "Group List" },
         { id: 3, name: "Groupwise opening balance" },
         { id: 4, name: "Groupwise subscribers payments summary" },
+        { id: 4, name: "Groupwise subscribers pending payments summary" },
         { id: 5, name: "Groupwise subscribers Receipts summary" },
         { id: 6, name: "Main balance sheet" },
         { id: 7, name: "Subscriber Details summary" },
@@ -185,6 +186,7 @@ export const REPORTS_DATA = {
     "Arrear Member List",
     "Individual Canvasser List",
     "Groupwise subscribers payments summary",
+    "Groupwise subscribers pending payments summary",
     "Groupwise subscribers Receipts summary",
     "Subscription Statement",
     "Daily Collection Dashboard",
@@ -268,6 +270,8 @@ export const API_CONFIG = {
       "Groupwise opening balance": "/reports/group/opening-balance",
       "Groupwise subscribers payments summary":
         "/reports/group/payments-summary",
+        "Groupwise subscribers pending payments summary":
+        "/reports/group/pending-payments-summary",
       "Groupwise subscribers Receipts summary":
         "/reports/group/receipts-summary",
       "Main balance sheet": "/reports/group/balance-sheet",
