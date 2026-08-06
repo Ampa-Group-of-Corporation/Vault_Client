@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import Helpers from "../../utills/Helpers";
+import logoImage from "../../components/assets/Images/xlsLogo.png";
 
 // ── helpers (identical logic to the PDF template) ───────────────────────────
 const formatDate = (dateStr) => {
@@ -144,10 +145,62 @@ const writeLabelValueRow = (
   ws.getRow(r).height = H(13);
 };
 
-const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
+// ─────────────────────────────────────────────────────────────────────────
+// Logo loading — fetched ONCE per export, reused for every worksheet.
+// Returns a base64 data URL (or null on failure), which ExcelJS accepts
+// directly via `workbook.addImage({ base64, extension })`. This avoids the
+// blob → FileReader → manual byte-array decode round trip, which was both
+// unnecessary and swallowed FileReader errors.
+// ─────────────────────────────────────────────────────────────────────────
+const fetchLogoBase64 = async (src) => {
+  try {
+    const res = await fetch(src);
+    if (!res.ok) {
+      console.error(`Logo fetch failed with status ${res.status}`);
+      return null;
+    }
+    const blob = await res.blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result); // full "data:image/png;base64,...." string
+      reader.onerror = () => reject(new Error("Failed to read logo blob"));
+      reader.readAsDataURL(blob);
+    });
+  } catch (err) {
+    console.error("Logo fetch/convert error:", err);
+    return null;
+  }
+};
+
+// Best-effort extension detection so the logo still renders correctly even
+// if the imported asset isn't a .png (jpeg/gif also supported by ExcelJS).
+const getImageExtension = (base64DataUrl, fallback = "png") => {
+  const match = /^data:image\/(png|jpeg|jpg|gif);base64,/i.exec(
+    base64DataUrl || "",
+  );
+  if (!match) return fallback;
+  const ext = match[1].toLowerCase();
+  return ext === "jpg" ? "jpeg" : ext;
+};
+
+const renderSingleMemoSheet = async (
+  workbook,
+  applicant,
+  formData = {},
+  logoBase64 = null,
+) => {
   const { icCharges, sgst, cgst, total } = Helpers.getIncidentalCharges(
     Number(applicant?.chit_value),
   );
+
+  const relationLabel =
+    applicant.salutation === "mrs"
+      ? "W/o"
+      : applicant.salutation === "mr"
+        ? "S/o"
+        : applicant.salutation === "miss"
+          ? "D/o"
+          : "";
 
   const latestCheque =
     Array.isArray(applicant.trans_details) && applicant.trans_details.length > 0
@@ -157,8 +210,15 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   const gst = splitGst(applicant.company_commission, applicant.is_igst);
   const igst = Number(sgst) + Number(cgst);
 
-  const futureDues = applicant.future_due ?? 0;
+  const auctionNo = Number(applicant.auction_no) || 0;
+  const chitDuration = Number(applicant.chit_duration) || 0;
 
+  // Remaining installments
+  const remainingInstallments = Math.max(chitDuration - auctionNo, 0);
+
+  // Future dues
+  const installmentAmount = Number(applicant.ins_actual_due) || 0;
+  const futureDues = remainingInstallments * installmentAmount;
   const chitValue = Number(applicant.chit_value) || 0;
   const creditAmount = Number(applicant.total_paid_before_winning) || 0;
   const balance = chitValue - creditAmount;
@@ -167,25 +227,6 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     applicant.prize_amount !== undefined
       ? Number(applicant.prize_amount) - (gst.cgst + gst.sgst + gst.igst)
       : "-";
-
-  // const ws = workbook.addWorksheet("Memo", {
-  //   views: [{ showGridLines: false }],
-  //   pageSetup: {
-  //     paperSize: 9,
-  //     orientation: "landscape",
-  //     fitToPage: true,
-  //     fitToWidth: 1,
-  //     fitToHeight: 1,
-  //     margins: {
-  //       left: 0.3,
-  //       right: 0.3,
-  //       top: 0.4,
-  //       bottom: 0.4,
-  //       header: 0.2,
-  //       footer: 0.2,
-  //     },
-  //   },
-  // });
 
   const ws = workbook.addWorksheet("Memo", {
     views: [{ showGridLines: false }],
@@ -198,7 +239,6 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
       fitToHeight: 1,
       horizontalCentered: true,
       verticalCentered: true,
-
       margins: {
         left: 0.15,
         right: 0.15,
@@ -212,10 +252,25 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
 
   ws.columns = Array.from({ length: COL_COUNT }, () => ({ width: 8.2 }));
 
-  const LAST_ROW = 39; // set after all content below — see printArea at bottom
+  // ── Logo ─────────────────────────────────────────────────────────────────
+  // Each workbook needs its own addImage() call even though we only fetched
+  // the logo once — images are registered per-workbook in ExcelJS.
+  if (logoBase64) {
+    const imgId = workbook.addImage({
+      base64: logoBase64,
+      extension: getImageExtension(logoBase64),
+    });
+    ws.addImage(imgId, {
+      tl: { col: 0.15, row: 0.50 },
+      ext: { width: 60, height: 55 },
+      editAs: "oneCell",
+    });
+  }
 
   // ── ROW 1 — Top bar ─────────────────────────────────────────────────────
-  mergeAndSet(
+  // indent pushes the title text clear of the logo now sitting at the very
+  // left edge (col 0.15), instead of the two overlapping like before.
+  const titleCell = mergeAndSet(
     ws,
     1,
     1,
@@ -223,6 +278,10 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED — MAYILADUTURAI",
     { size: 12, bold: true, color: NAVY, align: "left", border: NAVY_BORDER },
   );
+  titleCell.alignment = {
+    ...titleCell.alignment,
+    indent: 6,
+  };
   mergeAndSet(
     ws,
     1,
@@ -262,11 +321,18 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     bold: true,
     color: NAVY,
   });
-  mergeAndSet(ws, 5, 10, COL_COUNT, `s/o ${applicant.father_name || "-"}`, {
-    size: 11,
-    bold: true,
-    indent: 1,
-  });
+  mergeAndSet(
+    ws,
+    5,
+    10,
+    COL_COUNT,
+    `${relationLabel} ${applicant.father_name || "-"}`,
+    {
+      size: 11,
+      bold: true,
+      indent: 1,
+    },
+  );
   mergeAndSet(ws, 6, 3, COL_COUNT, buildAddress(applicant), {
     size: 10.5,
     bold: true,
@@ -402,7 +468,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     ws.getCell(row, 1).alignment = {
       horizontal: "left",
       vertical: "middle",
-      indent: 3, // Increase/decrease as needed
+      indent: 3,
     };
   });
 
@@ -429,6 +495,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
 
     ws.getRow(r).height = H(11);
   });
+
   // ── ROW 28 — Bottom section titles ───────────────────────────────────────
   const bottomTitleRow = 28;
   mergeAndSet(ws, bottomTitleRow, 1, 9, "SECTION REPORT", {
@@ -451,20 +518,6 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   ws.getRow(32).height = H(13);
   ws.getRow(33).height = H(13);
   ws.getRow(34).height = H(13);
-
-  // writeLabelValueRow(
-  //   ws,
-  //   30,
-  //   1,
-  //   9,
-  //   "Prize Amount",
-  //   formatINR(applicant.prize_amount),
-  //   { bold: true, align: "right" },
-  // );
-  // mergeAndSet(ws, 31, 1, 9, "Less", { size: 10.5, bold: true, color: BLACK });
-  // writeLabelValueRow(ws, 32, 1, 9, "CGST 9%", formatINR(gst.cgst),{ align: "right" });
-  // writeLabelValueRow(ws, 33, 1, 9, "SGST 9%", formatINR(gst.sgst),{ align: "right" });
-  // writeLabelValueRow(ws, 34, 1, 9, "IGST 18%", formatINR(gst.igst),{ align: "right" });
 
   const reportRow = (r, label, value) => {
     mergeAndSet(ws, r, 1, 3, label, {
@@ -540,7 +593,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     10,
     COL_COUNT,
     "Commencement Certificate Date",
-    formatDate(applicant.commencement_date),
+    formatDate(applicant.registration_date),
   );
   writeLabelValueRow(
     ws,
@@ -613,12 +666,15 @@ export const generateMemoTemplateExcel = async (
       };
     }
 
+    // Fetch the logo ONCE for the whole export, reuse across every workbook.
+    const logoBase64 = await fetchLogoBase64(logoImage);
+
     const files = [];
     for (const applicant of applicants) {
       const workbook = new ExcelJS.Workbook();
       workbook.creator = "MFC System";
 
-      renderSingleMemoSheet(workbook, applicant, formData);
+      await renderSingleMemoSheet(workbook, applicant, formData, logoBase64);
 
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], {

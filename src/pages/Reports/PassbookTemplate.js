@@ -14,6 +14,7 @@ async function getBase64Image(imgUrl) {
 }
 
 export async function generatePassbookTemplate(apiData, formData) {
+  console.log("apiData..",apiData.Entry_section);
   const header = apiData.applicantData || {};
   const excessAmount = apiData.excess_amount || 0;
   const rows = apiData.passbook?.sort((a,b) => new Date(a.date) - new Date(b.date)) || [];

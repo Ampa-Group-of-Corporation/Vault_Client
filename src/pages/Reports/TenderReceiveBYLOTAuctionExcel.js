@@ -509,10 +509,24 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     // fill-in-the-blanks line with the auto-generated Sl.No range note.
     let noteText = "";
 
+    // BY LOT text
     if (sorted.length > 1) {
-      noteText =
+      noteText +=
         `SI.Nos. 1 to ${sorted.length} are the same highest amount of discount, ` +
         `the successful bidder was decided "BY LOT".`;
+    }
+
+    // Invalidated text
+    if (hasRejected) {
+      const startNo = sorted.length + 1;
+      const endNo = sorted.length + rejectedParticipants.length;
+
+      const slNoText =
+        startNo === endNo ? `${startNo}` : `${startNo} to ${endNo}`;
+
+      if (noteText) noteText += "\n";
+
+      noteText += `SI.Nos. _________has been invalidated, as ______________`;
     }
 
     applyStyle(ws.getCell(noteRow, 1), {
@@ -522,7 +536,6 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       halign: "left",
       wrap: true,
     });
-
     setH(divHead, 20);
     ms(divHead, 1, divHead, 13);
     applyStyle(ws.getCell(divHead, 1), {

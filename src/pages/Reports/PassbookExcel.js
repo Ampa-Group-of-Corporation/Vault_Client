@@ -27,6 +27,8 @@ async function getLogoBase64(src) {
 }
 
 export async function generatePassbookExcel(apiData) {
+  console.log("apiData...",apiData.Entry_section);
+  
   const header = apiData.applicantData || {};
   const rows = apiData.passbook || [];
   const excessAmount = apiData?.excess_amount ?? 0;

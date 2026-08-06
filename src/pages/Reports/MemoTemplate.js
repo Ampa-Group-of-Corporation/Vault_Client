@@ -1,4 +1,5 @@
 import Helpers from "../../utills/Helpers";
+import logoImage from "../../components/assets/Images/xlsLogo.png";
 
 const formatDate = (dateStr) => {
   if (!dateStr) return "-";
@@ -32,6 +33,22 @@ const splitGst = (companyCommission, isIgst = false) => {
   };
 };
 
+const getLogoDataUrl = async (imgSrc) => {
+  try {
+    const response = await fetch(imgSrc);
+    const blob = await response.blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  } catch (err) {
+    console.error("Failed to convert logo to base64:", err);
+    return "";
+  }
+};
+
 const formatINR = (val) => {
   if (val === "-" || val === null || val === undefined || val === "")
     return "-";
@@ -60,26 +77,27 @@ const securityItems = [
 
 const checkBox = (checked) =>
   checked
-    ? `<span style="display:inline-block;width:14px;height:14px;border:1.5px solid #000000;border-radius:3px;background:#1a2e5a;color:#fff;font-size:11px;line-height:14px;text-align:center;">&#10003;</span>`
+    ? `<span style="display:inline-block;width:14px;height:14px;border:1.5px solid #000000;border-radius:3px;background:#1a2e5a;color:#fff;font-size:14px;line-height:14px;text-align:center;">&#10003;</span>`
     : `<span style="display:inline-block;width:14px;height:14px;border:1.5px solid #000000;border-radius:3px;background:#fff;"></span>`;
 
 const row = (label, value, bold = false) => `
     <tr>
-      <td style="padding:5px 10px;font-size:11.5px;color:#555;font-weight:500;width:160px;white-space:nowrap;">${label}</td>
-      <td style="padding:5px 4px;font-size:11px;color:#888;width:10px;">:</td>
-      <td style="padding:5px 10px;font-size:11.5px;color:#1a2e5a;font-weight:${bold ? "700" : "500"};">${value}</td>
+      <td style="padding:5px 10px;font-size:14.5px;color:#555;font-weight:500;width:160px;white-space:nowrap;">${label}</td>
+      <td style="padding:5px 4px;font-size:14px;color:#888;width:10px;">:</td>
+      <td style="padding:5px 10px;font-size:14.5px;color:#1a2e5a;font-weight:${bold ? "700" : "500"};">${value}</td>
     </tr>`;
 
 const dateRow = (label, no, noVal, date, dateVal) => `
     <tr>
-      <td style="padding:4px 10px;font-size:11px;color:#000;font-weight:500;">${label}</td>
-      <td style="padding:4px 6px;font-size:11px;color:#888;">${no}</td>
-      <td style="padding:4px 6px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${noVal}</td>
-      <td style="padding:4px 10px;font-size:16px;color:#000;font-weight:600">Date</td>
-      <td style="padding:4px 6px;font-size:11.5px;color:#1a2e5a;font-weight:600;">${dateVal}</td>
+      <td style="padding:4px 10px;font-size:14px;color:#000;font-weight:500;">${label}</td>
+      <td style="padding:4px 6px;font-size:14px;color:#888;">${no}</td>
+      <td style="padding:4px 6px;font-size:14.5px;color:#1a2e5a;font-weight:600;">${noVal}</td>
+      <td style="padding:4px 10px;font-size:19px;color:#000;font-weight:600">Date</td>
+      <td style="padding:4px 6px;font-size:14.5px;color:#1a2e5a;font-weight:600;">${dateVal}</td>
     </tr>`;
 
 const renderSingleMemo = (applicant, formData = {}) => {
+  // const logoUrl = await getLogoDataUrl(logoImage);
   const { icCharges, sgst, cgst, total } = Helpers.getIncidentalCharges(
     Number(applicant?.chit_value),
   );
@@ -102,9 +120,12 @@ const renderSingleMemo = (applicant, formData = {}) => {
   // Remaining installments
   const remainingInstallments = Math.max(chitDuration - auctionNo, 0);
 
+  console.log("remainingInstallments..", remainingInstallments);
+
   // Future dues
-  const installmentAmount = Number(applicant.ins_due) || 0;
+  const installmentAmount = Number(applicant.ins_actual_due) || 0;
   const futureDues = remainingInstallments * installmentAmount;
+  console.log("futureDues..", futureDues);
 
   const chitValue = Number(applicant.chit_value) || 0;
   const creditAmount = Number(applicant.total_paid_before_winning) || 0;
@@ -115,6 +136,14 @@ const renderSingleMemo = (applicant, formData = {}) => {
     branch: applicant.branch || formData?.branch || "-",
     name: applicant.full_name || "-",
     sio: applicant.father_name || "-",
+    relation:
+      applicant.salutation?.toLowerCase() === "mrs"
+        ? "W/o"
+        : applicant.salutation?.toLowerCase() === "mr"
+          ? "S/o"
+          : applicant.salutation?.toLowerCase() === "miss"
+            ? "D/o"
+            : "S/o",
     address: buildAddress(applicant),
     occupation: applicant.occupation,
     subs: applicant.ins_actual_due ?? "-",
@@ -191,6 +220,7 @@ const renderSingleMemo = (applicant, formData = {}) => {
     branch,
     name,
     sio,
+    relation,
     address,
     subs,
     group_no,
@@ -234,6 +264,9 @@ const renderSingleMemo = (applicant, formData = {}) => {
 
   <!-- ── TOP BAR ── -->
   <div class="top-bar">
+   <div class="logo-wrap">
+        ${logoImage ? `<img src="${logoImage}" alt="MFC Logo" />` : ""}
+      </div>
     <span class="corp-name">The Mayavaram Financial Chit Corporation Limited — Mayiladuturai</span>
     <span class="branch-box">Branch : ${branch}</span>
   </div>
@@ -249,9 +282,10 @@ const renderSingleMemo = (applicant, formData = {}) => {
     <div class="name-row">
       <span class="name-label">Name:</span>
       <span class="name-val">${name}</span>
-      <span class="father-val">s/o &nbsp;${sio}</span>
+      <span class="father-val">${relation}&nbsp;${sio}</span>
     </div>
-    <div class="address-val">${address}<br/>${(occupation || "").toUpperCase() ?? "-"}</div>
+    <div class="address-val">${address}
+${(occupation || "").toUpperCase() ?? "-"}</div>
   </div>
 
   <!-- ── CHIT TABLE ── -->
@@ -292,18 +326,18 @@ const renderSingleMemo = (applicant, formData = {}) => {
     <!-- LEFT — Regular/Defaulter + ILC -->
     <div class="left-col">
       <div class="sec-title">Regular / Defaulter</div>
-      <table style="width:100%;border-collapse:collapse;color:#000000;font-size:16px;">
+      <table style="width:100%;border-collapse:collapse;color:#000000;font-size:19px;">
       ${row(
-        '<span style="color:#000000;font-size:16px;">Chit Value</span>',
-        `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${formatINR(chit_value)}</span>`,
+        '<span style="color:#000000;font-size:19px;">Chit Value</span>',
+        `<span style="font-size:19px;font-weight:700;color:#1a2e5a;">${formatINR(chit_value)}</span>`,
       )}
       ${row(
-        `<span style="color:#000000;font-size:16px;">Credit as on ${auc_date}</span>`,
-        `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${formatINR(credit_amount)}</span>`,
+        `<span style="color:#000000;font-size:19px;">Credit as on ${auc_date}</span>`,
+        `<span style="font-size:19px;font-weight:700;color:#1a2e5a;">${formatINR(credit_amount)}</span>`,
       )}
       ${row(
-        '<span style="color:#000000;font-size:16px;">Balance</span>',
-        `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${formatINR(balance)}</span>`,
+        '<span style="color:#000000;font-size:19px;">Balance</span>',
+        `<span style="font-size:19px;font-weight:700;color:#1a2e5a;">${formatINR(balance)}</span>`,
       )}
       </table>
 
@@ -389,7 +423,7 @@ ${row(
        )}
 
         <tr>
-          <td colspan="3" style="padding:3px 10px;font-size:16px;color:#000;font-style:italic;font-weight:700;">
+          <td colspan="3" style="padding:3px 10px;font-size:19px;color:#000;font-style:italic;font-weight:700;">
             Less
           </td>
         </tr>
@@ -421,7 +455,7 @@ ${row(
 
       <table class="date-info-table">
       ${dateRow(
-        '<span style="color:#000000;font-size:16px;">P.SO.NO</span>',
+        '<span style="color:#000000;font-size:19px;">P.SO.NO</span>',
         "",
         `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${pso_no}</span>`,
         '<span style="color:#000000;font-size:18px;font-weight:700">Date</span>',
@@ -429,7 +463,7 @@ ${row(
       )}
 
       ${dateRow(
-        '<span style="color:#000000;font-size:16px;">AG.NO</span>',
+        '<span style="color:#000000;font-size:19px;">AG.NO</span>',
         "",
         `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${ag_no}</span>`,
         '<span style="color:#000000;font-size:18px:font-weight:700;">Date</span>',
@@ -437,28 +471,28 @@ ${row(
       )}
 
       <tr>
-        <td style="padding:4px 10px;font-size:16px;color:#000;font-weight:600;">
+        <td style="padding:4px 10px;font-size:19px;color:#000;font-weight:600;">
           Commencement Certificate Date
         </td>
-        <td colspan="4" style="padding:4px 10px;font-size:16px;font-weight:700;color:#1a2e5a;">
-          ${commencement_cert_date}
+        <td colspan="4" style="padding:4px 10px;font-size:19px;font-weight:700;color:#1a2e5a;">
+          ${ag_date}
         </td>
       </tr>
 
       <tr>
-        <td style="padding:4px 10px;font-size:16px;color:#000;font-weight:600;">
+        <td style="padding:4px 10px;font-size:19px;color:#000;font-weight:600;">
           Dt. Of Commencement of Chit
         </td>
-        <td colspan="4" style="padding:4px 10px;font-size:16px;font-weight:700;color:#1a2e5a;">
+        <td colspan="4" style="padding:4px 10px;font-size:19px;font-weight:700;color:#1a2e5a;">
           ${dt_of_commencement}
         </td>
       </tr>
 
       <tr>
-        <td style="padding:4px 10px;font-size:16px;color:#000;font-weight:600;">
+        <td style="padding:4px 10px;font-size:19px;color:#000;font-weight:600;">
           Dt. Of Termination of Chit
         </td>
-        <td colspan="4" style="padding:4px 10px;font-size:16px;font-weight:700;color:#1a2e5a;">
+        <td colspan="4" style="padding:4px 10px;font-size:19px;font-weight:700;color:#1a2e5a;">
           ${dt_of_termination}
         </td>
       </tr>
@@ -510,8 +544,8 @@ export const generateMemoTemplate = (data, formData = {}) => {
     }
 
     .print-page {
-      width: 1400px;   
-      min-height: 793px; 
+      width: 1400px;  
+      min-height: 793px;
       padding: 4px;
       background: #fff;
       box-sizing: border-box;
@@ -536,7 +570,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
     }
     .top-bar .corp-name {
       color: #1a2e5a;
-      font-size: 16px;
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: 1.2px;
       text-transform: uppercase;
@@ -547,7 +581,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
       padding: 4px 14px;
       font-weight: 700;
       color: #000000;
-      font-size: 17px;
+      font-size: 20px;
       letter-spacing: 0.5px;
       text-transform: uppercase;
     }
@@ -562,7 +596,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
       border-bottom: 1px solid #d0d6ec;
     }
     .sub-header .section-tag {
-      font-size: 14px;
+      font-size: 17px;
       font-weight: 700;
       color: #1a2e5a;
       letter-spacing: 1.5px;
@@ -571,7 +605,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
     .sub-header .memo-badge {
       border: 1px solid #1a2e5a;
       color: #1a2e5a;
-      font-size: 14px;
+      font-size: 17px;
       font-weight: 700;
       letter-spacing: 3px;
       padding: 4px 18px;
@@ -594,7 +628,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
       gap: 8px;
     }
     .name-block .name-label {
-      font-size: 15px;
+      font-size: 18px;
       font-weight: 700;
       color: #000000;
       text-transform: uppercase;
@@ -602,18 +636,18 @@ export const generateMemoTemplate = (data, formData = {}) => {
       min-width: 50px;
     }
     .name-block .name-val {
-      font-size: 19px;
+      font-size: 22px;
       font-weight: 700;
       color: #1a2e5a;
     }
     .name-block .father-val {
-      font-size: 15px;
+      font-size: 18px;
       color: #000000;
       font-weight: 700;
       margin-left: 58rem;
     }
     .name-block .address-val {
-      font-size: 14px;
+      font-size: 17px;
       color: #000000;
       margin-top: 4px;
       font-weight: 700;
@@ -631,7 +665,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
       border: 1.5px solid #c8cdd8;
       border-radius: 8px;
       overflow: hidden;
-      font-size: 15px;
+      font-size: 18px;
     }
     .chit-table thead tr {
       border: 1px solid #1a2e5a;
@@ -640,7 +674,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
     }
     .chit-table thead th {
       padding: 8px 10px;
-      font-size: 14px;
+      font-size: 17px;
       font-weight: 700;
       letter-spacing: 0.3px;
       text-align: center;
@@ -653,7 +687,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
     .chit-table tbody td {
       padding: 9px 10px;
       text-align: center;
-      font-size: 18px;
+      font-size: 21px;
       font-weight: 700;
       color: #1a2e5a;
       border-right: 1px solid #dde2f0;
@@ -679,7 +713,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
 
     /* ── SECTION TITLE ── */
     .sec-title {
-      font-size: 14px;
+      font-size: 17px;
       font-weight: 700;
       color: #1a2e5a;
       text-transform: uppercase;
@@ -701,7 +735,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
       display: flex;
       align-items: center;
       gap: 7px;
-      font-size: 16px;
+      font-size: 19px;
       color: #000000;
       font-weight: 600;
       margin-bottom: 10px;
@@ -736,14 +770,14 @@ export const generateMemoTemplate = (data, formData = {}) => {
     }
     .cheque-bar .label {
       color: #1a2e5a;
-      font-size: 14px;
+      font-size: 17px;
       font-weight: 600;
       letter-spacing: 1px;
       text-transform: uppercase;
     }
     .cheque-bar .value {
       color: #1a2e5a;
-      font-size: 19px;
+      font-size: 22px;
       font-weight: 700;
       margin-left: auto;
     }
@@ -772,7 +806,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
       opacity: 0.2;
     }
     .memo-footer .footer-text {
-      font-size: 13px;
+      font-size: 16px;
       font-weight: 700;
       color: #1a2e5a;
       letter-spacing: 2px;

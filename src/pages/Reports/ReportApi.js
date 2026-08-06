@@ -63,6 +63,7 @@ import generateAuctionMinutesExcel from "./AuctionMinutesExcel.js";
 import { generateTenderNotReceiveBYLOTAuctionExcel } from "./TenderNotReceiveBYLOTAuctionExcel.js";
 import generateTenderNotReceiveBYLOTMinutesExcel from "./TenderNotReceiveBYLOTMinutesExcel.js";
 import { generateTenderReceiveBYLOTAuctionExcel } from "./TenderReceiveBYLOTAuctionExcel.js";
+import { generateTenderReceiveBYLOTMinutesExcel } from "./TenderReceiveBYLOTMinutesExcel.js";
 
 // Fetch the logo as an ArrayBuffer so ExcelJS can embed it
 const getImageBuffer = async (url) => {
@@ -7583,7 +7584,7 @@ class ReportAPI {
           true,
         );
 
-        const minutesExcel = await generateAuctionMinutesExcel(
+        const minutesExcel = await generateTenderReceiveBYLOTMinutesExcel(
           json,
           formData,
           true,
