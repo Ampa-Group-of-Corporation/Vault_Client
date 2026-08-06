@@ -55,6 +55,7 @@ const Future = () => {
   const [selectedAuction, setSelectedAuction] = useState(false);
   const [allAuctions, setAllAuctions] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState();
+  const [clearSelectionKey, setClearSelectionKey] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
@@ -106,10 +107,14 @@ const Future = () => {
   const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
     [],
   );
-  const [selectedData, setSelectedData] = useState({});
+  const [selectedData, setSelectedData] = useState(null);
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
   const [filterMonth, setFilterMonth] = useState(Number);
-  const [reason, setReason] = useState("");
+  const createRow = () => ({
+    bid_amount: "",
+    reject_reason: "",
+  });
+  const [rejectedSet, setRejectedSet] = useState([]);
   const [insufficientBid, setInsufficientBid] = useState(0);
   const [spinnerWinner, setSpinnerWinner] = useState({});
   const [rejectConfirmation, setRejectConfirmation] = useState(false);
@@ -134,7 +139,7 @@ const Future = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [disabledTabs, setDisabledTabs] = useState([]);
   const [specialAuctionRequests, setSpecialAuctionRequests] = useState([]);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorValidation, setErrorValidation] = useState({});
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
@@ -146,16 +151,44 @@ const Future = () => {
     handleCurrentPage(newPage);
   };
 
-  const handleRejectReason = (e) => {
-    const value = e.target.value;
-    setReason(value);
-    setErrorMessage(value.trim() ? "" : "Please enter the reason");
+  useEffect(() => {
+    setRejectedSet(
+      Array.from({ length: selectedRowData.length }, () => createRow()),
+    );
+  }, [selectedRowData]);
+
+  const handleRejectedChange = (index, e) => {
+    const { name, value } = e.target;
+
+    setErrorValidation((prev) => {
+      const updated = { ...prev };
+
+      if (value?.toString().trim()) {
+        delete updated[`${index}.${name}`];
+      }
+
+      return updated;
+    });
+
+    setRejectedSet((prev) =>
+      prev.map((item, i) =>
+        i === index
+          ? {
+              ...item,
+              [name]: value,
+            }
+          : item,
+      ),
+    );
   };
 
   const handleCloseRejectedReason = () => {
-    setReason("");
-    setErrorMessage("");
+    setRejectedSet([]);
+    setErrorValidation({});
+    setIsRejectDialogOpen(false);
     setRejectConfirmation(false);
+    setSelectedRowData([]);
+    setClearSelectionKey((prev) => prev + 1);
   };
 
   const handleRowsPerPageChange = (newRowsPerPage) => {
@@ -256,8 +289,7 @@ const Future = () => {
     })
     ?.map((row) => {
       const isPaid = row.installment_dues?.some(
-        (due) =>
-          due.ins_paid === "paid" && due.ins_due,
+        (due) => due.ins_paid === "paid" && due.ins_due,
       );
       return {
         ...row,
@@ -277,6 +309,7 @@ const Future = () => {
     }
     setSelectedData(e);
     setIsRejectDialogOpen(true);
+    setRejectedSet(Array.from({ length: 1 }, () => createRow()));
   };
 
   const auctionsParticipantHeading = [
@@ -831,9 +864,7 @@ const Future = () => {
       head: "installment_dues",
       change: (e) => "Due Status",
       transform: (e) => {
-        const approvedInstallment = e?.find(
-          (item) => item.ins_paid === "paid",
-        );
+        const approvedInstallment = e?.find((item) => item.ins_paid === "paid");
         return approvedInstallment ? "Paid" : "Pending";
       },
     },
@@ -896,8 +927,7 @@ const Future = () => {
       change: (e) => "Due Status",
       transform: (e) => {
         const approvedInstallment = e?.some(
-          (item) =>
-            item.ins_paid === "paid" && item.ins_due,
+          (item) => item.ins_paid === "paid" && item.ins_due,
         );
         return approvedInstallment ? "Paid" : "Pending";
       },
@@ -1426,8 +1456,7 @@ const Future = () => {
         row.undertaking_months !== filterMonth);
 
     const hasApprovedDue = row.installment_dues?.some(
-      (due) =>
-        due.ins_paid === "paid" && due.ins_due,
+      (due) => due.ins_paid === "paid" && due.ins_due,
     );
 
     const keepSelected = selectedApplicantId?.includes(row.applicant_id);
@@ -1843,21 +1872,22 @@ const Future = () => {
   };
 
   const rejectAuctionParticipant = async () => {
-    if (!reason.trim()) {
-      setErrorMessage("Please enter the reason");
+    const { isValid, errorValidation } = Helpers.validateAllFields(rejectedSet);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
       return;
     }
     setLoading(true);
-    const payload = selectedRowData.map((row) => ({
+    const payload = selectedRowData.map((row, index) => ({
       applicant_id: row.applicant_id,
       chit_id: row.chit_id,
       auction_no: row.auction_no,
       full_name: row.full_name,
       lot_no: row.lot_no,
       chit_amount: Number(row.amount),
-      bid_amount: row.bid_amount || 0,
+      bid_amount: Number(rejectedSet[index]?.bid_amount || 0),
       comment: "Tender rejected",
-      reject_reason: reason,
+      reject_reason: rejectedSet[index]?.reject_reason || "",
     }));
     const auctionNumber = payload?.[0]?.auction_no;
     const chitId = payload?.[0]?.chit_id;
@@ -1886,8 +1916,9 @@ const Future = () => {
   };
 
   const rejectSpecialAuctionParticipant = async () => {
-    if (!reason.trim()) {
-      setErrorMessage("Please enter the reason");
+    const { isValid, errorValidation } = Helpers.validateAllFields(rejectedSet);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
       return;
     }
     setLoading(true);
@@ -1899,9 +1930,9 @@ const Future = () => {
         full_name: selectedData.full_name,
         lot_no: selectedData.lot_no,
         chit_amount: Number(selectedData.amount),
-        bid_amount: selectedData.bid_amount || 0,
+        bid_amount: Number(rejectedSet[0]?.bid_amount || 0),
         comment: "Tender rejected",
-        reject_reason: reason,
+        reject_reason: rejectedSet[0]?.reject_reason || "",
       },
     ];
     try {
@@ -2093,6 +2124,7 @@ const Future = () => {
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
+                  clearSelection={clearSelectionKey}
                   checkBoxDisabled={fetchNonRejectedMembers}
                   getTotalPage={handleCurrentPage}
                   getTotalRowPage={handleCurrentRowPage}
@@ -2195,9 +2227,7 @@ const Future = () => {
                   selectedPagination
                   getCheckboxProps={(row) => {
                     const isPaid = row.installment_dues?.some(
-                      (due) =>
-                        due.ins_paid === "paid" &&
-                        due.ins_due,
+                      (due) => due.ins_paid === "paid" && due.ins_due,
                     );
                     return {
                       checked: isPaid,
@@ -2247,9 +2277,7 @@ const Future = () => {
               }}
               getCheckboxProps={(row) => {
                 const isPaid = row.installment_dues?.some(
-                  (due) =>
-                    due.ins_paid === "paid" &&
-                    due.ins_due,
+                  (due) => due.ins_paid === "paid" && due.ins_due,
                 );
                 return {
                   checked: isPaid,
@@ -2677,41 +2705,35 @@ const Future = () => {
             : createWinnerAuction
         }
       />
+
       <ModalComponent
         open={rejectConfirmation}
         key={rejectConfirmation ? "open" : "closed"}
-        width={450}
-        height={"auto"}
-        padding={"17px"}
-        text={"Are you sure want reject this tender?"}
+        width={650}
+        padding={"1rem"}
         title={"Reject Confirmation"}
         onClose={handleCloseRejectedReason}
-        selectedProp="confirmation_modal"
-        isInput={true}
-        onChange={handleRejectReason}
-        state={reason}
-        name={"reson"}
-        setState={setReason}
+        selectedProp="rejected_confirmation"
+        onChange={handleRejectedChange}
+        state={rejectedSet}
+        setState={setRejectedSet}
         onSubmit={rejectAuctionParticipant}
-        error={errorMessage}
+        error={errorValidation}
+        dropDownData={selectedRowData}
       />
       <ModalComponent
         open={isRejectDialogOpen}
         key={isRejectDialogOpen ? "open" : "closed"}
-        width={450}
-        height={"auto"}
+        width={650}
         padding={"17px"}
-        text={"Are you sure want reject this tender?"}
         title={"Reject Confirmation"}
-        onClose={() => setIsRejectDialogOpen(false)}
-        selectedProp="confirmation_modal"
-        isInput={true}
-        onChange={handleRejectReason}
-        state={reason}
-        name={"reson"}
-        setState={setReason}
+        onClose={handleCloseRejectedReason}
+        selectedProp="rejected_confirmation"
+        onChange={handleRejectedChange}
+        state={rejectedSet}
         onSubmit={rejectSpecialAuctionParticipant}
-        error={errorMessage}
+        error={errorValidation}
+        dropDownData={[selectedData]}
       />
       <ModalComponent
         open={removeConfirmation}

@@ -22,7 +22,7 @@ export function useSuitRemovalForm({
     chit_id: "",
     full_name: "",
     amount: "",
-    received_amount: "",
+    received_amount: 0,
     remaining_amount: "",
     applicant_id: "",
     latest_paid_insNo: "",
@@ -189,7 +189,7 @@ export function useSuitRemovalForm({
         const penaltyCharges = penaltyAmount + gstPenalty;
 
         // 4. Settlement Amount = Received Amount - Penalty Charges
-        const settlementAmount = receivedAmount - penaltyCharges;
+        const settlementAmount = receivedAmount - Number(penaltyCharges);
 
         setRemovalQuery((prev) => ({
           ...prev,
@@ -214,6 +214,13 @@ export function useSuitRemovalForm({
           remaining_duration: remainingInstallments,
         }));
       }
+    }
+    if (name === "received_amount") {
+      setRemovalQuery((prev) => ({
+        ...prev,
+        received_amount: Number(value),
+        final_amount_to_pay: Number(value) - removalQuery.penalty_charges,
+      }));
     }
   };
 
@@ -269,7 +276,7 @@ export function useSuitRemovalForm({
     const payload = {
       ...penaltyDetails,
       penalty_percent: Number(penaltyDetails.penalty_percent),
-      updated_by:role
+      updated_by: role,
     };
     try {
       const response = await dispatch(

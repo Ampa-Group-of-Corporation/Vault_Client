@@ -12,7 +12,14 @@ const formatDate = (dateStr) => {
 };
 
 const buildAddress = (item) =>
-  [item?.address, item?.city, item?.state, item?.pincode, item?.country]
+  [
+    item?.address,
+    item?.city,
+    item?.state,
+    item?.pincode,
+    item?.country,
+    item?.occupation,
+  ]
     .filter(Boolean)
     .join(", ") || "-";
 
@@ -148,6 +155,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
       : null;
 
   const gst = splitGst(applicant.company_commission, applicant.is_igst);
+  const igst = Number(sgst) + Number(cgst);
 
   const futureDues = applicant.future_due ?? 0;
 
@@ -200,8 +208,7 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
         footer: 0,
       },
     },
-  },
-);
+  });
 
   ws.columns = Array.from({ length: COL_COUNT }, () => ({ width: 8.2 }));
 
@@ -372,8 +379,8 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
     17,
     1,
     9,
-    "IC + CGST + SGST",
-    `${formatINR(icCharges)} + ${formatINR(sgst)} + ${formatINR(cgst)} = ${formatINR(total)}`,
+    `${applicant.is_igst ? "IC + IGST" : "IC + CGST + SGST"}`,
+    `${applicant.is_igst ? `${formatINR(icCharges)} + ${formatINR(igst)} = ${formatINR(total)}` : `${formatINR(icCharges)} + ${formatINR(sgst)} + ${formatINR(cgst)} = ${formatINR(total)}`}`,
   );
   writeLabelValueRow(ws, 18, 1, 9, "RT No and Date", "-");
   writeLabelValueRow(ws, 19, 1, 9, "Veri. Fees & Adv.", "-");
@@ -573,9 +580,6 @@ const renderSingleMemoSheet = (workbook, applicant, formData = {}) => {
   return ws;
 };
 
-// ─────────────────────────────────────────────────────────────────────────
-// MAIN EXPORT — one workbook (= one file) PER unique applicant_id+winning_date
-// ─────────────────────────────────────────────────────────────────────────
 export const generateMemoTemplateExcel = async (
   data,
   formData,

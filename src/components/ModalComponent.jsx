@@ -43,6 +43,8 @@ import ForemanProfitForm from "./modelComponent/ForemanProfitForm.js";
 import DividendProvided from "./modelComponent/DividendProvided.jsx";
 import DividendRevokedForm from "./modelComponent/DividendRevokedForm.jsx";
 import { useDividendRevokedForm } from "../hooks/modelForms/useDividendRevokedForm.js";
+import { useRejectedForm } from "../hooks/modelForms/useRejectedForm.js";
+import RejectedForm from "./modelComponent/RejectedForm.jsx";
 
 const ModalComponent = ({
   open,
@@ -124,6 +126,7 @@ const ModalComponent = ({
     employee_id
   });
   const proposedForm = useProposedForm({ onClose, update });
+  const rejectedForm = useRejectedForm({ onClose, dropDownData})
   const paymentForm = usePaymentForm({
     onClose,
     selectedData,
@@ -542,6 +545,18 @@ const ModalComponent = ({
         selectedData={selectedData}
         customHeight={customHeight}
         errors={proposedForm.errorValidation}
+      />
+    );
+  } else if (selectedProp === "rejected_confirmation") {
+    content = (
+      <RejectedForm
+        values={state}
+        onChange={onChange}
+        onSubmit={onSubmit}
+        onCancel={onClose}
+        selectedData={dropDownData}
+        customHeight={customHeight}
+        errors={error}
       />
     );
   } else if (

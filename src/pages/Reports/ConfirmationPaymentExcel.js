@@ -1,10 +1,7 @@
 import ExcelJS from "exceljs";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
+import Signature from "../../components/assets/Signature.jpg";
 import Helpers from "../../utills/Helpers";
-
-/* ------------------------------------------------------------------ */
-/*  Shared helpers (same behaviour as the PDF template)                */
-/* ------------------------------------------------------------------ */
 
 const formatDate = (dateStr) => {
   if (!dateStr) return "-";
@@ -31,7 +28,15 @@ const resolveItemsForData = (data, formData = {}) => {
 };
 
 const incidentalChargeAmounts = (ctx) =>
-  `Rs. ${ctx.incidentalCharge}/- and CGST 9% Rs. ${ctx.cgstIncidental}/- & SGST 9% Rs. ${ctx.sgstIncidental}/- Total Rs. ${ctx.totalIncidental}/-`;
+  ctx.is_igst
+    ? `Rs. ${ctx.incidentalCharge}/- and IGST 18% Rs. ${ctx.igstIncidental}/- Total Rs. ${ctx.totalIncidental}/-`
+    : `Rs. ${ctx.incidentalCharge}/- and CGST 9% Rs. ${ctx.cgstIncidental}/- & SGST 9% Rs. ${ctx.sgstIncidental}/- Total Rs. ${ctx.totalIncidental}/-`;
+
+const commissionAmounts = (ctx) =>
+  ctx.is_igst
+    ? `You are also liable to pay IGST 18% Rs.${ctx.totalGst}/-. Total Rs.${ctx.totalGst}/- as per Central Government Notification.`
+    : ` You are also liable to pay CGST 9% Rs.${ctx.cgstAmount}/- &
+        SGST 9% Rs.${ctx.sgstAmount}/-. Total Rs.${ctx.totalGst}/- as per Central Government Notification .`;
 
 const getSuretyKey = (rawItem) => {
   const {
@@ -276,7 +281,10 @@ const colLetter = (n) => String.fromCharCode(64 + n); // 1 -> A
 const estimateHeight = (text, widthChars, lineHeight = 14) => {
   const lines = String(text)
     .split("\n")
-    .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / widthChars)), 0);
+    .reduce(
+      (sum, line) => sum + Math.max(1, Math.ceil(line.length / widthChars)),
+      0,
+    );
   return Math.max(lineHeight, lines * lineHeight);
 };
 
@@ -294,7 +302,22 @@ const fetchLogoBuffer = async () => {
   }
 };
 
-export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, sheetName) => {
+const fetchSignBuffer = async () => {
+  try {
+    const res = await fetch(Signature);
+    return await res.arrayBuffer();
+  } catch (e) {
+    console.warn("SIP xlsx: could not load logo image", e);
+    return null;
+  }
+};
+
+export const buildSIPWorksheet = async (
+  workbook,
+  rawItem = {},
+  formData = {},
+  sheetName,
+) => {
   const { icCharges, sgst, cgst, total } = Helpers.getIncidentalCharges(
     rawItem?.chit_amount,
   );
@@ -328,6 +351,8 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
     cgstIncidental: sgst,
     sgstIncidental: cgst,
     totalIncidental: total,
+    igstIncidental: Number(sgst) + Number(cgst),
+    is_igst: rawItem.is_igst,
     cgstAmount: (Number(rawItem.company_commission) * 9) / 100,
     sgstAmount: (Number(rawItem.company_commission) * 9) / 100,
     totalGst: (Number(rawItem.company_commission) * 18) / 100,
@@ -335,8 +360,8 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
     signatoryDesignation: "ASST. GENL. MANAGER",
     signatoryDept: "PAYMENT",
     copyBranch: rawItem.branch || "-",
-    SpouseName:rawItem.spouse_name || '-',
-    isMarried:["married", "widowed"].includes(rawItem.marital_status),
+    SpouseName: rawItem.spouse_name || "-",
+    isMarried: ["married", "widowed"].includes(rawItem.marital_status),
   };
   const ctx = { ...mapped, rawItem };
 
@@ -360,7 +385,9 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
   });
 
   // column widths -> roughly CHARS_PER_COL wide, uniform grid
-  ws.columns = Array.from({ length: TOTAL_COLS }, () => ({ width: CHARS_PER_COL }));
+  ws.columns = Array.from({ length: TOTAL_COLS }, () => ({
+    width: CHARS_PER_COL,
+  }));
 
   let row = 1;
 
@@ -390,7 +417,11 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
     "GSTIN T.N:33AAACT2594F1ZH, PDY34AAACT2594F1ZH\n" +
     "Ph. 04364 - 223132, 223360   CIN:U65991TN1947PLC001646";
   detailCell.font = { size: 10 };
-  detailCell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+  detailCell.alignment = {
+    horizontal: "center",
+    vertical: "middle",
+    wrapText: true,
+  };
   ws.getRow(row).height = 14;
   ws.getRow(row + 1).height = 14;
   ws.getRow(row + 2).height = 14;
@@ -438,6 +469,7 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
   /* ---------- Subject / Ref table ---------- */
   const subjectSuffix = getSubjectSuffix(rawItem);
   const subjectLine = `Monthly Rs. ${ctx.monthly} / Group ${ctx.groupNo} / Chit No. ${ctx.chitNo} / Chit Value Rs. ${ctx.chitValue}/- Prize amount Rs. ${ctx.prizeAmount}/- Future dues Rs. ${ctx.futureDues}/- ${subjectSuffix}`;
+  const commission = commissionAmounts(ctx);
 
   const writeLabelValueRow = (label, value) => {
     ws.getCell(`A${row}`).value = label;
@@ -449,7 +481,10 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
     vCell.value = value;
     vCell.alignment = { wrapText: true, vertical: "top" };
     vCell.font = { size: 12 };
-    ws.getRow(row).height = estimateHeight(value, (TOTAL_COLS - 2) * CHARS_PER_COL);
+    ws.getRow(row).height = estimateHeight(
+      value,
+      (TOTAL_COLS - 2) * CHARS_PER_COL,
+    );
     row += 1;
   };
 
@@ -498,10 +533,11 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
   const body = getSuretyBody(rawItem, ctx);
   body.paragraphs.forEach((p) => writeParagraph(p));
   if (body.documentList) writeDocumentList(body.documentList);
-  if (body.trailingParagraphs) body.trailingParagraphs.forEach((p) => writeParagraph(p));
+  if (body.trailingParagraphs)
+    body.trailingParagraphs.forEach((p) => writeParagraph(p));
 
   writeParagraph(
-    `You are also liable to pay CGST 9% Rs.${ctx.cgstAmount}/- & SGST 9% Rs.${ctx.sgstAmount}/-. Total Rs.${ctx.totalGst}/- as per Central Government Notification.`,
+    `${commission}`,
   );
   row += 1;
 
@@ -512,8 +548,22 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
     ws.getCell(`A${row}`).font = { size: 12 };
     row += 1;
   });
-  row += 2; // space for signature
 
+  const sginBuffer = await fetchSignBuffer();
+  if (sginBuffer) {
+    const imgId = workbook.addImage({ buffer: sginBuffer, extension: "png" });
+    ws.addImage(imgId, {
+      tl: { col: 0.15, row: row - 1 + 0.15 },
+      ext: { width: 60, height: 60 },
+    });
+  }
+
+  [sginBuffer].forEach((line) => {
+    ws.mergeCells(`A${row}:H${row}`);
+    ws.getCell(`A${row}`).value = line;
+    row += 1;
+  });
+  row += 2;
   [
     [`(${ctx.signatoryName})`, { bold: true, size: 12 }],
     [ctx.signatoryDesignation, { bold: true, size: 12 }],
@@ -545,7 +595,10 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
   noteCell.value = getNoteLine(rawItem);
   noteCell.font = { bold: true, size: 10 };
   noteCell.alignment = { wrapText: true };
-  ws.getRow(row).height = estimateHeight(noteCell.value, (TOTAL_COLS - 1) * CHARS_PER_COL);
+  ws.getRow(row).height = estimateHeight(
+    noteCell.value,
+    (TOTAL_COLS - 1) * CHARS_PER_COL,
+  );
   row += 1;
 
   // print area = everything we used
@@ -554,12 +607,10 @@ export const buildSIPWorksheet = async (workbook, rawItem = {}, formData = {}, s
   return ws;
 };
 
-
 const safeSheetName = (item, index) => {
   const raw = `${item?.chit_id ?? "Sheet"}_${item?.lot_no ?? index + 1}`;
   return raw.replace(/[\\/?*\[\]:]/g, "-").slice(0, 31) || `Sheet${index + 1}`;
 };
-
 
 export const buildSIPWorkbook = async (items = [], formData = {}) => {
   const workbook = new ExcelJS.Workbook();
@@ -577,7 +628,6 @@ export const buildSIPWorkbook = async (items = [], formData = {}) => {
   return workbook;
 };
 
-
 const buildFilename = (item, index, ext = "xlsx") => {
   const chitId = item?.chit_id ?? "";
   const lotNo = item?.lot_no || index + 1;
@@ -588,7 +638,8 @@ const buildFilename = (item, index, ext = "xlsx") => {
     return `Confirmation Building Form_${chitId}_${lotNo}.${ext}`;
 
   const filenameMap = {
-    "property_security:house_property": "Confirmation House Property (Building)",
+    "property_security:house_property":
+      "Confirmation House Property (Building)",
     "property_security:vacant_site": "Confirmation Vacant Site",
     "others:own_signature": "Confirmation Own Signature",
     "others:sip_guarantee": "Confirmation SIP",
@@ -608,7 +659,9 @@ const buildFilename = (item, index, ext = "xlsx") => {
           : "";
 
   const prefix = filenameMap[key];
-  return prefix ? `${prefix}_${chitId}_${lotNo}.${ext}` : `Confirmation_${chitId}_${lotNo}.${ext}`;
+  return prefix
+    ? `${prefix}_${chitId}_${lotNo}.${ext}`
+    : `Confirmation_${chitId}_${lotNo}.${ext}`;
 };
 
 const downloadBlob = (blob, filename) => {

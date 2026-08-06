@@ -220,7 +220,15 @@ const getStyles = () => `
 `;
 
 const incidentalChargeAmounts = (ctx) =>
-  `Rs. ${ctx.incidentalCharge}/- and CGST 9% Rs. ${ctx.cgstIncidental}/- & SGST 9% Rs. ${ctx.sgstIncidental}/- Total Rs. ${ctx.totalIncidental}/-`;
+  ctx.is_igst
+    ? `Rs. ${ctx.incidentalCharge}/- and IGST 18% Rs. ${ctx.igstIncidental}/- Total Rs. ${ctx.totalIncidental}/-`
+    : `Rs. ${ctx.incidentalCharge}/- and CGST 9% Rs. ${ctx.cgstIncidental}/- & SGST 9% Rs. ${ctx.sgstIncidental}/- Total Rs. ${ctx.totalIncidental}/-`;
+
+const commissionAmounts = (ctx) =>
+  ctx.is_igst
+    ? `You are also liable to pay IGST 18% Rs.${ctx.totalGst}/-. Total Rs.${ctx.totalGst}/- as per Central Government Notification.`
+    : ` You are also liable to pay CGST 9% Rs.${ctx.cgstAmount}/- &
+        SGST 9% Rs.${ctx.sgstAmount}/-. Total Rs.${ctx.totalGst}/- as per Central Government Notification .`;
 
 const getSuretyKey = (rawItem) => {
   const {
@@ -581,7 +589,8 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
     consentLetterDate: formatDate(rawItem.applicant_created_date),
     declaredDate: formatDate(rawItem.winning_date),
     branchName: rawItem.branch || "-",
-
+    is_igst: rawItem.is_igst,
+    igstIncidental: Number(sgst) + Number(cgst),
     incidentalCharge: icCharges,
     cgstIncidental: sgst,
     sgstIncidental: cgst,
@@ -605,6 +614,7 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
   const subjectLine = `Monthly Rs. ${ctx.monthly} / Group ${ctx.chitNo} /Lot No. ${ctx.groupNo} / Chit Value Rs. ${ctx.chitValue}/- Prize amount Rs. ${ctx.prizeAmount}/- Future dues Rs. ${ctx.futureDues}/- ${subjectSuffix}`;
   const suretyBody = getSuretyBody(rawItem, ctx);
   const refSection = getRefSection(rawItem, ctx);
+  const commission = commissionAmounts(ctx);
   const miniNoteSection = getMiniNoteSection(rawItem, ctx);
   const noteSection = getNoteSection(rawItem);
   const isMarried =
@@ -660,10 +670,8 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
       </table>
       ${suretyBody}
       <div class="body-para">
-        You are also liable to pay CGST 9% Rs.${ctx.cgstAmount}/- &
-        SGST 9% Rs.${ctx.sgstAmount}/-. Total Rs.${ctx.totalGst}/- as per Central Government Notification .
+       ${commission}
       </div>
-
       <div class="sign-section">
         <div class="thanks">Thanking you,</div>
         <div class="thanks">Yours faithfully,</div>

@@ -42,6 +42,7 @@ const TableComponent = ({
   checkString,
   onClick,
   checkBoxDisabled,
+  clearSelection,
   loading,
   getTotalPage = null,
   getTotalRowPage = null,
@@ -105,6 +106,12 @@ const TableComponent = ({
   React.useEffect(() => {
     if (result.length > 0) setSelected(result);
   }, [result.length]);
+ 
+  React.useEffect(() => {
+    if (clearSelection) {
+      setSelected([]);
+    }
+  }, [clearSelection]);
 
   const handleSearchChange = (field, value) =>
     setFilters((prev) => ({
