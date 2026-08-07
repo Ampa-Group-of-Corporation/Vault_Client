@@ -55,7 +55,7 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
 
   const renderRow = (row) => `
     <tr>
-      <td>${row.branch || formData?.branch || "-"}</td>
+      <td>${row.branch || "-"}</td>
       <td>${row.chit_id}</td>
       <td>${row.full_name}</td>
       <td>${row.lot_no}</td>

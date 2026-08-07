@@ -120,12 +120,9 @@ const renderSingleMemo = (applicant, formData = {}) => {
   // Remaining installments
   const remainingInstallments = Math.max(chitDuration - auctionNo, 0);
 
-  console.log("remainingInstallments..", remainingInstallments);
-
   // Future dues
   const installmentAmount = Number(applicant.ins_actual_due) || 0;
   const futureDues = remainingInstallments * installmentAmount;
-  console.log("futureDues..", futureDues);
 
   const chitValue = Number(applicant.chit_value) || 0;
   const creditAmount = Number(applicant.total_paid_before_winning) || 0;

@@ -43,9 +43,9 @@ const COLUMNS = [
   { header: "Full Name", key: "full_name", width: 22 },
   { header: "No of Ins.Due", key: "due_count", width: 14 },
   { header: "Net Due", key: "ins_due", width: 14 },
-  { header: "Excess", key: "excess_amount", width: 12 },
   { header: "Due Date", key: "ins_due_date", width: 12 },
   { header: "Executive", key: "executive", width: 18 },
+  { header: "Group Status", key: "group_status", width: 12 },
   { header: "Winner", key: "winner_status", width: 12 },
 ];
 const COL_COUNT = COLUMNS.length;
@@ -90,9 +90,9 @@ export const generateCollectionDueExcel = async (rows, formData) => {
       full_name: row.full_name || "-",
       due_count: row.total_ins || 0,
       ins_due: Number(row.total_due || 0),
-      excess_amount: Number(row.excess_amount || 0),
       ins_due_date: formatDate(row.due_date),
       executive: row.excutive_name || "-",
+      group_status:row.group_status,
       winner_status:
         row.is_auction_winner === true
           ? "Prized"

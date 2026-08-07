@@ -43,7 +43,6 @@ import ForemanProfitForm from "./modelComponent/ForemanProfitForm.js";
 import DividendProvided from "./modelComponent/DividendProvided.jsx";
 import DividendRevokedForm from "./modelComponent/DividendRevokedForm.jsx";
 import { useDividendRevokedForm } from "../hooks/modelForms/useDividendRevokedForm.js";
-import { useRejectedForm } from "../hooks/modelForms/useRejectedForm.js";
 import RejectedForm from "./modelComponent/RejectedForm.jsx";
 
 const ModalComponent = ({
@@ -126,7 +125,6 @@ const ModalComponent = ({
     employee_id
   });
   const proposedForm = useProposedForm({ onClose, update });
-  const rejectedForm = useRejectedForm({ onClose, dropDownData})
   const paymentForm = usePaymentForm({
     onClose,
     selectedData,

@@ -14,24 +14,23 @@ async function getBase64Image(imgUrl) {
 }
 
 export async function generatePassbookTemplate(apiData, formData) {
-  console.log("apiData..",apiData.Entry_section);
-  const header = apiData.applicantData || {};
+  const header = apiData.Main_section.application || {};
   const excessAmount = apiData.excess_amount || 0;
-  const rows = apiData.passbook?.sort((a,b) => new Date(a.date) - new Date(b.date)) || [];
+  const rows = apiData.Entry_section || [];
 
   // 🔥 Convert logo
   const logoBase64 = await getBase64Image(logoImage);
 
   const totalDividend = rows.reduce(
-    (sum, r) => sum + Number(r.Dividend || 0),
+    (sum, r) => sum + Number(r.ins_dividend || 0),
     0,
   );
   const totalSubscription = rows.reduce(
-    (sum, r) => sum + Number(r.Subscription_paid || 0),
+    (sum, r) => sum + Number(r.ins_due || 0),
     0,
   );
   const totalReceived = rows.reduce(
-    (sum, r) => sum + Number(r.amount_received_back || 0),
+    (sum, r) => sum + Number(r.prize_amount || 0),
     0,
   );
 
@@ -42,7 +41,7 @@ export async function generatePassbookTemplate(apiData, formData) {
   };
 
   const lastTotalSubscription =
-    rows.length > 0 ? Number(rows[rows.length - 1].total_subscription || 0) : 0;
+    rows.length > 0 ? Number(rows[rows.length - 1].total_amount || 0) : 0;
 
   const salutation = header?.salutation
     ? header.salutation.charAt(0).toUpperCase() +
@@ -65,12 +64,12 @@ export async function generatePassbookTemplate(apiData, formData) {
       <tr class="${r.is_special ? "special-row" : ""}">
         <td>${fmtDate(r.date)}</td>
         <td>${r.ins_no || "-"}</td>
-        <td>${formatParticulars(r.particulars)}</td>
+        <td>${formatParticulars(r.amount_type)}</td>
         <td>${Array.isArray(r.receipt_no) ? r.receipt_no.join(", ") : r.receipt_no || "-"}</td>
-        <td>${r.Dividend || 0}</td>
-        <td>${r.Subscription_paid || 0}</td>
-        <td>${r.amount_received_back || 0}</td>
-        <td>${r.total_subscription || 0}</td>
+        <td>${r.ins_dividend || 0}</td>
+        <td>${r.ins_due || 0}</td>
+        <td>${r.prize_amount || 0}</td>
+        <td>${r.total_amount || 0}</td>
       </tr>
     `,
     )
@@ -158,13 +157,12 @@ tfoot td { background:#d1e7dd; font-weight:bold; }
       <tbody>
         ${rowHtml}
       </tbody>
-
       <tfoot>
         <tr>
           <td colspan="4" style="text-align:right;">TOTAL</td>
           <td>${totalDividend}</td>
           <td>${totalSubscription}</td>
-          <td>Closing Balance</td>
+          <td>${totalReceived}</td>
           <td>${lastTotalSubscription}</td>
         </tr>
       </tfoot>
@@ -184,4 +182,3 @@ tfoot td { background:#d1e7dd; font-weight:bold; }
 </html>
 `;
 }
- 

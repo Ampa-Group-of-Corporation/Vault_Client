@@ -226,38 +226,34 @@ const ReportForm = ({ modules }) => {
 
   const effectiveBranch = formData.branch || loggedInBranch || "";
 
-  const getLotNo = (applications || [])
-    ?.filter(
-      (item) =>
-        item?.chit_id === formData?.chit_id && item?.lot_no !== "MFC-00",
+  const originalApplications = (applications || []).filter(
+    (item) => item?.chit_id === formData?.chit_id && item?.lot_no !== "MFC-00",
+  );
+
+  const originalLength = originalApplications.length;
+
+  const getLotNo = originalApplications
+    .filter((item) =>
+      effectiveBranch === "All"
+        ? true
+        : !effectiveBranch || item?.branch === effectiveBranch,
     )
-    ?.map((item) => ({
+    .map((item) => ({
       id: item?.lot_no,
       name: `${item.lot_no} - (${item.full_name})`,
-    }));
-
-  const getLotNoBranch = (applications || [])
-    ?.filter(
-      (item) =>
-        item?.chit_id === formData?.chit_id &&
-        item?.lot_no !== "MFC-00" &&
-        (!effectiveBranch || item?.branch === effectiveBranch),
-    )
-    ?.map((item) => ({
-      id: item?.lot_no,
-      name: `${item.lot_no} - (${item.full_name})`,
-    }));
-
-  const sortedData = [
-    {
-      id: "FOREMAN",
-      name: `${`MFC-${getLotNo?.length + 1}`} - (${"The Foreman and Managing Director"})`,
-    },
-    ...(getLotNo || [])?.sort((a, b) => {
+    }))
+    .sort((a, b) => {
       const numA = Number(a?.name?.match(/MFC-(\d+)/)?.[1] || 0);
       const numB = Number(b?.name?.match(/MFC-(\d+)/)?.[1] || 0);
       return numA - numB;
-    }),
+    });
+
+  const withForeman = [
+    {
+      id: "FOREMAN",
+      name: `${`MFC-${String(originalLength + 1).padStart(2, "0")}`} - (${"The Foreman and Managing Director"})`,
+    },
+    ...(getLotNo || []),
   ];
 
   const removalLotNo = removedLotNos
@@ -1442,7 +1438,7 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label="Lot No"
-              data={sortedData}
+              data={withForeman}
               name="lot_no"
               value={formData.lot_no || ""}
               onChange={handleInputChange}
@@ -1872,7 +1868,7 @@ const ReportForm = ({ modules }) => {
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
-              data={branchList}
+              data={filteredBranchList}
               onChange={handleInputChange}
             />
           </Grid>,
@@ -1900,7 +1896,7 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={sortedData}
+              data={withForeman}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}
@@ -1930,7 +1926,7 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={sortedData}
+              data={withForeman}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}
@@ -1941,7 +1937,7 @@ const ReportForm = ({ modules }) => {
     }
     if (subModules === "Payments") {
       if (
-        ["Pending Prize Amount Details", "Payment Dashboard"].includes(
+        ["Pending Prize Amount Details", "Payment Dashboard", "Payment GST Report"].includes(
           reportValue,
         )
       ) {
@@ -1953,7 +1949,7 @@ const ReportForm = ({ modules }) => {
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
-              data={branchList}
+              data={filteredBranchList}
               onChange={handleInputChange}
             />
           </Grid>,
@@ -1978,7 +1974,7 @@ const ReportForm = ({ modules }) => {
                 isSearch
                 isLabel
                 label={"Lot No"}
-                data={sortedData}
+                data={withForeman}
                 name={"lot_no"}
                 value={formData.lot_no || ""}
                 onChange={handleInputChange}
@@ -2018,7 +2014,7 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={sortedData}
+              data={withForeman}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}
@@ -2092,7 +2088,7 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={getLotNoBranch}
+              data={getLotNo}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}

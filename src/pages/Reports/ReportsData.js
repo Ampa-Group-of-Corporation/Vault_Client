@@ -125,6 +125,7 @@ export const REPORTS_DATA = {
         { id: 1, name: "Memo" },
         { id: 2, name: "Payment Dashboard" },
         { id: 3, name: "Pending Prize Amount Details" },
+        { id: 4, name: "Payment GST Report" },
       ],
     },
     {
@@ -195,6 +196,7 @@ export const REPORTS_DATA = {
     "Memo",
     "Payment Dashboard",
     "Pending Prize Amount Details",
+    "Payment GST Report",
     "IT Assessee Surety",
     "House Property Surety",
     "Vacant Site Property Surety",
@@ -270,7 +272,7 @@ export const API_CONFIG = {
       "Groupwise opening balance": "/reports/group/opening-balance",
       "Groupwise subscribers payments summary":
         "/reports/group/payments-summary",
-        "Groupwise subscribers pending payments summary":
+      "Groupwise subscribers pending payments summary":
         "/reports/group/pending-payments-summary",
       "Groupwise subscribers Receipts summary":
         "/reports/group/receipts-summary",
@@ -282,6 +284,7 @@ export const API_CONFIG = {
       Memo: "/reports/payments/memo",
       "Payment Dashboard": "/reports/payments/dashboard",
       "Pending Prize Amount Details": "/reports/payments/pending-prize-amount",
+      "Payment GST Report":"reports/payments/payment-gst"
     },
     Ledger: {
       "Individual ledger": "/reports/ledger/individual",

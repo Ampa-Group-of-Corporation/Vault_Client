@@ -27,11 +27,11 @@ async function getLogoBase64(src) {
 }
 
 export async function generatePassbookExcel(apiData) {
-  console.log("apiData...",apiData.Entry_section);
   
-  const header = apiData.applicantData || {};
-  const rows = apiData.passbook || [];
-  const excessAmount = apiData?.excess_amount ?? 0;
+const header = apiData.Main_section.application || {};
+  const excessAmount = apiData.excess_amount ?? 0;
+  const rows = apiData.Entry_section || [];
+
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Passbook");
 
@@ -144,14 +144,14 @@ export async function generatePassbookExcel(apiData) {
     const row = worksheet.addRow([
       fmtDate(r.date),
       r.ins_no || "-",
-      formatParticulars(r.particulars),
+      formatParticulars(r.amount_type),
       Array.isArray(r.receipt_no)
         ? r.receipt_no.join(", ")
         : r.receipt_no || "-",
-      r.Dividend || 0,
-      r.Subscription_paid || 0,
-      r.amount_received_back || 0,
-      r.total_subscription || 0,
+      r.ins_dividend || 0,
+      r.ins_due || 0,
+      r.prize_amount || 0,
+      r.total_amount || 0,
     ]);
 
     row.eachCell((cell) => {
@@ -172,23 +172,21 @@ export async function generatePassbookExcel(apiData) {
     }
   });
 
-  // ⭐ Totals
-  const totalDividend = rows.reduce(
-    (sum, r) => sum + Number(r.Dividend || 0),
+const totalDividend = rows.reduce(
+    (sum, r) => sum + Number(r.ins_dividend || 0),
     0,
   );
   const totalSubscription = rows.reduce(
-    (sum, r) => sum + Number(r.Subscription_paid || 0),
+    (sum, r) => sum + Number(r.ins_due || 0),
     0,
   );
-
   const totalReceived = rows.reduce(
-    (sum, r) => sum + Number(r.amount_received_back || 0),
+    (sum, r) => sum + Number(r.prize_amount || 0),
     0,
   );
 
   const lastTotalSubscription =
-    rows.length > 0 ? Number(rows[rows.length - 1].total_subscription || 0) : 0;
+    rows.length > 0 ? Number(rows[rows.length - 1].total_amount || 0) : 0;
 
   // ⭐ TOTAL ROW
   const totalRow = worksheet.addRow([
@@ -198,7 +196,7 @@ export async function generatePassbookExcel(apiData) {
     "TOTAL",
     totalDividend,
     totalSubscription,
-    "Closing Balance",
+    totalReceived,
     lastTotalSubscription,
   ]);
 
@@ -219,7 +217,7 @@ export async function generatePassbookExcel(apiData) {
 
   const excessRow = worksheet.addRow([
     "Excess Amount :",
-    Number(excessAmount),
+     excessAmount ,
   ]);
 
   worksheet.mergeCells(`A${excessRow.number}:G${excessRow.number}`);

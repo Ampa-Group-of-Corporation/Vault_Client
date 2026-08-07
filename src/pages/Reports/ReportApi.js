@@ -64,6 +64,7 @@ import { generateTenderNotReceiveBYLOTAuctionExcel } from "./TenderNotReceiveBYL
 import generateTenderNotReceiveBYLOTMinutesExcel from "./TenderNotReceiveBYLOTMinutesExcel.js";
 import { generateTenderReceiveBYLOTAuctionExcel } from "./TenderReceiveBYLOTAuctionExcel.js";
 import { generateTenderReceiveBYLOTMinutesExcel } from "./TenderReceiveBYLOTMinutesExcel.js";
+import generatePaymentGstTemplate from "./PaymentGstTemplate.js";
 
 // Fetch the logo as an ArrayBuffer so ExcelJS can embed it
 const getImageBuffer = async (url) => {
@@ -251,7 +252,7 @@ class ReportAPI {
           );
         }
         if (reportValue === "Removal Individual ledger") {
-          return await this.generateIndividualLedgerReport(
+          return await this.generateRemovalIndividualLedgerReport(
             formData,
             exportType,
             returnBlob,
@@ -284,6 +285,13 @@ class ReportAPI {
         }
         if (reportValue === "Pending Prize Amount Details") {
           return await this.generatePendingPrizeAmountDetailsReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Payment GST Report") {
+          return await this.generatePaymentGstReport(
             formData,
             exportType,
             returnBlob,
@@ -906,6 +914,353 @@ class ReportAPI {
       "",
       "Total",
       Helpers.priceFormate(totalPendingDue),
+    ];
+
+    totalRow.height = 25;
+
+    totalRow.eachCell((cell) => {
+      cell.font = {
+        bold: true,
+      };
+
+      cell.alignment = {
+        vertical: "middle",
+        horizontal: "center",
+      };
+
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "D9EAD3" }, // Light green
+      };
+    });
+
+    sheet.columns = [
+      { width: 22 },
+      { width: 20 },
+      { width: 20 },
+      { width: 28 },
+      { width: 12 },
+      { width: 20 },
+    ];
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+
+    const filename = "ArrearsMembers_List.xlsx";
+
+    if (returnBlob) {
+      return {
+        success: true,
+        data: {
+          blob,
+          type: "xlsx",
+          filename,
+        },
+      };
+    }
+
+    // const link = document.createElement("a");
+    // link.href = URL.createObjectURL(blob);
+    // link.download = filename;
+    // link.click();
+    // URL.revokeObjectURL(link.href);
+
+    return {
+      success: true,
+      type: "file",
+      data: {
+        blob,
+        filename,
+      },
+    };
+  }
+  static async generatePaymentGstReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (
+      !(formData?.from_date && formData?.to_date) ||
+      (formData?.from_date && formData?.to_date).trim() === ""
+    ) {
+      throw new Error("From Date & To Date is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? formData?.branch === "Head Office"
+          ? "All"
+          : formData?.branch
+        : loggedInBranch;
+
+      const formatDate = (d) => {
+        if (!d) return d;
+        const date = new Date(d);
+        if (isNaN(date.getTime())) return d;
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      };
+
+      const params = new URLSearchParams({
+        // chit_id: formData.chit_id || "",
+        branch: branch,
+        from_date: formatDate(formData.from_date),
+        to_date: formatDate(formData.to_date),
+      });
+
+      const apiUrl = `${baseUrl}/gstDetailsReport?${params.toString()}`;
+
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+      if (!response.ok) throw new Error("Failed to fetch arrears members");
+
+      const jsonData = await response.json();
+      const combinedCharge = [
+        ...jsonData?.data?.incidental_charges,
+        ...jsonData?.data?.property_advocate_charges,
+      ];
+
+      if (!combinedCharge || combinedCharge.length === 0)
+        throw new Error("No Payment GST found for the selected period");
+
+      if (exportType === "PDF") {
+        const htmlContent = generatePaymentGstTemplate(
+          combinedCharge,
+          formData,
+          branch,
+        );
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: htmlContent, type: "html" },
+          };
+        }
+
+        const printWindow = window.open("", "_blank");
+        printWindow.document.open();
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+
+        printWindow.onload = () => {
+          printWindow.focus();
+          printWindow.print();
+        };
+
+        return { success: true };
+      }
+
+      if (exportType === "XLS") {
+        return await this.generatePaymentGstExcel(
+          combinedCharge,
+          formData,
+          returnBlob,
+        );
+      }
+    } catch (error) {
+      console.error("Arrears Members error:", error);
+      return { success: false, error: error.message };
+    }
+  }
+  static async generatePaymentGstExcel(data, formData, returnBlob = false) {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Payment GST");
+    const totalBasicDue = data?.reduce(
+      (total, row) => total + Number(row.basic_amt || 0),
+      0,
+    );
+
+    const totalCGSTDue = data?.reduce(
+      (total, row) => total + Number(row.cgst_amt || 0),
+      0,
+    );
+    const totalSGSTDue = data?.reduce(
+      (total, row) => total + Number(row.sgst_amt || 0),
+      0,
+    );
+    const totalIGSTDue = data?.reduce(
+      (total, row) => total + Number(row.igst_amt || 0),
+      0,
+    );
+    const totalDue = data?.reduce(
+      (total, row) => total + Number(row.total_amt || 0),
+      0,
+    );
+
+    const imageResponse = await fetch(
+      "https://image2url.com/r2/default/images/1770786421577-89a26e99-dc5a-4a92-8321-73687c84461e.png",
+    );
+    const imageBuffer = await imageResponse.arrayBuffer();
+
+    const logoId = workbook.addImage({
+      buffer: imageBuffer,
+      extension: "png",
+    });
+
+    sheet.addImage(logoId, {
+      tl: { col: 0.2, row: 0.2 },
+      ext: { width: 100, height: 90 },
+    });
+
+    sheet.mergeCells("C1:H1");
+    sheet.getCell("C1").value = "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD";
+    sheet.getCell("C1").font = { bold: true, size: 14 };
+    sheet.getCell("C1").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("C2:H2");
+    sheet.getCell("C2").value =
+      "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001";
+    sheet.getCell("C2").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("C3:H3");
+    sheet.getCell("C3").value = "Ph. 04364 - 223132, 223360";
+    sheet.getCell("C3").alignment = { horizontal: "center" };
+
+    // Report Title
+    sheet.mergeCells("A5:F5");
+    sheet.getCell("A5").value = "Arrears Members Report";
+    sheet.getCell("A5").font = { bold: true, size: 14 };
+    sheet.getCell("A5").alignment = {
+      horizontal: "center",
+      vertical: "middle",
+    };
+
+    // Branch
+    sheet.mergeCells("A6:F6");
+    sheet.getCell("A6").value = `Branch : ${formData?.branch || "All"}`;
+    sheet.getCell("A6").font = { bold: true };
+    sheet.getCell("A6").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
+
+    // From Date
+    sheet.mergeCells("A7:F7");
+    sheet.getCell("A7").value = `From Date : ${
+      formData?.from_date
+        ? moment(formData.from_date).format("DD-MM-YYYY")
+        : "-"
+    }`;
+    sheet.getCell("A7").font = { bold: true };
+    sheet.getCell("A7").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
+
+    // To Date
+    sheet.mergeCells("A8:F8");
+    sheet.getCell("A8").value = `To Date : ${
+      formData?.to_date ? moment(formData.to_date).format("DD-MM-YYYY") : "-"
+    }`;
+    sheet.getCell("A8").font = { bold: true };
+    sheet.getCell("A8").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
+
+    // Header row starts after the filter rows
+    const headerRowIndex = 10;
+    const headerRow = sheet.getRow(headerRowIndex);
+
+    headerRow.values = [
+      "S.No",
+      "Date",
+      "Full Name",
+      "Chit ID",
+      "Lot No",
+      "Receipt Number",
+      "Name Of Account",
+      "Amount",
+      "CGST 9%",
+      "SGST 9%",
+      "IGST 18%",
+      "Total",
+    ];
+
+    headerRow.height = 30;
+
+    headerRow.eachCell((cell) => {
+      cell.font = { bold: true };
+      cell.alignment = {
+        horizontal: "center",
+        vertical: "middle",
+        wrapText: true,
+      };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+
+    data.forEach((item, index) => {
+      const row = sheet.getRow(headerRowIndex + index + 1);
+
+      row.values = [
+        index + 1,
+        moment(item.charge_paid_date).format("DD-MM-YYYY") || "-",
+        item.full_name,
+        item.chit_id,
+        item.lot_no,
+        item.receipt_no,
+        Helpers.transformString(item.charge_type),
+        Helpers.priceFormate(item.basic_amt) ?? 0,
+        Helpers.priceFormate(item.sgst_amt) ?? 0,
+        Helpers.priceFormate(item.cgst_amt) ?? 0,
+        Helpers.priceFormate(item.igst_amt) ?? 0,
+        Helpers.priceFormate(item.total_amt) ?? 0,
+      ];
+
+      row.eachCell((cell) => {
+        cell.alignment = {
+          vertical: "middle",
+          horizontal: "center",
+          wrapText: true,
+        };
+
+        cell.border = {
+          top: { style: "thin" },
+          left: { style: "thin" },
+          bottom: { style: "thin" },
+          right: { style: "thin" },
+        };
+      });
+    });
+    const totalRow = sheet.getRow(headerRowIndex + data.length + 1);
+
+    totalRow.values = [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Total",
+      Helpers.priceFormate(totalBasicDue),
+      Helpers.priceFormate(totalCGSTDue),
+      Helpers.priceFormate(totalSGSTDue),
+      Helpers.priceFormate(totalIGSTDue),
+      Helpers.priceFormate(totalDue),
     ];
 
     totalRow.height = 25;
@@ -4312,7 +4667,7 @@ class ReportAPI {
       const params = new URLSearchParams({
         branch: branch ?? "",
         chit_id: formData.chit_id ?? "",
-        from_date:  moment(formData.from_date).format("YYYY-MM-DD") ?? "",
+        from_date: moment(formData.from_date).format("YYYY-MM-DD") ?? "",
         to_date: moment(formData.to_date).format("YYYY-MM-DD") ?? "",
       });
 
@@ -5370,60 +5725,98 @@ class ReportAPI {
       }
       const json = await response.json();
 
-      // Check if data exists
-      if (!json?.data) {
+      if (json?.Entry_section?.length === 0) {
         return {
           success: false,
           error: "No data found for the selected criteria",
         };
       }
+      // if (exportType === "PDF") {
+      //   const html = await generatePassbookTemplate(json, formData);
 
+      //   if (returnBlob) {
+      //     return {
+      //       success: true,
+      //       data: { html: html, type: "html" },
+      //     };
+      //   }
+
+      //   if (!html) {
+      //     return {
+      //       success: false,
+      //       error: "Failed to generate PDF template",
+      //     };
+      //   }
+
+      //   // Use blob URL to avoid popup blocking
+      //   const blob = new Blob([html], { type: "text/html" });
+      //   const blobUrl = URL.createObjectURL(blob);
+      //   const newWindow = window.open(blobUrl, "_blank");
+
+      //   if (newWindow) {
+      //     newWindow.onload = () => {
+      //       setTimeout(() => {
+      //         newWindow.print();
+      //         URL.revokeObjectURL(blobUrl);
+      //       }, 500);
+      //     };
+      //     return { success: true };
+      //   } else {
+      //     // If popup blocked, download file
+      //     const link = document.createElement("a");
+      //     link.href = blobUrl;
+      //     link.download = `passbook_${formData.chit_id}_${formData.applicant_id}.html`;
+      //     link.click();
+      //     URL.revokeObjectURL(blobUrl);
+
+      //     return {
+      //       success: true,
+      //       message: "PDF downloaded. Open the file and print.",
+      //     };
+      //   }
+      // }
       if (exportType === "PDF") {
-        const html = await generatePassbookTemplate(json?.data, formData);
-
-        if (returnBlob) {
-          return {
-            success: true,
-            data: { html: html, type: "html" },
-          };
-        }
+        const html = await generatePassbookTemplate(json, formData);
 
         if (!html) {
-          return {
-            success: false,
-            error: "Failed to generate PDF template",
-          };
+          return { success: false, error: "Failed to generate PDF template" };
         }
 
-        // Use blob URL to avoid popup blocking
-        const blob = new Blob([html], { type: "text/html" });
-        const blobUrl = URL.createObjectURL(blob);
-        const newWindow = window.open(blobUrl, "_blank");
+        if (returnBlob) {
+          return { success: true, data: { html: html, type: "html" } };
+        }
 
-        if (newWindow) {
-          newWindow.onload = () => {
-            setTimeout(() => {
-              newWindow.print();
-              URL.revokeObjectURL(blobUrl);
-            }, 500);
-          };
+        // Render the HTML off-screen so html2pdf can capture it
+        const container = document.createElement("div");
+        container.innerHTML = html;
+        container.style.position = "fixed";
+        container.style.left = "-9999px";
+        document.body.appendChild(container);
+
+        try {
+          await html2pdf()
+            .set({
+              margin: 0,
+              filename: `passbook_${formData.chit_id}_${formData.applicant_id}.pdf`,
+              image: { type: "jpeg", quality: 0.98 },
+              html2canvas: { scale: 2, useCORS: true },
+              jsPDF: { unit: "mm", format: "a5", orientation: "landscape" },
+            })
+            .from(container)
+            .save();
+
           return { success: true };
-        } else {
-          // If popup blocked, download file
-          const link = document.createElement("a");
-          link.href = blobUrl;
-          link.download = `passbook_${formData.chit_id}_${formData.applicant_id}.html`;
-          link.click();
-          URL.revokeObjectURL(blobUrl);
-
+        } catch (err) {
           return {
-            success: true,
-            message: "PDF downloaded. Open the file and print.",
+            success: false,
+            error: err.message || "Failed to generate PDF",
           };
+        } finally {
+          document.body.removeChild(container);
         }
       }
       if (exportType === "XLS") {
-        const xlsResult = await generatePassbookExcel(json.data, formData);
+        const xlsResult = await generatePassbookExcel(json, formData);
         return { success: true, ...xlsResult };
       }
 
@@ -5708,6 +6101,107 @@ class ReportAPI {
     }
   }
 
+  static async generateRemovalIndividualLedgerReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    const full_name = formData.lot_no.match(/\((.*?)\)/)?.[1] || "";
+    const lot_no = formData.lot_no.split(" - ")[0];
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams();
+
+      params.append("chit_id", formData.chit_id);
+      params.append("lot_no", lot_no);
+      params.append("full_name", full_name);
+
+      const url = `${baseUrl}/removalIndividualLedgerReport?${params.toString()}`;
+
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        return {
+          success: false,
+          error:
+            errorData?.message ||
+            `Server error: ${response.status} ${response.statusText}`,
+        };
+      }
+
+      const json = await response.json();
+      if (!json || json.length === 0) {
+        return {
+          success: false,
+          error: "No data found for the selected criteria",
+        };
+      }
+
+      // ================= PDF EXPORT =================
+      if (exportType === "PDF") {
+        let pdfBlob = null;
+
+        try {
+          const result = await ledgerReceiptPDF(json, {
+            ...json.Entry_section,
+            returnBlob: returnBlob,
+          });
+
+          if (!result.success) {
+            return {
+              success: false,
+              error: result.error || "PDF generation failed",
+            };
+          }
+
+          if (returnBlob && result.blob) {
+            return {
+              success: true,
+              data: { blob: result.blob, type: "pdf" },
+            };
+          }
+
+          return { success: true, message: "PDF downloaded successfully" };
+        } catch (err) {
+          console.error("ledgerReceiptPDF error:", err);
+          return { success: false, error: `Template error: ${err.message}` };
+        }
+      }
+      // if (exportType === "XLS") {
+      //   return await generateIndividualLedgerExcel(json, formData);
+      // }
+      if (exportType === "XLS") {
+        if (returnBlob) {
+          const result = await generateIndividualLedgerExcel(
+            json,
+            formData,
+            true,
+          );
+          return result;
+        }
+        return await generateIndividualLedgerExcel(json, formData);
+      }
+
+      return {
+        success: false,
+        error: "Unsupported export type",
+      };
+    } catch (error) {
+      console.error("Individual Ledger Report error:", error);
+      return {
+        success: false,
+        error: error.message || "Failed to generate report",
+      };
+    }
+  }
+
   static async generateMemoReport(formData, exportType, returnBlob = false) {
     try {
       const baseUrl = getApiBaseUrl();
@@ -5800,8 +6294,8 @@ class ReportAPI {
 
         // ── Build PDF: one page per memo block, no slicing ──────────
         const { jsPDF } = window.jspdf;
-        const PAGE_W = 794;   // A4 Portrait width (px @96dpi)
-        const PAGE_H = 1123;  // A4 Portrait height
+        const PAGE_W = 794; // A4 Portrait width (px @96dpi)
+        const PAGE_H = 1123; // A4 Portrait height
 
         const pdf = new jsPDF({
           orientation: "portrait",
@@ -7037,7 +7531,7 @@ class ReportAPI {
         return { success: true };
       }
 
-     if (exportType === "XLS") {
+      if (exportType === "XLS") {
         const ordinaryExcel = await generateTenderNotReceiveBYLOTAuctionExcel(
           json,
           formData,

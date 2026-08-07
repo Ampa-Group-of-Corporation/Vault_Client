@@ -57,10 +57,6 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     0,
   );
 
-  const totalExcess = rows.reduce(
-    (sum, r) => sum + Number(r.excess_amount || 0),
-    0,
-  );
 
   const soretedRows = rows?.sort(
     (a, b) => moment(a.due_date).valueOf() - moment(b.due_date).valueOf(),
@@ -77,11 +73,11 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <td class="left">${row.full_name || "-"}</td>
         <td class="center">${row.total_ins || "-"}</td>
         <td class="right">${row.total_due ? fmt(row.total_due) : "0"}</td>
-        <td class="right">${row.excess_amount ? "" + fmt(row.excess_amount) : "0"}</td>
         <td class="center">${formatDate(row.due_date) || "-"}</td>
         <td class="left">${row.excutive_name || "-"}</td>
+        <td class="left">${row.group_status || "-"}</td>
         <td class="center">
-          ${row.is_auction_winner === true ? "Prized" : "Non Prized"}
+          ${row.is_auction_winner ? "Prized" : "Non Prized"}
         </td>
       </tr>`,
     )
@@ -252,9 +248,9 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <th style="width:17%">Full Name</th>
         <th style="width:10%">No of Ins.Due</th>
         <th style="width:12%">Net Due</th>
-        <th style="width:8%">Excess</th>
         <th style="width:10%">Due Date</th>
         <th style="width:15%">Executive</th>
+        <th style="width:15%">Group Status</th>
         <th style="width:9%">Winner</th>
       </tr>
     </thead>
