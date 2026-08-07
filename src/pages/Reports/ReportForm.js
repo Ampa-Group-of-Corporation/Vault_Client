@@ -2112,12 +2112,13 @@ const ReportForm = ({ modules }) => {
       fields.push(
         <>
           <Grid item xs={12} key={"chit_id"}>
-            <InputComponent
-              label={"Chit ID"}
+            <DropDown
               isLabel
-              name="chit_id"
-              size={"small"}
-              value={formData.chit_id || ""}
+              label={"Chit Id"}
+              isSearch
+              data={getallChits}
+              name={"chit_id"}
+              value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
             />
           </Grid>

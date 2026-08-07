@@ -318,38 +318,91 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     });
 
     // ── ROW 8: Winner declaration ─────────────────────────────────
-    // setH(8, 101);
-    // ms(8, 1, 8, 13);
-    // applyStyle(ws.getCell(8, 1), {
-    //   value:
-    //     `${winnerName}, ${winnerAddr} has been declared as prized subscriber for ` +
-    //     `Rs.${prizeAmount}/-(${prizeAmountInWords}) in the ${auctionNo}th auction held on ${aucDate} ` +
-    //     `between ${startTime} and ${endTime} at No.13-A1, Cutchery Road, Mayiladuturai.`,
-    //   sz: 10,
-    //   halign: "justify",
-    //   valign: "middle",
-    //   wrap: true,
-    // });
-
     setH(8, 101);
     ms(8, 1, 8, 13);
 
     ws.getCell(8, 1).value = {
       richText: [
         { text: "Sri. " },
-        { text: winnerName, font: { bold: true } },
-        { text: `, ${winnerAddr} has been declared as prized subscriber for ` },
-        { text: `Rs.${prizeAmount}/-`, font: { bold: true } },
         {
-          text: ` (${prizeAmountInWords}). (i.e Chit Value Rs.${chitValue}/- less foreman's commission of Rs.${commission}/-) `,
+          text: winnerName,
+          font: { name: "Arial", size: 10, bold: true },
         },
-        { text: '"BY LOT"', font: { bold: true } },
-        { text: " in the " },
-        { text: `${auctionNo}th`, font: { bold: true } },
-        { text: ` auction held on ` },
-        { text: `${aucDate}`, font: { bold: true } },
         {
-          text: ` between 3:30 and 3:45 P.M. at No.13-A1, Cutchery Road, Mayiladuturai, Since no tender has been received at the time of auction.`,
+          text: `, ${winnerAddr} has been declared as prized subscriber for `,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `Rs.${prizeAmount}/-`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: ` (${prizeAmountInWords}). (i.e Chit Value Rs.`,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `${chitValue}`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: `/- less foreman's commission of Rs.`,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `${commission}`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: `/-) `,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `"BY LOT"`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: ` in the `,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `${auctionNo}th`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: ` auction held on `,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `${aucDate}`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: ` between `,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `3:30`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: ` and `,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `3:45 P.M.`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: ` at No.13-A1, Cutchery Road, `,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `Mayiladuturai`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: `, Since no tender has been received at the time of auction.`,
+          font: { name: "Arial", size: 10 },
         },
       ],
     };
@@ -570,7 +623,31 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     setH(f0, 30);
     ms(f0, 1, f0, 13);
     applyStyle(ws.getCell(f0, 1), {
-      value: `The next auction will be held on ${nextAucDate} between ${startTime} and ${endTime} at No.13-A1, Cutchery Road, Mayiladuturai.`,
+      value: {
+        richText: [
+          { text: "The next auction will be held on " },
+          {
+            text: nextAucDate,
+            font: { bold: true },
+          },
+          { text: " between " },
+          {
+            text: startTime,
+            font: { bold: true },
+          },
+          { text: " and " },
+          {
+            text: endTime,
+            font: { bold: true },
+          },
+          { text: " at No.13-A1, Cutchery Road, " },
+          {
+            text: "Mayiladuturai",
+            font: { bold: true },
+          },
+          { text: "." },
+        ],
+      },
       sz: 10,
       halign: "justify",
       wrap: true,
@@ -579,7 +656,27 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     setH(f0 + 1, 40);
     ms(f0 + 1, 1, f0 + 1, 13);
     applyStyle(ws.getCell(f0 + 1, 1), {
-      value: `Therefore Subscribers are requested to remit the next instalment due Rs.${nextInst}/- on or before ${nextAucDate} and maintain the schedule amount. On failure of payment, the dividend will be penalised.`,
+      value: {
+        richText: [
+          {
+            text: "Therefore Subscribers are requested to remit the next instalment due Rs.",
+          },
+          {
+            text: `${nextInst}/-`,
+            font: { bold: true },
+          },
+          {
+            text: " on or before ",
+          },
+          {
+            text: nextAucDate,
+            font: { bold: true },
+          },
+          {
+            text: " and maintain the schedule amount. On failure of payment, the dividend will be penalised.",
+          },
+        ],
+      },
       sz: 10,
       halign: "justify",
       wrap: true,
@@ -589,23 +686,125 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     setH(f0 + 2, 40);
     ms(f0 + 2, 1, f0 + 2, 13);
 
-    const prevText = auctionNo
-      ? Number(auctionNo) === 2
-        ? `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.1 held on ${fmtDate(previousWinner.auction_date)} was paid to the subscriber Sri.${prevWinnerName} Chit No.${prevLotNo} of ${prevBranch} on ${chequeIssuedDate}.`
-        : chequeIssuedDate
-          ? `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.${prevAuctionNo} held on ${prevAucDate} was paid to the subscriber Sri.${prevWinnerName} Chit No.${prevLotNo} of ${prevBranch} on ${chequeIssuedDate}.`
-          : `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.${prevAuctionNo} held on ${prevAucDate} was deposited on ______________ in ______, at ______________ for the subscriber Sri.${prevWinnerName} Chit No.${prevLotNo} of ${prevBranch}.`
-      : "";
+    // NOTE: this used to be wrapped in `auctionNo ? ... : ""` and, for the
+    // non-#2 branch, `chequeIssuedDate ? ... : ""`. Either falsy value
+    // (auctionNo missing, or the cheque-issued date simply not set yet)
+    // silently emptied the whole paragraph, which is why it was missing
+    // from the exported sheet. The text is now always built — if the
+    // cheque date isn't available, that part just prints blank instead of
+    // deleting the entire sentence.
+    // const prevText =
+    //   Number(auctionNo) === 2
+    //     ? `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.1 held on ${fmtDate(previousWinner.auction_date)} was paid to the subscriber Sri.${prevWinnerName} Chit No.${prevLotNo} of ${prevBranch} on ${chequeIssuedDate}.`
+    //     : `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.${prevAuctionNo} held on ${prevAucDate} was paid to the subscriber Sri.${prevWinnerName} Chit No.${prevLotNo} of ${prevBranch} on ${chequeIssuedDate}.`;
 
     applyStyle(ws.getCell(f0 + 2, 1), {
-      value: prevText,
+      value: {
+        richText:
+          Number(auctionNo) === 2
+            ? [
+                { text: "The prize amount of Rs." },
+                { text: `${prevPrizeAmount}/-`, font: { bold: true } },
+
+                { text: " in the auction No." },
+                { text: "1", font: { bold: true } },
+
+                { text: " held on " },
+                {
+                  text: fmtDate(previousWinner.auction_date),
+                  font: { bold: true },
+                },
+
+                { text: " was paid to the subscriber Sri. " },
+                { text: prevWinnerName, font: { bold: true } },
+
+                { text: " Chit No." },
+                { text: prevLotNo, font: { bold: true } },
+
+                { text: " of " },
+                { text: prevBranch, font: { bold: true } },
+
+                { text: " on " },
+                { text: chequeIssuedDate, font: { bold: true } },
+
+                { text: "." },
+              ]
+            : [
+                { text: "The prize amount of Rs." },
+                { text: `${prevPrizeAmount}/-`, font: { bold: true } },
+
+                { text: " in the auction No." },
+                { text: `${prevAuctionNo}`, font: { bold: true } },
+
+                { text: " held on " },
+                { text: prevAucDate, font: { bold: true } },
+
+                { text: " was paid to the subscriber Sri. " },
+                { text: prevWinnerName, font: { bold: true } },
+
+                { text: " Chit No." },
+                { text: prevLotNo, font: { bold: true } },
+
+                { text: " of " },
+                { text: prevBranch, font: { bold: true } },
+
+                { text: " on " },
+                { text: chequeIssuedDate, font: { bold: true } },
+
+                { text: "." },
+              ],
+      },
       sz: 10,
       halign: "justify",
       wrap: true,
     });
 
+    // NOTE: this row used to be merged twice — once here at height 40, then
+    // again a few lines below at height 65. Calling ms() a second time on
+    // the same already-merged range is what threw "Cannot merge already
+    // merged cells". Merged once now, at the final intended height (65).
     setH(f0 + 3, 65);
     ms(f0 + 3, 1, f0 + 3, 13);
+
+    applyStyle(ws.getCell(f0 + 3, 1), {
+      value: {
+        richText: [
+          { text: "The prize amount of Rs." },
+          { text: `${prevPrizeAmount || "-"} /-`, font: { bold: true } },
+
+          { text: " in the auction No." },
+          { text: `${auctionNo || "-"}`, font: { bold: true } },
+
+          { text: " held on " },
+          { text: prevAucDate, font: { bold: true } },
+
+          { text: " was deposited on _____________ in " },
+
+          { text: "The Karur Vysya Bank Ltd.", font: { bold: true } },
+
+          { text: ", at " },
+
+          { text: "Mayiladuturai", font: { bold: true } },
+
+          { text: " for the subscriber Sri " },
+
+          { text: prevWinnerName || "-" },
+
+          { text: " Chit No." },
+
+          { text: `${prevLotNo || "-"}`, font: { bold: true } },
+
+          { text: " of " },
+
+          { text: `${prevBranch || "-"}`, font: { bold: true } },
+
+          { text: "." },
+        ],
+      },
+      sz: 10,
+      halign: "justify",
+      wrap: true,
+    });
 
     // ── Export ────────────────────────────────────────────────────
     const buffer = await wb.xlsx.writeBuffer();

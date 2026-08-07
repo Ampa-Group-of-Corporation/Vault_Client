@@ -149,13 +149,9 @@ export const generateAuctionMinutesExcel = async (
     if (bIsWinner) return 1;
     return (Number(b.bid_amount) || 0) - (Number(a.bid_amount) || 0);
   });
-  const tenderCount = Math.max(sorted.length, 1);
 
-  // reference template has 2 tender rows (17,18); every fixed row after the
-  // tender block shifts down/up by this delta so the rest of the layout
-  // keeps its exact spacing regardless of how many tenders there are.
-  const delta = tenderCount - 2;
-  const R = (origRow) => (origRow <= 18 ? origRow : origRow + delta);
+  const rejectedParticipants = data?.rejected_participants || [];
+  const hasRejected = rejectedParticipants.length > 0;
 
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("ordinnay auc minuts", {
@@ -355,21 +351,48 @@ export const generateAuctionMinutesExcel = async (
     align: "justify",
     richText: [
       run("Sri. "),
+
       run(applicant.full_name || "-", { bold: true }),
+
       run(
-        `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${safeStr(applicant.city || "")}${applicant.pincode ? " - " + applicant.pincode : ""} has been declared as prized subscriber for `,
+        `, ${safeStr(applicant.address || "")}${
+          applicant.address ? ", " : ""
+        }${safeStr(applicant.city || "")}${
+          applicant.pincode ? " - " + applicant.pincode : ""
+        } has been declared as prized subscriber for Rs.`,
       ),
+
       run(prizeAmt, { bold: true }),
-      run(` (${numberToWords(prizeAmount)}) in the `),
+
+      run("/- ("),
+
+      run(numberToWords(prizeAmount), { bold: true }),
+
+      run(") in the "),
+
       run(`${auctionNo}th`, { bold: true }),
+
       run(" auction held on "),
+
       run(auctionDate, { bold: true }),
-      run(
-        ` between 3:30 and 3:45 P.M at No.13-A1, Cutchery Road, Mayiladuturai..whose bid is the highest amount of discount.`,
-      ),
+
+      run(" between "),
+
+      run("3:30", { bold: true }),
+
+      run(" and "),
+
+      run("3:45 P.M", { bold: true }),
+
+      run(" at No.13-A1, Cutchery Road, "),
+
+      run("Mayiladuturai", { bold: true }),
+
+      run(". whose bid is the highest amount of discount."),
     ],
   });
-  rowH(13, 58);
+
+  rowH(13, 37.5);
 
   cell(14, 40, 14, 49, "Sec. 17 (2a, 2d)", { bold: true, align: "right" });
   rowH(14, 20.1);
@@ -391,6 +414,7 @@ export const generateAuctionMinutesExcel = async (
   cell(16, 39, 16, 48, "Discount Rs.", { bold: true, align: "right" });
   rowH(16, 20.1);
 
+  // ── Accepted tenders ─────────────────────────────────────────────────────
   let tr = 17;
   const rows = sorted.length > 0 ? sorted : [{}];
   rows.forEach((p, i) => {
@@ -416,6 +440,53 @@ export const generateAuctionMinutesExcel = async (
     tr++;
   });
 
+  // ── Rejected / invalidated tenders (listed right after accepted ones,
+  // same column layout, continuing the same running S.No / row counter) ──
+  rejectedParticipants.forEach((p, idx) => {
+    const sNo = sorted.length + idx + 1;
+    cell(tr, 2, tr, 4, sNo, { align: "center" });
+    cell(tr, 7, tr, 11, p.lot_no || p.c_no || "-", { align: "center" });
+    cell(tr, 12, tr, 29, p.full_name || p.name || "-", { align: "left" });
+    cell(tr, 30, tr, 39, formData?.branch || p.branch || p.office || "-", {
+      align: "left",
+    });
+    cell(tr, 40, tr, 49, formatAmount(p.bid_amount || p.discount), {
+      align: "right",
+    });
+    rowH(tr, 20.1);
+    tr++;
+  });
+
+  // bottom border under the finished tender table
+  {
+    const lastRow = tr - 1;
+    [2, 7, 12, 30, 40].forEach((c) => {
+      ws.getCell(lastRow, c).border = { bottom: { style: "thin" } };
+    });
+  }
+
+  // ── blank spacer row under the table ────────────────────────────────────
+  cell(tr, 1, tr, 13, "", {});
+  rowH(tr, 20);
+  tr++;
+
+  // ── note row: auto text if any tenders were rejected/invalidated ───────
+  let noteText = "";
+  if (hasRejected) {
+    const startNo = sorted.length + 1;
+    const endNo = sorted.length + rejectedParticipants.length;
+    const slNoText = startNo === endNo ? `${startNo}` : `${startNo} - ${endNo}`;
+    noteText = `SI.No.${slNoText} has been invalidated, as below the ceiling amount of discount with minimum slab.`;
+  }
+  cell(tr, 1, tr, 47, noteText, { bold: true, align: "left", wrap: false });
+  rowH(tr, 20);
+  tr++;
+
+  // ── spacer row before "DIVIDEND ASSESSMENT MEMO" heading ───────────────
+  cell(tr, 1, tr, 13, "", {});
+  rowH(tr, 20);
+  tr++;
+
   // spacer rows (matches the small gap before "Sec. 17 (2c)" in the template)
   rowH(tr, 15);
   tr++;
@@ -423,7 +494,15 @@ export const generateAuctionMinutesExcel = async (
   tr++;
   cell(tr, 3, tr, 49, "", {});
   rowH(tr, 0.75);
-  tr++; // tr now equals R(22)
+  tr++; // tr is now the first free row after the dynamic tender block
+
+  // Everything from here on maps back to the reference template's fixed
+  // row numbers (22, 23, 24 ...), but the *actual* row it lands on has to
+  // start exactly at `tr` — never at a fixed offset — otherwise it can
+  // land on a row the dynamic block above already wrote to and merged,
+  // which is what caused "Cannot merge already merged cells".
+  const delta = tr - 22;
+  const R = (origRow) => origRow + delta;
 
   // ── Sec 17(2c) / DIVIDEND ASSESSMENT MEMO ───────────────────────────────
   cell(R(22), 38, R(22), 47, "Sec. 17 (2c)", { bold: true, align: "right" });
@@ -500,6 +579,7 @@ export const generateAuctionMinutesExcel = async (
   });
   rowH(R(33), 30);
 
+  // ── Next Instalment ─────────────────────────────────────────────
   cell(R(34), 2, R(34), 48, null, {
     align: "justify",
     richText: [
@@ -514,27 +594,120 @@ export const generateAuctionMinutesExcel = async (
       ),
     ],
   });
-  rowH(R(34), 37.5);
+  rowH(R(34), 38);
 
-  cell(
-    R(35),
-    2,
-    R(35),
-    48,
-    `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction.auction_no || "-"} held on ${formatDate(previousAuction.auction_date || "-")} was paid to the subscriber ${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`,
-    { align: "justify" },
-  );
+  // ── Previous Prize Paid Details ─────────────────────────────────
+  cell(R(35), 2, R(35), 48, null, {
+    align: "justify",
+    richText: [
+      run("The prize amount of Rs."),
+      run(`${formatAmount(previousAuction?.prize_amount || 0)}/-`, {
+        bold: true,
+      }),
+
+      run(" in the auction No."),
+      run(`${previousAuction?.auction_no || "-"}`, {
+        bold: true,
+      }),
+
+      run(" held on "),
+      run(formatDate(previousAuction?.auction_date), {
+        bold: true,
+      }),
+
+      run(" was paid to the subscriber Sri "),
+
+      run(previousAuction?.full_name || "-", {
+        bold: true,
+      }),
+
+      run(" Chit No."),
+
+      run(`${previousAuction?.lot_no || "-"}`, {
+        bold: true,
+      }),
+
+      run(" of "),
+
+      run(`${previousAuction?.branch || "-"}`, {
+        bold: true,
+      }),
+
+      run(" on "),
+
+      run(chequeIssuedDate || "-", {
+        bold: true,
+      }),
+
+      run("."),
+    ],
+  });
+
   rowH(R(35), 38.25);
 
-  cell(R(36), 39, R(36), 48, "Sec. 17 (2e, 2f)", {
+  // ── Prize Deposit Details ───────────────────────────────────────
+  cell(R(36), 2, R(36), 48, null, {
+    align: "justify",
+    richText: [
+      run("The prize amount of Rs."),
+      run(`${formatAmount(previousAuction?.prize_amount || 0)}/-`, {
+        bold: true,
+      }),
+
+      run(" in the auction No."),
+      run(`${previousAuction?.auction_no || "-"}`, {
+        bold: true,
+      }),
+
+      run(" held on "),
+      run(formatDate(previousAuction?.auction_date), {
+        bold: true,
+      }),
+
+      run(" was deposited on _____________ in "),
+
+      run("The Karur Vysya Bank Ltd.", {
+        bold: true,
+      }),
+
+      run(", at "),
+
+      run("Mayiladuturai", {
+        bold: true,
+      }),
+
+      run(" for the subscriber Sri "),
+
+      run(previousAuction?.full_name || "-"),
+
+      run(" Chit No."),
+
+      run(`${previousAuction?.lot_no || "-"}`, {
+        bold: true,
+      }),
+
+      run(" of "),
+
+      run(`${previousAuction?.branch || "-"}`, {
+        bold: true,
+      }),
+
+      run("."),
+    ],
+  });
+
+  rowH(R(36), 38);
+
+  // ── Section Heading ─────────────────────────────────────────────
+  cell(R(37), 39, R(37), 48, "Sec. 17 (2e, 2f)", {
     bold: true,
     align: "right",
   });
-  rowH(R(36), 20.1);
+  rowH(R(37), 20);
 
-  rowH(R(37), 12);
-  rowH(R(38), 16);
-
+  // ── Footer Rows ─────────────────────────────────────────────────
+  rowH(R(38), 12);
+  rowH(R(39), 16);
   cell(
     R(39),
     3,
@@ -681,7 +854,7 @@ export const generateAuctionMinutesExcel = async (
 
   const aucNo = data?.auction_no || formData?.auction_no || "Auc";
   const dateStr = new Date().toLocaleDateString("en-IN").replace(/\//g, "-");
-  const filename = `AuctionMinutes_${chitId}_${aucNo}_${dateStr}.xlsx`;
+  const filename = `Ordinary_Tender_AuctionMinutes_${chitId}_${aucNo}_${dateStr}.xlsx`;
 
   if (returnBlob) {
     return { success: true, data: { blob, type: "xlsx", filename } };

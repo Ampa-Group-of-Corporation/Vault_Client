@@ -281,7 +281,7 @@ const renderSingleMemo = (applicant, formData = {}) => {
       <span class="name-val">${name}</span>
       <span class="father-val">${relation}&nbsp;${sio}</span>
     </div>
-    <div class="address-val">${address}
+    <div class="address-val">${address}<br/>
 ${(occupation || "").toUpperCase() ?? "-"}</div>
   </div>
 

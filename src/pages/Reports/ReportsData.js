@@ -301,6 +301,12 @@ export const API_CONFIG = {
     Banking: {
       "Banking Dashboard": "/reports/banking/dashboard",
     },
+
+    Forms: {
+      "Ordinary Tender In Minutes": "/reports/forms/ordinary-tender-in-minutes",
+      "Tender Not Recd In Minutes": "/reports/forms/tender-not-recd-in-minutes",
+      "Tender Rect Bylot In Minutes": "/reports/forms/tender-rect-bylot-in-minutes",
+    },
   },
 };
 

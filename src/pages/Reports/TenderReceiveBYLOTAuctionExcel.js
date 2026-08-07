@@ -352,12 +352,35 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
           font: { name: "Arial", size: 10, bold: true },
         },
         {
-          text: ` between ${startTime} and ${endTime} at No.13-A1, Cutchery Road, Mayiladuturai.`,
+          text: ` between `,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `${startTime}`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: ` and `,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `${endTime}`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: ` at No.13-A1, Cutchery Road, `,
+          font: { name: "Arial", size: 10 },
+        },
+        {
+          text: `Mayiladuturai`,
+          font: { name: "Arial", size: 10, bold: true },
+        },
+        {
+          text: `.`,
           font: { name: "Arial", size: 10 },
         },
       ],
     };
-
     ws.getCell(8, 1).alignment = {
       horizontal: "justify",
       vertical: "middle",
@@ -809,6 +832,36 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       wrapText: true,
     };
 
+    setH(f0 + 3, 40);
+    ms(f0 + 3, 1, f0 + 3, 13);
+
+    const depositCell = ws.getCell(f0 + 3, 1);
+
+    depositCell.value = {
+      richText: [
+        { text: "The prize amount of Rs." },
+        { text: `${prevPrizeAmount}/-`, font: { bold: true } },
+        { text: " in the auction No." },
+        { text: prevAuctionNoText, font: { bold: true } },
+        { text: " held on " },
+        { text: prevAuctionDate, font: { bold: true } },
+        {
+          text: " was deposited on _____________ in The Karur Vysya Bank Ltd., at Mayiladuturai for the subscriber Sri ",
+        },
+        { text: prevWinnerName || "-", font: { bold: true } },
+        { text: " Chit No." },
+        { text: prevLotNo || "-", font: { bold: true } },
+        { text: " of " },
+        { text: prevBranch || "-", font: { bold: true } },
+        { text: "" },
+      ],
+    };
+
+    depositCell.alignment = {
+      horizontal: "justify",
+      vertical: "middle",
+      wrapText: true,
+    };
     // ── Export ────────────────────────────────────────────────────
     const buffer = await wb.xlsx.writeBuffer();
 

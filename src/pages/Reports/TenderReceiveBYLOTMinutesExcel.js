@@ -381,17 +381,40 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
     richText: [
       run("Sri. "),
       run(applicant.full_name || "-", { bold: true }),
+
       run(
-        `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${safeStr(applicant.city || "")}${applicant.pincode ? " - " + applicant.pincode : ""} has been declared as prized subscriber for `,
+        `, ${safeStr(applicant.address || "")}${
+          applicant.address ? ", " : ""
+        }${safeStr(applicant.city || "")}${
+          applicant.pincode ? " - " + applicant.pincode : ""
+        } has been declared as prized subscriber for Rs. `,
       ),
+
       run(prizeAmt, { bold: true }),
-      run(` (${numberToWords(prizeAmount)}) in the `),
+
+      run("/- ("),
+      run(numberToWords(prizeAmount), { bold: true }),
+      run(") in the "),
+
       run(`${auctionNo}th`, { bold: true }),
+
       run(" auction held on "),
+
       run(auctionDate, { bold: true }),
-      run(
-        ` between 03:30 and 03:45 P.M at No.13-A1, Cutchery Road, Mayiladuturai.whose bid is the highest amount of discount.`,
-      ),
+
+      run(" between "),
+
+      run("03:30", { bold: true }),
+
+      run(" and "),
+
+      run("03:45 P.M", { bold: true }),
+
+      run(" at No.13-A1, Cutchery Road, "),
+
+      run("Mayiladuturai", { bold: true }),
+
+      run(". whose bid is the highest amount of discount."),
     ],
   });
   rowH(12, 57.0);
@@ -605,27 +628,89 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   });
   rowH(base + 12, 39.95);
 
-  // Previous auction prize-payment paragraph
-  cell(
-    base + 13,
-    2,
-    base + 13,
-    47,
-    `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction.auction_no || "-"} held on ${formatDate(previousAuction.auction_date || "-")} was paid to the subscriber ${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`,
-    { align: "justify" },
-  );
+  // Previous auction — paid-to-subscriber paragraph
+  cell(base + 13, 2, base + 13, 47, null, {
+    align: "justify",
+    richText: [
+      run("The prize amount of Rs."),
+      run(`${formatAmount(previousAuction.prize_amount)}/-`, { bold: true }),
+
+      run(" in the auction No."),
+      run(`${previousAuction.auction_no || "-"}`, { bold: true }),
+
+      run(" held on "),
+      run(formatDate(previousAuction.auction_date || "-"), { bold: true }),
+
+      run(" was paid to the subscriber Sri "),
+      run(previousAuction.full_name || "-", { bold: true }),
+
+      run(" Chit No."),
+      run(`${previousAuction.lot_no || "-"}`, { bold: true }),
+
+      run(" of "),
+      run(`${previousAuction.branch || "-"}`, { bold: true }),
+
+      run(" on "),
+      run(chequeIssuedDate || "-", { bold: true }),
+
+      run("."),
+    ],
+  });
+
   rowH(base + 13, 39.95);
 
-  cell(base + 14, 38, base + 14, 46, "Sec. 17 (2e, 2f)", {
+  // Previous auction — bank-deposit paragraph (its own row, right below the
+  // paid-to-subscriber line, matching the reference sheet's 4 stacked
+  // paragraphs). Every row reference from here on is shifted down by one
+  // (base + 15 instead of base + 14, etc.) to make room for this line.
+  cell(base + 14, 2, base + 14, 47, null, {
+    align: "justify",
+    richText: [
+      run("The prize amount of Rs."),
+      run(`${formatAmount(previousAuction.prize_amount)}/-`, { bold: true }),
+
+      run(" in the auction No."),
+      run(`${previousAuction.auction_no || "-"}`, { bold: true }),
+
+      run(" held on "),
+      run(formatDate(previousAuction.auction_date || "-"), { bold: true }),
+
+      run(" was deposited on _____________ in "),
+
+      run("The Karur Vysya Bank Ltd.", { bold: true }),
+
+      run(", at "),
+
+      run("Mayiladuturai", { bold: true }),
+
+      run(" for the subscriber Sri "),
+
+      run(previousAuction.full_name || "-"),
+
+      run(" Chit No."),
+
+      run(`${previousAuction.lot_no || "-"}`, { bold: true }),
+
+      run(" of "),
+
+      run(`${previousAuction.branch || "-"}`, { bold: true }),
+
+      run("."),
+    ],
+  });
+
+  rowH(base + 14, 39.95);
+
+  cell(base + 15, 38, base + 15, 46, "Sec. 17 (2e, 2f)", {
     bold: true,
     align: "right",
   });
-  rowH(base + 14, 17.1);
+  rowH(base + 15, 17.1);
 
   cell(
-    base + 15,
+    base + 16,
     1,
-    base + 15,
+    base + 16,
     46,
     `The Auction Minutes of Previous Month was filed on : ${formatDate(data?.previous_minutes_filed_date)}`,
     {
@@ -633,93 +718,93 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
       align: "left",
     },
   );
-  rowH(base + 15, 20.1);
+  rowH(base + 16, 20.1);
 
   // ── Deposit particulars block ───────────────────────────────────────────
   cell(
-    base + 16,
+    base + 17,
     4,
-    base + 18,
+    base + 19,
     18,
     "Particulars of deposit, if any of the prize\nAmount u/s/22(2) of the Central Chit Funds\nAct 40/1982 since the date of the Previous draw",
     { valign: "middle" },
   );
-  cell(base + 17, 26, base + 17, 30, "-", { align: "center" });
+  cell(base + 18, 26, base + 18, 30, "-", { align: "center" });
   cell(
-    base + 16,
+    base + 17,
     35,
-    base + 18,
+    base + 19,
     44,
     bankDepositPrize === "-" ? "---" : bankDepositPrize,
     { align: "center" },
   );
-  rowH(base + 16, 9.95);
-  rowH(base + 17, 20.1);
-  rowH(base + 18, 17.1);
+  rowH(base + 17, 9.95);
+  rowH(base + 18, 20.1);
+  rowH(base + 19, 17.1);
 
   cell(
-    base + 19,
+    base + 20,
     4,
-    base + 21,
+    base + 22,
     18,
     "Particulars of deposit, if any, money u/s/22(1)\n30(1) & 33(4) of the Central Chit Funds\nAct 40/1982 Since the date of the previous draw",
     { valign: "middle" },
   );
-  cell(base + 20, 26, base + 20, 30, "-", { align: "center" });
+  cell(base + 21, 26, base + 21, 30, "-", { align: "center" });
   cell(
-    base + 19,
+    base + 20,
     35,
-    base + 21,
+    base + 22,
     44,
     bankDepositMoney === "-" ? "---" : bankDepositMoney,
     { align: "center" },
   );
-  rowH(base + 19, 17.1);
-  rowH(base + 20, 20.1);
-  rowH(base + 21, 9.95);
+  rowH(base + 20, 17.1);
+  rowH(base + 21, 20.1);
+  rowH(base + 22, 9.95);
 
   cell(
-    base + 22,
+    base + 23,
     4,
-    base + 26,
+    base + 27,
     18,
     "Amount withdrawn from the approved bank\n\n1. The name of the Bank\n\n2. The purpose for which the amount was\n    withdrawn since the date of the previous\n    draw",
     { valign: "middle" },
   );
-  cell(base + 24, 26, base + 24, 30, "-", { align: "center" });
+  cell(base + 25, 26, base + 25, 30, "-", { align: "center" });
   cell(
-    base + 23,
+    base + 24,
     35,
-    base + 25,
+    base + 26,
     44,
     [bankWithdrawnName, bankWithdrawnPurpose]
       .filter((v) => v && v !== "-")
       .join(" / ") || "---",
     { align: "center" },
   );
-  rowH(base + 22, 17.25);
-  rowH(base + 23, 18.0);
-  rowH(base + 24, 17.1);
-  rowH(base + 25, 12.0);
-  rowH(base + 26, 26.1);
+  rowH(base + 23, 17.25);
+  rowH(base + 24, 18.0);
+  rowH(base + 25, 17.1);
+  rowH(base + 26, 12.0);
+  rowH(base + 27, 26.1);
 
   // ── Signature block ──────────────────────────────────────────────────────
-  cell(base + 27, 23, base + 27, 45, "Signature of the Subscribers present", {
-    bold: true,
-    align: "left",
-  });
-  rowH(base + 27, 20.1);
-
-  cell(base + 28, 23, base + 28, 42, "Chit Agreement number", {
+  cell(base + 28, 23, base + 28, 45, "Signature of the Subscribers present", {
     bold: true,
     align: "left",
   });
   rowH(base + 28, 20.1);
 
-  cell(base + 29, 22, base + 29, 32, "S. No", { bold: true, align: "left" });
-  cell(base + 29, 33, base + 29, 35, "C.NO", { bold: true, align: "left" });
-  cell(base + 29, 37, base + 29, 42, "Sd . . .", { bold: true, align: "left" });
+  cell(base + 29, 23, base + 29, 42, "Chit Agreement number", {
+    bold: true,
+    align: "left",
+  });
   rowH(base + 29, 20.1);
+
+  cell(base + 30, 22, base + 30, 32, "S. No", { bold: true, align: "left" });
+  cell(base + 30, 33, base + 30, 35, "C.NO", { bold: true, align: "left" });
+  cell(base + 30, 37, base + 30, 42, "Sd . . .", { bold: true, align: "left" });
+  rowH(base + 30, 20.1);
 
   const sigs =
     Array.isArray(data?.signatures) && data.signatures.length
@@ -729,47 +814,47 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
           { sno: 2, c_no: "" },
         ];
 
-  cell(base + 30, 21, base + 30, 24, safeStr(sigs[0]?.sno ?? 1), {
+  cell(base + 31, 21, base + 31, 24, safeStr(sigs[0]?.sno ?? 1), {
     bold: true,
     align: "center",
   });
-  rowH(base + 30, 31.5);
-  cell(base + 31, 21, base + 31, 24, safeStr(sigs[1]?.sno ?? 2), {
+  rowH(base + 31, 31.5);
+  cell(base + 32, 21, base + 32, 24, safeStr(sigs[1]?.sno ?? 2), {
     bold: true,
     align: "center",
   });
-  rowH(base + 31, 20.1);
+  rowH(base + 32, 20.1);
 
-  cell(base + 32, 15, base + 33, 19, "True Copy", {
+  cell(base + 33, 15, base + 34, 19, "True Copy", {
     bold: true,
     align: "center",
   });
-  cell(base + 32, 34, base + 33, 40, "Sd ..", { bold: true, align: "center" });
-  rowH(base + 32, 6.95);
+  cell(base + 33, 34, base + 34, 40, "Sd ..", { bold: true, align: "center" });
+  rowH(base + 33, 6.95);
 
-  cell(base + 33, 5, base + 34, 8, "Place:", { bold: true, align: "left" });
-  cell(base + 33, 9, base + 34, 12, signaturePlace, { align: "left" });
-  rowH(base + 33, 69.75);
+  cell(base + 34, 5, base + 35, 8, "Place:", { bold: true, align: "left" });
+  cell(base + 34, 9, base + 35, 12, signaturePlace, { align: "left" });
+  rowH(base + 34, 69.75);
 
-  cell(base + 34, 32, base + 36, 45, "For and behalf of Foreman", {
+  cell(base + 35, 32, base + 37, 45, "For and behalf of Foreman", {
     bold: true,
     align: "left",
   });
-  rowH(base + 34, 5.1);
-  rowH(base + 35, 9.95);
+  rowH(base + 35, 5.1);
+  rowH(base + 36, 9.95);
 
-  cell(base + 36, 5, base + 37, 8, "Date:", { bold: true, align: "left" });
-  cell(base + 36, 9, base + 37, 12, formatDate(signatureDate), {
+  cell(base + 37, 5, base + 38, 8, "Date:", { bold: true, align: "left" });
+  cell(base + 37, 9, base + 38, 12, formatDate(signatureDate), {
     align: "left",
   });
-  rowH(base + 36, 6.95);
+  rowH(base + 37, 6.95);
 
-  cell(base + 37, 32, base + 38, 43, "AUTHORISED OFFICER", {
+  cell(base + 38, 32, base + 39, 43, "AUTHORISED OFFICER", {
     bold: true,
     align: "left",
   });
-  rowH(base + 37, 12.95);
-  rowH(base + 38, 9.0);
+  rowH(base + 38, 12.95);
+  rowH(base + 39, 9.0);
 
   // ── Build workbook ────────────────────────────────────────────────────
   const buffer = await wb.xlsx.writeBuffer();

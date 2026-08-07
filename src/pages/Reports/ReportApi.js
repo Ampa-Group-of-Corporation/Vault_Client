@@ -382,6 +382,30 @@ class ReportAPI {
         }
       }
 
+      if (subModule === "Forms") {
+        if (reportValue === "Ordinary Tender In Minutes") {
+          return await this.generateOrdinaryTenderInMinutesReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Tender Not Recd In Minutes") {
+          return await this.generateTenderNotReceivedInMinutesReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Tender Rect Bylot In Minutes") {
+          return await this.generateTenderReceivedInMinutesReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+      }
+
       const endpoint = getApiEndpoint(subModule, reportValue);
 
       const payload = {
@@ -8299,6 +8323,117 @@ class ReportAPI {
     } catch (err) {
       console.error("Excel Error:", err);
       return { success: false };
+    }
+  }
+  static async generateOrdinaryTenderInMinutesReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData.chit_id) {
+      throw new Error("Chit Id is required");
+    } else if (!formData.auction_no) {
+      throw new Error("Auction No is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+        auction_no: formData.auction_no,
+      });
+
+      const apiUrl = `${baseUrl}/regularAuctionReport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: { "Employee-ID": loggedEmpID },
+      });
+      if (!response.ok && response.status !== 304) {
+        return { success: false, error: `Server error: ${response.status}` };
+      }
+      const json = await response.json();
+
+      if (exportType === "XLS") {
+        return await generateAuctionMinutesExcel(json, formData);
+      }
+    } catch (error) {
+      console.error("Ordinary Tender Auction Report error:", error);
+      return { success: false, error: error.message };
+    }
+  }
+  static async generateTenderNotReceivedInMinutesReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData.chit_id) {
+      throw new Error("Chit Id is required");
+    } else if (!formData.auction_no) {
+      throw new Error("Auction No is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+        auction_no: formData.auction_no,
+      });
+
+      const apiUrl = `${baseUrl}/regularAuctionReport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: { "Employee-ID": loggedEmpID },
+      });
+      if (!response.ok && response.status !== 304) {
+        return { success: false, error: `Server error: ${response.status}` };
+      }
+      const json = await response.json();
+
+      if (exportType === "XLS") {
+        return await generateTenderNotReceiveBYLOTMinutesExcel(json, formData);
+      }
+    } catch (error) {
+      console.error("Ordinary Tender Auction Report error:", error);
+      return { success: false, error: error.message };
+    }
+  }
+  static async generateTenderReceivedInMinutesReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData.chit_id) {
+      throw new Error("Chit Id is required");
+    } else if (!formData.auction_no) {
+      throw new Error("Auction No is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+        auction_no: formData.auction_no,
+      });
+
+      const apiUrl = `${baseUrl}/regularAuctionReport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: { "Employee-ID": loggedEmpID },
+      });
+      if (!response.ok && response.status !== 304) {
+        return { success: false, error: `Server error: ${response.status}` };
+      }
+      const json = await response.json();
+
+      if (exportType === "XLS") {
+        return await generateTenderReceiveBYLOTMinutesExcel(json, formData);
+      }
+    } catch (error) {
+      console.error("Ordinary Tender Auction Report error:", error);
+      return { success: false, error: error.message };
     }
   }
   static getFilenameFromResponse(response) {

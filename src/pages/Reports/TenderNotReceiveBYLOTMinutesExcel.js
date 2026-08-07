@@ -335,24 +335,54 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
     richText: [
       run("Sri. "),
       run(applicant.full_name || "-", { bold: true }),
+
       run(
-        `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${safeStr(applicant.city || "")}${applicant.pincode ? " - " + applicant.pincode : ""} has been declared as prized subscriber for `,
+        `, ${safeStr(applicant.address || "")}${
+          applicant.address ? ", " : ""
+        }${safeStr(applicant.city || "")}${
+          applicant.pincode ? " - " + applicant.pincode : ""
+        } has been declared as prized subscriber for `,
       ),
+
       run(prizeAmt, { bold: true }),
-      run(
-        ` (${numberToWords(prizeAmount)}). (i.e Chit Value Rs.${formatAmount(group.amount)}/- less foreman's commission of Rs.${formatAmount(commission)}/-) `,
-      ),
+
+      run(` (${numberToWords(prizeAmount)}). (i.e Chit Value Rs.`),
+
+      run(formatAmount(group.amount), { bold: true }),
+
+      run("/- less foreman's commission of Rs."),
+
+      run(formatAmount(commission), { bold: true }),
+
+      run("/-) "),
+
       run('"BY LOT"', { bold: true }),
+
       run(" in the "),
+
       run(`${auctionNo}th`, { bold: true }),
+
       run(" auction held on "),
+
       run(auctionDate, { bold: true }),
-      run(
-        " between 3:30 and 3:45 P.M. at No.13-A1, Cutchery Road, Mayiladuturai, Since no tender has been received at the time of auction.",
-      ),
+
+      run(" between "),
+
+      run("3:30", { bold: true }),
+
+      run(" and "),
+
+      run("3:45 P.M.", { bold: true }),
+
+      run(" at No.13-A1, Cutchery Road, "),
+
+      run("Mayiladuturai", { bold: true }),
+
+      run(", Since no tender has been received at the time of auction."),
     ],
   });
-  rowH(13, 58);
+
+  rowH(13, 38);
 
   // ── DIVIDEND ASSESSMENT MEMO — this template has no TENDERS RECEIVED
   //    table, so every row below is written with plain sequential numbers
@@ -470,16 +500,79 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   rowH(tr, 37.5);
   tr++;
 
-  const prevAuctionText = previousAuction?.auction_no
-    ? Number(previousAuction.auction_no) === 2
-      ? `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.1 held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`
-      : chequeIssuedDate
-        ? `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction.auction_no} held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`
-        : `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction.auction_no} held on ${formatDate(previousAuction.auction_date)} was deposited on ______________ in ______, at ______________ for the subscriber Sri.${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"}.`
-    : "";
+  // NOTE: this used to be wrapped in `previousAuction?.auction_no ? ... : ""`
+  // and, for the non-#2 branch, `chequeIssuedDate ? ... : ""`. Either falsy
+  // value silently emptied the whole paragraph. The text is now always
+  // built — if a field isn't available yet it just prints blank in place,
+  // instead of deleting the entire sentence.
+  const prevAuctionNo =
+    Number(previousAuction?.auction_no) === 2
+      ? "1"
+      : previousAuction?.auction_no || "-";
 
-  cell(tr, 2, tr, 48, prevAuctionText, { align: "justify" });
+  cell(tr, 2, tr, 48, null, {
+    align: "justify",
+    richText: [
+      run("The prize amount of Rs."),
+      run(`${formatAmount(previousAuction.prize_amount)}/-`, { bold: true }),
+
+      run(" in the auction No."),
+      run(`${prevAuctionNo}`, { bold: true }),
+
+      run(" held on "),
+      run(formatDate(previousAuction.auction_date), { bold: true }),
+
+      run(" was paid to the subscriber Sri. "),
+      run(previousAuction.full_name || "-", { bold: true }),
+
+      run(" Chit No."),
+      run(previousAuction.lot_no || "-", { bold: true }),
+
+      run(" of "),
+      run(previousAuction.branch || "-", { bold: true }),
+
+      run(" on "),
+      run(chequeIssuedDate || "-", { bold: true }),
+
+      run("."),
+    ],
+  });
+
   rowH(tr, 38.25);
+  tr++;
+
+  // Second paragraph — bank-deposit wording — as its own row, right below
+  // the paid-to-subscriber line. Uses `tr` (not `base`, which was never
+  // defined anywhere in this file and would throw a ReferenceError) so it
+  // lands on a fresh, unmerged row.
+  cell(tr, 2, tr, 48, null, {
+    align: "justify",
+    richText: [
+      run("The prize amount of Rs."),
+      run(`${formatAmount(previousAuction.prize_amount)}/-`, { bold: true }),
+
+      run(" in the auction No."),
+      run(`${previousAuction.auction_no || "-"}`, { bold: true }),
+
+      run(" held on "),
+      run(formatDate(previousAuction.auction_date || "-"), { bold: true }),
+
+      run(" was deposited on _____________ in "),
+      run("The Karur Vysya Bank Ltd.", { bold: true }),
+      run(", at "),
+      run("Mayiladuturai", { bold: true }),
+      run(" for the subscriber Sri "),
+      run(previousAuction.full_name || "-", { bold: true }),
+
+      run(" Chit No."),
+      run(`${previousAuction.lot_no || "-"}`, { bold: true }),
+
+      run(" of "),
+      run(`${previousAuction.branch || "-"}`, { bold: true }),
+    ],
+  });
+
+  rowH(tr, 39.95);
   tr++;
 
   cell(tr, 39, tr, 48, "Sec. 17 (2e, 2f)", { bold: true, align: "right" });

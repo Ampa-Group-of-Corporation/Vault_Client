@@ -27,8 +27,7 @@ async function getLogoBase64(src) {
 }
 
 export async function generatePassbookExcel(apiData) {
-  
-const header = apiData.Main_section.application || {};
+  const header = apiData.Main_section.application || {};
   const excessAmount = apiData.excess_amount ?? 0;
   const rows = apiData.Entry_section || [];
 
@@ -172,7 +171,7 @@ const header = apiData.Main_section.application || {};
     }
   });
 
-const totalDividend = rows.reduce(
+  const totalDividend = rows.reduce(
     (sum, r) => sum + Number(r.ins_dividend || 0),
     0,
   );
@@ -215,10 +214,7 @@ const totalDividend = rows.reduce(
   // ⭐ Excess Amount (PDF style)
   worksheet.addRow([]);
 
-  const excessRow = worksheet.addRow([
-    "Excess Amount :",
-     excessAmount ,
-  ]);
+  const excessRow = worksheet.addRow(["Excess Amount :", excessAmount]);
 
   worksheet.mergeCells(`A${excessRow.number}:G${excessRow.number}`);
 
