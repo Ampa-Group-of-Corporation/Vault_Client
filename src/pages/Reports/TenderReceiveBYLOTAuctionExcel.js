@@ -238,7 +238,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     setH(5, 20);
     ms(5, 1, 5, 13);
     applyStyle(ws.getCell(5, 1), {
-      value: `   Auc. 194 / 1366 / ${aucDate}`,
+      value: `   Auc. ______ / _______ / ${aucDate}`,
       sz: 10,
       halign: "center",
     });
@@ -324,10 +324,10 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     ws.getCell(8, 1).value = {
       richText: [
         {
-          text: `${winnerName}`,
+          text: `Sri ${winnerName}`,
           font: { name: "Arial", size: 10, bold: true },
         },
-        {
+        { 
           text: `, ${winnerAddr} has been declared as prized subscriber for `,
           font: { name: "Arial", size: 10 },
         },

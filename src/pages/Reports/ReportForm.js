@@ -367,69 +367,12 @@ const ReportForm = ({ modules }) => {
       if (
         reportValue === "Ordinary Tender Auction" ||
         reportValue === "Tender Receive ByLot Auction" ||
-        reportValue === "Tender Receive Invalid Bylot Auction"
+        reportValue === "Tender Not Receive Bylot Auction"
       ) {
         try {
           const AuctionParticipants = await instance.get(
             `getAllParticipants?chit_id=${formData?.chit_id}&auction_no=${formData?.auction_no}`,
           );
-
-          // const participants = AuctionParticipants.data || [];
-
-          // if (!participants.length) {
-          //   toast.error("No auction participants found.", {
-          //     position: "top-center",
-          //   });
-          //   setLoading(false);
-          //   return;
-          // }
-
-          // // Auction Type
-          // const isByLot = participants[0]?.is_by_lot ?? false;
-
-          // // Same Bid Amount
-          // const bidAmounts = participants.map((item) =>
-          //   Number(item.bid_amount || 0),
-          // );
-          // const uniqueBidAmounts = [...new Set(bidAmounts)];
-          // const bidAmount = uniqueBidAmounts.length !== bidAmounts.length;
-
-          // // ---------------- Ordinary Tender Auction ----------------
-          // if (reportValue === "Ordinary Tender Auction") {
-          //   if (isByLot || bidAmount) {
-          //     toast.error("This auction is not an Ordinary Tender Auction.", {
-          //       position: "top-center",
-          //     });
-          //     setLoading(false);
-          //     return;
-          //   }
-          // }
-          // // ---------------- Tender Receive ByLot Auction ----------------
-          // if (reportValue === "Tender Receive ByLot Auction") {
-          //   if (isByLot || !bidAmount) {
-          //     toast.error(
-          //       "This auction is not a Tender Receive ByLot Auction.",
-          //       {
-          //         position: "top-center",
-          //       },
-          //     );
-          //     setLoading(false);
-          //     return;
-          //   }
-          // }
-          // // ---------------- Tender Receive Invalid Bylot Auction ----------------
-          // if (reportValue === "Tender Receive Invalid Bylot Auction") {
-          //   if (!isByLot || !bidAmount) {
-          //     toast.error(
-          //       "This auction is not a Tender Receive Invalid Bylot Auction.",
-          //       {
-          //         position: "top-center",
-          //       },
-          //     );
-          //     setLoading(false);
-          //     return;
-          //   }
-          // }
 
           const participants = AuctionParticipants.data || [];
 
@@ -441,46 +384,70 @@ const ReportForm = ({ modules }) => {
             return;
           }
 
-          const isByLot = participants[0]?.is_by_lot;
-
-          // Duplicate bid amount exists?
           const bidAmounts = participants.map((item) =>
             Number(item.bid_amount || 0),
           );
           const hasDuplicateBid =
             new Set(bidAmounts).size !== bidAmounts.length;
 
-          // Single participant?
+          // ─────────────────────────────────────────────
+          // Auction type detection
+          // ─────────────────────────────────────────────
+
+          const firstParticipant = participants?.[0];
+
+          const isByLot = firstParticipant?.is_by_lot === true;
+
+          const minBidAmount = Number(firstParticipant?.min_bid_amount || 0);
+          const bidAmount = Number(firstParticipant?.bid_amount || 0);
+
+          const isNotReceiveByLot = minBidAmount === bidAmount;
+
+          // Participant count
           const isSingleParticipant = participants.length === 1;
+
           if (reportValue === "Ordinary Tender Auction") {
-            if (isByLot || isSingleParticipant) {
+            const invalidOrdinaryTender =
+              isByLot || (isSingleParticipant && isNotReceiveByLot);
+
+            if (invalidOrdinaryTender) {
               toast.error("This auction is not an Ordinary Tender Auction.", {
                 position: "top-center",
               });
+
               setLoading(false);
               return;
             }
           }
+
           if (reportValue === "Tender Receive ByLot Auction") {
-            if (!isByLot || isSingleParticipant) {
+            const invalidReceiveByLot = !isByLot || isSingleParticipant;
+
+            if (invalidReceiveByLot) {
               toast.error(
                 "This auction is not a Tender Receive ByLot Auction.",
                 {
                   position: "top-center",
                 },
               );
+
               setLoading(false);
               return;
             }
           }
-          if (reportValue === "Tender Receive Invalid Bylot Auction") {
-            if (!isSingleParticipant) {
+
+          if (reportValue === "Tender Not Receive Bylot Auction") {
+            const invalidNotReceiveByLot =
+              !isSingleParticipant || !isNotReceiveByLot;
+
+            if (invalidNotReceiveByLot) {
               toast.error(
-                "This auction is not a Tender Receive Invalid Bylot Auction.",
+                "This auction is not a Tender Not Receive Bylot Auction.",
                 {
                   position: "top-center",
                 },
               );
+
               setLoading(false);
               return;
             }
@@ -582,7 +549,7 @@ const ReportForm = ({ modules }) => {
       if (
         reportValue === "Ordinary Tender Auction" ||
         reportValue === "Tender Receive ByLot Auction" ||
-        reportValue === "Tender Receive Invalid Bylot Auction"
+        reportValue === "Tender Not Receive Bylot Auction"
       ) {
         try {
           const AuctionParticipants = await instance.get(
@@ -632,11 +599,11 @@ const ReportForm = ({ modules }) => {
           //     return;
           //   }
           // }
-          // // ---------------- Tender Receive Invalid Bylot Auction ----------------
-          // if (reportValue === "Tender Receive Invalid Bylot Auction") {
+          // // ---------------- Tender Not Receive Bylot Auction ----------------
+          // if (reportValue === "Tender Not Receive Bylot Auction") {
           //   if (!isByLot || !bidAmount) {
           //     toast.error(
-          //       "This auction is not a Tender Receive Invalid Bylot Auction.",
+          //       "This auction is not a Tender Not Receive Bylot Auction.",
           //       {
           //         position: "top-center",
           //       },
@@ -687,10 +654,10 @@ const ReportForm = ({ modules }) => {
               return;
             }
           }
-          if (reportValue === "Tender Receive Invalid Bylot Auction") {
+          if (reportValue === "Tender Not Receive Bylot Auction") {
             if (!isSingleParticipant) {
               toast.error(
-                "This auction is not a Tender Receive Invalid Bylot Auction.",
+                "This auction is not a Tender Not Receive Bylot Auction.",
                 {
                   position: "top-center",
                 },

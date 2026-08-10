@@ -70,7 +70,7 @@ export const REPORTS_DATA = {
         // { id: 6, name: "Spinner(By-Lot)" },
         { id: 6, name: "Tender Receive ByLot Auction" },
         { id: 7, name: "Tender Not Receive Bylot (Percentage based auction)" },
-        { id: 8, name: "Tender Receive Invalid Bylot Auction" },
+        { id: 8, name: "Tender Not Receive Bylot Auction" },
         {
           id: 9,
           name: "Tender Receive Invalid Bylot (Percentage based auction)",
@@ -245,7 +245,7 @@ export const API_CONFIG = {
       "Tender Receive ByLot Auction": "/reports/auction/tender-receive-bylot",
       "Tender Not Receive Bylot (Percentage based auction)":
         "/reports/auction/tender-not-receive-bylot-percentage",
-      "Tender Receive Invalid Bylot Auction":
+      "Tender Not Receive Bylot Auction":
         "/reports/auction/tender-receive-invalid-bylot",
       "Tender Receive Invalid Bylot (Percentage based auction)":
         "/reports/auction/tender-receive-invalid-bylot-percentage",

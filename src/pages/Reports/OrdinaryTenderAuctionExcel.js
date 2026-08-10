@@ -238,7 +238,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     setH(5, 20);
     ms(5, 1, 5, 13);
     applyStyle(ws.getCell(5, 1), {
-      value: `   Auc. 194 / 1366 / ${aucDate}`,
+      value: ` Auc. ___ / ____ / ${aucDate}`,
       sz: 10,
       halign: "center",
     });
@@ -324,12 +324,11 @@ export async function generateOrdinaryTenderAuctionExcel(
       value: {
         richText: [
           {
-            text: `${winnerName}, `,
+            text: `Sri: ${winnerName}, `,
             font: { bold: true },
           },
           {
             text: `${winnerAddr}`,
-            font: { bold: true },
           },
           {
             text: " has been declared as prized subscriber for Rs.",
@@ -618,7 +617,7 @@ export async function generateOrdinaryTenderAuctionExcel(
       halign: "right",
       valign: "middle",
     });
-    ws.getCell(d0 + 1, 4).border = dashBorder;
+    // ws.getCell(d0 + 1, 4).border = dashBorder;
     applyStyle(ws.getCell(d0 + 1, 9), {
       value: "Dividend for each\nSubscriber",
       bold: true,

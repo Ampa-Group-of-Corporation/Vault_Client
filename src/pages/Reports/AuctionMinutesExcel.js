@@ -110,6 +110,7 @@ export const generateAuctionMinutesExcel = async (
   returnBlob = false,
 ) => {
   const winner = data?.winner_details || {};
+  const currentAuction = data?.current_auction || {};
   const group = data?.group_details || {};
   const groupRoc = data?.group_roc_details || {};
   const nextAuction = data?.next_auction || {};
@@ -135,6 +136,7 @@ export const generateAuctionMinutesExcel = async (
   const chequeIssuedDate = formatDate(data?.cheque_issued_date);
   const commission = formatAmount(winner.company_commission);
   const dividendTotal = formatAmount(winner.total_dividend);
+  const roundOff = formatAmount(currentAuction.dividend_round_off);
   const dividendDistributable = formatAmount(winner.total_dividend);
   const dividendPerSub = formatAmount(winner.dividend_per_person);
   const discountVal = formatAmount(winner.bid_amount);
@@ -358,7 +360,7 @@ export const generateAuctionMinutesExcel = async (
   cell(13, 1, 13, 47, null, {
     align: "justify",
     richText: [
-      run("Sri. "),
+      run("Sri. ", { bold: true }),
 
       run(applicant.full_name || "-", { bold: true }),
 
@@ -466,12 +468,12 @@ export const generateAuctionMinutesExcel = async (
   });
 
   // bottom border under the finished tender table
-  {
-    const lastRow = tr - 1;
-    [2, 7, 12, 30, 40].forEach((c) => {
-      ws.getCell(lastRow, c).border = { bottom: { style: "thin" } };
-    });
-  }
+  // {
+  //   const lastRow = tr - 1;
+  //   [2, 7, 12, 30, 40].forEach((c) => {
+  //     ws.getCell(lastRow, c).border = { bottom: { style: "thin" } };
+  //   });
+  // }
 
   // ── blank spacer row under the table ────────────────────────────────────
   cell(tr, 1, tr, 13, "", {});
@@ -523,56 +525,163 @@ export const generateAuctionMinutesExcel = async (
   });
   rowH(R(23), 21.95);
 
-  cell(R(24), 2, R(24), 15, "Prize Amount", { bold: true, align: "left" });
-  cell(R(24), 16, R(24), 16, "Rs.", { align: "right" });
-  cell(R(24), 17, R(24), 23, formatAmount(prizeAmount), { align: "right" });
+  // ─────────────────────────────────────────────
+  // Prize Amount / Dividend Distributable
+  // ─────────────────────────────────────────────
+  cell(R(24), 2, R(24), 15, "Prize Amount", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(R(24), 16, R(24), 16, "Rs.", {
+    align: "right",
+  });
+
+  cell(R(24), 17, R(24), 23, formatAmount(prizeAmount), {
+    align: "right",
+  });
+
   cell(R(24), 27, R(24), 38, "Dividend Distributable", {
     bold: true,
     align: "left",
   });
-  cell(R(24), 39, R(24), 39, "Rs.", { align: "right" });
-  cell(R(24), 43, R(24), 47, dividendDistributable, { align: "right" });
+
+  cell(R(24), 39, R(24), 39, "Rs.", {
+    align: "right",
+  });
+
+  cell(R(24), 43, R(24), 47, dividendDistributable, {
+    align: "right",
+  });
+
   rowH(R(24), 20.1);
 
-  cell(R(25), 2, R(25), 9, "Commission", { bold: true, align: "left" });
-  cell(R(25), 10, R(25), 10, "Rs.", { align: "right" });
-  cell(R(25), 11, R(25), 15, commission, { align: "right" });
+  // ─────────────────────────────────────────────
+  // Commission / Dividend for each Subscriber
+  // ─────────────────────────────────────────────
+  cell(R(25), 2, R(25), 9, "Commission", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(R(25), 10, R(25), 10, "Rs.", {
+    align: "right",
+  });
+
+  cell(R(25), 11, R(25), 15, commission, {
+    align: "right",
+  });
+
   cell(R(25), 27, R(26), 38, "Dividend for each Subscriber", {
     bold: true,
     align: "left",
   });
-  cell(R(25), 39, R(26), 42, "Rs.", { align: "right" });
-  cell(R(25), 43, R(26), 47, dividendPerSub, { align: "right" });
+
+  cell(R(25), 39, R(26), 42, "Rs.", {
+    align: "right",
+  });
+
+  cell(R(25), 43, R(26), 47, dividendPerSub, {
+    align: "right",
+  });
+
   rowH(R(25), 20.1);
 
-  cell(R(26), 2, R(26), 9, "Dividend", { bold: true, align: "left" });
-  cell(R(26), 10, R(26), 10, "Rs.", { align: "right" });
-  cell(R(26), 11, R(26), 15, dividendTotal, { align: "right" });
+  // ─────────────────────────────────────────────
+  // Dividend
+  // ─────────────────────────────────────────────
+  cell(R(26), 2, R(26), 9, "Dividend", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(R(26), 10, R(26), 10, "Rs.", {
+    align: "right",
+  });
+
+  cell(R(26), 11, R(26), 15, dividendTotal, {
+    align: "right",
+  });
+
   rowH(R(26), 20.1);
 
-  cell(R(27), 11, R(27), 15, "", { dashedTop: true });
-  rowH(R(27), 10.5);
+  // ─────────────────────────────────────────────
+  // Round Off A/C
+  // IMPORTANT: Use ROW 27, not ROW 26
+  // ─────────────────────────────────────────────
+  cell(R(27), 2, R(27), 9, "Round Off A/C", {
+    bold: true,
+    align: "left",
+  });
 
-  cell(R(28), 2, R(28), 15, "Discount", { bold: true, align: "left" });
-  cell(R(28), 16, R(28), 16, "Rs.", { align: "right" });
-  cell(R(28), 17, R(28), 23, discountVal, { align: "right" });
+  cell(R(27), 10, R(27), 10, "Rs.", {
+    align: "right",
+  });
+
+  cell(R(27), 11, R(27), 15, roundOff, {
+    align: "right",
+    dashedTop: true,
+  });
+
+  rowH(R(27), 20.1);
+
+  // ─────────────────────────────────────────────
+  // Discount
+  // ─────────────────────────────────────────────
+  cell(R(28), 2, R(28), 15, "Discount", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(R(28), 16, R(28), 16, "Rs.", {
+    align: "right",
+  });
+
+  cell(R(28), 17, R(28), 23, discountVal, {
+    align: "right",
+  });
+
   rowH(R(28), 20.1);
 
-  cell(R(29), 2, R(29), 15, "Auction Amount", { bold: true, align: "left" });
-  cell(R(29), 16, R(29), 16, "Rs.", { align: "right" });
+  // ─────────────────────────────────────────────
+  // Auction Amount
+  // ─────────────────────────────────────────────
+  cell(R(29), 2, R(29), 15, "Auction Amount", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(R(29), 16, R(29), 16, "Rs.", {
+    align: "right",
+  });
+
   cell(R(29), 17, R(29), 23, auctionAmount, {
     align: "right",
     dashedTop: true,
     dashedBottom: true,
   });
+
   rowH(R(29), 20.1);
 
+  // ─────────────────────────────────────────────
+  // Spacer
+  // ─────────────────────────────────────────────
   rowH(R(30), 18);
-  cell(R(31), 2, R(31), 48, "", {});
-  ws.getRow(R(31)).height = 0.95;
-  for (let c = 2; c <= 48; c++) ws.getCell(R(31), c).border = { top: MEDIUM };
-  rowH(R(32), 6.0);
 
+  // ─────────────────────────────────────────────
+  // Bottom separator
+  // ─────────────────────────────────────────────
+  cell(R(31), 2, R(31), 48, "", {});
+
+  ws.getRow(R(31)).height = 0.95;
+
+  for (let c = 2; c <= 48; c++) {
+    ws.getCell(R(31), c).border = {
+      top: MEDIUM,
+    };
+  }
+
+  rowH(R(32), 6.0);
   cell(R(33), 2, R(33), 48, null, {
     align: "justify",
     richText: [
@@ -839,32 +948,66 @@ export const generateAuctionMinutesExcel = async (
     bold: true,
     align: "left",
   });
-  rowH(R(55), 36.75);
+  // ─────────────────────────────────────────────────────────────
+  // SIGNATURE / FOOTER SECTION
+  // Screenshot-style layout with top spacing
+  // ─────────────────────────────────────────────────────────────
 
-  cell(R(56), 15, R(57), 19, "True Copy", { bold: true, align: "center" });
-  cell(R(56), 34, R(57), 41, "Sd ..", { bold: true, align: "center" });
-  rowH(R(56), 15.75);
-  rowH(R(57), 15.0);
+  // Top blank space
+  rowH(R(56), 12);
+  rowH(R(57), 12);
 
-  cell(R(57), 5, R(58), 8, "Place:", { bold: true, align: "left" });
-  cell(R(57), 9, R(58), 12, signaturePlace, { align: "left" });
-  cell(R(58), 32, R(60), 46, "For and behalf of Foreman", {
+  // ── Row 58 : Main signature line ─────────────────────────────
+  cell(R(58), 5, R(59), 8, "Place:", {
     bold: true,
     align: "left",
+    valign: "middle",
   });
-  rowH(R(58), 5.1);
-  rowH(R(59), 9.95);
 
-  cell(R(60), 5, R(61), 8, "Date:", { bold: true, align: "left" });
-  cell(R(60), 9, R(61), 12, formatDate(signatureDate), { align: "left" });
-  cell(R(61), 32, R(62), 44, "AUTHORISED OFFICER", {
+  cell(R(58), 9, R(59), 13, signaturePlace || "-", {
+    align: "left",
+    valign: "middle",
+  });
+
+  // True Copy — center
+  cell(R(58), 15, R(59), 22, "True Copy", {
+    bold: true,
+    align: "center",
+    valign: "middle",
+  });
+
+  // Right side
+  cell(R(58), 34, R(59), 48, "For and behalf of Foreman", {
     bold: true,
     align: "left",
+    valign: "middle",
   });
-  rowH(R(60), 6.95);
-  rowH(R(61), 12.95);
-  rowH(R(62), 9.0);
 
+  rowH(R(58), 18);
+
+  // ── Row 60 : Date / Authorised Officer ───────────────────────
+  cell(R(60), 5, R(61), 8, "Date:", {
+    bold: true,
+    align: "left",
+    valign: "middle",
+  });
+
+  cell(R(60), 9, R(61), 13, formatDate(signatureDate), {
+    align: "left",
+    valign: "middle",
+  });
+
+  // Right side
+  cell(R(60), 34, R(61), 48, "AUTHORISED OFFICER", {
+    bold: true,
+    align: "left",
+    valign: "middle",
+  });
+
+  rowH(R(60), 18);
+
+  // Small spacing after footer
+  rowH(R(62), 8);
   // ── Build workbook ────────────────────────────────────────────────────
   const buffer = await wb.xlsx.writeBuffer();
   const blob = new Blob([buffer], {

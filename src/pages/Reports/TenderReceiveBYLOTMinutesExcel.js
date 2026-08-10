@@ -324,7 +324,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
     3,
     8,
     47,
-    `Auc. ${safeStr(auctionNo)} / ${safeStr(chitId)} / ${auctionDate}`,
+    `Auc. ____ / _____ / ${auctionDate}`,
     {
       align: "center",
       box: true,

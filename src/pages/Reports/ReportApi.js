@@ -373,7 +373,7 @@ class ReportAPI {
             returnBlob,
           );
         }
-        if (reportValue === "Tender Receive Invalid Bylot Auction") {
+        if (reportValue === "Tender Not Receive Bylot Auction") {
           return await this.generateTenderReceiveInvalidBylotReport(
             formData,
             exportType,
