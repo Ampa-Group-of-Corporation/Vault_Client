@@ -248,6 +248,17 @@ const ReportForm = ({ modules }) => {
       return numA - numB;
     });
 
+  const fullList = originalApplications
+    .map((item) => ({
+      id: item?.lot_no,
+      name: `${item.lot_no} - (${item.full_name})`,
+    }))
+    .sort((a, b) => {
+      const numA = Number(a?.name?.match(/MFC-(\d+)/)?.[1] || 0);
+      const numB = Number(b?.name?.match(/MFC-(\d+)/)?.[1] || 0);
+      return numA - numB;
+    });
+
   const withForeman = [
     {
       id: "FOREMAN",
@@ -1896,7 +1907,7 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={withForeman}
+              data={fullList}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}
@@ -1937,9 +1948,11 @@ const ReportForm = ({ modules }) => {
     }
     if (subModules === "Payments") {
       if (
-        ["Pending Prize Amount Details", "Payment Dashboard", "Payment GST Report"].includes(
-          reportValue,
-        )
+        [
+          "Pending Prize Amount Details",
+          "Payment Dashboard",
+          "Payment GST Report",
+        ].includes(reportValue)
       ) {
         fields.push(
           <Grid item xs={12} key={"branch"}>
