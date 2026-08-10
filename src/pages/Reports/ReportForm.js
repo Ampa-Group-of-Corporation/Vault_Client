@@ -441,7 +441,7 @@ const ReportForm = ({ modules }) => {
             return;
           }
 
-          const isByLot = participants[0]?.is_by_lot === true;
+          const isByLot = participants[0]?.is_by_lot;
 
           // Duplicate bid amount exists?
           const bidAmounts = participants.map((item) =>
@@ -453,7 +453,7 @@ const ReportForm = ({ modules }) => {
           // Single participant?
           const isSingleParticipant = participants.length === 1;
           if (reportValue === "Ordinary Tender Auction") {
-            if (isByLot || (!isSingleParticipant && hasDuplicateBid)) {
+            if (isByLot || isSingleParticipant) {
               toast.error("This auction is not an Ordinary Tender Auction.", {
                 position: "top-center",
               });
@@ -462,7 +462,7 @@ const ReportForm = ({ modules }) => {
             }
           }
           if (reportValue === "Tender Receive ByLot Auction") {
-            if (isByLot || isSingleParticipant || !hasDuplicateBid) {
+            if (!isByLot || isSingleParticipant) {
               toast.error(
                 "This auction is not a Tender Receive ByLot Auction.",
                 {
@@ -474,7 +474,7 @@ const ReportForm = ({ modules }) => {
             }
           }
           if (reportValue === "Tender Receive Invalid Bylot Auction") {
-            if (!isByLot) {
+            if (!isSingleParticipant) {
               toast.error(
                 "This auction is not a Tender Receive Invalid Bylot Auction.",
                 {
@@ -655,7 +655,7 @@ const ReportForm = ({ modules }) => {
             return;
           }
 
-          const isByLot = participants[0]?.is_by_lot === true;
+          const isByLot = participants[0]?.is_by_lot;
 
           // Duplicate bid amount exists?
           const bidAmounts = participants.map((item) =>
@@ -667,7 +667,7 @@ const ReportForm = ({ modules }) => {
           // Single participant?
           const isSingleParticipant = participants.length === 1;
           if (reportValue === "Ordinary Tender Auction") {
-            if (isByLot || (!isSingleParticipant && hasDuplicateBid)) {
+            if (isByLot || isSingleParticipant) {
               toast.error("This auction is not an Ordinary Tender Auction.", {
                 position: "top-center",
               });
@@ -676,7 +676,7 @@ const ReportForm = ({ modules }) => {
             }
           }
           if (reportValue === "Tender Receive ByLot Auction") {
-            if (isByLot || isSingleParticipant || !hasDuplicateBid) {
+            if (!isByLot || isSingleParticipant) {
               toast.error(
                 "This auction is not a Tender Receive ByLot Auction.",
                 {
@@ -688,7 +688,7 @@ const ReportForm = ({ modules }) => {
             }
           }
           if (reportValue === "Tender Receive Invalid Bylot Auction") {
-            if (!isByLot) {
+            if (!isSingleParticipant) {
               toast.error(
                 "This auction is not a Tender Receive Invalid Bylot Auction.",
                 {

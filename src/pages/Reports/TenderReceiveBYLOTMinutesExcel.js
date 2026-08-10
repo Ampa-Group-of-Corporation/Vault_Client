@@ -438,7 +438,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
     align: "left",
   });
   cell(15, 29, 15, 37, "Branch", { bold: true, align: "left" });
-  cell(15, 38, 15, 47, "Discount Rs.", { bold: true, align: "right" });
+  cell(15, 38, 15, 47, "Discount Rs.", { bold: true, align: "left" });
   rowH(15, 20.1);
 
   // ── Tender rows (row 16 onward) ─────────────────────────────────────────
@@ -462,13 +462,13 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
         align: "left",
       });
       cell(tr, 29, tr, 37, branch, { bold: true, align: "left" });
-      cell(tr, 38, tr, 46, discount, { bold: true, align: "right" });
+      cell(tr, 38, tr, 46, discount, { bold: true, align: "left" });
     } else {
-      cell(tr, 3, tr, 6, i + 1, { align: "center" });
+      cell(tr, 3, tr, 6, i + 1, { align: "left" });
       cell(tr, 7, tr, 11, p.lot_no || p.c_no || "-", { align: "center" });
       cell(tr, 12, tr, 29, p.full_name || p.name || "-", { align: "left" });
       cell(tr, 30, tr, 38, branch, { align: "left" });
-      cell(tr, 39, tr, 48, discount, { align: "right" });
+      cell(tr, 39, tr, 48, discount, { align: "left" });
     }
     rowH(tr, 18.75);
     tr++;
@@ -480,7 +480,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
     cell(tr, 7, tr, 11, p.lot_no || "-", { align: "center" });
     cell(tr, 12, tr, 29, p.full_name || "-", { align: "left" });
     cell(tr, 30, tr, 38, p.branch || "-", { align: "left" });
-    cell(tr, 39, tr, 48, formatAmount(p.bid_amount), { align: "right" });
+    cell(tr, 39, tr, 48, formatAmount(p.bid_amount), { align: "left" });
     rowH(tr, 18.75);
     tr++;
   });
@@ -816,12 +816,12 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
 
   cell(base + 31, 21, base + 31, 24, safeStr(sigs[0]?.sno ?? 1), {
     bold: true,
-    align: "center",
+    align: "left",
   });
   rowH(base + 31, 31.5);
   cell(base + 32, 21, base + 32, 24, safeStr(sigs[1]?.sno ?? 2), {
     bold: true,
-    align: "center",
+    align: "left",
   });
   rowH(base + 32, 20.1);
 

@@ -161,7 +161,15 @@ export const generateAuctionMinutesExcel = async (
       orientation: "portrait",
       fitToPage: true,
       fitToWidth: 1,
-      fitToHeight: 2,
+      // fitToHeight: 0 == "fit width to 1 page, but let height flow across
+      // as many pages as needed". A fixed fitToHeight (e.g. 2) forces Excel
+      // to auto-scale everything to squeeze into exactly that many pages,
+      // and Excel SILENTLY IGNORES manual row page breaks when that's on —
+      // that's why the "Auction Minutes of Previous Month..." section
+      // wasn't reliably landing on its own page. Leaving height
+      // unconstrained lets the explicit page break added below actually
+      // take effect.
+      fitToHeight: 0,
       margins: {
         left: 0.3,
         right: 0.3,
@@ -297,7 +305,7 @@ export const generateAuctionMinutesExcel = async (
   rowH(8, 20.1);
 
   // ── Auc label box ────────────────────────────────────────────────────────
-  cell(9, 3, 9, 48, `Auc. 194 / 1366 / ${auctionDate}`, {
+  cell(9, 3, 9, 48, `Auc. ____ / _____ / ${auctionDate}`, {
     align: "center",
     box: true,
   });
@@ -394,7 +402,7 @@ export const generateAuctionMinutesExcel = async (
 
   rowH(13, 37.5);
 
-  cell(14, 40, 14, 49, "Sec. 17 (2a, 2d)", { bold: true, align: "right" });
+  cell(14, 40, 14, 49, "Sec. 17 (2a, 2d)", { bold: true, align: "left" });
   rowH(14, 20.1);
 
   // ── TENDERS RECEIVED ─────────────────────────────────────────────────────
@@ -434,7 +442,7 @@ export const generateAuctionMinutesExcel = async (
     });
     cell(tr, 40, tr, 49, formatAmount(p.bid_amount || p.discount), {
       bold: isWinner,
-      align: "right",
+      align: "center",
     });
     rowH(tr, 20.1);
     tr++;
@@ -451,7 +459,7 @@ export const generateAuctionMinutesExcel = async (
       align: "left",
     });
     cell(tr, 40, tr, 49, formatAmount(p.bid_amount || p.discount), {
-      align: "right",
+      align: "center",
     });
     rowH(tr, 20.1);
     tr++;
@@ -705,6 +713,17 @@ export const generateAuctionMinutesExcel = async (
   });
   rowH(R(37), 20);
 
+  // ── Force Page 2 to start at "The Auction Minutes of Previous Month
+  // was filed on ..." ──────────────────────────────────────────────
+  // Everything above this point (header, tender table, dividend memo,
+  // next-auction / next-instalment / previous-prize-paid / prize-deposit
+  // paragraphs) stays on page 1. This manual break — placed right after
+  // R(37) and before the Footer Rows section starts — pushes R(38) onward
+  // onto page 2, matching the screenshot layout where "The Auction Minutes
+  // of Previous Month was filed on", the deposit particulars block, and
+  // the signature block all begin a fresh page.
+  ws.getRow(R(37)).addPageBreak();
+
   // ── Footer Rows ─────────────────────────────────────────────────
   rowH(R(38), 12);
   rowH(R(39), 16);
@@ -813,12 +832,12 @@ export const generateAuctionMinutesExcel = async (
 
   cell(R(54), 21, R(54), 24, safeStr(sigs[0]?.sno ?? 1), {
     bold: true,
-    align: "center",
+    align: "left",
   });
   rowH(R(54), 34.5);
   cell(R(55), 21, R(55), 24, safeStr(sigs[1]?.sno ?? 2), {
     bold: true,
-    align: "center",
+    align: "left",
   });
   rowH(R(55), 36.75);
 
