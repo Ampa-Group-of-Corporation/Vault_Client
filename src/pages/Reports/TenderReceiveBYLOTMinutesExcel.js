@@ -1,22 +1,5 @@
 import ExcelJS from "exceljs";
 
-/* ============================================================================
-   THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD — Tender Receive (BY LOT)
-   Auction Minutes generator.
- 
-   This file was rebuilt to match, cell-for-cell, the layout of the reference
-   workbook "Tender_receive_BYLOT_Auc_Minutes.xlsx" (sheet "RELATED MINUE"):
-     - same 48 columns (A..AV) with the exact same widths
-     - same merged ranges, borders (medium boxes, dashed rules, thick divider)
-     - same font (kept as Arial for cross-platform rendering), sizes, bold/
-       underline flags, alignment and row heights
-     - the "winner" tender row uses a slightly different column split than
-       the rest of the tender rows, exactly as in the source file
-   The number of tender rows is dynamic (the reference had 14), so every row
-   below the tender block is emitted sequentially and keeps its original
-   relative spacing regardless of how many tenders/rejected tenders exist.
-   ============================================================================ */
-
 const safeStr = (v) => (v === null || v === undefined ? "-" : String(v));
 const FONT = "Arial";
 
@@ -145,7 +128,8 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   const bankWithdrawnPurpose = data?.bank_withdrawn_purpose || "-";
   const signaturePlace = data?.signature_place || "Mayiladuturai";
   const signatureDate = data?.signature_date || new Date();
-
+  const currentAuction = data?.current_auction || {};
+  const roundOff = formatAmount(currentAuction.dividend_round_off);
   const auctionDate = formatDate(winner.auction_date);
   const nextAuctionDate = formatDate(nextAuction.auction_date);
   const chequeIssuedDate = formatDate(data?.cheque_issued_date);
@@ -319,17 +303,10 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   rowH(7, 20.1);
 
   // ── Auc label box (row 8) ────────────────────────────────────────────────
-  cell(
-    8,
-    3,
-    8,
-    47,
-    `Auc. ____ / _____ / ${auctionDate}`,
-    {
-      align: "center",
-      box: true,
-    },
-  );
+  cell(8, 3, 8, 47, `Auc. ____ / _____ / ${auctionDate}`, {
+    align: "center",
+    box: true,
+  });
   rowH(8, 14.25);
 
   cell(9, 38, 9, 46, "Sec. 17 (2b)", { bold: true, align: "right" });
@@ -379,8 +356,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   cell(12, 1, 12, 46, null, {
     align: "justify",
     richText: [
-      run("Sri. "),
-      run(applicant.full_name || "-", { bold: true }),
+      run("Sri " + (applicant.full_name || "-"), { bold: true }),
 
       run(
         `, ${safeStr(applicant.address || "")}${
@@ -504,83 +480,187 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
 
   // ── Everything below the tender block keeps the exact relative spacing of
   //    the reference template (rows 32-70 there), starting at `tr` here. ──
-  const base = tr; // == reference row 32 ("Sec. 17 (2c)")
+  const base = tr; // reference row
 
-  cell(base + 0, 38, base + 0, 46, "Sec. 17 (2c)", {
+  // ─────────────────────────────────────────────────────────────
+  // SEC. 17 (2c)
+  // ─────────────────────────────────────────────────────────────
+
+  cell(base, 38, base, 46, "Sec. 17 (2c)", {
     bold: true,
     align: "right",
   });
-  rowH(base + 0, 17.1);
+
+  rowH(base, 17.1);
+
+  // ─────────────────────────────────────────────────────────────
+  // DIVIDEND ASSESSMENT MEMO
+  // ─────────────────────────────────────────────────────────────
 
   cell(base + 1, 2, base + 1, 47, "DIVIDEND ASSESSMENT MEMO", {
     bold: true,
     underline: true,
     align: "center",
   });
+
   rowH(base + 1, 18.0);
 
+  // ─────────────────────────────────────────────────────────────
   // Prize Amount / Dividend Distributable
+  // ─────────────────────────────────────────────────────────────
+
   cell(base + 2, 2, base + 2, 15, "Prize Amount", {
     bold: true,
     align: "left",
   });
-  cell(base + 2, 16, base + 2, 16, "Rs.", { align: "right" });
+
+  cell(base + 2, 16, base + 2, 16, "Rs.", {
+    align: "right",
+  });
+
   cell(base + 2, 17, base + 2, 23, formatAmount(prizeAmount), {
     align: "right",
   });
+
   cell(base + 2, 27, base + 2, 37, "Dividend Distributable", {
     bold: true,
     align: "left",
   });
-  cell(base + 2, 38, base + 2, 38, "Rs.", { align: "right" });
-  cell(base + 2, 42, base + 2, 46, dividendDistributable, { align: "right" });
+
+  cell(base + 2, 38, base + 2, 38, "Rs.", {
+    align: "right",
+  });
+
+  cell(base + 2, 42, base + 2, 46, dividendDistributable, {
+    align: "right",
+  });
+
   rowH(base + 2, 20.1);
 
-  // Commission / Dividend for each Subscriber (2-row merge)
-  cell(base + 3, 2, base + 3, 9, "Commission", { bold: true, align: "left" });
-  cell(base + 3, 10, base + 3, 10, "Rs.", { align: "right" });
-  cell(base + 3, 11, base + 3, 15, commission, { align: "right" });
-  cell(base + 3, 27, base + 4, 37, "Dividend for each Subscriber", {
+  // ─────────────────────────────────────────────────────────────
+  // Commission / Dividend for each Subscriber
+  // IMPORTANT:
+  // Do NOT merge base+3 → base+4 here.
+  // base+4 is used by Dividend.
+  // ─────────────────────────────────────────────────────────────
+
+  cell(base + 3, 2, base + 3, 9, "Commission", {
     bold: true,
     align: "left",
   });
-  cell(base + 3, 38, base + 4, 41, "Rs.", { align: "right" });
-  cell(base + 3, 42, base + 4, 46, dividendPerSub, { align: "right" });
+
+  cell(base + 3, 10, base + 3, 10, "Rs.", {
+    align: "right",
+  });
+
+  cell(base + 3, 11, base + 3, 15, commission, {
+    align: "right",
+  });
+
+  cell(base + 3, 27, base + 3, 37, "Dividend for each Subscriber", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(base + 3, 38, base + 3, 38, "Rs.", {
+    align: "right",
+  });
+
+  cell(base + 3, 42, base + 3, 46, dividendPerSub, {
+    align: "right",
+  });
+
   rowH(base + 3, 20.1);
 
+  // ─────────────────────────────────────────────────────────────
   // Dividend
-  cell(base + 4, 2, base + 4, 9, "Dividend", { bold: true, align: "left" });
-  cell(base + 4, 10, base + 4, 10, "Rs.", { align: "right" });
-  cell(base + 4, 11, base + 4, 15, dividendTotal, { align: "right" });
-  rowH(base + 4, 20.1);
+  // ─────────────────────────────────────────────────────────────
 
-  // dashed divider line before Discount
-  cell(base + 5, 2, base + 5, 9, "", {});
-  cell(base + 5, 11, base + 5, 15, "", { dashedTop: true });
-  rowH(base + 5, 20.1);
-
-  // Discount
-  cell(base + 6, 2, base + 6, 15, "Discount", { bold: true, align: "left" });
-  cell(base + 6, 16, base + 6, 16, "Rs.", { align: "right" });
-  cell(base + 6, 17, base + 6, 23, discountVal, { align: "right" });
-  rowH(base + 6, 20.1);
-
-  // Auction Amount (dashed top+bottom, like a total line)
-  cell(base + 7, 2, base + 7, 15, "Auction Amount", {
+  cell(base + 4, 2, base + 4, 9, "Dividend", {
     bold: true,
     align: "left",
   });
-  cell(base + 7, 16, base + 7, 16, "Rs.", { align: "right" });
-  cell(base + 7, 17, base + 7, 23, auctionAmount, {
+
+  cell(base + 4, 10, base + 4, 10, "Rs.", {
+    align: "right",
+  });
+
+  cell(base + 4, 11, base + 4, 15, dividendTotal, {
+    align: "right",
+  });
+
+  rowH(base + 4, 20.1);
+
+  // ─────────────────────────────────────────────────────────────
+  // Round Off A/C
+  // ─────────────────────────────────────────────────────────────
+
+  cell(base + 5, 2, base + 5, 9, "Round Off A/C", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(base + 5, 10, base + 5, 10, "Rs.", {
+    align: "right",
+  });
+
+  cell(base + 5, 11, base + 5, 15, roundOff, {
+    align: "right",
+  });
+
+  rowH(base + 5, 20.1);
+
+  // ─────────────────────────────────────────────────────────────
+  // Dashed divider before Discount
+  // ─────────────────────────────────────────────────────────────
+
+  cell(base + 6, 2, base + 6, 9, "", {});
+
+  cell(base + 6, 11, base + 6, 15, "", {
+    dashedTop: true,
+  });
+
+  rowH(base + 6, 10.5);
+
+  // ─────────────────────────────────────────────────────────────
+  // Discount
+  // ─────────────────────────────────────────────────────────────
+
+  cell(base + 7, 2, base + 7, 15, "Discount", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(base + 7, 16, base + 7, 16, "Rs.", {
+    align: "right",
+  });
+
+  cell(base + 7, 17, base + 7, 23, discountVal, {
+    align: "right",
+  });
+
+  rowH(base + 7, 20.1);
+
+  // ─────────────────────────────────────────────────────────────
+  // Auction Amount
+  // ─────────────────────────────────────────────────────────────
+
+  cell(base + 8, 2, base + 8, 15, "Auction Amount", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(base + 8, 16, base + 8, 16, "Rs.", {
+    align: "right",
+  });
+
+  cell(base + 8, 17, base + 8, 23, auctionAmount, {
     align: "right",
     dashedTop: true,
     dashedBottom: true,
   });
-  rowH(base + 7, 20.1);
 
-  // blank row
-  cell(base + 8, 1, base + 8, 46, "", { align: "right", valign: "middle" });
-  rowH(base + 8, 18.75);
+  rowH(base + 8, 20.1);
 
   // full-width thick divider rule
   cell(base + 9, 2, base + 9, 47, "", {});
@@ -659,10 +739,6 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
 
   rowH(base + 13, 39.95);
 
-  // Previous auction — bank-deposit paragraph (its own row, right below the
-  // paid-to-subscriber line, matching the reference sheet's 4 stacked
-  // paragraphs). Every row reference from here on is shifted down by one
-  // (base + 15 instead of base + 14, etc.) to make room for this line.
   cell(base + 14, 2, base + 14, 47, null, {
     align: "justify",
     richText: [
@@ -825,36 +901,30 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   });
   rowH(base + 32, 20.1);
 
-  cell(base + 33, 15, base + 34, 19, "True Copy", {
+  cell(base + 33, 34, base + 33, 40, "Sd ..", { bold: true, align: "center" });
+  rowH(base + 33, 15);
+
+  cell(base + 34, 5, base + 34, 8, "Place:", { bold: true, align: "left" });
+  cell(base + 34, 9, base + 34, 12, signaturePlace, { align: "left" });
+  cell(base + 34, 15, base + 34, 19, "True Copy", {
     bold: true,
     align: "center",
   });
-  cell(base + 33, 34, base + 34, 40, "Sd ..", { bold: true, align: "center" });
-  rowH(base + 33, 6.95);
-
-  cell(base + 34, 5, base + 35, 8, "Place:", { bold: true, align: "left" });
-  cell(base + 34, 9, base + 35, 12, signaturePlace, { align: "left" });
-  rowH(base + 34, 69.75);
-
-  cell(base + 35, 32, base + 37, 45, "For and behalf of Foreman", {
+  cell(base + 34, 32, base + 34, 45, "For and behalf of Foreman", {
     bold: true,
     align: "left",
   });
-  rowH(base + 35, 5.1);
-  rowH(base + 36, 9.95);
+  rowH(base + 34, 20.1);
 
-  cell(base + 37, 5, base + 38, 8, "Date:", { bold: true, align: "left" });
-  cell(base + 37, 9, base + 38, 12, formatDate(signatureDate), {
+  cell(base + 35, 5, base + 35, 8, "Date:", { bold: true, align: "left" });
+  cell(base + 35, 9, base + 35, 12, formatDate(signatureDate), {
     align: "left",
   });
-  rowH(base + 37, 6.95);
-
-  cell(base + 38, 32, base + 39, 43, "AUTHORISED OFFICER", {
+  cell(base + 35, 32, base + 35, 43, "AUTHORISED OFFICER", {
     bold: true,
     align: "left",
   });
-  rowH(base + 38, 12.95);
-  rowH(base + 39, 9.0);
+  rowH(base + 35, 20.1);
 
   // ── Build workbook ────────────────────────────────────────────────────
   const buffer = await wb.xlsx.writeBuffer();

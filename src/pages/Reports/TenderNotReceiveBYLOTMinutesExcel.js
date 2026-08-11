@@ -134,6 +134,8 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   const discountVal = formatAmount(winner.bid_amount);
   const auctionAmount = formatAmount(group.amount);
   const prizeAmount = winner?.prize_amount ?? 0;
+  const currentAuction = data?.current_auction || {};
+  const roundOff = formatAmount(currentAuction.dividend_round_off);
 
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("TENDER NOT RECEIVED BYLOT", {
@@ -143,7 +145,14 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
       orientation: "portrait",
       fitToPage: true,
       fitToWidth: 1,
-      fitToHeight: 2,
+      // fitToHeight: 0 == "fit width to 1 page, but let height flow across
+      // as many pages as needed". A fixed fitToHeight (e.g. 2) forces Excel
+      // to auto-scale everything to squeeze into exactly that many pages,
+      // and Excel SILENTLY IGNORES manual row page breaks when that's on —
+      // that's why "The Auction Minutes of Previous Month..." section
+      // wasn't reliably starting on its own page. Leaving height
+      // unconstrained lets the explicit page break below actually work.
+      fitToHeight: 0,
       margins: {
         left: 0.3,
         right: 0.3,
@@ -333,56 +342,29 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   cell(13, 1, 13, 47, null, {
     align: "justify",
     richText: [
-      run("Sri. "),
-      run(applicant.full_name || "-", { bold: true }),
-
+      run(`Sri ${applicant.full_name || "-"}`, { bold: true }),
       run(
-        `, ${safeStr(applicant.address || "")}${
-          applicant.address ? ", " : ""
-        }${safeStr(applicant.city || "")}${
-          applicant.pincode ? " - " + applicant.pincode : ""
-        } has been declared as prized subscriber for `,
+        `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${safeStr(applicant.city || "")}${applicant.pincode ? " - " + applicant.pincode : ""} has been declared as prized subscriber for `,
       ),
-
       run(prizeAmt, { bold: true }),
-
-      run(` (${numberToWords(prizeAmount)}). (i.e Chit Value Rs.`),
-
-      run(formatAmount(group.amount), { bold: true }),
-
-      run("/- less foreman's commission of Rs."),
-
-      run(formatAmount(commission), { bold: true }),
-
-      run("/-) "),
-
+      run(
+        ` (${numberToWords(prizeAmount)}). (i.e Chit Value Rs.${formatAmount(group.amount)}/- less foreman's commission of Rs.${formatAmount(commission)}/-) `,
+      ),
       run('"BY LOT"', { bold: true }),
-
       run(" in the "),
-
       run(`${auctionNo}th`, { bold: true }),
-
       run(" auction held on "),
-
       run(auctionDate, { bold: true }),
-
       run(" between "),
-
       run("3:30", { bold: true }),
-
       run(" and "),
-
       run("3:45 P.M.", { bold: true }),
-
-      run(" at No.13-A1, Cutchery Road, "),
-
-      run("Mayiladuturai", { bold: true }),
-
-      run(", Since no tender has been received at the time of auction."),
+      run(
+        " at No.13-A1, Cutchery Road, Mayiladuturai, Since no tender has been received at the time of auction.",
+      ),
     ],
   });
-
-  rowH(13, 38);
+  rowH(13, 58);
 
   // ── DIVIDEND ASSESSMENT MEMO — this template has no TENDERS RECEIVED
   //    table, so every row below is written with plain sequential numbers
@@ -428,6 +410,13 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   cell(tr, 2, tr, 9, "Dividend", { bold: true, align: "left" });
   cell(tr, 10, tr, 10, "Rs.", { align: "right" });
   cell(tr, 11, tr, 15, dividendTotal, { align: "right" });
+  rowH(tr, 20);
+  tr++;
+
+  // Round Off A/C
+  cell(tr, 2, tr, 9, "Round Off A/C", { bold: true, align: "left" });
+  cell(tr, 10, tr, 10, "Rs.", { align: "right" });
+  cell(tr, 11, tr, 15, roundOff, { align: "right" });
   rowH(tr, 20);
   tr++;
 
@@ -505,39 +494,12 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   // value silently emptied the whole paragraph. The text is now always
   // built — if a field isn't available yet it just prints blank in place,
   // instead of deleting the entire sentence.
-  const prevAuctionNo =
+  const prevAuctionText =
     Number(previousAuction?.auction_no) === 2
-      ? "1"
-      : previousAuction?.auction_no || "-";
+      ? `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.1 held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`
+      : `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction?.auction_no || "-"} held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`;
 
-  cell(tr, 2, tr, 48, null, {
-    align: "justify",
-    richText: [
-      run("The prize amount of Rs."),
-      run(`${formatAmount(previousAuction.prize_amount)}/-`, { bold: true }),
-
-      run(" in the auction No."),
-      run(`${prevAuctionNo}`, { bold: true }),
-
-      run(" held on "),
-      run(formatDate(previousAuction.auction_date), { bold: true }),
-
-      run(" was paid to the subscriber Sri. "),
-      run(previousAuction.full_name || "-", { bold: true }),
-
-      run(" Chit No."),
-      run(previousAuction.lot_no || "-", { bold: true }),
-
-      run(" of "),
-      run(previousAuction.branch || "-", { bold: true }),
-
-      run(" on "),
-      run(chequeIssuedDate || "-", { bold: true }),
-
-      run("."),
-    ],
-  });
-
+  cell(tr, 2, tr, 48, prevAuctionText, { align: "justify" });
   rowH(tr, 38.25);
   tr++;
 
@@ -545,33 +507,14 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   // the paid-to-subscriber line. Uses `tr` (not `base`, which was never
   // defined anywhere in this file and would throw a ReferenceError) so it
   // lands on a fresh, unmerged row.
-  cell(tr, 2, tr, 48, null, {
-    align: "justify",
-    richText: [
-      run("The prize amount of Rs."),
-      run(`${formatAmount(previousAuction.prize_amount)}/-`, { bold: true }),
-
-      run(" in the auction No."),
-      run(`${previousAuction.auction_no || "-"}`, { bold: true }),
-
-      run(" held on "),
-      run(formatDate(previousAuction.auction_date || "-"), { bold: true }),
-
-      run(" was deposited on _____________ in "),
-      run("The Karur Vysya Bank Ltd.", { bold: true }),
-      run(", at "),
-      run("Mayiladuturai", { bold: true }),
-      run(" for the subscriber Sri "),
-      run(previousAuction.full_name || "-", { bold: true }),
-
-      run(" Chit No."),
-      run(`${previousAuction.lot_no || "-"}`, { bold: true }),
-
-      run(" of "),
-      run(`${previousAuction.branch || "-"}`, { bold: true }),
-    ],
-  });
-
+  cell(
+    tr,
+    2,
+    tr,
+    48,
+    `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction.auction_no || "-"} held on ${formatDate(previousAuction.auction_date || "-")} was deposited on _____________ in The Karur Vysya Bank Ltd., at Mayiladuturai for the subscriber Sri ${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"}`,
+    { align: "justify" },
+  );
   rowH(tr, 39.95);
   tr++;
 
@@ -583,6 +526,9 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   tr++;
   rowH(tr, 16);
   tr++;
+
+  
+  ws.getRow(tr - 1).addPageBreak();
 
   cell(tr, 3, tr, 49, "The Auction Minutes of Previous Month was filed on ", {
     bold: true,
@@ -690,46 +636,65 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
 
   cell(tr, 21, tr, 24, safeStr(sigs[0]?.sno ?? 1), {
     bold: true,
-    align: "center",
+    align: "left",
   });
   rowH(tr, 34.5);
   tr++;
 
   cell(tr, 21, tr, 24, safeStr(sigs[1]?.sno ?? 2), {
     bold: true,
-    align: "center",
+    align: "left",
   });
   rowH(tr, 36.75);
   tr++;
 
-  // Rows below overlap by one shared row on purpose (matches the original
-  // template): row "tr+1" is both the 2nd row of "True Copy"/"Sd.." and the
-  // 1st row of "Place:"; row "tr+3" is both the last row of "For and behalf
-  // of Foreman" and the 1st row of "Date:"; row "tr+4" is both the last row
-  // of "Date:" and the 1st row of "AUTHORISED OFFICER".
-  cell(tr, 15, tr + 1, 19, "True Copy", { bold: true, align: "center" });
-  cell(tr, 34, tr + 1, 41, "Sd ..", { bold: true, align: "center" });
-  rowH(tr, 15.75);
-  rowH(tr + 1, 15.0);
 
-  cell(tr + 1, 5, tr + 2, 8, "Place:", { bold: true, align: "left" });
-  cell(tr + 1, 9, tr + 2, 12, signaturePlace, { align: "left" });
-  cell(tr + 2, 32, tr + 4, 46, "For and behalf of Foreman", {
+  // Row 1 — Sd .. only
+  cell(tr, 34, tr, 41, "Sd ..", {
+    bold: true,
+    align: "center",
+  });
+
+  rowH(tr, 8.0);
+
+  // Row 2 — Place + True Copy + For and behalf of Foreman
+  cell(tr + 1, 5, tr + 1, 8, "Place:", {
     bold: true,
     align: "left",
   });
-  rowH(tr + 2, 5.1);
-  rowH(tr + 3, 9.95);
 
-  cell(tr + 4, 5, tr + 5, 8, "Date:", { bold: true, align: "left" });
-  cell(tr + 4, 9, tr + 5, 12, formatDate(signatureDate), { align: "left" });
-  cell(tr + 5, 32, tr + 6, 44, "AUTHORISED OFFICER", {
+  cell(tr + 1, 9, tr + 1, 12, signaturePlace, {
+    align: "left",
+  });
+
+  cell(tr + 1, 15, tr + 1, 19, "True Copy", {
+    bold: true,
+    align: "center",
+  });
+
+  cell(tr + 1, 32, tr + 1, 46, "For and behalf of Foreman", {
     bold: true,
     align: "left",
   });
-  rowH(tr + 4, 6.95);
-  rowH(tr + 5, 12.95);
-  rowH(tr + 6, 9.0);
+
+  rowH(tr + 1, 15.75);
+
+  // Row 3 — Date + Authorised Officer
+  cell(tr + 2, 5, tr + 2, 8, "Date:", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(tr + 2, 9, tr + 2, 12, formatDate(signatureDate), {
+    align: "left",
+  });
+
+  cell(tr + 2, 32, tr + 2, 44, "AUTHORISED OFFICER", {
+    bold: true,
+    align: "left",
+  });
+
+  rowH(tr + 2, 15.0);
 
   // ── Build workbook ────────────────────────────────────────────────────
   const buffer = await wb.xlsx.writeBuffer();
