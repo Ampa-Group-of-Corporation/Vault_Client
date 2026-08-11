@@ -231,24 +231,14 @@ const ReportForm = ({ modules }) => {
   );
 
   const originalLength = originalApplications.length;
+  const allAccess = ["Head Office", "Mayiladuturai", "All"];
 
   const getLotNo = originalApplications
     .filter((item) =>
-      effectiveBranch === "All"
+      allAccess.includes(effectiveBranch)
         ? true
         : !effectiveBranch || item?.branch === effectiveBranch,
     )
-    .map((item) => ({
-      id: item?.lot_no,
-      name: `${item.lot_no} - (${item.full_name})`,
-    }))
-    .sort((a, b) => {
-      const numA = Number(a?.name?.match(/MFC-(\d+)/)?.[1] || 0);
-      const numB = Number(b?.name?.match(/MFC-(\d+)/)?.[1] || 0);
-      return numA - numB;
-    });
-
-  const fullList = originalApplications
     .map((item) => ({
       id: item?.lot_no,
       name: `${item.lot_no} - (${item.full_name})`,
@@ -1874,7 +1864,7 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={fullList}
+              data={getLotNo}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}
@@ -2233,9 +2223,10 @@ const ReportForm = ({ modules }) => {
         {loading && <Loader />}
         <Grid container spacing={2}>
           {renderFormFields()}
-          {renderCommonFields()}
+          {reportValue === "Branchwise Subscriber Statement"
+            ? null
+            : renderCommonFields()}
         </Grid>
-
         {showPreview && previewBlobUrl && (
           <Dialog
             open={showPreview}

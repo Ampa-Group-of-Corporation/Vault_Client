@@ -65,8 +65,13 @@ import generateTenderNotReceiveBYLOTMinutesExcel from "./TenderNotReceiveBYLOTMi
 import { generateTenderReceiveBYLOTAuctionExcel } from "./TenderReceiveBYLOTAuctionExcel.js";
 import { generateTenderReceiveBYLOTMinutesExcel } from "./TenderReceiveBYLOTMinutesExcel.js";
 import generatePaymentGstTemplate from "./PaymentGstTemplate.js";
+import generateGroupListTemplate from "./GroupListTemplate.js";
+import generateSubscriberStatementTemplate from "./BranchwiseSubscriber";
+import generateBranchwiseSubScriberExcel, {
+  downloadBranchwiseSubScriberExcel,
+  previewAndPrintBranchwiseSubScriberExcel,
+} from "./BranchWiseSubscriberExcel.js";
 
-// Fetch the logo as an ArrayBuffer so ExcelJS can embed it
 const getImageBuffer = async (url) => {
   try {
     const response = await fetch(url);
@@ -221,6 +226,20 @@ class ReportAPI {
             returnBlob,
           );
         }
+        if (reportValue === "Branchwise Subscriber Statement") {
+          return await this.generateSubscriberStatement(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Group List") {
+          return await this.generateGrouplistReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
         if (reportValue === "Groupwise subscribers pending payments summary") {
           return await this.generateGroupwisePendingPaymentsSummaryReport(
             formData,
@@ -292,6 +311,20 @@ class ReportAPI {
         }
         if (reportValue === "Payment GST Report") {
           return await this.generatePaymentGstReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Groupwise subscribers payments summary") {
+          return await this.generateGroupwisePaymentsSummaryReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Groupwise subscribers pending payments summary") {
+          return await this.generateGroupwisePendingPaymentsSummaryReport(
             formData,
             exportType,
             returnBlob,
@@ -465,7 +498,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -711,7 +744,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -962,7 +995,6 @@ class ReportAPI {
       cell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "D9EAD3" }, // Light green
       };
     });
 
@@ -1008,6 +1040,346 @@ class ReportAPI {
       },
     };
   }
+  static async generateGrouplistReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (
+      !(formData?.group_status && formData?.duration_type) ||
+      (formData?.group_status && formData?.duration_type).trim() === ""
+    ) {
+      throw new Error("Duration Type & Group Status is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
+      const params = new URLSearchParams({
+        duration_type: formData.duration_type,
+        active_status: formData.group_status,
+        from_date: formatedDate(formData.from_date),
+        to_date: formatedDate(formData.to_date),
+      });
+
+      const apiUrl = `${baseUrl}/groupListReport?${params.toString()}`;
+
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+      if (!response.ok) throw new Error("Failed to fetch group list");
+
+      const json = await response.json();
+
+      const sortedList = json.data.sort(
+        (a, b) =>
+          moment(a.commencement_date, "YYYY-MM-DD").valueOf() -
+          moment(b.commencement_date, "YYYY-MM-DD").valueOf(),
+      );
+      if (!sortedList || sortedList.length === 0)
+        throw new Error("No Group List found for the selected period");
+
+      if (exportType === "PDF") {
+        const htmlContent = generateGroupListTemplate(sortedList, formData);
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: htmlContent, type: "html" },
+          };
+        }
+
+        const printWindow = window.open("", "_blank");
+        printWindow.document.open();
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+
+        printWindow.onload = () => {
+          printWindow.focus();
+          printWindow.print();
+        };
+
+        return { success: true };
+      }
+
+      if (exportType === "XLS") {
+        return await this.generateGroupListExcel(
+          sortedList,
+          formData,
+          returnBlob,
+        );
+      }
+    } catch (error) {
+      console.error("Group List error:", error);
+      return { success: false, error: error.message };
+    }
+  }
+  static async generateGroupListExcel(data, formData, returnBlob = false) {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Group List");
+
+    const imageResponse = await fetch(
+      "https://image2url.com/r2/default/images/1770786421577-89a26e99-dc5a-4a92-8321-73687c84461e.png",
+    );
+    const imageBuffer = await imageResponse.arrayBuffer();
+
+    const logoId = workbook.addImage({
+      buffer: imageBuffer,
+      extension: "png",
+    });
+
+    sheet.addImage(logoId, {
+      tl: { col: 0.2, row: 0.2 },
+      ext: { width: 100, height: 90 },
+    });
+
+    sheet.mergeCells("C1:H1");
+    sheet.getCell("C1").value = "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD";
+    sheet.getCell("C1").font = { bold: true, size: 14 };
+    sheet.getCell("C1").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("C2:H2");
+    sheet.getCell("C2").value =
+      "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001";
+    sheet.getCell("C2").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("C3:H3");
+    sheet.getCell("C3").value = "Ph. 04364 - 223132, 223360";
+    sheet.getCell("C3").alignment = { horizontal: "center" };
+
+    // Report Title
+    sheet.mergeCells("A5:F5");
+    sheet.getCell("A5").value = "Group List";
+    sheet.getCell("A5").font = { bold: true, size: 14 };
+    sheet.getCell("A5").alignment = {
+      horizontal: "center",
+      vertical: "middle",
+    };
+
+    // Duration
+    sheet.mergeCells("A6:F6");
+    sheet.getCell("A6").value = `Duration : ${formData?.duration_type}`;
+    sheet.getCell("A6").font = { bold: true };
+    sheet.getCell("A6").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
+
+    // Status
+    sheet.mergeCells("A7:F7");
+    sheet.getCell("A7").value = `Status : ${formData?.group_status}`;
+    sheet.getCell("A7").font = { bold: true };
+    sheet.getCell("A7").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
+
+    // From Date
+    sheet.mergeCells("A8:F8");
+    sheet.getCell("A8").value = `From Date : ${
+      formData?.from_date
+        ? moment(formData.from_date).format("DD-MM-YYYY")
+        : "-"
+    }`;
+    sheet.getCell("A8").font = { bold: true };
+    sheet.getCell("A8").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
+
+    // To Date
+    sheet.mergeCells("A9:F9");
+    sheet.getCell("A9").value = `To Date : ${
+      formData?.to_date ? moment(formData.to_date).format("DD-MM-YYYY") : "-"
+    }`;
+    sheet.getCell("A9").font = { bold: true };
+    sheet.getCell("A9").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
+
+    // Header row starts after the filter rows
+    const headerRowIndex = 10;
+    const headerRow = sheet.getRow(headerRowIndex);
+
+    headerRow.values = [
+      "S.No",
+      "Chit ID",
+      "Amount",
+      "Duration",
+      "Start Date",
+      "End Date",
+      "Completed Auctions",
+    ];
+
+    headerRow.height = 30;
+
+    headerRow.eachCell((cell) => {
+      cell.font = { bold: true };
+      cell.alignment = {
+        horizontal: "center",
+        vertical: "middle",
+        wrapText: true,
+      };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+
+    data.forEach((item, index) => {
+      const row = sheet.getRow(headerRowIndex + index + 1);
+
+      row.values = [
+        index + 1,
+        item.chit_id,
+        Helpers.priceFormate(item.chit_value) ?? 0,
+        item.member,
+        moment(item.commencement_date).isValid()
+          ? moment(item.commencement_date).format("DD-MM-YYYY")
+          : "-",
+        moment(item.termination_date).isValid()
+          ? moment(item.termination_date).format("DD-MM-YYYY")
+          : "-",
+        item.auction_no ?? "-",
+      ];
+
+      row.eachCell((cell) => {
+        cell.alignment = {
+          vertical: "middle",
+          horizontal: "center",
+          wrapText: true,
+        };
+
+        cell.border = {
+          top: { style: "thin" },
+          left: { style: "thin" },
+          bottom: { style: "thin" },
+          right: { style: "thin" },
+        };
+      });
+    });
+
+    sheet.columns = [
+      { width: 22 },
+      { width: 20 },
+      { width: 20 },
+      { width: 28 },
+      { width: 12 },
+      { width: 20 },
+    ];
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+
+    const filename = "Group_List.xlsx";
+
+    if (returnBlob) {
+      return {
+        success: true,
+        data: {
+          blob,
+          type: "xlsx",
+          filename,
+        },
+      };
+    }
+
+    // const link = document.createElement("a");
+    // link.href = URL.createObjectURL(blob);
+    // link.download = filename;
+    // link.click();
+    // URL.revokeObjectURL(link.href);
+
+    return {
+      success: true,
+      type: "file",
+      data: {
+        blob,
+        filename,
+      },
+    };
+  }
+  static async generateSubscriberStatement(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData?.chit_id || formData?.chit_id.trim() === "") {
+      throw new Error("Chit ID is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+      });
+
+      const apiUrl = `${baseUrl}/branchwisesubscribersStatementReport?${params.toString()}`;
+
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+      if (!response.ok) throw new Error("Failed to fetch group list");
+
+      const json = await response.json();
+
+      const sortedList = json.data.sort((a, b) => a.branch - b.branch);
+      if (!sortedList || sortedList.length === 0)
+        throw new Error("No Group List found for the selected period");
+
+      if (exportType === "PDF") {
+        const htmlContent = generateSubscriberStatementTemplate(
+          sortedList,
+          formData,
+        );
+
+        if (returnBlob) {
+          return { success: true, data: { html: htmlContent, type: "html" } };
+        }
+
+        const printWindow = window.open("", "_blank");
+        printWindow.document.open();
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+
+        printWindow.onload = () => {
+          printWindow.focus();
+          printWindow.print();
+        };
+
+        return { success: true };
+      }
+
+      if (exportType === "XLS_PREVIEW") {
+        return previewAndPrintBranchwiseSubScriberExcel(
+          sortedList,
+          formData,
+          returnBlob,
+        );
+      }
+
+      if (exportType === "XLS") {
+        return await downloadBranchwiseSubScriberExcel(
+          sortedList,
+          formData,
+          returnBlob,
+        );
+      }
+    } catch (error) {
+      console.error("Group List error:", error);
+      return { success: false, error: error.message };
+    }
+  }
   static async generatePaymentGstReport(
     formData,
     exportType,
@@ -1024,7 +1396,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -1107,7 +1479,7 @@ class ReportAPI {
   }
   static async generatePaymentGstExcel(data, formData, returnBlob = false) {
     const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet("Payment GST");
+    const sheet = workbook.addWorksheet("Payment GST Report");
     const totalBasicDue = data?.reduce(
       (total, row) => total + Number(row.basic_amt || 0),
       0,
@@ -1161,7 +1533,7 @@ class ReportAPI {
 
     // Report Title
     sheet.mergeCells("A5:F5");
-    sheet.getCell("A5").value = "Arrears Members Report";
+    sheet.getCell("A5").value = "Payment GST Report";
     sheet.getCell("A5").font = { bold: true, size: 14 };
     sheet.getCell("A5").alignment = {
       horizontal: "center",
@@ -1309,7 +1681,6 @@ class ReportAPI {
       cell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "D9EAD3" }, // Light green
       };
     });
 
@@ -1327,7 +1698,7 @@ class ReportAPI {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
 
-    const filename = "ArrearsMembers_List.xlsx";
+    const filename = "Payment_GST_Report.xlsx";
 
     if (returnBlob) {
       return {
@@ -1339,12 +1710,6 @@ class ReportAPI {
         },
       };
     }
-
-    // const link = document.createElement("a");
-    // link.href = URL.createObjectURL(blob);
-    // link.download = filename;
-    // link.click();
-    // URL.revokeObjectURL(link.href);
 
     return {
       success: true,
@@ -1388,7 +1753,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -1843,7 +2208,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -2312,7 +2677,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -2565,7 +2930,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -2816,7 +3181,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -2957,7 +3322,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -3480,7 +3845,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -3626,7 +3991,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -3873,7 +4238,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -4138,7 +4503,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -4410,7 +4775,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -4683,7 +5048,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -4956,7 +5321,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -5220,7 +5585,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -5481,7 +5846,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -5755,92 +6120,36 @@ class ReportAPI {
           error: "No data found for the selected criteria",
         };
       }
-      // if (exportType === "PDF") {
-      //   const html = await generatePassbookTemplate(json, formData);
 
-      //   if (returnBlob) {
-      //     return {
-      //       success: true,
-      //       data: { html: html, type: "html" },
-      //     };
-      //   }
-
-      //   if (!html) {
-      //     return {
-      //       success: false,
-      //       error: "Failed to generate PDF template",
-      //     };
-      //   }
-
-      //   // Use blob URL to avoid popup blocking
-      //   const blob = new Blob([html], { type: "text/html" });
-      //   const blobUrl = URL.createObjectURL(blob);
-      //   const newWindow = window.open(blobUrl, "_blank");
-
-      //   if (newWindow) {
-      //     newWindow.onload = () => {
-      //       setTimeout(() => {
-      //         newWindow.print();
-      //         URL.revokeObjectURL(blobUrl);
-      //       }, 500);
-      //     };
-      //     return { success: true };
-      //   } else {
-      //     // If popup blocked, download file
-      //     const link = document.createElement("a");
-      //     link.href = blobUrl;
-      //     link.download = `passbook_${formData.chit_id}_${formData.applicant_id}.html`;
-      //     link.click();
-      //     URL.revokeObjectURL(blobUrl);
-
-      //     return {
-      //       success: true,
-      //       message: "PDF downloaded. Open the file and print.",
-      //     };
-      //   }
-      // }
       if (exportType === "PDF") {
-        const html = await generatePassbookTemplate(json, formData);
+        const htmlContent = await generatePassbookTemplate(json, formData);
 
-        if (!html) {
-          return { success: false, error: "Failed to generate PDF template" };
-        }
+        // if (returnBlob) {
+        //   return {
+        //     success: true,
+        //     data: { html: htmlContent, type: "html" },
+        //   };
+        // }
 
-        if (returnBlob) {
-          return { success: true, data: { html: html, type: "html" } };
-        }
+        const printWindow = window.open("", "_blank");
+        printWindow.document.open();
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
 
-        // Render the HTML off-screen so html2pdf can capture it
-        const container = document.createElement("div");
-        container.innerHTML = html;
-        container.style.position = "fixed";
-        container.style.left = "-9999px";
-        document.body.appendChild(container);
+        printWindow.onload = () => {
+          printWindow.focus();
+          printWindow.print();
+        };
 
-        try {
-          await html2pdf()
-            .set({
-              margin: 0,
-              filename: `passbook_${formData.chit_id}_${formData.applicant_id}.pdf`,
-              image: { type: "jpeg", quality: 0.98 },
-              html2canvas: { scale: 2, useCORS: true },
-              jsPDF: { unit: "mm", format: "a5", orientation: "landscape" },
-            })
-            .from(container)
-            .save();
-
-          return { success: true };
-        } catch (err) {
-          return {
-            success: false,
-            error: err.message || "Failed to generate PDF",
-          };
-        } finally {
-          document.body.removeChild(container);
-        }
+        return { success: true };
       }
+
       if (exportType === "XLS") {
-        const xlsResult = await generatePassbookExcel(json, formData);
+        const xlsResult = await generatePassbookExcel(
+          json,
+          formData,
+          returnBlob,
+        );
         return { success: true, ...xlsResult };
       }
 
@@ -6237,7 +6546,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -6430,7 +6739,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -6624,7 +6933,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? formData?.branch === "Head Office"
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -6986,7 +7295,9 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? ""
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+          ? "All"
+          : formData?.branch
         : loggedInBranch;
 
       const params = new URLSearchParams({

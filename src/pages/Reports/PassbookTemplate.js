@@ -13,7 +13,7 @@ async function getBase64Image(imgUrl) {
   });
 }
 
-export async function generatePassbookTemplate(apiData, formData) {
+export async function generatePassbookTemplate(apiData, formData, returnBlob) {
   const header = apiData.Main_section.application || {};
   const excessAmount = apiData.excess_amount || 0;
   const rows = apiData.Entry_section || [];

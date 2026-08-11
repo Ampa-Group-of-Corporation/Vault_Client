@@ -117,7 +117,7 @@ export const generatePaymentGstTemplate = (data, formData, branch) => {
         <tfoot>
           <tr>
             <td colspan="7" style="text-align: right; font-weight: bold;">
-              Total Pending Amount
+              Total Amount
             </td>
             <td style="font-weight: bold;">
               ${Helpers.priceFormate(totalBasicDue)}

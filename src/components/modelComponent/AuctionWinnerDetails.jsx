@@ -146,7 +146,7 @@ function AuctionWinnerDetails({
 
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              value={Number(selectedData?.total_dividend)}
+              value={Number(selectedData?.net_dividend)}
               isLabel
               label={"Net Dividend"}
               size={"small"}

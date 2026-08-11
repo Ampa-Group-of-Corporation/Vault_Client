@@ -26,7 +26,11 @@ async function getLogoBase64(src) {
   }
 }
 
-export async function generatePassbookExcel(apiData) {
+export async function generatePassbookExcel(
+  apiData,
+  formData,
+  returnBlob = false,
+) {
   const header = apiData.Main_section.application || {};
   const excessAmount = apiData.excess_amount ?? 0;
   const rows = apiData.Entry_section || [];
@@ -236,12 +240,30 @@ export async function generatePassbookExcel(apiData) {
     { width: 18 },
   ];
 
-  // ⭐ Export
   const buffer = await workbook.xlsx.writeBuffer();
-  saveAs(new Blob([buffer]), "Passbook_Report.xlsx");
+  const blob = new Blob([buffer], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
+
+  const fileName = `Passbook_${header.chit_id}_${header.lot_no}.xlsx`;
+
+  if (returnBlob === true) {
+    // Preview
+    const blobUrl = URL.createObjectURL(blob);
+
+    return {
+      data: {
+        blob,
+        url: blobUrl,
+        fileName,
+        type: "xlsx",
+      },
+    };
+  } else if (Array.isArray(returnBlob) && returnBlob.length > 0) {
+    saveAs(new Blob([buffer]), fileName);
+  }
 }
 
-// ⭐ Border Style
 function borderStyle() {
   return {
     top: { style: "thin" },

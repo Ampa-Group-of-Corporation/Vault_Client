@@ -126,6 +126,8 @@ export const REPORTS_DATA = {
         { id: 2, name: "Payment Dashboard" },
         { id: 3, name: "Pending Prize Amount Details" },
         { id: 4, name: "Payment GST Report" },
+        { id: 5, name: "Groupwise subscribers payments summary" },
+        { id: 6, name: "Groupwise subscribers pending payments summary" },
       ],
     },
     {
@@ -189,6 +191,8 @@ export const REPORTS_DATA = {
     "Groupwise subscribers payments summary",
     "Groupwise subscribers pending payments summary",
     "Groupwise subscribers Receipts summary",
+    "Group List",
+    "Branchwise Subscriber Statement",
     "Subscription Statement",
     "Daily Collection Dashboard",
     "Suit Ledger Documents",
@@ -284,7 +288,11 @@ export const API_CONFIG = {
       Memo: "/reports/payments/memo",
       "Payment Dashboard": "/reports/payments/dashboard",
       "Pending Prize Amount Details": "/reports/payments/pending-prize-amount",
-      "Payment GST Report":"reports/payments/payment-gst"
+      "Payment GST Report": "reports/payments/payment-gst",
+      "Groupwise subscribers payments summary":
+        "/reports/group/payments-summary",
+      "Groupwise subscribers pending payments summary":
+        "/reports/group/pending-payments-summary",
     },
     Ledger: {
       "Individual ledger": "/reports/ledger/individual",
@@ -305,7 +313,8 @@ export const API_CONFIG = {
     Forms: {
       "Ordinary Tender In Minutes": "/reports/forms/ordinary-tender-in-minutes",
       "Tender Not Recd In Minutes": "/reports/forms/tender-not-recd-in-minutes",
-      "Tender Rect Bylot In Minutes": "/reports/forms/tender-rect-bylot-in-minutes",
+      "Tender Rect Bylot In Minutes":
+        "/reports/forms/tender-rect-bylot-in-minutes",
     },
   },
 };
