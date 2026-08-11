@@ -297,10 +297,10 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   cell(10, 38, 10, 47, "Sec. 17 (2b)", { bold: true, align: "right" });
   rowH(10, 20.1);
 
-  // ── Monthly / Group / Chit No / Auc No / Chit Value box ────────────────
+  // ── Monthly / Group / Lot No / Auc No / Chit Value box ────────────────
   cell(11, 2, 11, 10, "Monthly Rs.", { bold: true, align: "right", box: true });
   cell(11, 11, 11, 17, "Group No.", { bold: true, align: "center", box: true });
-  cell(11, 18, 11, 23, "Chit No.", { bold: true, align: "center", box: true });
+  cell(11, 18, 11, 23, "Lot No.", { bold: true, align: "center", box: true });
   cell(11, 24, 11, 38, "Auc No / T.Inst", {
     bold: true,
     align: "center",
@@ -496,8 +496,8 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   // instead of deleting the entire sentence.
   const prevAuctionText =
     Number(previousAuction?.auction_no) === 2
-      ? `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.1 held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`
-      : `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction?.auction_no || "-"} held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`;
+      ? `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.1 held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`
+      : `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction?.auction_no || "-"} held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`;
 
   cell(tr, 2, tr, 48, prevAuctionText, { align: "justify" });
   rowH(tr, 38.25);
@@ -512,7 +512,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
     2,
     tr,
     48,
-    `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction.auction_no || "-"} held on ${formatDate(previousAuction.auction_date || "-")} was deposited on _____________ in The Karur Vysya Bank Ltd., at Mayiladuturai for the subscriber Sri ${previousAuction.full_name || "-"} Chit No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"}`,
+    `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction.auction_no || "-"} held on ${formatDate(previousAuction.auction_date || "-")} was deposited on _____________ in The Karur Vysya Bank Ltd., at Mayiladuturai for the subscriber Sri ${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"}`,
     { align: "justify" },
   );
   rowH(tr, 39.95);

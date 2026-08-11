@@ -119,6 +119,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
 
     const winnerName = winner.full_name || applicant.full_name || "";
     const winnerAddr = applicant.address || winner.address || "";
+    const pinCode = applicant.pincode || winner.pincode || "";
     const aucDate = fmtDate(currentAuction.auction_date);
     const nextAucDate = fmtDate(nextAuction.auction_date);
 
@@ -260,7 +261,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
       halign: "center",
     });
     applyStyle(ws.getCell(6, 7), {
-      value: "Chit No.",
+      value: "Lot No.",
       bold: true,
       sz: 10,
       halign: "center",
@@ -328,7 +329,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
           font: { name: "Arial", size: 10, bold: true },
         },
         {
-          text: `, ${winnerAddr} has been declared as prized subscriber for `,
+          text: `, ${winnerAddr} - ${pinCode} has been declared as prized subscriber for `,
           font: { name: "Arial", size: 10 },
         },
         {
@@ -694,8 +695,8 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     // deleting the entire sentence.
     // const prevText =
     //   Number(auctionNo) === 2
-    //     ? `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.1 held on ${fmtDate(previousWinner.auction_date)} was paid to the subscriber Sri.${prevWinnerName} Chit No.${prevLotNo} of ${prevBranch} on ${chequeIssuedDate}.`
-    //     : `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.${prevAuctionNo} held on ${prevAucDate} was paid to the subscriber Sri.${prevWinnerName} Chit No.${prevLotNo} of ${prevBranch} on ${chequeIssuedDate}.`;
+    //     ? `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.1 held on ${fmtDate(previousWinner.auction_date)} was paid to the subscriber Sri.${prevWinnerName} Lot No.${prevLotNo} of ${prevBranch} on ${chequeIssuedDate}.`
+    //     : `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.${prevAuctionNo} held on ${prevAucDate} was paid to the subscriber Sri.${prevWinnerName} Lot No.${prevLotNo} of ${prevBranch} on ${chequeIssuedDate}.`;
 
     applyStyle(ws.getCell(f0 + 2, 1), {
       value: {
@@ -717,7 +718,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
                 { text: " was paid to the subscriber Sri. " },
                 { text: prevWinnerName, font: { bold: true } },
 
-                { text: " Chit No." },
+                { text: " Lot No." },
                 { text: prevLotNo, font: { bold: true } },
 
                 { text: " of " },
@@ -741,7 +742,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
                 { text: " was paid to the subscriber Sri. " },
                 { text: prevWinnerName, font: { bold: true } },
 
-                { text: " Chit No." },
+                { text: " Lot No." },
                 { text: prevLotNo, font: { bold: true } },
 
                 { text: " of " },
@@ -789,7 +790,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
 
           { text: prevWinnerName || "-" },
 
-          { text: " Chit No." },
+          { text: " Lot No." },
 
           { text: `${prevLotNo || "-"}`, font: { bold: true } },
 

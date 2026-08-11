@@ -67,6 +67,14 @@ export async function generateOrdinaryTenderAuctionExcel(
       return (Number(b.bid_amount) || 0) - (Number(a.bid_amount) || 0);
     });
 
+    const highestBid = Math.max(
+      ...participants.map((item) => Number(item.bid_amount) || 0),
+    );
+
+    const highestBidCount = participants.filter(
+      (item) => (Number(item.bid_amount) || 0) === highestBid,
+    ).length;
+
     // ── Derived values ────────────────────────────────────────────
     const winner =
       participants.find((p) => p.lot_no === winnerDetails.lot_no) || {};
@@ -93,14 +101,35 @@ export async function generateOrdinaryTenderAuctionExcel(
     );
     const discount = fmtAmount(winnerDetails.bid_amount);
     const commission = fmtAmount(winnerDetails.company_commission);
+    const netDividend = fmtAmount(winnerDetails.net_dividend);
     const dividend = fmtAmount(winnerDetails.total_dividend);
     const roundOff = fmtAmount(currentAuction.dividend_round_off);
+    const roundStatus = currentAuction.round_status;
     const divPerPerson = fmtAmount(winnerDetails.dividend_per_person);
     const nextInst = fmtAmount(nextInstalment);
     const chequeIssuedDate = fmtDate(data?.cheque_issued_date);
     const prevPrizeAmount = fmtAmount(previousWinner.prize_amount);
     const prevAuctionNo = fmt(previousWinner.auction_no);
 
+  
+
+    const netDividendValue = Number(netDividend?.net_dividend || 0);
+    const roundOffValue = Number(roundOff?.dividend_round_off || 0);
+
+    const isDownwards = currentAuction?.round_status === "downwards";
+
+      const netDividends =
+      isDownwards
+        ? Number(winnerDetails?.net_dividend) -
+          Number(currentAuction?.dividend_round_off)
+        : Number(winnerDetails?.net_dividend) +
+          Number(currentAuction?.dividend_round_off);
+
+
+    // Display value for Round Off A/C
+    const displayRoundOff = `${isDownwards ? "-" : "+"} ${currentAuction?.dividend_round_off}`
+    console.log("displayRoundOff..",displayRoundOff);
+    
     // ── auction_no == 2 → auction_date, else → auction_date ──
     const prevAucDate =
       Number(auctionNo) === 2
@@ -119,6 +148,7 @@ export async function generateOrdinaryTenderAuctionExcel(
 
     const winnerName = winner.full_name || applicant.full_name || "";
     const winnerAddr = applicant.address || winner.address || "";
+    const pinCode = applicant.pincode || winner.pincode || "";
     const aucDate = fmtDate(currentAuction.auction_date);
     const nextAucDate = fmtDate(nextAuction.auction_date);
 
@@ -260,7 +290,7 @@ export async function generateOrdinaryTenderAuctionExcel(
       halign: "center",
     });
     applyStyle(ws.getCell(6, 7), {
-      value: "Chit No.",
+      value: "Lot No.",
       bold: true,
       sz: 10,
       halign: "center",
@@ -328,8 +358,9 @@ export async function generateOrdinaryTenderAuctionExcel(
             font: { bold: true },
           },
           {
-            text: `${winnerAddr}`,
+            text: `${winnerAddr} - ${pinCode}`,
           },
+
           {
             text: " has been declared as prized subscriber for Rs.",
           },
@@ -517,27 +548,49 @@ export async function generateOrdinaryTenderAuctionExcel(
 
     // ── Dynamic rows ──────────────────────────────────────────────
     const totalParticipantRows = sorted.length + rejectedParticipants.length;
+
     const emptyRow = 12 + totalParticipantRows;
     const noteRow = emptyRow + 1;
-    const divHead = noteRow + 1;
+    // NOTE: the "BY LOT" highest-discount note used to be written to the
+    // same row as the "DIVIDEND ASSESSMENT MEMO" heading (`divHead`). A
+    // second applyStyle() call on that same cell (for the heading text)
+    // overwrote the note's `value` entirely — cell.value is simply
+    // replaced, not appended — so the "SI.Nos. 1 to N ... BY LOT" text
+    // never actually made it into the exported file. It now gets its own
+    // row (highestBidRow), the same way the rejected-tender note already
+    // has its own row (noteRow). Everything below shifts down by one row
+    // to make room, via the same relative `divHead`/`d0`/`f0` variables.
+    const highestBidRow = noteRow + 1;
+    const divHead = highestBidRow + 1;
     const d0 = divHead + 1;
     const f0 = d0 + 8;
 
+    // ─────────────────────────────────────────────
+    // Empty spacer row
+    // ─────────────────────────────────────────────
     setH(emptyRow, 20);
     ms(emptyRow, 1, emptyRow, 13);
 
+    // ─────────────────────────────────────────────
+    // Note row (rejected / invalidated tenders)
+    // ─────────────────────────────────────────────
     setH(noteRow, 20);
     ms(noteRow, 1, noteRow, 13);
 
-    // If there are rejected/invalidated tenders, replace the blank
-    // fill-in-the-blanks line with the auto-generated Sl.No range note.
     let noteText = "";
-    if (hasRejected) {
+    let highestBidNote = "";
+
+    // Rejected / invalidated tender note
+    if (hasRejected && rejectedParticipants.length > 0) {
       const startNo = sorted.length + 1;
       const endNo = sorted.length + rejectedParticipants.length;
+
       const slNoText =
         startNo === endNo ? `${startNo}` : `${startNo} - ${endNo}`;
-      noteText = `SI.No.${slNoText} has been invalidated, as below the ceiling amount of discount with minimum slab.`;
+
+      noteText =
+        `SI.No.${slNoText} has been invalidated, ` +
+        `as below the ceiling amount of discount with minimum slab.`;
     }
 
     applyStyle(ws.getCell(noteRow, 1), {
@@ -545,10 +598,37 @@ export async function generateOrdinaryTenderAuctionExcel(
       bold: true,
       sz: 10,
       halign: "left",
+      valign: "middle",
+      wrap: true,
     });
 
+    // ─────────────────────────────────────────────
+    // Highest-discount / "BY LOT" note row — its own row now, so it
+    // no longer gets clobbered by the DIVIDEND ASSESSMENT MEMO heading.
+    // ─────────────────────────────────────────────
+    if (highestBidCount > 1) {
+      highestBidNote =
+        `SI.Nos. 1 to ${highestBidCount} are the same highest amount of discount, ` +
+        `the successful bidder was decided "BY LOT".`;
+    }
+
+    setH(highestBidRow, 20);
+    ms(highestBidRow, 1, highestBidRow, 13);
+    applyStyle(ws.getCell(highestBidRow, 1), {
+      value: highestBidNote,
+      bold: true,
+      sz: 10,
+      halign: "left",
+      valign: "middle",
+      wrap: true,
+    });
+
+    // ─────────────────────────────────────────────
+    // Dividend heading row
+    // ─────────────────────────────────────────────
     setH(divHead, 20);
     ms(divHead, 1, divHead, 13);
+
     applyStyle(ws.getCell(divHead, 1), {
       value: "DIVIDEND ASSESSMENT MEMO",
       bold: true,
@@ -592,7 +672,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     });
     applyStyle(ws.getCell(d0, 11), { value: "Rs.", sz: 10, halign: "right" });
     applyStyle(ws.getCell(d0, 12), {
-      value: dividend,
+      value: netDividends,
       sz: 10,
       halign: "right",
     });
@@ -670,7 +750,7 @@ export async function generateOrdinaryTenderAuctionExcel(
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 3, 4), {
-      value: roundOff,
+      value: displayRoundOff,
       sz: 10,
       halign: "right",
     });
@@ -815,11 +895,6 @@ export async function generateOrdinaryTenderAuctionExcel(
       ? fmtDate(previousWinner.auction_date)
       : "-";
 
-    // const prevText =
-    //   Number(auctionNo) === 2
-    //     ? `The prize amount of Rs.${prevPrizeAmount || "-"} /- in the auction No.${prevAuctionNo || "-"} held on ${prevAuctionDate} was paid to the subscriber Sri ${prevWinnerName || "-"} Chit No.${prevLotNo || "-"} of ${prevBranch || "-"} on ${chequeIssuedDate || "-"}.`
-    //     : `The prize amount of Rs.${prevPrizeAmount || "-"} /- in the auction No.${prevAuctionNo || "-"} held on ${prevAucDate || "-"} was paid to the subscriber Sri ${prevWinnerName || "-"} Chit No.${prevLotNo || "-"} of ${prevBranch || "-"} on ${chequeIssuedDate || "-"}.`;
-
     applyStyle(ws.getCell(f0 + 2, 1), {
       value: {
         richText:
@@ -838,7 +913,7 @@ export async function generateOrdinaryTenderAuctionExcel(
 
                 { text: `${prevWinnerName || "-"}`, font: { bold: true } },
 
-                { text: " Chit No." },
+                { text: " Lot No." },
                 { text: `${prevLotNo || "-"}`, font: { bold: true } },
 
                 { text: " of " },
@@ -863,7 +938,7 @@ export async function generateOrdinaryTenderAuctionExcel(
 
                 { text: `${prevWinnerName || "-"}`, font: { bold: true } },
 
-                { text: " Chit No." },
+                { text: "Lot No." },
                 { text: `${prevLotNo || "-"}`, font: { bold: true } },
 
                 { text: " of " },
@@ -915,7 +990,7 @@ export async function generateOrdinaryTenderAuctionExcel(
             font: { bold: true },
           },
           {
-            text: " Chit No.",
+            text: " Lot No.",
           },
           {
             text: `${prevLotNo || "-"}`,

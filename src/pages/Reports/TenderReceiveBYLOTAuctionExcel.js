@@ -119,6 +119,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
 
     const winnerName = winner.full_name || applicant.full_name || "";
     const winnerAddr = applicant.address || winner.address || "";
+    const pinCode = applicant.pincode || winner.pincode || "";
     const aucDate = fmtDate(currentAuction.auction_date);
     const nextAucDate = fmtDate(nextAuction.auction_date);
 
@@ -260,7 +261,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       halign: "center",
     });
     applyStyle(ws.getCell(6, 7), {
-      value: "Chit No.",
+      value: "Lot No.",
       bold: true,
       sz: 10,
       halign: "center",
@@ -328,7 +329,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
           font: { name: "Arial", size: 10, bold: true },
         },
         { 
-          text: `, ${winnerAddr} has been declared as prized subscriber for `,
+          text: `, ${winnerAddr} - ${pinCode} has been declared as prized subscriber for `,
           font: { name: "Arial", size: 10 },
         },
         {
@@ -817,7 +818,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
         { text: prevAuctionDate, font: { bold: true } },
         { text: " was paid to the subscriber Sri " },
         { text: prevWinnerName, font: { bold: true } },
-        { text: " Chit No." },
+        { text: " Lot No." },
         { text: prevLotNo, font: { bold: true } },
         { text: " of " },
         { text: prevBranch, font: { bold: true } },
@@ -849,7 +850,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
           text: " was deposited on _____________ in The Karur Vysya Bank Ltd., at Mayiladuturai for the subscriber Sri ",
         },
         { text: prevWinnerName || "-", font: { bold: true } },
-        { text: " Chit No." },
+        { text: " Lot No." },
         { text: prevLotNo || "-", font: { bold: true } },
         { text: " of " },
         { text: prevBranch || "-", font: { bold: true } },

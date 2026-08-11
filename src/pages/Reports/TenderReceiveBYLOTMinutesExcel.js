@@ -312,10 +312,10 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   cell(9, 38, 9, 46, "Sec. 17 (2b)", { bold: true, align: "right" });
   rowH(9, 17.1);
 
-  // ── Monthly / Group / Chit No / Auc No / Chit Value box (rows 10-11) ──
+  // ── Monthly / Group / Lot No / Auc No / Chit Value box (rows 10-11) ──
   cell(10, 2, 10, 10, "Monthly Rs.", { bold: true, align: "right", box: true });
   cell(10, 11, 10, 17, "Group No.", { bold: true, align: "center", box: true });
-  cell(10, 18, 10, 23, "Chit No.", { bold: true, align: "center", box: true });
+  cell(10, 18, 10, 23, "Lot No.", { bold: true, align: "center", box: true });
   cell(10, 24, 10, 37, "Auc No / T.Inst", {
     bold: true,
     align: "center",
@@ -724,7 +724,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
       run(" was paid to the subscriber Sri "),
       run(previousAuction.full_name || "-", { bold: true }),
 
-      run(" Chit No."),
+      run(" Lot No."),
       run(`${previousAuction.lot_no || "-"}`, { bold: true }),
 
       run(" of "),
@@ -763,7 +763,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
 
       run(previousAuction.full_name || "-"),
 
-      run(" Chit No."),
+      run(" Lot No."),
 
       run(`${previousAuction.lot_no || "-"}`, { bold: true }),
 

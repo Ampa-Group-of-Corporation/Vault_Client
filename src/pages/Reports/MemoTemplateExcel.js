@@ -343,7 +343,7 @@ const renderSingleMemoSheet = async (
   // ── ROW 8-9 — Chit table ─────────────────────────────────────────────────
   const chitHeaders = [
     "SUBS",
-    "Chit No",
+    "Group No",
     "Lot No",
     "Chit Value",
     "Auc No",

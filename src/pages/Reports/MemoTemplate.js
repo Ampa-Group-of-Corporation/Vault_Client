@@ -11,7 +11,7 @@ const formatDate = (dateStr) => {
 };
 
 const buildAddress = (item) =>
-  [item?.address, item?.city, item?.state, item?.pincode, item?.country]
+  [item?.address, item?.state, item?.pincode, item?.country]
     .filter(Boolean)
     .join(", ") || "-";
 
@@ -77,14 +77,14 @@ const securityItems = [
 
 const checkBox = (checked) =>
   checked
-    ? `<span style="display:inline-block;width:14px;height:14px;border:1.5px solid #000000;border-radius:3px;background:#1a2e5a;color:#fff;font-size:14px;line-height:14px;text-align:center;">&#10003;</span>`
-    : `<span style="display:inline-block;width:14px;height:14px;border:1.5px solid #000000;border-radius:3px;background:#fff;"></span>`;
+    ? `<span style="display:inline-block;width:24px;height:24px;border:1.5px solid #000000;border-radius:3px;background:#1a2e5a;color:#fff;font-size:24px;line-height:14px;text-align:center;">&#10003;</span>`
+    : `<span style="display:inline-block;width:24px;height:24px;border:1.5px solid #000000;border-radius:3px;background:#fff;"></span>`;
 
 const row = (label, value, bold = false) => `
     <tr>
-      <td style="padding:5px 10px;font-size:14.5px;color:#555;font-weight:500;width:160px;white-space:nowrap;">${label}</td>
-      <td style="padding:5px 4px;font-size:14px;color:#888;width:10px;">:</td>
-      <td style="padding:5px 10px;font-size:14.5px;color:#1a2e5a;font-weight:${bold ? "700" : "500"};">${value}</td>
+      <td style="padding:5px 10px;font-size:24px;color:#555;font-weight:500;width:160px;white-space:nowrap;">${label}</td>
+      <td style="padding:5px 4px;font-size:24px;color:#888;width:10px;">:</td>
+      <td style="padding:5px 10px;font-size:24px;color:#1a2e5a;font-weight:${bold ? "700" : "500"};">${value}</td>
     </tr>`;
 
 const dateRow = (label, no, noVal, date, dateVal) => `
@@ -128,10 +128,15 @@ const renderSingleMemo = (applicant, formData = {}) => {
   const creditAmount = Number(applicant.total_paid_before_winning) || 0;
 
   const balance = chitValue - creditAmount;
+  
+
 
   const rows = {
     branch: applicant.branch || formData?.branch || "-",
     name: applicant.full_name || "-",
+    spouse_name: applicant.spouse_name || "-",
+    marital_status: applicant.marital_status || "-",
+    gender: applicant.gender || "-",
     sio: applicant.father_name || "-",
     relation:
       applicant.salutation?.toLowerCase() === "mrs"
@@ -213,10 +218,14 @@ const renderSingleMemo = (applicant, formData = {}) => {
     },
   };
 
+  
   const {
     branch,
     name,
     sio,
+    marital_status,
+    gender,
+    spouse_name,
     relation,
     address,
     subs,
@@ -255,6 +264,7 @@ const renderSingleMemo = (applicant, formData = {}) => {
     occupation,
     is_igst,
   } = rows;
+  
 
   return `
 <div class="memo-wrap">
@@ -279,7 +289,7 @@ const renderSingleMemo = (applicant, formData = {}) => {
     <div class="name-row">
       <span class="name-label">Name:</span>
       <span class="name-val">${name}</span>
-      <span class="father-val">${relation}&nbsp;${sio}</span>
+      <span class="father-val">${relation}&nbsp;${(marital_status === "married" && gender === "female") ? spouse_name : sio}</span>
     </div>
     <div class="address-val">${address}<br/>
 ${(occupation || "").toUpperCase() ?? "-"}</div>
@@ -291,7 +301,7 @@ ${(occupation || "").toUpperCase() ?? "-"}</div>
       <thead>
         <tr>
           <th>SUBS</th>
-          <th>Chit No</th>
+          <th>Group No</th>
           <th>Lot No</th>
           <th>Chit Value</th>
           <th>Auc No</th>
@@ -304,8 +314,8 @@ ${(occupation || "").toUpperCase() ?? "-"}</div>
       <tbody>
         <tr>
           <td>${subs}</td>
-          <td>${group_no}</td>
           <td>${chit_no}</td>
+          <td>${group_no}</td>
           <td>${formatINR(chit_value)}</td>
           <td>${auc_no}/${chit_duration}</td>
           <td>${auc_date}</td>
@@ -325,16 +335,16 @@ ${(occupation || "").toUpperCase() ?? "-"}</div>
       <div class="sec-title">Regular / Defaulter</div>
       <table style="width:100%;border-collapse:collapse;color:#000000;font-size:19px;">
       ${row(
-        '<span style="color:#000000;font-size:19px;">Chit Value</span>',
-        `<span style="font-size:19px;font-weight:700;color:#1a2e5a;">${formatINR(chit_value)}</span>`,
+        '<span style="color:#000000;font-size:26px;">Chit Value</span>',
+        `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${formatINR(chit_value)}</span>`,
       )}
       ${row(
-        `<span style="color:#000000;font-size:19px;">Credit as on ${auc_date}</span>`,
-        `<span style="font-size:19px;font-weight:700;color:#1a2e5a;">${formatINR(credit_amount)}</span>`,
+        `<span style="color:#000000;font-size:26px;">Credit as on ${auc_date}</span>`,
+        `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${formatINR(credit_amount)}</span>`,
       )}
       ${row(
-        '<span style="color:#000000;font-size:19px;">Balance</span>',
-        `<span style="font-size:19px;font-weight:700;color:#1a2e5a;">${formatINR(balance)}</span>`,
+        '<span style="color:#000000;font-size:26px;">Balance</span>',
+        `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${formatINR(balance)}</span>`,
       )}
       </table>
 
@@ -342,50 +352,50 @@ ${(occupation || "").toUpperCase() ?? "-"}</div>
       <table style="width:100%;border-collapse:collapse;color:#000000;font-size:18px;">
 ${row(
   is_igst
-    ? '<span style="color:#000000;font-size:16px;">IC + IGST</span>'
-    : '<span style="color:#000000;font-size:16px;">IC + CGST + SGST</span>',
+    ? '<span style="color:#000000;font-size:26px;">IC + IGST</span>'
+    : '<span style="color:#000000;font-size:26px;">IC + CGST + SGST</span>',
 
   is_igst
-    ? `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">
+    ? `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">
         ${formatINR(icCharges)} + ${formatINR(igst)} = ${formatINR(total)}
       </span>`
-    : `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">
+    : `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">
         ${formatINR(icCharges)} + ${formatINR(cgst)} + ${formatINR(sgst)} = ${formatINR(total)}
       </span>`,
 )}
         ${row(
-          '<span style="color:#000000;font-size:16px;">RT No and Date</span>',
-          `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${rt_no_date_1}</span>`,
+          '<span style="color:#000000;font-size:26px;">RT No and Date</span>',
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${rt_no_date_1}</span>`,
         )}
 
         ${row(
-          '<span style="color:#000000;font-size:16px;">Veri. Fees &amp; Adv.</span>',
-          `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${veri_fees_adv}</span>`,
+          '<span style="color:#000000;font-size:26px;">Veri. Fees &amp; Adv.</span>',
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${veri_fees_adv}</span>`,
         )}
 
         ${row(
-          '<span style="color:#000000;font-size:16px;">RT No and Date</span>',
-          `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${rt_no_date_2}</span>`,
+          '<span style="color:#000000;font-size:26px;">RT No and Date</span>',
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${rt_no_date_2}</span>`,
         )}
 
         ${row(
-          '<span style="color:#000000;font-size:16px;">CGST 9%</span>',
-          `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${cgst_9}</span>`,
+          '<span style="color:#000000;font-size:26px;">CGST 9%</span>',
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${cgst_9}</span>`,
         )}
 
         ${row(
-          '<span style="color:#000000;font-size:16px;">SGST 9%</span>',
-          `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${sgst_9}</span>`,
+          '<span style="color:#000000;font-size:26px;">SGST 9%</span>',
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${sgst_9}</span>`,
         )}
 
         ${row(
-          '<span style="color:#000000;font-size:16px;">IGST 18%</span>',
-          `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${igst_18}</span>`,
+          '<span style="color:#000000;font-size:26px;">IGST 18%</span>',
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${igst_18}</span>`,
         )}
 
         ${row(
-          '<span style="color:#000000;font-size:16px;">Canvassed by</span>',
-          `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${canvassed_by}</span>`,
+          '<span style="color:#000000;font-size:26px;">Canvassed by</span>',
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${canvassed_by}</span>`,
         )}
       </table>
     </div>
@@ -415,8 +425,8 @@ ${row(
       <div class="sec-title">Section Report</div>
       <table style="width:100%;border-collapse:collapse;color:#000000;">
        ${row(
-         '<span style="color:#000000;font-size:16px;">Prize Amount</span>',
-         `<span style="font-size:16px;font-weight:700;color:#1a2e5a;margin-left:25rem">${formatINR(prize_amount_report)}</span>`,
+         '<span style="color:#000000;font-size:26px;">Prize Amount</span>',
+         `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:25rem">${formatINR(prize_amount_report)}</span>`,
        )}
 
         <tr>
@@ -426,18 +436,18 @@ ${row(
         </tr>
 
         ${row(
-          '<span style="color:#000000;font-size:16px;">CGST 9%</span>',
-          `<span style="font-size:16px;font-weight:700;color:#1a2e5a;margin-left:25rem">${less_cgst_9}</span>`,
+          '<span style="color:#000000;font-size:26px;">CGST 9%</span>',
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:25rem">${less_cgst_9}</span>`,
         )}
 
         ${row(
-          '<span style="color:#000000;font-size:16px;">SGST 9%</span>',
-          `<span style="font-size:16px;font-weight:700;color:#1a2e5a;margin-left:25rem">${less_sgst_9}</span>`,
+          '<span style="color:#000000;font-size:26px;">SGST 9%</span>',
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:25rem">${less_sgst_9}</span>`,
         )}
 
         ${row(
-          '<span style="color:#000000;font-size:16px;">IGST 18%</span>',
-          `<span style="font-size:16px;font-weight:700;color:#1a2e5a;margin-left:25rem">${less_igst_18}</span>`,
+          '<span style="color:#000000;font-size:26px;">IGST 18%</span>',
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:25rem">${less_igst_18}</span>`,
         )}
       </table>
       <div class="cheque-bar">
@@ -452,44 +462,44 @@ ${row(
 
       <table class="date-info-table">
       ${dateRow(
-        '<span style="color:#000000;font-size:19px;">P.SO.NO</span>',
+        '<span style="color:#000000;font-size:21px;">P.SO.NO</span>',
         "",
-        `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${pso_no}</span>`,
-        '<span style="color:#000000;font-size:18px;font-weight:700">Date</span>',
-        `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${pso_date}</span>`,
+        `<span style="font-size:18px;font-weight:700;color:#1a2e5a;margin-left:-35px">${pso_no}</span>`,
+        '<span style="color:#000000;font-size:20px;font-weight:700">Date</span>',
+        `<span style="font-size:18px;font-weight:700;color:#1a2e5a;">${pso_date}</span>`,
       )}
 
       ${dateRow(
-        '<span style="color:#000000;font-size:19px;">AG.NO</span>',
+        '<span style="color:#000000;font-size:23px;">AG.NO</span>',
         "",
-        `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${ag_no}</span>`,
-        '<span style="color:#000000;font-size:18px:font-weight:700;">Date</span>',
-        `<span style="font-size:16px;font-weight:700;color:#1a2e5a;">${ag_date}</span>`,
+        `<span style="font-size:18px;font-weight:700;color:#1a2e5a;margin-left:-35px">${ag_no}</span>`,
+        '<span style="color:#000000;font-size:20px;font-weight:700;">Date</span>',
+        `<span style="font-size:18px;font-weight:700;color:#1a2e5a;">${ag_date}</span>`,
       )}
 
       <tr>
-        <td style="padding:4px 10px;font-size:19px;color:#000;font-weight:600;">
+        <td style="padding:4px 10px;font-size:20px;color:#000;font-weight:600;">
           Commencement Certificate Date
         </td>
-        <td colspan="4" style="padding:4px 10px;font-size:19px;font-weight:700;color:#1a2e5a;">
+        <td colspan="4" style="padding:4px 10px;font-size:20px;font-weight:700;color:#1a2e5a;">
           ${ag_date}
         </td>
       </tr>
 
       <tr>
-        <td style="padding:4px 10px;font-size:19px;color:#000;font-weight:600;">
+        <td style="padding:4px 10px;font-size:20px;color:#000;font-weight:600;">
           Dt. Of Commencement of Chit
         </td>
-        <td colspan="4" style="padding:4px 10px;font-size:19px;font-weight:700;color:#1a2e5a;">
+        <td colspan="4" style="padding:4px 10px;font-size:20px;font-weight:700;color:#1a2e5a;">
           ${dt_of_commencement}
         </td>
       </tr>
 
       <tr>
-        <td style="padding:4px 10px;font-size:19px;color:#000;font-weight:600;">
+        <td style="padding:4px 10px;font-size:20px;color:#000;font-weight:600;">
           Dt. Of Termination of Chit
         </td>
-        <td colspan="4" style="padding:4px 10px;font-size:19px;font-weight:700;color:#1a2e5a;">
+        <td colspan="4" style="padding:4px 10px;font-size:20px;font-weight:700;color:#1a2e5a;">
           ${dt_of_termination}
         </td>
       </tr>
@@ -633,18 +643,20 @@ export const generateMemoTemplate = (data, formData = {}) => {
       min-width: 50px;
     }
     .name-block .name-val {
-      font-size: 22px;
+      font-size: 26px;
       font-weight: 700;
       color: #1a2e5a;
+      margin-left: 5px;
+      text-transform: uppercase;
     }
     .name-block .father-val {
-      font-size: 18px;
+      font-size: 26px;
       color: #000000;
       font-weight: 700;
-      margin-left: 58rem;
+      margin-left: 45rem;
     }
     .name-block .address-val {
-      font-size: 17px;
+      font-size: 22px;
       color: #000000;
       margin-top: 4px;
       font-weight: 700;
@@ -671,7 +683,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
     }
     .chit-table thead th {
       padding: 8px 10px;
-      font-size: 17px;
+      font-size: 21px;
       font-weight: 700;
       letter-spacing: 0.3px;
       text-align: center;
@@ -732,7 +744,7 @@ export const generateMemoTemplate = (data, formData = {}) => {
       display: flex;
       align-items: center;
       gap: 7px;
-      font-size: 19px;
+      font-size: 26px;
       color: #000000;
       font-weight: 600;
       margin-bottom: 10px;
@@ -767,14 +779,14 @@ export const generateMemoTemplate = (data, formData = {}) => {
     }
     .cheque-bar .label {
       color: #1a2e5a;
-      font-size: 17px;
+      font-size: 26px;
       font-weight: 600;
       letter-spacing: 1px;
       text-transform: uppercase;
     }
     .cheque-bar .value {
       color: #1a2e5a;
-      font-size: 22px;
+      font-size: 26px;
       font-weight: 700;
       margin-left: auto;
     }
