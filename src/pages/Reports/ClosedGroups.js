@@ -11,14 +11,16 @@ export const generateClosedReport = (data, formData) => {
     ).padStart(2, "0")}-${date.getFullYear()}`;
   };
 
-  // Guard against terminationGroup being undefined/null so this never
-  // throws before the table can even render.
-  const terminationGroup = (data?.terminationGroup || []).map((item) => ({
-    ...item,
-    termination_date: moment(item.termination_date)
-      .subtract(30, "days")
-      .format("YYYY-MM-DD"),
-  }));
+  const terminationGroup = (data?.terminationGroup || [])
+    ?.sort(
+      (a, b) =>
+        moment(a.termination_date).valueOf() -
+        moment(b.termination_date).valueOf(),
+    )
+    .map((item) => ({
+      ...item,
+      termination_date: moment(item.termination_date).format("YYYY-MM-DD"),
+    }));
 
   return `
 <!DOCTYPE html>
@@ -196,7 +198,6 @@ const currency = (num) => new Intl.NumberFormat("en-IN").format(num || 0);
 
 // ========== TABLE RENDER FUNCTION ==========
 export const generateTable = (records = [], dateField, statusLabel) => {
-
   const headerHtml = `
     <thead>
       <tr>

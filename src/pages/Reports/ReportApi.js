@@ -734,17 +734,17 @@ class ReportAPI {
     returnBlob = false,
   ) {
     if (
-      !(formData?.from_date && formData?.to_date) ||
-      (formData?.from_date && formData?.to_date).trim() === ""
+      !formData?.to_date ||
+      formData?.to_date.trim() === ""
     ) {
-      throw new Error("From Date & To Date is required");
+      throw new Error("To Date is required");
     }
     try {
       const baseUrl = getApiBaseUrl();
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -762,7 +762,7 @@ class ReportAPI {
       const params = new URLSearchParams({
         chit_id: formData.chit_id || "",
         branch: branch,
-        from_date: formatDate(formData.from_date),
+        from_date: moment(formData.from_date).isValid() ? moment(formData.from_date).format("YYYY-MM-DD") : "",
         to_date: formatDate(formData.to_date),
       });
 
@@ -1396,7 +1396,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -1533,7 +1533,7 @@ class ReportAPI {
 
     // Report Title
     sheet.mergeCells("A5:F5");
-    sheet.getCell("A5").value = "Payment GST Report";
+    sheet.getCell("A5").value = "Payment Charges GST Report";
     sheet.getCell("A5").font = { bold: true, size: 14 };
     sheet.getCell("A5").alignment = {
       horizontal: "center",
@@ -1579,6 +1579,7 @@ class ReportAPI {
 
     headerRow.values = [
       "S.No",
+      "Branch",
       "Date",
       "Full Name",
       "Chit ID",
@@ -1614,6 +1615,7 @@ class ReportAPI {
 
       row.values = [
         index + 1,
+        item.branch ?? "-",
         moment(item.charge_paid_date).format("DD-MM-YYYY") || "-",
         item.full_name,
         item.chit_id,
@@ -1645,6 +1647,7 @@ class ReportAPI {
     const totalRow = sheet.getRow(headerRowIndex + data.length + 1);
 
     totalRow.values = [
+      "",
       "",
       "",
       "",
@@ -1753,7 +1756,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -2082,7 +2085,7 @@ class ReportAPI {
         row.values = [
           ...Array(CONTENT_START_COL_OFFSET).fill(""), // Blank cells for padding
           item.canvasser_name || "-",
-          formData?.branch || item.branch || "-",
+          item.branch || "-",
           old,
           newVal,
           total,
@@ -2208,15 +2211,15 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
 
       const params = new URLSearchParams({
         branch: branch,
-        from_date: moment(formData.from_date).format("DD-MM-YYYY"),
-        to_date: moment(formData.to_date).format("DD-MM-YYYY"),
+        from_date: moment(formData.from_date).format("YYYY-MM-DD"),
+        to_date: moment(formData.to_date).format("YYYY-MM-DD"),
         export_type: exportType === "PDF" ? "pdf" : "excel",
       });
 
@@ -2382,7 +2385,7 @@ class ReportAPI {
 
       if (data.terminationGroup && data.terminationGroup.length > 0) {
         const closedHeaders = [
-          "TERMINATION DATE",
+          "Closed DATE",
           "Status",
           "Groups/Chit ID",
           "Monthly Subscription",
@@ -2413,9 +2416,7 @@ class ReportAPI {
             const row = sheet.getRow(currentRow);
             row.values = [
               item.termination_date
-                ? moment(item.termination_date)
-                    .subtract(30, "days")
-                    .format("YYYY-MM-DD")
+                ? moment(item.termination_date).format("DD-MM-YYYY")
                 : "",
               "Closed" || "",
               item.chit_id || "", // Corrected field name
@@ -2677,15 +2678,15 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
 
       const params = new URLSearchParams({
         branch: branch,
-        from_date: formatDate(formData.from_date),
-        to_date: formatDate(formData.to_date),
+        from_date: moment(formData.from_date).format("YYYY-MM-DD"),
+        to_date: moment(formData.to_date).format("YYYY-MM-DD"),
         export_type: exportType === "PDF" ? "pdf" : "excel",
       });
 
@@ -2930,15 +2931,15 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
 
       const params = new URLSearchParams({
         branch: branch,
-        from_date: formatDate(formData.from_date),
-        to_date: formatDate(formData.to_date),
+        from_date: moment(formData.from_date).format("YYYY-MM-DD"),
+        to_date: moment(formData.to_date).format("YYYY-MM-DD"),
         export_type: exportType === "PDF" ? "pdf" : "excel",
       });
 
@@ -3181,7 +3182,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -3322,7 +3323,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -3581,14 +3582,14 @@ class ReportAPI {
 
       const headers = [
         "S.No",
+        "Branch",
         "Chit ID",
         "Lot No",
-        "Branch",
+        "Subscriber Name",
         "Prized",
         "Surety Type",
         "Status",
         "Arrear",
-        "Subscriber Name",
       ];
 
       sheet.columns = [
@@ -3740,14 +3741,15 @@ class ReportAPI {
         const dataRow = sheet.getRow(r);
         const values = [
           index + 1,
+          item.branch || "-",
           item.chit_id || "-",
           item.lot_no || "-",
-          item.branch || "-",
+          item.full_name || "-",
           item.is_auction_winner ? "Winner" : "Non-Winner",
           item.surety_type || "-",
           item.group_status || "-",
           arrear,
-          item.full_name || "-",
+          
         ];
 
         values.forEach((v, idx) => {
@@ -3845,7 +3847,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -3990,8 +3992,8 @@ class ReportAPI {
 
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
-      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+     const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -4238,7 +4240,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -4503,7 +4505,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -4775,7 +4777,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -5079,7 +5081,7 @@ class ReportAPI {
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
 
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -5529,7 +5531,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -5793,7 +5795,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -6054,7 +6056,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -6941,7 +6943,7 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
@@ -7135,11 +7137,11 @@ class ReportAPI {
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+        ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
         : loggedInBranch;
-
+        
       const fromDate = moment(formData.from_date).isValid()
         ? moment(formData.from_date).format("YYYY-MM-DD")
         : "";

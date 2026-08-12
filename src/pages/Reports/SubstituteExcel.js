@@ -28,10 +28,10 @@ const COLUMNS = [
   { header: "Chit ID", key: "chit_id", width: 30 },
   { header: "Lot No", key: "lot_no", width: 10 },
   { header: "Removed Member", key: "old_member", width: 22 },
-  { header: "Branch", key: "branch", width: 16 },
+  { header: "Branch", key: "old_branch", width: 16 },
   { header: "Introducer Name(Old)", key: "old_canvasser", width: 22 },
   { header: "Substituted Member", key: "full_name", width: 22 },
-  { header: "Branch", key: "old_branch", width: 16 },
+  { header: "Branch", key: "branch", width: 16 },
   { header: "Introducer Name(New)", key: "new_canvasser", width: 22 },
   { header: "Substituted On", key: "removal_date", width: 14 },
 ];
@@ -40,7 +40,7 @@ const COL_COUNT = COLUMNS.length;
 const COMPANY_NAME = "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED";
 const COMPANY_ADDR =
   "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu Ph. 04364 - 223132, 223360";
-const REPORT_TITLE = "Substitute Model Report";
+const REPORT_TITLE = "Substitute Report";
 
 // ── style constants (ExcelJS style objects — assigned directly to cells) ───
 const THIN = {
@@ -82,10 +82,10 @@ const buildDataRows = (data, formData) => {
       chit_id: groupId,
       lot_no: item.lot_no || "-",
       old_member: item.old_member || "-",
-      branch: item.branch || "-",
+      old_branch: item.old_branch || "-",
       old_canvasser: item.old_canvasser_name || "-",
       full_name: item.full_name || "-",
-      old_branch: item.old_branch || "-",
+      branch: item.branch || "-",
       new_canvasser: item.new_canvasser_name || "-",
       removal_date: formatDate(item.removal_date),
     };

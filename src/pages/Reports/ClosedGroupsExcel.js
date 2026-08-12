@@ -37,13 +37,17 @@ const allBorders = {
 };
 
 export const generateClosedGroupsExcel = async (data, formData = {}) => {
-  // Same transform as the PDF template — termination_date shifted back 30 days
-  const terminationGroup = (data?.terminationGroup || []).map((item) => ({
-    ...item,
-    termination_date: moment(item.termination_date)
-      .subtract(30, "days")
-      .format("YYYY-MM-DD"),
-  }));
+
+   const terminationGroup = (data?.terminationGroup || [])
+      ?.sort(
+        (a, b) =>
+          moment(a.termination_date).valueOf() -
+          moment(b.termination_date).valueOf(),
+      )
+      .map((item) => ({
+        ...item,
+        termination_date: moment(item.termination_date).format("YYYY-MM-DD"),
+      }));
 
   const dateField = "termination_date";
   const statusLabel = "Closed";
@@ -153,7 +157,7 @@ export const generateClosedGroupsExcel = async (data, formData = {}) => {
 
   // ── TABLE HEADER ─────────────────────────────────────────────────────
   const headers = [
-    dateField.replace("_", " ").toUpperCase(),
+    "Closed Date",
     "Status",
     "Chit Id",
     "Monthly Subscription",

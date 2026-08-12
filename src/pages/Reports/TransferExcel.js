@@ -104,8 +104,8 @@ export const generateTransferExcel = async (
         chit_id: groupId,
         lot_no: item.lot_no || "-",
         old_member: item.old_member || "-",
-        branch: item.branch || formData?.branch || "-",
-        old_introducer: item.new_canvasser_name  || "-",
+        branch: item.branch || "-",
+        old_introducer: item.old_canvasser_name  || "-",
         new_member: item.full_name || "-",
         new_introducer: item.new_canvasser_name || "-",
         transferred_on: formatDate(item.transfered_date),
@@ -208,7 +208,7 @@ export const generateTransferExcel = async (
     const titleRowNum = currentRow;
     ws.mergeCells(titleRowNum, 1, titleRowNum, COL_COUNT);
     const titleCell = ws.getCell(titleRowNum, 1);
-    titleCell.value = "Transfer Model Report";
+    titleCell.value = "Transfer Report";
     titleCell.font = {
       name: "Arial",
       size: 13,
@@ -322,7 +322,7 @@ export const generateTransferExcel = async (
       },
     };
   } catch (error) {
-    console.error("Transfer Model Excel error:", error);
+    console.error("Transfer Excel error:", error);
     return { success: false, error: error.message };
   }
 };

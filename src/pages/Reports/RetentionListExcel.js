@@ -206,7 +206,7 @@ export async function generateRetentionListExcel(
       const rowNum = 9 + index;
       ws.getRow(rowNum).height = 55;
 
-      const fullAddress = [item.address, item.city, item.state, item.country]
+      const fullAddress = [item.address, item.state, item.country]
         .filter(Boolean)
         .join(", ");
 
@@ -218,9 +218,9 @@ export async function generateRetentionListExcel(
         { v: index + 1, halign: "center" },
         { v: item.full_name || "-", halign: "left" },
         { v: item.employee_name || "-", halign: "left" },
-        { v: formData?.branch || item.branch || "-", halign: "center" },
-        { v: groupDetails, halign: "left", wrap: true },
-        { v: item.mobile || "-", halign: "center" },
+        { v: item.branch || "-", halign: "center" },
+        { v: item.lates_chit || "-", halign: "left", wrap: true },
+        { v: item.mobile_no || "-", halign: "center" },
         { v: fullAddress || "-", halign: "left", wrap: true },
       ];
 

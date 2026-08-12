@@ -221,7 +221,8 @@ export const generateCanvasserTemplate = (data, formData) => {
   </div>
 
   <div class="meta">
-    <p><strong>Branch:</strong> ${formData.branch || "Head Office"}</p>
+    <p><strong>Financial Year:</strong> ${formData.financial_year}</p>
+    <p><strong>Branch:</strong> ${formData.branch}</p>
     <p><strong>From Date:</strong> ${formatDate(formData.from_date)}</p>
     <p><strong>To Date:</strong> ${formatDate(formData.to_date)}</p>
     ${

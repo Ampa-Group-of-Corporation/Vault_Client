@@ -326,6 +326,7 @@ export const buildSIPWorksheet = async (
     date: formatDate(new Date()),
     recipientName: rawItem.full_name || "-",
     recipientFatherName: rawItem.father_name,
+    isGender:rawItem?.gender || "male",
     recipientRelation:
       rawItem.Salutation === "mrs"
         ? "W/o"
@@ -446,7 +447,7 @@ export const buildSIPWorksheet = async (
   /* ---------- recipient ---------- */
   const recipientLines = [
     `${ctx.recipientName},`,
-    `${ctx.recipientRelation} ${ctx.isMarried ? ctx.SpouseName : ctx.recipientFatherName},`,
+    `${ctx.recipientRelation} ${(ctx.isMarried && ctx.isGender === "female") ? ctx.SpouseName : ctx.recipientFatherName},`,
     `${ctx.recipientAddress1},`,
     `${ctx.recipientPincode}.`,
   ];

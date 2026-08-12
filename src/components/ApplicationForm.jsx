@@ -2852,7 +2852,6 @@ const ApplicationForm = ({
   };
 
   const handleSaveCollection = async () => {
-    // if (role !== "Cashier-Collection") return;
 
     const insDue = selectBulk
       ? editApplication?.reduce((sum, item) => sum + Number(item?.ins_due), 0)
@@ -2971,7 +2970,6 @@ const ApplicationForm = ({
               ? editApplication[0]?.applicant_id
               : editApplication?.applicant_id,
           },
-          // data:payload
           data: finalData,
           headers: headers,
         }),
@@ -10087,7 +10085,7 @@ const ApplicationForm = ({
                   </Grid>
                 </Grid>
               )}
-              {[...local.collection, ...local.individual].includes(role) && (
+              {[...local.collection, ...local.individual, ...local.humanResource].includes(role) && (
                 <Box
                   sx={{
                     width: "100%",

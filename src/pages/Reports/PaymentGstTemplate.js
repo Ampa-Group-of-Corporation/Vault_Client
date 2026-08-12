@@ -62,7 +62,7 @@ export const generatePaymentGstTemplate = (data, formData, branch) => {
       AND RULES 25 OF THE TAMILNADU CHIT FUNDS RULES 1984 / PUDUCHERRY CHIT FUNDS RULES
     </div>
 
-    <h2 class="section-title">Payment GST Reports</h2>
+    <h2 class="section-title">Payment Charges GST Report</h2>
 
     <div class="meta-info">
       <p><strong>Branch:</strong> ${branch}</p>
@@ -74,6 +74,7 @@ export const generatePaymentGstTemplate = (data, formData, branch) => {
   const renderRow = (row, idx) => `
     <tr>
       <td>${idx + 1}</td>
+      <td>${row.branch ?? "-"}</td>
       <td>${moment(row.charge_paid_date).format("DD-MM-YYYY") || "-"}</td>
       <td>${row.full_name}</td>
       <td>${row.chit_id}</td>
@@ -95,6 +96,7 @@ export const generatePaymentGstTemplate = (data, formData, branch) => {
         <thead>
           <tr>
             <th>S.No</th>
+            <th>Branch</th>
             <th>Date</th>
             <th>Full Name</th>
             <th>Chit ID</th>
@@ -116,7 +118,7 @@ export const generatePaymentGstTemplate = (data, formData, branch) => {
             ? `
         <tfoot>
           <tr>
-            <td colspan="7" style="text-align: right; font-weight: bold;">
+            <td colspan="8" style="text-align: right; font-weight: bold;">
               Total Amount
             </td>
             <td style="font-weight: bold;">
@@ -154,7 +156,7 @@ export const generatePaymentGstTemplate = (data, formData, branch) => {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Payment GST Reports</title>
+    <title>Payment Charges GST Report</title>
 
     <style> 
       body {

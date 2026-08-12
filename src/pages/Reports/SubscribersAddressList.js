@@ -8,7 +8,7 @@ const buildEntryLines = (item, index) => {
     ? `${capitalizeWord(item.salutation)}. `
     : "";
 
-  const isMarried = item.marital_status === "married";
+  const isMarried = ["married", "widowed"].includes(item.marital_status);
   const relationLabel =
     item.salutation === "mrs"
       ? "W/o"
@@ -18,9 +18,10 @@ const buildEntryLines = (item, index) => {
           ? "D/o"
           : "";
 
-  const relatedName = isMarried
-    ? item.spouse_name || "-"
-    : item.father_name || "-";
+  const relatedName =
+    isMarried && item.gender === "female"
+      ? item.spouse_name || "-"
+      : item.father_name || "-";
 
   return [
     `${item.lot_no} . ${salutation}${item.full_name || "-"} ,`,

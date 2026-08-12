@@ -1,9 +1,6 @@
 export const generateRetentionListReport = (dataObj = {}, formData = {}) => {
   const data = Array.isArray(dataObj.data) ? dataObj.data : [];
 
-  // const logoUrl =
-  //   formData.logoUrl ||
-  //   "sandbox:/mnt/data/1bcd033a-50af-43d5-8d15-0a03cd2bb984.png";
 
   const fmtDate = (d) => {
     if (!d) return "-";
@@ -24,7 +21,6 @@ export const generateRetentionListReport = (dataObj = {}, formData = {}) => {
         .map((item, index) => {
           const fullAddress = [
             item.address,
-            item.city,
             item.state,
             item.country,
             item.pincode,
@@ -41,9 +37,9 @@ export const generateRetentionListReport = (dataObj = {}, formData = {}) => {
               <td>${index + 1}</td>
               <td>${item.full_name || "-"}</td>
               <td>${item.employee_name || "-"}</td>
-              <td>${item.branch || formData?.branch || "-"}</td>
-              <td>${groupDetails}</td>
-              <td>${item.mobile || "-"}</td>
+              <td>${item.branch || "-"}</td>
+              <td>${item.latest_chit || "-"}</td>
+              <td>${item.mobile_no || "-"}</td>
               <td>${fullAddress || "-"}</td>
             </tr>
           `;

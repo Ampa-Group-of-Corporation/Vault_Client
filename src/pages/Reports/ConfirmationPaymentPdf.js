@@ -572,6 +572,7 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
             : "",
     recipientFatherName: rawItem.father_name,
     recipientMaritalStatus: rawItem.marital_status,
+    recipentgender:rawItem?.gender || "male",
     recipientSpouseName: rawItem.spouse_name,
     recipientAddress1: rawItem.address || "-",
     recipientAddress2: "",
@@ -617,6 +618,7 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
   const commission = commissionAmounts(ctx);
   const miniNoteSection = getMiniNoteSection(rawItem, ctx);
   const noteSection = getNoteSection(rawItem);
+  const isGender = ctx?.recipentgender
   const isMarried =
     ctx.recipientMaritalStatus === "married" ||
     ctx.recipientMaritalStatus === "widowed";
@@ -654,7 +656,7 @@ export const buildPaymentPageContent = (rawItem = {}, formData = {}) => {
     <div class="page-body">
       <div class="recipient">
         ${ctx.recipientName},<br/>
-        ${ctx.recipientRelation} ${isMarried ? ctx.recipientSpouseName : ctx.recipientFatherName},<br/>
+        ${ctx.recipientRelation} ${(isMarried && isGender === "female") ? ctx.recipientSpouseName : ctx.recipientFatherName},<br/>
         ${ctx.recipientAddress1},<br/>
         ${ctx.recipientAddress2 ? ctx.recipientAddress2 + ",<br/>" : ""}
         ${ctx.recipientPincode}.

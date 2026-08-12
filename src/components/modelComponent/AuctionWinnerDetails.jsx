@@ -65,6 +65,13 @@ function AuctionWinnerDetails({
     cancelAuction = null;
   }
 
+  const netDivident =
+    selectedData?.round_status === "downwards"
+      ? Number(selectedData?.net_dividend) -
+        Number(selectedData?.dividend_round_off)
+      : Number(selectedData?.net_dividend) +
+        Number(selectedData?.dividend_round_off);
+
   return (
     <>
       <Box
@@ -146,7 +153,7 @@ function AuctionWinnerDetails({
 
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              value={Number(selectedData?.net_dividend)}
+              value={Number(netDivident)}
               isLabel
               label={"Net Dividend"}
               size={"small"}
@@ -189,7 +196,7 @@ function AuctionWinnerDetails({
               size={"small"}
               value={
                 selectedData?.auction_details?.dividend_round_off
-                  ? selectedData?.auction_details?.dividend_round_off
+                  ? `${selectedData?.round_status === "downwards" ? "-" : "+"} ${selectedData.auction_details.dividend_round_off}`
                   : "0"
               }
               disabled

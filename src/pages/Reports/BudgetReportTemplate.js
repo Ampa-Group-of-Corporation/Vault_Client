@@ -26,15 +26,12 @@ export const generateBudgetReport = (data, formData) => {
     .map((item) => ({
       ...item,
       active_status: "Closed",
-      termination_date: moment(item.termination_date)
-        .subtract(30, "days")
-        .format("YYYY-MM-DD"),
+      termination_date: moment(item.termination_date).format("YYYY-MM-DD"),
     }));
 
   const proposedGroup = data.proposedGroup?.sort(
     (a, b) =>
-      moment(a.proposed_date).valueOf() -
-      moment(b.proposed_date).valueOf(),
+      moment(a.proposed_date).valueOf() - moment(b.proposed_date).valueOf(),
   );
   const commencementGroup = data.commencementGroup?.sort(
     (a, b) =>
@@ -43,7 +40,7 @@ export const generateBudgetReport = (data, formData) => {
   );
   const closedColumns = [
     {
-      header: "Termination Date",
+      header: "Closed Date",
       getValue: (item) => formatDate(item.termination_date),
     },
     { header: "Status", getValue: (item) => item.active_status || "Closed" },

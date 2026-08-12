@@ -48,10 +48,10 @@ export function generateSubstituteModel(data, formData = {}) {
         <td class="col-group">${groupId}</td>
         <td class="col-lot">${item.lot_no || "-"}</td>
         <td class="col-name">${item.old_member || "-"}</td>
-        <td class="col-branch">${item.branch || "-"}</td>
+        <td class="col-branch">${item.old_branch || "-"}</td>
         <td class="col-introducer">${item.old_canvasser_name || "-"}</td>
         <td class="col-name">${item.full_name || "-"}</td>
-        <td class="col-branch">${item.old_branch || "-"}</td>
+        <td class="col-branch">${item.branch || "-"}</td>
         <td class="col-introducer">${item.new_canvasser_name || "-"}</td>
         <td class="col-date">${formatDate(item.removal_date)}</td>
       </tr>
@@ -193,7 +193,7 @@ export function generateSubstituteModel(data, formData = {}) {
        <p style="margin-bottom: -10px"><strong>To Date:</strong> ${formatDate(formData.to_date)}</p><br>
 
 
-      <div class="report-title">Substitute Model Report</div>
+      <div class="report-title">Substitute Report</div>
 
       <table id="collectionTable">
         <colgroup>

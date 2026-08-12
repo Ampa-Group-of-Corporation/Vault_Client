@@ -88,7 +88,7 @@ export const generateFutureClosedGroupExcel = async (
         : [];
 
     const dataRows = data.map((item) => {
-      const date = item.termination_date || item.future_date || "";
+      const date = item.termination_date || "";
       return {
         future_date: fmtDate(date),
         status: item.active_status || "-",

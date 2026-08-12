@@ -157,13 +157,6 @@ const writeLabelValueRow = (
   ws.getRow(r).height = H(13);
 };
 
-// ─────────────────────────────────────────────────────────────────────────
-// Logo loading — fetched ONCE per export, reused for every worksheet.
-// Returns a base64 data URL (or null on failure), which ExcelJS accepts
-// directly via `workbook.addImage({ base64, extension })`. This avoids the
-// blob → FileReader → manual byte-array decode round trip, which was both
-// unnecessary and swallowed FileReader errors.
-// ─────────────────────────────────────────────────────────────────────────
 const fetchLogoBase64 = async (src) => {
   try {
     const res = await fetch(src);
@@ -184,8 +177,6 @@ const fetchLogoBase64 = async (src) => {
   }
 };
 
-// Best-effort extension detection so the logo still renders correctly even
-// if the imported asset isn't a .png (jpeg/gif also supported by ExcelJS).
 const getImageExtension = (base64DataUrl, fallback = "png") => {
   const match = /^data:image\/(png|jpeg|jpg|gif);base64,/i.exec(
     base64DataUrl || "",
@@ -208,7 +199,6 @@ const renderSingleMemoSheet = async (
   const isMarried = applicant.marital_status;
   const isGender = applicant.gender;
   const fatherName = applicant.father_name;
-
   const relationLabel =
     applicant.salutation === "mrs"
       ? "W/o"
