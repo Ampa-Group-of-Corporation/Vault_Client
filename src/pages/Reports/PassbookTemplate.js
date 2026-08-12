@@ -99,7 +99,11 @@ tfoot td { background:#d1e7dd; font-weight:bold; }
       .page {
         padding: 10mm;
       }
-      @page { size: A5 landscape; margin: 6mm; }
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 `;

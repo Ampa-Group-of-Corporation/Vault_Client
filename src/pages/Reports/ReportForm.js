@@ -354,105 +354,105 @@ const ReportForm = ({ modules }) => {
         branch: formData.branch || loggedInBranch || "",
       };
 
-      if (
-        reportValue === "Ordinary Tender Auction" ||
-        reportValue === "Tender Receive ByLot Auction" ||
-        reportValue === "Tender Not Receive Bylot Auction"
-      ) {
-        try {
-          const AuctionParticipants = await instance.get(
-            `getAllParticipants?chit_id=${formData?.chit_id}&auction_no=${formData?.auction_no}`,
-          );
+      // if (
+      //   reportValue === "Ordinary Tender Auction" ||
+      //   reportValue === "Tender Receive ByLot Auction" ||
+      //   reportValue === "Tender Not Receive Bylot Auction"
+      // ) {
+      //   try {
+      //     const AuctionParticipants = await instance.get(
+      //       `getAllParticipants?chit_id=${formData?.chit_id}&auction_no=${formData?.auction_no}`,
+      //     );
 
-          const participants = AuctionParticipants.data || [];
+      //     const participants = AuctionParticipants.data || [];
 
-          if (!participants.length) {
-            toast.error("No auction participants found.", {
-              position: "top-center",
-            });
-            setLoading(false);
-            return;
-          }
+      //     if (!participants.length) {
+      //       toast.error("No auction participants found.", {
+      //         position: "top-center",
+      //       });
+      //       setLoading(false);
+      //       return;
+      //     }
 
-          const bidAmounts = participants.map((item) =>
-            Number(item.bid_amount || 0),
-          );
-          const hasDuplicateBid =
-            new Set(bidAmounts).size !== bidAmounts.length;
+      //     const bidAmounts = participants.map((item) =>
+      //       Number(item.bid_amount || 0),
+      //     );
+      //     const hasDuplicateBid =
+      //       new Set(bidAmounts).size !== bidAmounts.length;
 
-          // ─────────────────────────────────────────────
-          // Auction type detection
-          // ─────────────────────────────────────────────
+      //     // ─────────────────────────────────────────────
+      //     // Auction type detection
+      //     // ─────────────────────────────────────────────
 
-          const firstParticipant = participants?.[0];
+      //     const firstParticipant = participants?.[0];
 
-          const isByLot = firstParticipant?.is_by_lot === true;
+      //     const isByLot = firstParticipant?.is_by_lot === true;
 
-          const minBidAmount = Number(firstParticipant?.min_bid_amount || 0);
-          const bidAmount = Number(firstParticipant?.bid_amount || 0);
+      //     const minBidAmount = Number(firstParticipant?.min_bid_amount || 0);
+      //     const bidAmount = Number(firstParticipant?.bid_amount || 0);
 
-          const isNotReceiveByLot = minBidAmount === bidAmount;
+      //     const isNotReceiveByLot = minBidAmount === bidAmount;
 
-          // Participant count
-          const isSingleParticipant = participants.length === 1;
+      //     // Participant count
+      //     const isSingleParticipant = participants.length === 1;
 
-          if (reportValue === "Ordinary Tender Auction") {
-            const invalidOrdinaryTender =
-              isByLot || (isSingleParticipant && isNotReceiveByLot);
+      //     if (reportValue === "Ordinary Tender Auction") {
+      //       const invalidOrdinaryTender =
+      //         isByLot || (isSingleParticipant && isNotReceiveByLot);
 
-            if (invalidOrdinaryTender) {
-              toast.error("This auction is not an Ordinary Tender Auction.", {
-                position: "top-center",
-              });
+      //       if (invalidOrdinaryTender) {
+      //         toast.error("This auction is not an Ordinary Tender Auction.", {
+      //           position: "top-center",
+      //         });
 
-              setLoading(false);
-              return;
-            }
-          }
+      //         setLoading(false);
+      //         return;
+      //       }
+      //     }
 
-          if (reportValue === "Tender Receive ByLot Auction") {
-            const invalidReceiveByLot = !isByLot || isSingleParticipant;
+      //     if (reportValue === "Tender Receive ByLot Auction") {
+      //       const invalidReceiveByLot = !isByLot || isSingleParticipant;
 
-            if (invalidReceiveByLot) {
-              toast.error(
-                "This auction is not a Tender Receive ByLot Auction.",
-                {
-                  position: "top-center",
-                },
-              );
+      //       if (invalidReceiveByLot) {
+      //         toast.error(
+      //           "This auction is not a Tender Receive ByLot Auction.",
+      //           {
+      //             position: "top-center",
+      //           },
+      //         );
 
-              setLoading(false);
-              return;
-            }
-          }
+      //         setLoading(false);
+      //         return;
+      //       }
+      //     }
 
-          if (reportValue === "Tender Not Receive Bylot Auction") {
-            const invalidNotReceiveByLot =
-              !isSingleParticipant || !isNotReceiveByLot;
+      //     if (reportValue === "Tender Not Receive Bylot Auction") {
+      //       const invalidNotReceiveByLot =
+      //         !isSingleParticipant || !isNotReceiveByLot;
 
-            if (invalidNotReceiveByLot) {
-              toast.error(
-                "This auction is not a Tender Not Receive Bylot Auction.",
-                {
-                  position: "top-center",
-                },
-              );
+      //       if (invalidNotReceiveByLot) {
+      //         toast.error(
+      //           "This auction is not a Tender Not Receive Bylot Auction.",
+      //           {
+      //             position: "top-center",
+      //           },
+      //         );
 
-              setLoading(false);
-              return;
-            }
-          }
-        } catch (auctionCheckError) {
-          console.error("Auction validation failed:", auctionCheckError);
+      //         setLoading(false);
+      //         return;
+      //       }
+      //     }
+      //   } catch (auctionCheckError) {
+      //     console.error("Auction validation failed:", auctionCheckError);
 
-          toast.error("Failed to verify auction details. Please try again.", {
-            position: "top-center",
-          });
+      //     toast.error("Failed to verify auction details. Please try again.", {
+      //       position: "top-center",
+      //     });
 
-          setLoading(false);
-          return;
-        }
-      }
+      //     setLoading(false);
+      //     return;
+      //   }
+      // }
 
       let result;
 
@@ -536,137 +536,80 @@ const ReportForm = ({ modules }) => {
         ...formData,
         branch: formData.branch || loggedInBranch || "",
       };
-      if (
-        reportValue === "Ordinary Tender Auction" ||
-        reportValue === "Tender Receive ByLot Auction" ||
-        reportValue === "Tender Not Receive Bylot Auction"
-      ) {
-        try {
-          const AuctionParticipants = await instance.get(
-            `getAllParticipants?chit_id=${formData?.chit_id}&auction_no=${formData?.auction_no}`,
-          );
+      // if (
+      //   reportValue === "Ordinary Tender Auction" ||
+      //   reportValue === "Tender Receive ByLot Auction" ||
+      //   reportValue === "Tender Not Receive Bylot Auction"
+      // ) {
+      //   try {
+      //     const AuctionParticipants = await instance.get(
+      //       `getAllParticipants?chit_id=${formData?.chit_id}&auction_no=${formData?.auction_no}`,
+      //     );
+      //     const participants = AuctionParticipants.data || [];
 
-          // const participants = AuctionParticipants.data || [];
+      //     if (!participants.length) {
+      //       toast.error("No auction participants found.", {
+      //         position: "top-center",
+      //       });
+      //       setLoading(false);
+      //       return;
+      //     }
 
-          // if (!participants.length) {
-          //   toast.error("No auction participants found.", {
-          //     position: "top-center",
-          //   });
-          //   setLoading(false);
-          //   return;
-          // }
+      //     const isByLot = participants[0]?.is_by_lot;
 
-          // // Auction Type
-          // const isByLot = participants[0]?.is_by_lot ;
+      //     // Duplicate bid amount exists?
+      //     const bidAmounts = participants.map((item) =>
+      //       Number(item.bid_amount || 0),
+      //     );
+      //     const hasDuplicateBid =
+      //       new Set(bidAmounts).size !== bidAmounts.length;
 
-          // // Same Bid Amount
-          // const bidAmounts = participants.map((item) =>
-          //   Number(item.bid_amount || 0),
-          // );
+      //     // Single participant?
+      //     const isSingleParticipant = participants.length === 1;
+      //     if (reportValue === "Ordinary Tender Auction") {
+      //       if (isByLot || isSingleParticipant) {
+      //         toast.error("This auction is not an Ordinary Tender Auction.", {
+      //           position: "top-center",
+      //         });
+      //         setLoading(false);
+      //         return;
+      //       }
+      //     }
+      //     if (reportValue === "Tender Receive ByLot Auction") {
+      //       if (!isByLot || isSingleParticipant) {
+      //         toast.error(
+      //           "This auction is not a Tender Receive ByLot Auction.",
+      //           {
+      //             position: "top-center",
+      //           },
+      //         );
+      //         setLoading(false);
+      //         return;
+      //       }
+      //     }
+      //     if (reportValue === "Tender Not Receive Bylot Auction") {
+      //       if (!isSingleParticipant) {
+      //         toast.error(
+      //           "This auction is not a Tender Not Receive Bylot Auction.",
+      //           {
+      //             position: "top-center",
+      //           },
+      //         );
+      //         setLoading(false);
+      //         return;
+      //       }
+      //     }
+      //   } catch (auctionCheckError) {
+      //     console.error("Auction validation failed:", auctionCheckError);
 
-          // const uniqueBidAmounts = [...new Set(bidAmounts)];
-          // const bidAmount = uniqueBidAmounts.length !== bidAmounts.length;
-          // // ---------------- Ordinary Tender Auction ----------------
-          // if (reportValue === "Ordinary Tender Auction") {
-          //   if (isByLot || bidAmount) {
-          //     toast.error("This auction is not an Ordinary Tender Auction.", {
-          //       position: "top-center",
-          //     });
-          //     setLoading(false);
-          //     return;
-          //   }
-          // }
-          // // ---------------- Tender Receive ByLot Auction ----------------
-          // if (reportValue === "Tender Receive ByLot Auction") {
-          //   if (isByLot || !bidAmount) {
-          //     toast.error(
-          //       "This auction is not a Tender Receive ByLot Auction.",
-          //       {
-          //         position: "top-center",
-          //       },
-          //     );
-          //     setLoading(false);
-          //     return;
-          //   }
-          // }
-          // // ---------------- Tender Not Receive Bylot Auction ----------------
-          // if (reportValue === "Tender Not Receive Bylot Auction") {
-          //   if (!isByLot || !bidAmount) {
-          //     toast.error(
-          //       "This auction is not a Tender Not Receive Bylot Auction.",
-          //       {
-          //         position: "top-center",
-          //       },
-          //     );
-          //     setLoading(false);
-          //     return;
-          //   }
-          // }
-          const participants = AuctionParticipants.data || [];
+      //     toast.error("Failed to verify auction details. Please try again.", {
+      //       position: "top-center",
+      //     });
 
-          if (!participants.length) {
-            toast.error("No auction participants found.", {
-              position: "top-center",
-            });
-            setLoading(false);
-            return;
-          }
-
-          const isByLot = participants[0]?.is_by_lot;
-
-          // Duplicate bid amount exists?
-          const bidAmounts = participants.map((item) =>
-            Number(item.bid_amount || 0),
-          );
-          const hasDuplicateBid =
-            new Set(bidAmounts).size !== bidAmounts.length;
-
-          // Single participant?
-          const isSingleParticipant = participants.length === 1;
-          if (reportValue === "Ordinary Tender Auction") {
-            if (isByLot || isSingleParticipant) {
-              toast.error("This auction is not an Ordinary Tender Auction.", {
-                position: "top-center",
-              });
-              setLoading(false);
-              return;
-            }
-          }
-          if (reportValue === "Tender Receive ByLot Auction") {
-            if (!isByLot || isSingleParticipant) {
-              toast.error(
-                "This auction is not a Tender Receive ByLot Auction.",
-                {
-                  position: "top-center",
-                },
-              );
-              setLoading(false);
-              return;
-            }
-          }
-          if (reportValue === "Tender Not Receive Bylot Auction") {
-            if (!isSingleParticipant) {
-              toast.error(
-                "This auction is not a Tender Not Receive Bylot Auction.",
-                {
-                  position: "top-center",
-                },
-              );
-              setLoading(false);
-              return;
-            }
-          }
-        } catch (auctionCheckError) {
-          console.error("Auction validation failed:", auctionCheckError);
-
-          toast.error("Failed to verify auction details. Please try again.", {
-            position: "top-center",
-          });
-
-          setLoading(false);
-          return;
-        }
-      }
+      //     setLoading(false);
+      //     return;
+      //   }
+      // }
 
       const result = await ReportAPI.generateReport(
         subModules,
@@ -1778,21 +1721,43 @@ const ReportForm = ({ modules }) => {
         );
       }
       if (reportValue === "Groupwise subscribers Receipts summary") {
-        fields.push(
-          <>
+        // fields.push(
+        //   <>
+        //     <Grid item xs={12} key={"branch"}>
+        //       <DropDown
+        //         isLabel
+        //         isSearch
+        //         label={"Branch"}
+        //         name={"branch"}
+        //         value={formData.branch || ""}
+        //         data={filteredBranchList}
+        //         onChange={handleInputChange}
+        //       />
+        //     </Grid>
+        // );
+        if (canSelectBranch) {
+          fields.push(
             <Grid item xs={12} key={"branch"}>
               <DropDown
                 isLabel
                 isSearch
                 label={"Branch"}
                 name={"branch"}
-                value={formData.branch || ""}
+                value={formData.branch || loggedInBranch || ""}
                 data={filteredBranchList}
                 onChange={handleInputChange}
               />
-            </Grid>
-          </>,
-        );
+            </Grid>,
+            <Grid item xs={12} key="date">
+              <DateComponent
+                label="Date"
+                value={formData.date || ""}
+                name={"date"}
+                onChange={handleDateChange}
+              />
+            </Grid>,
+          );
+        }
       }
       if (
         ["Subscription Statement", "Main balance sheet"].includes(reportValue)

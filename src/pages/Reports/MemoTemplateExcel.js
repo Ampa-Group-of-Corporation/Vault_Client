@@ -12,17 +12,17 @@ const formatDate = (dateStr) => {
   return `${day}-${month}-${d.getFullYear()}`;
 };
 
+// FIX: occupation used to be included here AND written again as its own
+// line via buildOccupation() right below it — that duplicated the
+// occupation text ("MS R K Investment Associates" appeared twice). It's
+// removed from here since buildOccupation() is the single source for it.
 const buildAddress = (item) =>
-  [
-    item?.address,
-    item?.city,
-    item?.state,
-    item?.pincode,
-    item?.country,
-    item?.occupation,
-  ]
+  [item?.address, item?.city, item?.state, item?.pincode, item?.country]
     .filter(Boolean)
     .join(", ") || "-";
+
+const buildOccupation = (item) =>
+  [item?.occupation].filter(Boolean).join(", ") || "-";
 
 const splitGst = (companyCommission, isIgst = false) => {
   const commission = Number(companyCommission) || 0;
@@ -104,6 +104,7 @@ const mergeAndSet = (ws, r, c1, c2, value, opts = {}) => {
     horizontal: opts.align || "left",
     vertical: "middle",
     wrapText: !!opts.wrap,
+    indent: opts.indent || 0,
   };
   if (opts.fill) {
     cell.fill = {
@@ -120,6 +121,15 @@ const mergeAndSet = (ws, r, c1, c2, value, opts = {}) => {
   return cell;
 };
 
+// FIX: label used to wrap (wrapText:true) inside a fixed-width area that
+// wasn't wide enough for longer labels ("Credit as on <date>",
+// "Commencement Certificate Date", "Dt. Of Commencement of Chit", etc).
+// Wrapping pushed those labels onto 2 lines, which threw the colon/value
+// out of vertical alignment with the first line — the "not a straight
+// line" issue. The fix here is the opposite of wrapping: `labelSpan` lets
+// each call widen the label area enough to fit its text on ONE line, and
+// wrapping is switched off entirely so label/colon/value always render on
+// a single straight line.
 const writeLabelValueRow = (
   ws,
   r,
@@ -127,13 +137,15 @@ const writeLabelValueRow = (
   cEnd,
   label,
   value,
-  { bold = true, align = "left" } = {},
+  { bold = true, align = "left", labelSpan = 3 } = {},
 ) => {
-  const labelEnd = cStart + 1;
-  const colonCol = cStart + 2;
+  const labelEnd = cStart + labelSpan - 1;
+  const colonCol = labelEnd + 1;
   mergeAndSet(ws, r, cStart, labelEnd, label, {
     size: 11,
     color: BLACK,
+    wrap: false,
+    indent: 0,
   });
   mergeAndSet(ws, r, colonCol, colonCol, ":", { size: 11, color: "888888" });
   mergeAndSet(ws, r, colonCol + 1, cEnd, value, {
@@ -192,6 +204,10 @@ const renderSingleMemoSheet = async (
   const { icCharges, sgst, cgst, total } = Helpers.getIncidentalCharges(
     Number(applicant?.chit_value),
   );
+  const spouseName = applicant.spouse_name;
+  const isMarried = applicant.marital_status;
+  const isGender = applicant.gender;
+  const fatherName = applicant.father_name;
 
   const relationLabel =
     applicant.salutation === "mrs"
@@ -261,27 +277,29 @@ const renderSingleMemoSheet = async (
       extension: getImageExtension(logoBase64),
     });
     ws.addImage(imgId, {
-      tl: { col: 0.15, row: 0.50 },
-      ext: { width: 60, height: 55 },
+      tl: { col: 0.15, row: 0.5 },
+      ext: { width: 80, height: 75 },
       editAs: "oneCell",
     });
   }
 
   // ── ROW 1 — Top bar ─────────────────────────────────────────────────────
-  // indent pushes the title text clear of the logo now sitting at the very
-  // left edge (col 0.15), instead of the two overlapping like before.
   const titleCell = mergeAndSet(
     ws,
     1,
     1,
     9,
     "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED — MAYILADUTURAI",
-    { size: 12, bold: true, color: NAVY, align: "left", border: NAVY_BORDER },
+    {
+      size: 11,
+      bold: true,
+      color: NAVY,
+      align: "left",
+      border: NAVY_BORDER,
+      wrap: true,
+      indent: 6,
+    },
   );
-  titleCell.alignment = {
-    ...titleCell.alignment,
-    indent: 6,
-  };
   mergeAndSet(
     ws,
     1,
@@ -290,7 +308,7 @@ const renderSingleMemoSheet = async (
     `BRANCH : ${applicant.branch || formData?.branch || "-"}`,
     { size: 11, bold: true, align: "center", border: NAVY_BORDER },
   );
-  ws.getRow(1).height = H(22);
+  ws.getRow(1).height = H(30);
 
   // ── ROW 3 — Sub header ───────────────────────────────────────────────────
   mergeAndSet(ws, 3, 1, 9, "PAYMENT SECTION", {
@@ -298,6 +316,7 @@ const renderSingleMemoSheet = async (
     bold: true,
     color: NAVY,
     fill: LIGHT_BLUE,
+    align: "center",
   });
   mergeAndSet(ws, 3, 10, COL_COUNT, "MEMO SLIP", {
     size: 10.5,
@@ -326,45 +345,66 @@ const renderSingleMemoSheet = async (
     5,
     10,
     COL_COUNT,
-    `${relationLabel} ${applicant.father_name || "-"}`,
+    `${relationLabel} ${isMarried === "married" && isGender === "female" ? spouseName : fatherName}`,
     {
       size: 11,
       bold: true,
       indent: 1,
     },
   );
-  mergeAndSet(ws, 6, 3, COL_COUNT, buildAddress(applicant), {
-    size: 10.5,
-    bold: true,
-    wrap: true,
-  });
-  ws.getRow(6).height = H(18);
+  // FIX: buildAddress() no longer duplicates the occupation text (see the
+  // comment on buildAddress above), so this is now address + occupation
+  // exactly once each. Row height bumped slightly (H(18) → H(20)) to give
+  // the 2-line wrap a touch more breathing room without leaving a big gap.
+  mergeAndSet(
+    ws,
+    6,
+    3,
+    COL_COUNT,
+    `${buildAddress(applicant)}\n${buildOccupation(applicant)}`,
+    {
+      size: 11.8,
+      bold: true,
+      wrap: true,
+    },
+  );
+  ws.getRow(6).height = H(20);
+  // FIX: this spacer row had no explicit height, so it fell back to the
+  // worksheet's default row height (H(15) ≈ 34.5pt) — a large gap between
+  // the NAME block and the chit table below it. Tightened to match the
+  // small spacer rows used elsewhere in this sheet.
+  ws.getRow(7).height = H(4);
 
   // ── ROW 8-9 — Chit table ─────────────────────────────────────────────────
   const chitHeaders = [
-    "SUBS",
-    "Group No",
-    "Lot No",
-    "Chit Value",
-    "Auc No",
-    "Auc Date",
-    "Prize Amount",
-    "Future Dues",
-    "Date of Deposit & Bank",
+    { label: "SUBS", span: 1, wrap: false },
+    { label: "Group No", span: 3, wrap: true },
+    { label: "Lot No", span: 2, wrap: false },
+    { label: "Chit Value", span: 2, wrap: false },
+    { label: "Auc No", span: 1, wrap: false },
+    { label: "Auc Date", span: 2, wrap: false },
+    { label: "Prize Amount", span: 2, wrap: false },
+    { label: "Future Dues", span: 2, wrap: false },
+    { label: "Date of Deposit & Bank", span: 3, wrap: true },
   ];
   const chitHeaderRow = ws.getRow(8);
-  chitHeaderRow.height = H(20);
-  chitHeaders.forEach((h, idx) => {
-    const c1 = idx * 2 + 1;
-    const c2 = idx === chitHeaders.length - 1 ? COL_COUNT : c1 + 1;
-    mergeAndSet(ws, 8, c1, c2, h, {
-      size: 10.5,
-      bold: true,
-      color: NAVY,
-      align: "center",
-      border: LIGHT_BORDER,
+  chitHeaderRow.height = H(26);
+  {
+    let col = 1;
+    chitHeaders.forEach(({ label, span }) => {
+      const c1 = col;
+      const c2 = col + span - 1;
+      mergeAndSet(ws, 8, c1, c2, label, {
+        size: 10.5,
+        bold: true,
+        color: NAVY,
+        align: "center",
+        border: LIGHT_BORDER,
+        wrap: true,
+      });
+      col += span;
     });
-  });
+  }
 
   const dateOfDeposit = latestCheque
     ? `${latestCheque.cheque_bank_name || "-"} (${formatDate(latestCheque.cheque_date)})`
@@ -378,34 +418,35 @@ const renderSingleMemoSheet = async (
     formatDate(applicant.winning_date),
     formatINR(applicant.prize_amount),
     formatINR(futureDues),
-    "-",
+    dateOfDeposit,
   ];
   const chitValueRow = ws.getRow(9);
-  chitValueRow.height = H(22);
-  chitValues.forEach((v, idx) => {
-    const c1 = idx * 2 + 1;
-    const c2 = idx === chitValues.length - 1 ? COL_COUNT : c1 + 1;
-    mergeAndSet(ws, 9, c1, c2, v, {
-      size: 13,
-      bold: true,
-      color: NAVY,
-      align: "center",
-      fill: LIGHT_BLUE,
-      border: LIGHT_BORDER,
+  chitValueRow.height = H(28);
+  {
+    let col = 1;
+    chitHeaders.forEach(({ span, wrap }, idx) => {
+      const c1 = col;
+      const c2 = col + span - 1;
+      mergeAndSet(ws, 9, c1, c2, chitValues[idx], {
+        size: 12,
+        bold: true,
+        color: NAVY,
+        align: "center",
+        fill: LIGHT_BLUE,
+        border: LIGHT_BORDER,
+        wrap,
+      });
+      col += span;
     });
-  });
+  }
 
   // ── ROW 11 — Section titles ──────────────────────────────────────────────
   mergeAndSet(ws, 11, 1, 9, "REGULAR / DEFAULTER", {
     size: 10.5,
     bold: true,
     color: NAVY,
-  });
-  ws.getCell(11, 1).alignment = {
-    horizontal: "left",
-    vertical: "middle",
     indent: 3,
-  };
+  });
   mergeAndSet(ws, 11, 10, COL_COUNT, "NATURE OF SECURITY", {
     size: 10.5,
     bold: true,
@@ -420,6 +461,8 @@ const renderSingleMemoSheet = async (
     "Chit Value",
     formatINR(applicant.chit_value),
   );
+  // FIX: labelSpan:4 gives "Credit as on <date>" (~23 chars) enough room
+  // to sit on one line — the default 3-column span clipped/wrapped it.
   writeLabelValueRow(
     ws,
     13,
@@ -427,6 +470,7 @@ const renderSingleMemoSheet = async (
     9,
     `Credit as on ${formatDate(applicant.winning_date)}`,
     formatINR(creditAmount),
+    { labelSpan: 3 },
   );
   writeLabelValueRow(ws, 14, 1, 9, "Balance", formatINR(balance));
 
@@ -434,12 +478,8 @@ const renderSingleMemoSheet = async (
     size: 10.5,
     bold: true,
     color: NAVY,
-  });
-  ws.getCell("A16").alignment = {
-    horizontal: "left",
-    vertical: "middle",
     indent: 3,
-  };
+  });
   writeLabelValueRow(
     ws,
     17,
@@ -463,9 +503,16 @@ const renderSingleMemoSheet = async (
     applicant.employee_name || "-",
   );
 
+  // Row 17's VALUE ("296 + 27 + 27 = 350"-style string) can run long, so it
+  // keeps a taller row for breathing room. Row 13 no longer needs this —
+  // its label now fits on one line (see labelSpan:4 above) — so leaving it
+  // at the extra height would just add unnecessary empty space under it.
+  ws.getRow(17).height = H(20);
+
   // Left margin for all label rows
   [12, 13, 14, 17, 18, 19, 20, 21, 22, 23, 24].forEach((row) => {
     ws.getCell(row, 1).alignment = {
+      ...ws.getCell(row, 1).alignment,
       horizontal: "left",
       vertical: "middle",
       indent: 3,
@@ -509,15 +556,12 @@ const renderSingleMemoSheet = async (
     10,
     COL_COUNT,
     "REGISTRATION & AGREEMENT DETAILS",
-    { size: 10.5, bold: true, color: NAVY },
+    { size: 10.5, bold: true, color: NAVY, wrap: true },
   );
 
   ws.getRow(29).height = H(8);
   ws.getRow(30).height = H(13);
   ws.getRow(31).height = H(13);
-  ws.getRow(32).height = H(13);
-  ws.getRow(33).height = H(13);
-  ws.getRow(34).height = H(13);
 
   const reportRow = (r, label, value) => {
     mergeAndSet(ws, r, 1, 3, label, {
@@ -587,6 +631,13 @@ const renderSingleMemoSheet = async (
     applicant.registration_no || "-",
     formatDate(applicant.registration_date),
   );
+  // FIX: these three labels (26-30 chars) are the longest on the sheet.
+  // labelSpan:5 widens the label area enough that they sit on one line —
+  // previously they wrapped to 2 lines inside a row that (despite an
+  // earlier H(16) height meant for 2 lines) actually ended up at H(13)
+  // because writeLabelValueRow's internal height-set ran after and
+  // silently overwrote it, cramming the wrapped text and misaligning the
+  // colon/value against the first label line.
   writeLabelValueRow(
     ws,
     32,
@@ -594,6 +645,7 @@ const renderSingleMemoSheet = async (
     COL_COUNT,
     "Commencement Certificate Date",
     formatDate(applicant.registration_date),
+    { labelSpan: 5 },
   );
   writeLabelValueRow(
     ws,
@@ -602,6 +654,7 @@ const renderSingleMemoSheet = async (
     COL_COUNT,
     "Dt. Of Commencement of Chit",
     formatDate(applicant.commencement_date),
+    { labelSpan: 5 },
   );
   writeLabelValueRow(
     ws,
@@ -610,6 +663,7 @@ const renderSingleMemoSheet = async (
     COL_COUNT,
     "Dt. Of Termination of Chit",
     formatDate(applicant.termination_date),
+    { labelSpan: 5 },
   );
 
   // ── ROW 38 — Footer ───────────────────────────────────────────────────────

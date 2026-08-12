@@ -190,7 +190,6 @@ export const REPORTS_DATA = {
     "Individual Canvasser List",
     "Groupwise subscribers payments summary",
     "Groupwise subscribers pending payments summary",
-    "Groupwise subscribers Receipts summary",
     "Group List",
     "Branchwise Subscriber Statement",
     "Subscription Statement",

@@ -606,22 +606,22 @@ export async function generateOrdinaryTenderAuctionExcel(
     // Highest-discount / "BY LOT" note row — its own row now, so it
     // no longer gets clobbered by the DIVIDEND ASSESSMENT MEMO heading.
     // ─────────────────────────────────────────────
-    if (highestBidCount > 1) {
-      highestBidNote =
-        `SI.Nos. 1 to ${highestBidCount} are the same highest amount of discount, ` +
-        `the successful bidder was decided "BY LOT".`;
-    }
+    // if (highestBidCount > 1) {
+    //   highestBidNote =
+    //     `SI.Nos. 1 to ${highestBidCount} are the same highest amount of discount, ` +
+    //     `the successful bidder was decided "BY LOT".`;
+    // }
 
-    setH(highestBidRow, 20);
-    ms(highestBidRow, 1, highestBidRow, 13);
-    applyStyle(ws.getCell(highestBidRow, 1), {
-      value: highestBidNote,
-      bold: true,
-      sz: 10,
-      halign: "left",
-      valign: "middle",
-      wrap: true,
-    });
+    // setH(highestBidRow, 20);
+    // ms(highestBidRow, 1, highestBidRow, 13);
+    // applyStyle(ws.getCell(highestBidRow, 1), {
+    //   value: highestBidNote,
+    //   bold: true,
+    //   sz: 10,
+    //   halign: "left",
+    //   valign: "middle",
+    //   wrap: true,
+    // });
 
     // ─────────────────────────────────────────────
     // Dividend heading row

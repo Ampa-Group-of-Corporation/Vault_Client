@@ -5023,88 +5023,169 @@ class ReportAPI {
     exportType,
     returnBlob = false,
   ) {
+    // ─────────────────────────────────────────────
+    // Validation
+    // ─────────────────────────────────────────────
     if (!formData?.branch) {
-      throw new Error("Branch is required");
-    } else if (!formData.to_date) {
-      throw new Error("To Date is required");
+      return {
+        success: false,
+        error: "Branch is required",
+      };
     }
+
+    if (!formData?.date) {
+      return {
+        success: false,
+        error: "Date is required",
+      };
+    }
+
     try {
       const baseUrl = getApiBaseUrl();
 
+      // ─────────────────────────────────────────────
+      // Lot number
+      // ─────────────────────────────────────────────
       const lotNoOnly = formData.lot_no
         ? formData.lot_no.split(" - (")[0].trim()
         : formData.lot_no;
 
+      // Keep this if you need it later
       const formatDate = (d) => {
         if (!d) return d;
+
         const date = new Date(d);
-        if (isNaN(date.getTime())) return d;
+
+        if (isNaN(date.getTime())) {
+          return d;
+        }
+
         const y = date.getFullYear();
         const m = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
+
         return `${y}-${m}-${day}`;
       };
 
+      // Prevent unused-variable warning if needed
+      void lotNoOnly;
+      void formatDate;
+
+      // ─────────────────────────────────────────────
+      // Branch
+      // ─────────────────────────────────────────────
       const loggedInBranch = cookies.get("branch");
+
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
         ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
           ? "All"
           : formData?.branch
         : loggedInBranch;
 
+      // ─────────────────────────────────────────────
+      // Query params
+      // ─────────────────────────────────────────────
       const params = new URLSearchParams({
         branch: branch ?? "",
-        chit_id: formData.chit_id ?? "",
-        from_date: moment(formData.from_date).format("YYYY-MM-DD") ?? "",
-        to_date: moment(formData.to_date).format("YYYY-MM-DD") ?? "",
+        chit_id: formData?.chit_id ?? "",
+        date: formData?.date ? moment(formData.date).format("YYYY-MM-DD") : "",
       });
 
       const url = `${baseUrl}/subscribersreceiptsummary?${params.toString()}`;
+
       const loggedEmpID = cookies.get("emp_id");
+
+      // ─────────────────────────────────────────────
+      // API call
+      // ─────────────────────────────────────────────
       const response = await fetch(url, {
         method: "GET",
         headers: {
-          "Employee-ID": loggedEmpID,
+          "Employee-ID": loggedEmpID || "",
         },
       });
 
-      const json = await response.json();
+      // HTTP error
+      if (!response.ok) {
+        let errorMessage = `Request failed with status ${response.status}`;
 
-      // FIX: `json?.data == []` never works (array reference comparison is always
-      // false). Use a proper length check instead.
-      if (!json?.data || json.data.length === 0) {
-        alert("No data found");
-        return;
+        try {
+          const errorJson = await response.json();
+
+          errorMessage = errorJson?.message || errorJson?.error || errorMessage;
+        } catch (e) {
+          // Ignore JSON parsing error
+        }
+
+        return {
+          success: false,
+          error: errorMessage,
+        };
       }
 
+      // ─────────────────────────────────────────────
+      // Parse response
+      // ─────────────────────────────────────────────
+      const json = await response.json();
+
+      // ─────────────────────────────────────────────
+      // No data
+      // ─────────────────────────────────────────────
+      if (!Array.isArray(json?.data) || json.data.length === 0) {
+        alert("No data found");
+
+        return {
+          success: false,
+          error: "No data found",
+          data: [],
+        };
+      }
+
+      // ─────────────────────────────────────────────
+      // PDF
+      // ─────────────────────────────────────────────
       if (exportType === "PDF") {
         try {
           const html = await generateGroupwiseReceiptSummary(
-            json?.data,
+            json.data,
             formData,
           );
 
-          // ── Load libraries ───────────────────────────────────────────
+          // ─────────────────────────────────────────
+          // Load libraries
+          // ─────────────────────────────────────────
           await loadScript(
             "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
           );
+
           await loadScript(
             "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
           );
+
           await loadScript(
             "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
           );
+
           await new Promise((resolve) => setTimeout(resolve, 200));
 
-          if (!window.html2canvas || !window.jspdf)
-            throw new Error("Required libraries failed to load");
+          // ─────────────────────────────────────────
+          // Validate libraries
+          // ─────────────────────────────────────────
+          if (!window.html2canvas || !window.jspdf) {
+            throw new Error("Required PDF libraries failed to load");
+          }
 
-          if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
+          if (typeof window.jspdf.jsPDF?.API?.autoTable !== "function") {
             throw new Error("autoTable plugin failed to attach to jsPDF");
+          }
 
-          // ── iframe: render full HTML so we can read the real table rows ──
+          // ─────────────────────────────────────────
+          // Create iframe
+          // ─────────────────────────────────────────
           const iframe = document.createElement("iframe");
+
           iframe.style.cssText = `
           position: absolute;
           left: -9999px;
@@ -5114,181 +5195,308 @@ class ReportAPI {
           border: none;
           visibility: hidden;
         `;
+
           document.body.appendChild(iframe);
 
-          const iframeDoc =
-            iframe.contentDocument || iframe.contentWindow.document;
-          iframeDoc.open();
-          iframeDoc.write(html);
-          iframeDoc.close();
+          try {
+            const iframeDoc =
+              iframe.contentDocument || iframe.contentWindow.document;
 
-          // Wait for render — large datasets need more time
-          await new Promise((resolve) => setTimeout(resolve, 1500));
+            iframeDoc.open();
+            iframeDoc.write(html);
+            iframeDoc.close();
 
-          const tableEl = iframeDoc.getElementById("collectionTable");
+            // Wait for HTML rendering
+            await new Promise((resolve) => setTimeout(resolve, 1500));
 
-          if (!tableEl) {
-            document.body.removeChild(iframe);
-            throw new Error(
-              'Table with id "collectionTable" not found in template',
-            );
-          }
+            // ───────────────────────────────────────
+            // Find table
+            // ───────────────────────────────────────
+            const tableEl = iframeDoc.getElementById("collectionTable");
 
-          // ── Extract headers + rows directly from the DOM (no canvas involved) ──
-          const headerCells = Array.from(
-            tableEl.querySelectorAll(
-              "thead tr:last-child th, thead tr:last-child td",
-            ),
-          );
-          const tableHeaders = headerCells.map((th) => th.textContent.trim());
-
-          const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
-          const tableBody = bodyRows.map((tr) =>
-            Array.from(tr.querySelectorAll("td")).map((td) =>
-              td.textContent.trim(),
-            ),
-          );
-
-          let headerImgData = null;
-          let headerImgRatio = 1;
-          const headerContainer = iframeDoc.createElement("div");
-
-          const header = iframeDoc.querySelector(".header-container");
-          const title = iframeDoc.querySelector(".section-title");
-
-          if (header) {
-            headerContainer.appendChild(header.cloneNode(true));
-          }
-
-          if (title) {
-            headerContainer.appendChild(title.cloneNode(true));
-          }
-
-          if (headerContainer.childNodes.length) {
-            const tempWrapper = iframeDoc.createElement("div");
-            tempWrapper.style.cssText =
-              "position:absolute; top:-99999px; left:0; width:1400px; background:#ffffff;";
-            tempWrapper.appendChild(headerContainer);
-            iframeDoc.body.appendChild(tempWrapper);
-
-            const headerCanvas = await window.html2canvas(tempWrapper, {
-              scale: window.devicePixelRatio > 2 ? 2 : 3,
-              useCORS: true,
-              allowTaint: true,
-              backgroundColor: "#ffffff",
-              logging: false,
-            });
-
-            headerImgData = headerCanvas.toDataURL("image/png");
-            headerImgRatio = headerCanvas.height / headerCanvas.width;
-
-            iframeDoc.body.removeChild(tempWrapper);
-          }
-
-          document.body.removeChild(iframe);
-
-          // ── Build PDF with autoTable, 50 rows per page ────────────
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({
-            orientation: "landscape",
-            unit: "px",
-            format: [PAGE_W, PAGE_H],
-          });
-
-          const ROWS_PER_PAGE = 50;
-          const margin = { top: 24, left: 24, right: 24, bottom: 24 };
-
-          let startY = margin.top;
-
-          if (headerImgData) {
-            const headerImgWidth = PAGE_W - margin.left - margin.right;
-            const headerImgHeight = headerImgWidth * headerImgRatio;
-            pdf.addImage(
-              headerImgData,
-              "PNG",
-              margin.left,
-              startY,
-              headerImgWidth,
-              headerImgHeight,
-              undefined,
-              "FAST",
-            );
-            startY += headerImgHeight + 16;
-          }
-
-          const rowChunks = [];
-          for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
-            rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
-          }
-
-          if (rowChunks.length === 0) {
-            rowChunks.push([]);
-          }
-
-          rowChunks.forEach((chunk, chunkIndex) => {
-            pdf.autoTable({
-              head: [tableHeaders],
-              body: chunk,
-              startY: chunkIndex === 0 ? startY : margin.top,
-              margin: {
-                left: margin.left,
-                right: margin.right,
-                bottom: margin.bottom,
-              },
-              startNewPage: chunkIndex > 0,
-              styles: {
-                fontSize: 7.5,
-                cellPadding: 4,
-                overflow: "linebreak",
-              },
-              headStyles: {
-                fillColor: [230, 230, 230],
-                textColor: [0, 0, 0],
-                fontStyle: "bold",
-                fontSize: 7.5,
-              },
-              didDrawPage: () => {
-                const pageCount = pdf.internal.getNumberOfPages();
-                pdf.setFontSize(8);
-                pdf.text(
-                  `Page ${pageCount}`,
-                  PAGE_W - margin.right - 40,
-                  PAGE_H - 10,
-                );
-              },
-            });
-
-            if (chunkIndex < rowChunks.length - 1) {
-              pdf.addPage();
+            if (!tableEl) {
+              throw new Error(
+                'Table with id "collectionTable" not found in template',
+              );
             }
-          });
 
-          // ✅ Preview — return blob
-          if (returnBlob) {
-            const blob = pdf.output("blob");
-            return { success: true, data: { blob, type: "pdf" } };
+            // ───────────────────────────────────────
+            // Headers
+            // ───────────────────────────────────────
+            const headerCells = Array.from(
+              tableEl.querySelectorAll(
+                "thead tr:last-child th, thead tr:last-child td",
+              ),
+            );
+
+            const tableHeaders = headerCells.map((th) => th.textContent.trim());
+
+            // ───────────────────────────────────────
+            // Body
+            // ───────────────────────────────────────
+            const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
+
+            const tableBody = bodyRows.map((tr) =>
+              Array.from(tr.querySelectorAll("td")).map((td) =>
+                td.textContent.trim(),
+              ),
+            );
+
+            // ───────────────────────────────────────
+            // Header image
+            // ───────────────────────────────────────
+            let headerImgData = null;
+            let headerImgRatio = 1;
+
+            const headerContainer = iframeDoc.createElement("div");
+
+            const header = iframeDoc.querySelector(".header-container");
+
+            const title = iframeDoc.querySelector(".section-title");
+
+            if (header) {
+              headerContainer.appendChild(header.cloneNode(true));
+            }
+
+            if (title) {
+              headerContainer.appendChild(title.cloneNode(true));
+            }
+
+            if (headerContainer.childNodes.length) {
+              const tempWrapper = iframeDoc.createElement("div");
+
+              tempWrapper.style.cssText = `
+              position:absolute;
+              top:-99999px;
+              left:0;
+              width:1400px;
+              background:#ffffff;
+            `;
+
+              tempWrapper.appendChild(headerContainer);
+
+              iframeDoc.body.appendChild(tempWrapper);
+
+              try {
+                const headerCanvas = await window.html2canvas(tempWrapper, {
+                  scale: window.devicePixelRatio > 2 ? 2 : 3,
+                  useCORS: true,
+                  allowTaint: true,
+                  backgroundColor: "#ffffff",
+                  logging: false,
+                });
+
+                headerImgData = headerCanvas.toDataURL("image/png");
+
+                headerImgRatio = headerCanvas.height / headerCanvas.width;
+              } finally {
+                if (tempWrapper.parentNode) {
+                  tempWrapper.parentNode.removeChild(tempWrapper);
+                }
+              }
+            }
+
+            // ─────────────────────────────────────────
+            // Build PDF
+            // ─────────────────────────────────────────
+            const { jsPDF } = window.jspdf;
+
+            const pdf = new jsPDF({
+              orientation: "landscape",
+              unit: "px",
+              format: [PAGE_W, PAGE_H],
+            });
+
+            const ROWS_PER_PAGE = 50;
+
+            const margin = {
+              top: 24,
+              left: 24,
+              right: 24,
+              bottom: 24,
+            };
+
+            let startY = margin.top;
+
+            // ─────────────────────────────────────────
+            // Header image
+            // ─────────────────────────────────────────
+            if (headerImgData) {
+              const headerImgWidth = PAGE_W - margin.left - margin.right;
+
+              const headerImgHeight = headerImgWidth * headerImgRatio;
+
+              pdf.addImage(
+                headerImgData,
+                "PNG",
+                margin.left,
+                startY,
+                headerImgWidth,
+                headerImgHeight,
+                undefined,
+                "FAST",
+              );
+
+              startY = startY + headerImgHeight + 16;
+            }
+
+            // ─────────────────────────────────────────
+            // Split rows
+            // ─────────────────────────────────────────
+            const rowChunks = [];
+
+            for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
+              rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
+            }
+
+            if (rowChunks.length === 0) {
+              rowChunks.push([]);
+            }
+
+            // ─────────────────────────────────────────
+            // Add tables
+            // ─────────────────────────────────────────
+            rowChunks.forEach((chunk, chunkIndex) => {
+              pdf.autoTable({
+                head: [tableHeaders],
+                body: chunk,
+
+                startY: chunkIndex === 0 ? startY : margin.top,
+
+                margin: {
+                  left: margin.left,
+                  right: margin.right,
+                  bottom: margin.bottom,
+                },
+
+                startNewPage: chunkIndex > 0,
+
+                styles: {
+                  fontSize: 7.5,
+                  cellPadding: 4,
+                  overflow: "linebreak",
+                },
+
+                headStyles: {
+                  fillColor: [230, 230, 230],
+                  textColor: [0, 0, 0],
+                  fontStyle: "bold",
+                  fontSize: 7.5,
+                },
+
+                didDrawPage: () => {
+                  const pageCount = pdf.internal.getNumberOfPages();
+
+                  pdf.setFontSize(8);
+
+                  pdf.text(
+                    `Page ${pageCount}`,
+                    PAGE_W - margin.right - 40,
+                    PAGE_H - 10,
+                  );
+                },
+              });
+            });
+
+            // ─────────────────────────────────────────
+            // Return Blob for Preview
+            // ─────────────────────────────────────────
+            if (returnBlob) {
+              const blob = pdf.output("blob");
+
+              return {
+                success: true,
+                type: "file",
+                data: {
+                  blob,
+                  type: "pdf",
+                  filename: `Payment-Receipt-SummaryReport-${Date.now()}.pdf`,
+                },
+              };
+            }
+
+            // ─────────────────────────────────────────
+            // Direct download
+            // ─────────────────────────────────────────
+            const filename = `Payment-Receipt-SummaryReport-${Date.now()}.pdf`;
+
+            pdf.save(filename);
+
+            return {
+              success: true,
+              type: "file",
+              data: {
+                filename,
+                type: "pdf",
+              },
+            };
+          } finally {
+            // Always remove iframe
+            if (iframe && iframe.parentNode) {
+              iframe.parentNode.removeChild(iframe);
+            }
           }
-
-          // ✅ Export — direct save
-          pdf.save(`Payment-Receipt-SummaryReport-${Date.now()}.pdf`);
-          return { success: true };
         } catch (err) {
-          console.error("PDF generation failed:", err.message);
-          console.error(err.stack);
-          return { success: false, error: err.message };
+          console.error("PDF generation failed:", err);
+
+          return {
+            success: false,
+            error: err?.message || "PDF generation failed",
+          };
         }
       }
 
+      // ─────────────────────────────────────────────
+      // XLS
+      // ─────────────────────────────────────────────
       if (exportType === "XLS") {
-        return await generateGroupwiseReceiptSummaryExcel(
-          json.data,
-          formData,
-          returnBlob,
-        );
+        try {
+          const result = await generateGroupwiseReceiptSummaryExcel(
+            json.data,
+            formData,
+            returnBlob,
+          );
+
+          // In case Excel function accidentally
+          // returns undefined
+          if (!result) {
+            return {
+              success: false,
+              error: "Excel generation returned no result",
+            };
+          }
+
+          return result;
+        } catch (err) {
+          console.error("XLS generation failed:", err);
+
+          return {
+            success: false,
+            error: err?.message || "Excel generation failed",
+          };
+        }
       }
-      return { success: true };
+
+      // ─────────────────────────────────────────────
+      // Unsupported / other export type
+      // ─────────────────────────────────────────────
+      return {
+        success: true,
+        data: json.data,
+      };
     } catch (error) {
+      // ─────────────────────────────────────────────
+      // IMPORTANT:
+      // Always return an object from catch
+      // ─────────────────────────────────────────────
       console.error("Groupwise Payments Summary Report error:", error);
+
+      return {
+        success: false,
+        error:
+          error?.message ||
+          "Failed to generate Groupwise Payments Summary Report",
+      };
     }
   }
   static async generateCollectionDueDetailsReport(
@@ -6082,15 +6290,16 @@ class ReportAPI {
     exportType,
     returnBlob = false,
   ) {
-    const full_name = formData.lot_no.match(/\((.*?)\)/)?.[1] || "";
-    const lot_no = formData.lot_no.split(" - ")[0];
-
+    const lotValue = formData?.lot_no || "";
+    const lot_no = lotValue.split(" - ")[0].trim();
+    const full_name = lotValue.match(/\((.*?)\)/)?.[1]?.trim() || "";
     try {
       const baseUrl = getApiBaseUrl();
+
       const params = new URLSearchParams({
-        lot_no: lot_no,
-        chit_id: formData.chit_id,
-        full_name: full_name,
+        lot_no,
+        chit_id: formData?.chit_id || "",
+        full_name,
       });
 
       const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
@@ -6123,14 +6332,7 @@ class ReportAPI {
 
       if (exportType === "PDF") {
         const htmlContent = await generatePassbookTemplate(json, formData);
-
-        // if (returnBlob) {
-        //   return {
-        //     success: true,
-        //     data: { html: htmlContent, type: "html" },
-        //   };
-        // }
-
+        
         const printWindow = window.open("", "_blank");
         printWindow.document.open();
         printWindow.document.write(htmlContent);
