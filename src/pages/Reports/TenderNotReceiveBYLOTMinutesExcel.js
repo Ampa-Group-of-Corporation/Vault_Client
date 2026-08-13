@@ -170,7 +170,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   const cell = (r1, c1, r2, c2, value, opts = {}) => {
     const {
       bold = false,
-      sz = 10,
+      sz = 11.6,
       align = "left",
       valign = "middle",
       wrap = true,
@@ -375,86 +375,214 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   rowH(tr, 20);
   tr++;
 
+  // ============================================================
+  // DIVIDEND ASSESSMENT MEMO
+  // ============================================================
+
   cell(tr, 2, tr, 48, "DIVIDEND ASSESSMENT MEMO", {
     bold: true,
     underline: true,
     align: "center",
   });
+
   rowH(tr, 22);
   tr++;
 
+  // ============================================================
   // Prize Amount / Dividend Distributable
-  cell(tr, 2, tr, 15, "Prize Amount", { bold: true, align: "left" });
-  cell(tr, 16, tr, 16, "Rs.", { align: "right" });
-  cell(tr, 17, tr, 23, formatAmount(prizeAmount), { align: "right" });
-  cell(tr, 27, tr, 38, "Dividend Distributable", { bold: true, align: "left" });
-  cell(tr, 39, tr, 39, "Rs.", { align: "right" });
-  cell(tr, 43, tr, 47, dividendDistributable, { align: "right" });
+  // ============================================================
+
+  cell(tr, 2, tr, 15, "Prize Amount", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(tr, 16, tr, 16, "Rs.", {
+    align: "right",
+  });
+
+  cell(tr, 17, tr, 23, formatAmount(prizeAmount), {
+    align: "right",
+  });
+
+  cell(tr, 27, tr, 38, "Dividend Distributable", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(tr, 39, tr, 39, "Rs.", {
+    align: "right",
+  });
+
+  cell(tr, 43, tr, 47, formatAmount(dividendDistributable), {
+    align: "right",
+  });
+
   rowH(tr, 20);
   tr++;
 
-  // Commission / Dividend for each Subscriber (label spans this row + next)
-  cell(tr, 2, tr, 9, "Commission", { bold: true, align: "left" });
-  cell(tr, 10, tr, 10, "Rs.", { align: "right" });
-  cell(tr, 11, tr, 15, commission, { align: "right" });
+  // ============================================================
+  // Commission / Dividend for each Subscriber
+  // ============================================================
+
+  cell(tr, 2, tr, 9, "Commission", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(tr, 10, tr, 10, "Rs.", {
+    align: "right",
+  });
+
+  cell(tr, 11, tr, 15, formatAmount(commission), {
+    align: "right",
+  });
+
+  // Right side
   cell(tr, 27, tr + 1, 38, "Dividend for each Subscriber", {
     bold: true,
     align: "left",
   });
-  cell(tr, 39, tr + 1, 39, "Rs.", { align: "right" });
-  cell(tr, 43, tr + 1, 47, dividendPerSub, { align: "right" });
+
+  cell(tr, 39, tr + 1, 39, "Rs.", {
+    align: "right",
+  });
+
+  cell(tr, 43, tr + 1, 47, formatAmount(dividendPerSub), {
+    align: "right",
+  });
+
   rowH(tr, 20);
   tr++;
 
+  // ============================================================
   // Dividend
-  cell(tr, 2, tr, 9, "Dividend", { bold: true, align: "left" });
-  cell(tr, 10, tr, 10, "Rs.", { align: "right" });
-  cell(tr, 11, tr, 15, dividendTotal, { align: "right" });
+  // ============================================================
+
+  cell(tr, 2, tr, 9, "Dividend", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(tr, 10, tr, 10, "Rs.", {
+    align: "right",
+  });
+
+  cell(tr, 11, tr, 15, formatAmount(dividendTotal), {
+    align: "right",
+    dashedBottom: true,
+  });
+
   rowH(tr, 20);
   tr++;
 
+  // ============================================================
   // Round Off A/C
-  cell(tr, 2, tr, 9, "Round Off A/C", { bold: true, align: "left" });
-  cell(tr, 10, tr, 10, "Rs.", { align: "right" });
-  cell(tr, 11, tr, 15, roundOff, { align: "right" });
+  // ============================================================
+
+  cell(tr, 2, tr, 9, "Round Off A/C", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(tr, 10, tr, 10, "Rs.", {
+    align: "right",
+  });
+
+  cell(tr, 11, tr, 15, formatAmount(roundOff), {
+    align: "right",
+  });
+
   rowH(tr, 20);
   tr++;
 
-  // Small blank row — dashed line drawn on its top border, underlines Dividend
-  cell(tr, 11, tr, 15, "", { dashedTop: true });
+  // ============================================================
+  // Commission Amount - RIGHT SIDE
+  // This is the missing 20,000 row from your screenshot
+  // ============================================================
+
+  cell(tr, 16, tr, 16, "Rs.", {
+    align: "right",
+  });
+
+  cell(tr, 17, tr, 23, formatAmount(commission), {
+    align: "right",
+  });
+
   rowH(tr, 10.5);
   tr++;
 
+  // ============================================================
   // Discount
-  cell(tr, 2, tr, 15, "Discount", { bold: true, align: "left" });
-  cell(tr, 16, tr, 16, "Rs.", { align: "right" });
-  cell(tr, 17, tr, 23, discountVal, { align: "right" });
+  // ============================================================
+
+  cell(tr, 2, tr, 15, "Discount", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(tr, 16, tr, 16, "Rs.", {
+    align: "right",
+  });
+
+  cell(tr, 17, tr, 23, "Nil", {
+    align: "right",
+    dashedBottom: true,
+  });
+
   rowH(tr, 20);
   tr++;
 
-  // Auction Amount — dashed top + bottom underline
-  cell(tr, 2, tr, 15, "Auction Amount", { bold: true, align: "left" });
-  cell(tr, 16, tr, 16, "Rs.", { align: "right" });
-  cell(tr, 17, tr, 23, auctionAmount, {
+  // ============================================================
+  // Auction Amount
+  // ============================================================
+
+  cell(tr, 2, tr, 15, "Auction Amount", {
+    bold: true,
+    align: "left",
+  });
+
+  cell(tr, 16, tr, 16, "Rs.", {
+    align: "right",
+  });
+
+  cell(tr, 17, tr, 23, formatAmount(auctionAmount), {
     align: "right",
     dashedTop: true,
     dashedBottom: true,
   });
+
   rowH(tr, 20);
   tr++;
 
-  // Small gap before the signature/bottom line
+  // ============================================================
+  // Gap before Authorised Officer
+  // ============================================================
+
   rowH(tr, 18);
   tr++;
 
-  // Solid signature line
+  // ============================================================
+  // Signature line
+  // ============================================================
+
   cell(tr, 2, tr, 48, "", {});
+
   ws.getRow(tr).height = 0.95;
-  for (let c = 2; c <= 48; c++) ws.getCell(tr, c).border = { top: MEDIUM };
+
+  for (let c = 2; c <= 48; c++) {
+    ws.getCell(tr, c).border = {
+      top: MEDIUM,
+    };
+  }
+
   tr++;
 
-  // Small gap
-  rowH(tr, 6.0);
+  // ============================================================
+  // Bottom gap
+  // ============================================================
+
+  rowH(tr, 6);
   tr++;
 
   cell(tr, 2, tr, 48, null, {
@@ -496,7 +624,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   // instead of deleting the entire sentence.
   const prevAuctionText =
     Number(previousAuction?.auction_no) === 2
-      ? `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.1 held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`
+      ? `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction?.auction_no || "-"} held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`
       : `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction?.auction_no || "-"} held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`;
 
   cell(tr, 2, tr, 48, prevAuctionText, { align: "justify" });
@@ -504,9 +632,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   tr++;
 
   // Second paragraph — bank-deposit wording — as its own row, right below
-  // the paid-to-subscriber line. Uses `tr` (not `base`, which was never
-  // defined anywhere in this file and would throw a ReferenceError) so it
-  // lands on a fresh, unmerged row.
+  // the paid-to-subscriber line.
   cell(
     tr,
     2,
@@ -527,7 +653,6 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   rowH(tr, 16);
   tr++;
 
-  
   ws.getRow(tr - 1).addPageBreak();
 
   cell(tr, 3, tr, 49, "The Auction Minutes of Previous Month was filed on ", {
@@ -647,7 +772,6 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   });
   rowH(tr, 36.75);
   tr++;
-
 
   // Row 1 — Sd .. only
   cell(tr, 34, tr, 41, "Sd ..", {

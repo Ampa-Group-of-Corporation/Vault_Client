@@ -111,25 +111,21 @@ export async function generateOrdinaryTenderAuctionExcel(
     const prevPrizeAmount = fmtAmount(previousWinner.prize_amount);
     const prevAuctionNo = fmt(previousWinner.auction_no);
 
-  
-
     const netDividendValue = Number(netDividend?.net_dividend || 0);
     const roundOffValue = Number(roundOff?.dividend_round_off || 0);
 
     const isDownwards = currentAuction?.round_status === "downwards";
 
-      const netDividends =
-      isDownwards
-        ? Number(winnerDetails?.net_dividend) -
-          Number(currentAuction?.dividend_round_off)
-        : Number(winnerDetails?.net_dividend) +
-          Number(currentAuction?.dividend_round_off);
-
+    const netDividends = isDownwards
+      ? Number(winnerDetails?.net_dividend) -
+        Number(currentAuction?.dividend_round_off)
+      : Number(winnerDetails?.net_dividend) +
+        Number(currentAuction?.dividend_round_off);
 
     // Display value for Round Off A/C
-    const displayRoundOff = `${isDownwards ? "-" : "+"} ${currentAuction?.dividend_round_off}`
-    console.log("displayRoundOff..",displayRoundOff);
-    
+    const displayRoundOff = `${isDownwards ? "-" : "+"} ${currentAuction?.dividend_round_off}`;
+    console.log("displayRoundOff..", displayRoundOff);
+
     // ── auction_no == 2 → auction_date, else → auction_date ──
     const prevAucDate =
       Number(auctionNo) === 2
@@ -160,7 +156,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     const ws = wb.addWorksheet("Auction Report", {
       pageSetup: {
         orientation: "portrait",
-        paperSize: 9,
+        paperSize: 12,
         fitToPage: true,
         fitToWidth: 1,
         fitToHeight: 0,
@@ -189,7 +185,7 @@ export async function generateOrdinaryTenderAuctionExcel(
       cell,
       {
         bold = false,
-        sz = 10,
+        sz = 12,
         halign = "left",
         valign = "middle",
         wrap = false,
@@ -234,21 +230,21 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(1, 3), {
       value: "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD",
       bold: true,
-      sz: 11,
+      sz: 12,
       halign: "center",
       valign: "middle",
     });
     ms(2, 3, 2, 11);
     applyStyle(ws.getCell(2, 3), {
       value: "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001",
-      sz: 10,
+      sz: 12,
       halign: "center",
       valign: "middle",
     });
     ms(3, 3, 3, 11);
     applyStyle(ws.getCell(3, 3), {
       value: "Ph. 04364 - 223132, 223360    E-mail : auction@thinkmfc.com",
-      sz: 10,
+      sz: 12,
       halign: "center",
       valign: "middle",
     });
@@ -259,7 +255,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(4, 1), {
       value: "AUCTION PROCEEDINGS MEMO",
       bold: true,
-      sz: 11,
+      sz: 12,
       halign: "center",
       valign: "middle",
     });
@@ -269,7 +265,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     ms(5, 1, 5, 13);
     applyStyle(ws.getCell(5, 1), {
       value: ` Auc. ___ / ____ / ${aucDate}`,
-      sz: 10,
+      sz: 12,
       halign: "center",
     });
 
@@ -279,34 +275,34 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(6, 1), {
       value: "Monthly Rs.",
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "right",
     });
     ms(6, 4, 6, 6);
     applyStyle(ws.getCell(6, 4), {
       value: "Group No.",
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "center",
     });
     applyStyle(ws.getCell(6, 7), {
       value: "Lot No.",
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "center",
     });
     ms(6, 8, 6, 10);
     applyStyle(ws.getCell(6, 8), {
       value: "Auc No / T.Inst",
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "center",
     });
     ms(6, 11, 6, 13);
     applyStyle(ws.getCell(6, 11), {
       value: "Chit Value Rs.",
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "right",
     });
 
@@ -316,34 +312,34 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(7, 1), {
       value: monthlyDue ? `${monthlyDue}/-` : "",
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "right",
     });
     ms(7, 4, 7, 6);
     applyStyle(ws.getCell(7, 4), {
       value: chitId,
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "center",
     });
     applyStyle(ws.getCell(7, 7), {
       value: fmt(winnerDetails.lot_no),
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "center",
     });
     ms(7, 8, 7, 10);
     applyStyle(ws.getCell(7, 8), {
       value: `${auctionNo} / ${duration}`,
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "center",
     });
     ms(7, 11, 7, 12);
     applyStyle(ws.getCell(7, 11), {
       value: chitValue ? `${chitValue}/-` : "",
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "right",
     });
 
@@ -355,64 +351,72 @@ export async function generateOrdinaryTenderAuctionExcel(
         richText: [
           {
             text: `Sri: ${winnerName}, `,
-            font: { bold: true },
+            font: { bold: true, size: 12 },
           },
           {
             text: `${winnerAddr} - ${pinCode}`,
+            font: { size: 12 },
           },
 
           {
             text: " has been declared as prized subscriber for Rs.",
+            font: { size: 12 },
           },
           {
             text: `${prizeAmount}/-`,
-            font: { bold: true },
+            font: { bold: true, size: 12 },
           },
           {
             text: ` (${prizeAmountInWords})`,
-            font: { bold: true },
+            font: { bold: true, size: 12 },
           },
           {
             text: " in the ",
+            font: { size: 12 },
           },
           {
             text: `${auctionNo}th`,
-            font: { bold: true },
+            font: { bold: true, size: 12 },
           },
           {
             text: " auction held on ",
+            font: { size: 12 },
           },
           {
             text: `${aucDate}`,
-            font: { bold: true },
+            font: { bold: true, size: 12 },
           },
           {
             text: " between ",
+            font: { size: 12 },
           },
           {
             text: `${startTime}`,
-            font: { bold: true },
+            font: { bold: true, size: 12 },
           },
           {
             text: " and ",
+            font: { size: 12 },
           },
           {
             text: `${endTime}`,
-            font: { bold: true },
+            font: { bold: true, size: 12 },
           },
           {
             text: " at No.13-A1, Cutchery Road, ",
+            font: { size: 14 },
           },
           {
             text: "Mayiladuturai",
-            font: { bold: true },
+            font: { bold: true, size: 12 },
           },
           {
             text: ".",
+            font: { size: 12 },
           },
         ],
       },
-      sz: 10,
+      sz: 12,
       halign: "justify",
       valign: "middle",
       wrap: true,
@@ -425,7 +429,7 @@ export async function generateOrdinaryTenderAuctionExcel(
       value:
         "Note : The Prized Subscriber is liable to pay CGST & SGST as per Central Govt. Notification.",
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "left",
       valign: "top",
     });
@@ -436,7 +440,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(10, 1), {
       value: "TENDERS RECEIVED",
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "center",
       underline: true,
     });
@@ -446,7 +450,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     const hdrBorder = { top: { style: "thin" }, bottom: { style: "thin" } };
     const setHdr = (cell, value, halign = "center") => {
       cell.value = value;
-      cell.font = { name: "Arial", size: 10, bold: true };
+      cell.font = { name: "Arial", size: 12, bold: true };
       cell.alignment = { horizontal: halign, vertical: "middle" };
       cell.border = hdrBorder;
     };
@@ -468,35 +472,35 @@ export async function generateOrdinaryTenderAuctionExcel(
       applyStyle(ws.getCell(r, 1), {
         value: idx + 1,
         bold: bld,
-        sz: 10,
+        sz: 12,
         halign: "center",
       });
       ms(r, 2, r, 3);
       applyStyle(ws.getCell(r, 2), {
         value: fmt(p.lot_no),
         bold: bld,
-        sz: 10,
+        sz: 12,
         halign: "center",
       });
       ms(r, 4, r, 9);
       applyStyle(ws.getCell(r, 4), {
         value: fmt(p.full_name),
         bold: bld,
-        sz: 10,
+        sz: 12,
         halign: "left",
       });
       ms(r, 10, r, 11);
       applyStyle(ws.getCell(r, 10), {
         value: fmt(p.branch),
         bold: bld,
-        sz: 10,
+        sz: 12,
         halign: "left",
       });
       ms(r, 12, r, 13);
       applyStyle(ws.getCell(r, 12), {
         value: fmtAmount(p.bid_amount),
         bold: bld,
-        sz: 10,
+        sz: 12,
         halign: "right",
       });
     });
@@ -509,31 +513,31 @@ export async function generateOrdinaryTenderAuctionExcel(
       setH(r, 20);
       applyStyle(ws.getCell(r, 1), {
         value: sNo,
-        sz: 10,
+        sz: 12,
         halign: "center",
       });
       ms(r, 2, r, 3);
       applyStyle(ws.getCell(r, 2), {
         value: fmt(p.lot_no),
-        sz: 10,
+        sz: 12,
         halign: "center",
       });
       ms(r, 4, r, 9);
       applyStyle(ws.getCell(r, 4), {
         value: fmt(p.full_name),
-        sz: 10,
+        sz: 12,
         halign: "left",
       });
       ms(r, 10, r, 11);
       applyStyle(ws.getCell(r, 10), {
         value: fmt(p.branch),
-        sz: 10,
+        sz: 12,
         halign: "left",
       });
       ms(r, 12, r, 13);
       applyStyle(ws.getCell(r, 12), {
         value: fmtAmount(p.bid_amount),
-        sz: 10,
+        sz: 12,
         halign: "right",
       });
     });
@@ -596,7 +600,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(noteRow, 1), {
       value: noteText,
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "left",
       valign: "middle",
       wrap: true,
@@ -632,7 +636,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(divHead, 1), {
       value: "DIVIDEND ASSESSMENT MEMO",
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "center",
       underline: true,
     });
@@ -657,23 +661,23 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(d0, 1), {
       value: "Prize Amount",
       bold: true,
-      sz: 10,
+      sz: 11,
     });
-    applyStyle(ws.getCell(d0, 5), { value: "Rs.", sz: 10, halign: "right" });
+    applyStyle(ws.getCell(d0, 5), { value: "Rs.", sz: 13, halign: "right" });
     applyStyle(ws.getCell(d0, 6), {
       value: prizeAmount,
-      sz: 10,
+      sz: 13,
       halign: "right",
     });
     applyStyle(ws.getCell(d0, 9), {
       value: "Dividend Distributable",
       bold: true,
-      sz: 10,
+      sz: 11,
     });
-    applyStyle(ws.getCell(d0, 11), { value: "Rs.", sz: 10, halign: "right" });
+    applyStyle(ws.getCell(d0, 11), { value: "Rs.", sz: 13, halign: "right" });
     applyStyle(ws.getCell(d0, 12), {
       value: netDividends,
-      sz: 10,
+      sz: 13,
       halign: "right",
     });
 
@@ -682,18 +686,18 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(d0 + 1, 1), {
       value: "Commission",
       bold: true,
-      sz: 10,
+      sz: 11,
       valign: "middle",
     });
     applyStyle(ws.getCell(d0 + 1, 3), {
       value: "Rs.",
-      sz: 10,
+      sz: 13,
       halign: "right",
       valign: "middle",
     });
     applyStyle(ws.getCell(d0 + 1, 4), {
       value: commission,
-      sz: 10,
+      sz: 13,
       halign: "right",
       valign: "middle",
     });
@@ -701,19 +705,19 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(d0 + 1, 9), {
       value: "Dividend for each\nSubscriber",
       bold: true,
-      sz: 10,
+      sz: 11,
       valign: "middle",
       wrap: true,
     });
     applyStyle(ws.getCell(d0 + 1, 11), {
       value: "Rs.",
-      sz: 10,
+      sz: 13,
       halign: "right",
       valign: "middle",
     });
     applyStyle(ws.getCell(d0 + 1, 12), {
       value: divPerPerson,
-      sz: 10,
+      sz: 13,
       halign: "right",
       valign: "middle",
     });
@@ -723,16 +727,16 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(d0 + 2, 1), {
       value: "Dividend",
       bold: true,
-      sz: 10,
+      sz: 11,
     });
     applyStyle(ws.getCell(d0 + 2, 3), {
       value: "Rs.",
-      sz: 10,
+      sz: 13,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 2, 4), {
       value: dividend,
-      sz: 10,
+      sz: 13,
       halign: "right",
     });
     ws.getCell(d0 + 2, 4).border = dashBorder;
@@ -742,16 +746,16 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(d0 + 3, 1), {
       value: "Round Off A/C",
       bold: true,
-      sz: 10,
+      sz: 11,
     });
     applyStyle(ws.getCell(d0 + 3, 3), {
       value: "Rs.",
-      sz: 10,
+      sz: 13,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 3, 4), {
       value: displayRoundOff,
-      sz: 10,
+      sz: 13,
       halign: "right",
     });
 
@@ -760,16 +764,16 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(d0 + 4, 1), {
       value: "Discount",
       bold: true,
-      sz: 10,
+      sz: 11,
     });
     applyStyle(ws.getCell(d0 + 4, 5), {
       value: "Rs.",
-      sz: 10,
+      sz: 13,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 4, 6), {
       value: discount,
-      sz: 10,
+      sz: 13,
       halign: "right",
     });
     ws.getCell(d0 + 4, 6).border = dashBorder;
@@ -779,16 +783,16 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(d0 + 5, 1), {
       value: "Auction Amount",
       bold: true,
-      sz: 10,
+      sz: 11,
     });
     applyStyle(ws.getCell(d0 + 5, 5), {
       value: "Rs.",
-      sz: 10,
+      sz: 13,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 5, 6), {
       value: chitValue,
-      sz: 10,
+      sz: 13,
       halign: "right",
     });
     ws.getCell(d0 + 5, 6).border = dashBorder;
@@ -799,7 +803,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(d0 + 6, 1), {
       value: "AUTHORISED OFFICER",
       bold: true,
-      sz: 10,
+      sz: 12,
       halign: "right",
       valign: "bottom",
     });
@@ -814,202 +818,457 @@ export async function generateOrdinaryTenderAuctionExcel(
 
     // ───────────────── Footer ─────────────────
 
+    // Common footer style
+    const footerFontSize = 12;
+
+    const footerCellStyle = {
+      sz: footerFontSize,
+      halign: "left",
+      valign: "middle",
+      wrap: true,
+    };
+
+    // ─────────────────────────────────────────────
     // Next Auction Information
-    setH(f0, 30);
+    // ─────────────────────────────────────────────
+    setH(f0, 34);
+
     ms(f0, 1, f0, 13);
+
     applyStyle(ws.getCell(f0, 1), {
       value: {
         richText: [
           {
             text: "The next auction will be held on ",
+            font: {name: "Arial", size: footerFontSize },
           },
           {
-            text: nextAucDate,
-            font: { bold: true },
+            text: `${nextAucDate}`,
+            font: {name: "Arial", size: footerFontSize, bold: true },
           },
           {
             text: " between ",
+            font: {name: "Arial", size: footerFontSize },
           },
           {
-            text: startTime,
-            font: { bold: true },
+            text: `${startTime}`,
+            font: {name: "Arial", size: footerFontSize, bold: true },
           },
           {
             text: " and ",
+            font: {name: "Arial", size: footerFontSize },
           },
           {
-            text: endTime,
-            font: { bold: true },
+            text: `${endTime}`,
+            font: {name: "Arial", size: footerFontSize, bold: true },
           },
           {
             text: " at No.13-A1, Cutchery Road, ",
+            font: {name: "Arial", size: footerFontSize },
           },
           {
             text: "Mayiladuturai",
-            font: { bold: true },
+            font: {name: "Arial", size: footerFontSize, bold: true },
           },
           {
             text: ".",
+            font: {name: "Arial", size: footerFontSize },
           },
         ],
       },
-      sz: 10,
-      halign: "justify",
+
+      sz: footerFontSize,
+      halign: "left",
+      valign: "middle",
       wrap: true,
     });
-    // Next Installment Information
-    setH(f0 + 1, 40);
+
+    // ─────────────────────────────────────────────
+    // Gap between paragraphs
+    // ─────────────────────────────────────────────
+    setH(f0 + 1, 8);
     ms(f0 + 1, 1, f0 + 1, 13);
-    applyStyle(ws.getCell(f0 + 1, 1), {
+
+    // ─────────────────────────────────────────────
+    // Next Installment Information
+    // ─────────────────────────────────────────────
+    setH(f0 + 2, 44);
+
+    ms(f0 + 2, 1, f0 + 2, 13);
+
+    applyStyle(ws.getCell(f0 + 2, 1), {
       value: {
         richText: [
           {
             text: "Therefore Subscribers are requested to remit the next instalment due Rs.",
+            font: {name: "Arial", size: footerFontSize },
           },
           {
-            text: nextInst,
-            font: { bold: true },
+            text: `${nextInst}`,
+            font: {
+              size: footerFontSize,
+              bold: true,
+              name: "Arial",
+            },
           },
           {
             text: "/- on or before ",
+            font: {name: "Arial", size: footerFontSize },
           },
           {
-            text: nextAucDate,
-            font: { bold: true },
+            text: `${nextAucDate}`,
+            font: {
+              size: footerFontSize,
+              bold: true,
+              name: "Arial",
+            },
           },
           {
             text: " and maintain the schedule amount. On failure of payment, the dividend will be penalised.",
+            font: {name: "Arial", size: footerFontSize },
           },
         ],
       },
-      sz: 10,
-      halign: "justify",
+
+      sz: footerFontSize,
+      halign: "left",
+      valign: "middle",
       wrap: true,
     });
 
+    // ─────────────────────────────────────────────
+    // Gap
+    // ─────────────────────────────────────────────
+    setH(f0 + 3, 8);
+    ms(f0 + 3, 1, f0 + 3, 13);
+
+    // ─────────────────────────────────────────────
     // Previous Winner Details
-    setH(f0 + 2, 40);
-    ms(f0 + 2, 1, f0 + 2, 13);
+    // ─────────────────────────────────────────────
+    setH(f0 + 4, 44);
+
+    ms(f0 + 4, 1, f0 + 4, 13);
 
     const prevAuctionDate = previousWinner?.auction_date
       ? fmtDate(previousWinner.auction_date)
       : "-";
 
-    applyStyle(ws.getCell(f0 + 2, 1), {
+    const previousWinnerRichText =
+      Number(auctionNo) === 2
+        ? [
+            {
+              text: "The prize amount of Rs.",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevPrizeAmount || "-"} /-`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " in the auction No.",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevAuctionNo || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " held on ",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevAuctionDate || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " was paid to the subscriber Sri ",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevWinnerName || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " Lot No.",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevLotNo || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " of ",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevBranch || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " on ",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${chequeIssuedDate || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: ".",
+              font: {name: "Arial", size: footerFontSize },
+            },
+          ]
+        : [
+            {
+              text: "The prize amount of Rs.",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevPrizeAmount || "-"} /-`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " in the auction No.",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevAuctionNo || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " held on ",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevAucDate || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " was paid to the subscriber Sri ",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevWinnerName || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " Lot No.",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevLotNo || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " of ",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${prevBranch || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: " on ",
+              font: {name: "Arial", size: footerFontSize },
+            },
+            {
+              text: `${chequeIssuedDate || "-"}`,
+              font: {
+                size: footerFontSize,
+                bold: true,
+                name: "Arial",
+              },
+            },
+            {
+              text: ".",
+              font: {name: "Arial", size: footerFontSize },
+            },
+          ];
+
+    applyStyle(ws.getCell(f0 + 4, 1), {
       value: {
-        richText:
-          Number(auctionNo) === 2
-            ? [
-                { text: "The prize amount of Rs." },
-                { text: `${prevPrizeAmount || "-"} /-`, font: { bold: true } },
-
-                { text: " in the auction No." },
-                { text: `${prevAuctionNo || "-"}`, font: { bold: true } },
-
-                { text: " held on " },
-                { text: `${prevAuctionDate || "-"}`, font: { bold: true } },
-
-                { text: " was paid to the subscriber Sri " },
-
-                { text: `${prevWinnerName || "-"}`, font: { bold: true } },
-
-                { text: " Lot No." },
-                { text: `${prevLotNo || "-"}`, font: { bold: true } },
-
-                { text: " of " },
-                { text: `${prevBranch || "-"}`, font: { bold: true } },
-
-                { text: " on " },
-                { text: `${chequeIssuedDate || "-"}`, font: { bold: true } },
-
-                { text: "." },
-              ]
-            : [
-                { text: "The prize amount of Rs." },
-                { text: `${prevPrizeAmount || "-"} /-`, font: { bold: true } },
-
-                { text: " in the auction No." },
-                { text: `${prevAuctionNo || "-"}`, font: { bold: true } },
-
-                { text: " held on " },
-                { text: `${prevAucDate || "-"}`, font: { bold: true } },
-
-                { text: " was paid to the subscriber Sri " },
-
-                { text: `${prevWinnerName || "-"}`, font: { bold: true } },
-
-                { text: "Lot No." },
-                { text: `${prevLotNo || "-"}`, font: { bold: true } },
-
-                { text: " of " },
-                { text: `${prevBranch || "-"}`, font: { bold: true } },
-
-                { text: " on " },
-                { text: `${chequeIssuedDate || "-"}`, font: { bold: true } },
-
-                { text: "." },
-              ],
+        richText: previousWinnerRichText,
       },
-      sz: 10,
-      halign: "justify",
+
+      sz: footerFontSize,
+      halign: "left",
+      valign: "middle",
       wrap: true,
     });
 
-    // Deposit Information
-    setH(f0 + 3, 40);
-    ms(f0 + 3, 1, f0 + 3, 13);
+    // ─────────────────────────────────────────────
+    // Gap
+    // ─────────────────────────────────────────────
+    setH(f0 + 5, 8);
+    ms(f0 + 5, 1, f0 + 5, 13);
 
-    applyStyle(ws.getCell(f0 + 3, 1), {
+    // ─────────────────────────────────────────────
+    // Deposit Information
+    // ─────────────────────────────────────────────
+    setH(f0 + 6, 44);
+
+    ms(f0 + 6, 1, f0 + 6, 13);
+
+    applyStyle(ws.getCell(f0 + 6, 1), {
       value: {
         richText: [
-          { text: "The prize amount of Rs." },
-          { text: `${prevPrizeAmount || "-"} /-`, font: { bold: true } },
-          { text: " in the auction No." },
-          { text: `${auctionNo || "-"}`, font: { bold: true } },
-          { text: " held on " },
-          { text: `${prevAuctionDate || "-"}`, font: { bold: true } },
+          {
+            text: "The prize amount of Rs.",
+            font: {name: "Arial", size: footerFontSize },
+          },
+          {
+            text: `${prevPrizeAmount || "-"} /-`,
+            font: {
+              size: footerFontSize,
+              bold: true,
+              name: "Arial",
+            },
+          },
+          {
+            text: " in the auction No.",
+            font: {name: "Arial", size: footerFontSize },
+          },
+          {
+            text: `${prevAuctionNo || "-"}`,
+            font: {
+              size: footerFontSize,
+              bold: true,
+              name: "Arial",
+            },
+          },
+          {
+            text: " held on ",
+            font: {name: "Arial", size: footerFontSize },
+          },
+          {
+            text: `${prevAuctionDate || "-"}`,
+            font: {
+              size: footerFontSize,
+              bold: true,
+              name: "Arial",
+            },
+          },
           {
             text: " was deposited on _____________ in ",
+            font: {name: "Arial", size: footerFontSize },
           },
           {
             text: "The Karur Vysya Bank Ltd.",
-            font: { bold: true },
+            font: {
+              size: footerFontSize,
+              bold: true,
+              name: "Arial",
+            },
           },
           {
             text: ", at ",
+            font: {name: "Arial", size: footerFontSize },
           },
           {
             text: "Mayiladuturai",
-            font: { bold: true },
+            font: {
+              size: footerFontSize,
+              bold: true,
+              name: "Arial",
+            },
           },
           {
             text: " for the subscriber Sri ",
+            font: {name: "Arial", size: footerFontSize },
           },
           {
             text: `${prevWinnerName || "-"}`,
-            font: { bold: true },
+            font: {
+              size: footerFontSize,
+              bold: true,
+              name: "Arial",
+            },
           },
           {
             text: " Lot No.",
+            font: {name: "Arial", size: footerFontSize },
           },
           {
             text: `${prevLotNo || "-"}`,
-            font: { bold: true },
+            font: {
+              size: footerFontSize,
+              bold: true,
+              name: "Arial",
+            },
           },
           {
             text: " of ",
+            font: {name: "Arial", size: footerFontSize },
           },
           {
             text: `${prevBranch || "-"}`,
-            font: { bold: true },
+            font: {
+              size: footerFontSize,
+              bold: true,
+              name: "Arial",
+            },
           },
           {
             text: ".",
+            font: {name: "Arial", size: footerFontSize },
           },
         ],
       },
-      sz: 10,
-      halign: "justify",
+
+      sz: footerFontSize,
+      halign: "left",
+      valign: "middle",
       wrap: true,
     });
     // ── Export ────────────────────────────────────────────────────

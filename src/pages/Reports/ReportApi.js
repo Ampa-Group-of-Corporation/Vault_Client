@@ -6401,6 +6401,7 @@ class ReportAPI {
       }
 
       const json = await response.json();
+      
       if (!json || json.length === 0) {
         return {
           success: false,
@@ -8905,9 +8906,10 @@ class ReportAPI {
         return { success: false, error: `Server error: ${response.status}` };
       }
       const json = await response.json();
+      const not_recived = true;
 
       if (exportType === "XLS") {
-        return await generateTenderNotReceiveBYLOTMinutesExcel(json, formData);
+        return await generateTenderNotReceiveBYLOTMinutesExcel(json, not_recived, formData);
       }
     } catch (error) {
       console.error("Ordinary Tender Auction Report error:", error);

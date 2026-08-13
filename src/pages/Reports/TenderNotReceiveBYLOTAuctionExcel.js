@@ -160,7 +160,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
       cell,
       {
         bold = false,
-        sz = 10,
+        sz = 18,
         halign = "left",
         valign = "middle",
         wrap = false,
@@ -432,7 +432,11 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
 
     const divHead = 10; // DIVIDEND ASSESSMENT MEMO
     const d0 = divHead + 1;
-    const f0 = d0 + 8;
+    // FIX: was `d0 + 8`. An extra row is now used below (d0+7, "AUTHORISED
+    // OFFICER") that didn't have its own row before — see the note further
+    // down — so everything from the footer onward shifts down by 1 to make
+    // room for it.
+    const f0 = d0 + 9;
 
     setH(divHead, 20);
     ms(divHead, 1, divHead, 13);
@@ -454,6 +458,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     ms(d0 + 4, 6, d0 + 4, 7);
     ms(d0 + 5, 1, d0 + 5, 4);
     ms(d0 + 5, 6, d0 + 5, 7);
+    ms(d0 + 6, 6, d0 + 6, 7);
     ms(d0 + 1, 9, d0 + 1, 10);
 
     const dash = { style: "dashDot" };
@@ -562,10 +567,13 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
       halign: "right",
     });
 
-    // Discount
+    // Unlabeled row showing the real bid/discount amount, directly above
+    // the "Discount" row below — matches the reference design exactly
+    // (this row intentionally has no label; the "Discount" row underneath
+    // is what officially reads "Nil" since no tender was received).
     setH(d0 + 4, 20);
     applyStyle(ws.getCell(d0 + 4, 1), {
-      value: "Discount",
+      value: "",
       bold: true,
       sz: 10,
     });
@@ -581,10 +589,14 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     });
     ws.getCell(d0 + 4, 6).border = dashBorder;
 
-    // Auction Amount
+    // Discount
+    // "Nil" is intentional here — this is the Tender NOT Received report
+    // (no tenders were submitted; the winner was picked "BY LOT"), so the
+    // official Discount line reads "Nil" even though the row above shows
+    // the raw bid amount.
     setH(d0 + 5, 20);
     applyStyle(ws.getCell(d0 + 5, 1), {
-      value: "Auction Amount",
+      value: "Discount",
       bold: true,
       sz: 10,
     });
@@ -594,16 +606,34 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 5, 6), {
-      value: chitValue,
+      value: "Nil",
       sz: 10,
       halign: "right",
     });
     ws.getCell(d0 + 5, 6).border = dashBorder;
 
-    // Authorised Officer
-    setH(d0 + 6, 65);
-    ms(d0 + 6, 1, d0 + 6, 13);
+    // Auction Amount
+    setH(d0 + 6, 20);
     applyStyle(ws.getCell(d0 + 6, 1), {
+      value: "Auction Amount",
+      bold: true,
+      sz: 10,
+    });
+    applyStyle(ws.getCell(d0 + 6, 5), {
+      value: "Rs.",
+      sz: 10,
+      halign: "right",
+    });
+    applyStyle(ws.getCell(d0 + 6, 6), {
+      value: chitValue,
+      sz: 10,
+      halign: "right",
+    });
+    ws.getCell(d0 + 6, 6).border = dashBorder;
+
+    setH(d0 + 7, 65);
+    ms(d0 + 7, 1, d0 + 7, 13);
+    applyStyle(ws.getCell(d0 + 7, 1), {
       value: "AUTHORISED OFFICER",
       bold: true,
       sz: 10,
@@ -612,11 +642,11 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     });
 
     // Bottom line
-    setH(d0 + 7, 3);
-    ms(d0 + 7, 1, d0 + 7, 13);
+    setH(d0 + 8, 3);
+    ms(d0 + 8, 1, d0 + 8, 13);
     const solidLine = { style: "medium" };
     for (let c = 1; c <= 13; c++) {
-      ws.getCell(d0 + 7, c).border = { bottom: solidLine };
+      ws.getCell(d0 + 8, c).border = { bottom: solidLine };
     }
 
     // ── Footer ────────────────────────────────────────────────────
@@ -625,30 +655,36 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(f0, 1), {
       value: {
         richText: [
-          { text: "The next auction will be held on " },
+          {
+            text: "The next auction will be held on ",
+            font: { name: "Arial", size: 12 },
+          },
           {
             text: nextAucDate,
-            font: { bold: true },
+            font: { bold: true, name: "Arial", size: 12 },
           },
-          { text: " between " },
+          { text: " between ", font: { name: "Arial", size: 12 } },
           {
             text: startTime,
-            font: { bold: true },
+            font: { bold: true, name: "Arial", size: 12 },
           },
           { text: " and " },
           {
             text: endTime,
-            font: { bold: true },
+            font: { bold: true, name: "Arial", size: 12 },
           },
-          { text: " at No.13-A1, Cutchery Road, " },
+          {
+            text: " at No.13-A1, Cutchery Road, ",
+            font: { name: "Arial", size: 12 },
+          },
           {
             text: "Mayiladuturai",
-            font: { bold: true },
+            font: { bold: true, name: "Arial", size: 12 },
           },
           { text: "." },
         ],
       },
-      sz: 10,
+      sz: 14,
       halign: "justify",
       wrap: true,
     });
@@ -660,24 +696,27 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
         richText: [
           {
             text: "Therefore Subscribers are requested to remit the next instalment due Rs.",
+            font: { name: "Arial", size: 12 },
           },
           {
             text: `${nextInst}/-`,
-            font: { bold: true },
+            font: { bold: true, name: "Arial", size: 12 },
           },
           {
             text: " on or before ",
+            font: { name: "Arial", size: 12 },
           },
           {
             text: nextAucDate,
-            font: { bold: true },
+            font: { bold: true, name: "Arial", size: 12 },
           },
           {
             text: " and maintain the schedule amount. On failure of payment, the dividend will be penalised.",
+            font: { name: "Arial", size: 12 },
           },
         ],
       },
-      sz: 10,
+      sz: 14,
       halign: "justify",
       wrap: true,
     });
@@ -686,72 +725,87 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     setH(f0 + 2, 40);
     ms(f0 + 2, 1, f0 + 2, 13);
 
-    // NOTE: this used to be wrapped in `auctionNo ? ... : ""` and, for the
-    // non-#2 branch, `chequeIssuedDate ? ... : ""`. Either falsy value
-    // (auctionNo missing, or the cheque-issued date simply not set yet)
-    // silently emptied the whole paragraph, which is why it was missing
-    // from the exported sheet. The text is now always built — if the
-    // cheque date isn't available, that part just prints blank instead of
-    // deleting the entire sentence.
-    // const prevText =
-    //   Number(auctionNo) === 2
-    //     ? `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.1 held on ${fmtDate(previousWinner.auction_date)} was paid to the subscriber Sri.${prevWinnerName} Lot No.${prevLotNo} of ${prevBranch} on ${chequeIssuedDate}.`
-    //     : `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.${prevAuctionNo} held on ${prevAucDate} was paid to the subscriber Sri.${prevWinnerName} Lot No.${prevLotNo} of ${prevBranch} on ${chequeIssuedDate}.`;
-
     applyStyle(ws.getCell(f0 + 2, 1), {
       value: {
         richText:
           Number(auctionNo) === 2
             ? [
-                { text: "The prize amount of Rs." },
-                { text: `${prevPrizeAmount}/-`, font: { bold: true } },
-
-                { text: " in the auction No." },
-                { text: "1", font: { bold: true } },
-
-                { text: " held on " },
                 {
-                  text: fmtDate(previousWinner.auction_date),
-                  font: { bold: true },
+                  text: "The prize amount of Rs.",
+                  font: { name: "Arial", size: 12 },
+                },
+                {
+                  text: `${prevPrizeAmount}/-`,
+                  font: { bold: true, name: "Arial", size: 12 },
                 },
 
-                { text: " was paid to the subscriber Sri. " },
+                {
+                  text: " in the auction No.",
+                  font: { name: "Arial", size: 12 },
+                },
+                {
+                  text: prevAuctionNo,
+                  font: { bold: true, name: "Arial", size: 12 },
+                },
+
+                { text: " held on ", font: { name: "Arial", size: 12 } },
+                {
+                  text: fmtDate(previousWinner.auction_date),
+                  font: { bold: true, name: "Arial" },
+                },
+
+                {
+                  text: " was paid to the subscriber Sri. ",
+                  font: { name: "Arial", size: 12 },
+                },
                 { text: prevWinnerName, font: { bold: true } },
 
-                { text: " Lot No." },
-                { text: prevLotNo, font: { bold: true } },
+                { text: " Lot No.", font: { name: "Arial", size: 12 } },
+                { text: prevLotNo, font: { bold: true, size: 12 } },
 
-                { text: " of " },
-                { text: prevBranch, font: { bold: true } },
+                { text: " of ", font: { name: "Arial", size: 12 } },
+                { text: prevBranch, font: { bold: true, size: 12 } },
 
-                { text: " on " },
-                { text: chequeIssuedDate, font: { bold: true } },
+                { text: " on ", font: { name: "Arial", size: 12 } },
+                { text: chequeIssuedDate, font: { bold: true, size: 12 } },
 
                 { text: "." },
               ]
             : [
-                { text: "The prize amount of Rs." },
-                { text: `${prevPrizeAmount}/-`, font: { bold: true } },
+                {
+                  text: "The prize amount of Rs.",
+                  font: { name: "Arial", size: 12 },
+                },
+                {
+                  text: `${prevPrizeAmount}/-`,
+                  font: { bold: true, size: 12 },
+                },
 
-                { text: " in the auction No." },
-                { text: `${prevAuctionNo}`, font: { bold: true } },
+                {
+                  text: " in the auction No.",
+                  font: { name: "Arial", size: 12 },
+                },
+                { text: `${prevAuctionNo}`, font: { bold: true, size: 12 } },
 
-                { text: " held on " },
-                { text: prevAucDate, font: { bold: true } },
+                { text: " held on ", font: { name: "Arial", size: 12 } },
+                { text: prevAucDate, font: { bold: true, size: 12 } },
 
-                { text: " was paid to the subscriber Sri. " },
-                { text: prevWinnerName, font: { bold: true } },
+                {
+                  text: " was paid to the subscriber Sri. ",
+                  font: { name: "Arial", size: 12 },
+                },
+                { text: prevWinnerName, font: { bold: true, size: 12 } },
 
-                { text: " Lot No." },
-                { text: prevLotNo, font: { bold: true } },
+                { text: " Lot No.", font: { name: "Arial", size: 12 } },
+                { text: prevLotNo, font: { bold: true, size: 12 } },
 
-                { text: " of " },
-                { text: prevBranch, font: { bold: true } },
+                { text: " of ", font: { name: "Arial", size: 12 } },
+                { text: prevBranch, font: { bold: true, size: 12 } },
 
-                { text: " on " },
-                { text: chequeIssuedDate, font: { bold: true } },
+                { text: " on ", font: { name: "Arial", size: 12 } },
+                { text: chequeIssuedDate, font: { bold: true, size: 12 } },
 
-                { text: "." },
+                { text: ".", font: { name: "Arial", size: 12 } },
               ],
       },
       sz: 10,
@@ -759,49 +813,57 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
       wrap: true,
     });
 
-    // NOTE: this row used to be merged twice — once here at height 40, then
-    // again a few lines below at height 65. Calling ms() a second time on
-    // the same already-merged range is what threw "Cannot merge already
-    // merged cells". Merged once now, at the final intended height (65).
     setH(f0 + 3, 65);
     ms(f0 + 3, 1, f0 + 3, 13);
 
     applyStyle(ws.getCell(f0 + 3, 1), {
       value: {
         richText: [
-          { text: "The prize amount of Rs." },
-          { text: `${prevPrizeAmount || "-"} /-`, font: { bold: true } },
+          {
+            text: "The prize amount of Rs.",
+            font: { name: "Arial", size: 12 },
+          },
+          {
+            text: `${prevPrizeAmount || "-"} /-`,
+            font: { bold: true, size: 12 },
+          },
 
-          { text: " in the auction No." },
-          { text: `${auctionNo || "-"}`, font: { bold: true } },
+          { text: " in the auction No.", font: { name: "Arial", size: 12 } },
+          { text: `${prevAuctionNo || "-"}`, font: { bold: true, size: 12 } },
 
-          { text: " held on " },
-          { text: prevAucDate, font: { bold: true } },
+          { text: " held on ", font: { name: "Arial", size: 12 } },
+          { text: prevAucDate, font: { bold: true, size: 12 } },
 
-          { text: " was deposited on _____________ in " },
+          {
+            text: " was deposited on _____________ in ",
+            font: { name: "Arial", size: 12 },
+          },
 
-          { text: "The Karur Vysya Bank Ltd.", font: { bold: true } },
+          { text: "The Karur Vysya Bank Ltd.", font: { bold: true, size: 12 } },
 
-          { text: ", at " },
+          { text: ", at ", font: { name: "Arial", size: 12 } },
 
-          { text: "Mayiladuturai", font: { bold: true } },
+          { text: "Mayiladuturai", font: { bold: true, size: 12 } },
 
-          { text: " for the subscriber Sri " },
+          {
+            text: " for the subscriber Sri ",
+            font: { name: "Arial", size: 12 },
+          },
 
-          { text: prevWinnerName || "-" },
+          { text: prevWinnerName || "-", font: { name: "Arial", size: 12 } },
 
-          { text: " Lot No." },
+          { text: " Lot No.", font: { name: "Arial", size: 12 } },
 
-          { text: `${prevLotNo || "-"}`, font: { bold: true } },
+          { text: `${prevLotNo || "-"}`, font: { bold: true, size: 12 } },
 
-          { text: " of " },
+          { text: " of ", font: { name: "Arial", size: 12 } },
 
-          { text: `${prevBranch || "-"}`, font: { bold: true } },
+          { text: `${prevBranch || "-"}`, font: { bold: true, size: 12 } },
 
-          { text: "." },
+          { text: ".", font: { name: "Arial", size: 12 } },
         ],
       },
-      sz: 10,
+      sz: 14,
       halign: "justify",
       wrap: true,
     });
