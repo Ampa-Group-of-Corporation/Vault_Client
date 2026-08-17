@@ -772,53 +772,61 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   });
   rowH(tr, 36.75);
   tr++;
+  // ───────────────── Footer / Signature Block ─────────────────
 
-  // Row 1 — Sd .. only
+  cell(tr, 5, tr, 8, "Place:", {
+    bold: true,
+    align: "left",
+    valign: "middle",
+  });
+
+  cell(tr, 9, tr, 12, signaturePlace || "-", {
+    align: "left",
+    valign: "middle",
+  });
+
+  cell(tr, 15, tr, 19, "True Copy", {
+    bold: true,
+    align: "center",
+    valign: "middle",
+  });
+
   cell(tr, 34, tr, 41, "Sd ..", {
     bold: true,
     align: "center",
+    valign: "middle",
   });
 
-  rowH(tr, 8.0);
+  rowH(tr, 20);
 
-  // Row 2 — Place + True Copy + For and behalf of Foreman
-  cell(tr + 1, 5, tr + 1, 8, "Place:", {
+  // Row 2
+  cell(tr + 1, 5, tr + 1, 8, "Date:", {
     bold: true,
     align: "left",
+    valign: "middle",
   });
 
-  cell(tr + 1, 9, tr + 1, 12, signaturePlace, {
+  cell(tr + 1, 9, tr + 1, 12, formatDate(signatureDate), {
     align: "left",
-  });
-
-  cell(tr + 1, 15, tr + 1, 19, "True Copy", {
-    bold: true,
-    align: "center",
+    valign: "middle",
   });
 
   cell(tr + 1, 32, tr + 1, 46, "For and behalf of Foreman", {
     bold: true,
     align: "left",
+    valign: "middle",
   });
 
-  rowH(tr + 1, 15.75);
+  rowH(tr + 1, 20);
 
-  // Row 3 — Date + Authorised Officer
-  cell(tr + 2, 5, tr + 2, 8, "Date:", {
+  // Row 3
+  cell(tr + 2, 32, tr + 2, 46, "AUTHORISED OFFICER", {
     bold: true,
     align: "left",
+    valign: "middle",
   });
 
-  cell(tr + 2, 9, tr + 2, 12, formatDate(signatureDate), {
-    align: "left",
-  });
-
-  cell(tr + 2, 32, tr + 2, 44, "AUTHORISED OFFICER", {
-    bold: true,
-    align: "left",
-  });
-
-  rowH(tr + 2, 15.0);
+  rowH(tr + 2, 20);
 
   // ── Build workbook ────────────────────────────────────────────────────
   const buffer = await wb.xlsx.writeBuffer();

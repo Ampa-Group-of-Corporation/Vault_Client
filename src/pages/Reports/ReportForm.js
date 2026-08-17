@@ -460,7 +460,8 @@ const ReportForm = ({ modules }) => {
         result = await ReportAPI.generatePassbookReport(
           exportFormData,
           exportFormData.export_type || "PDF",
-          applications,
+          // applications,
+          false
         );
       } else {
         result = await ReportAPI.generateReport(

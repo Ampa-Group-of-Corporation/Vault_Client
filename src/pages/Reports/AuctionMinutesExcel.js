@@ -587,7 +587,7 @@ export const generateAuctionMinutesExcel = async (
       sz: 13,
     });
 
-    cell(tr, 30, tr, 39, formData?.branch || p.branch || p.office || "-", {
+    cell(tr, 30, tr, 39, p.branch || "-", {
       bold: isWinner,
       align: "left",
       sz: 13,
@@ -622,7 +622,7 @@ export const generateAuctionMinutesExcel = async (
       sz: 13,
     });
 
-    cell(tr, 30, tr, 39, formData?.branch || p.branch || p.office || "-", {
+    cell(tr, 30, tr, 39, p.branch || "-", {
       align: "left",
       sz: 13,
     });
@@ -1126,8 +1126,13 @@ export const generateAuctionMinutesExcel = async (
     size: 18,
   });
   rowH(R(56), 12);
+  // ─────────────────────────────────────────────────────────────
+  // Row 58-59 : Place | True Copy | Sd . . .
+  // ─────────────────────────────────────────────────────────────
+
   rowH(R(57), 12);
 
+  // Place
   cell(R(58), 5, R(59), 8, "Place:", {
     bold: true,
     align: "left",
@@ -1135,51 +1140,74 @@ export const generateAuctionMinutesExcel = async (
     size: 18,
   });
 
+  // Place value
   cell(R(58), 9, R(59), 13, signaturePlace || "-", {
     align: "left",
     valign: "middle",
     size: 18,
   });
 
-  cell(R(58), 15, R(59), 22, "True Copy", {
+  // True Copy
+  cell(R(58), 17, R(59), 24, "True Copy", {
     bold: true,
     align: "center",
     valign: "middle",
     size: 18,
   });
 
-  cell(R(58), 34, R(59), 48, "For and behalf of Foreman", {
+  // Sd . . .
+  cell(R(58), 40, R(59), 48, "Sd . . .", {
+    bold: true,
+    align: "right",
+    valign: "middle",
+    size: 18,
+  });
+
+  rowH(R(58), 22);
+  rowH(R(59), 22);
+
+  // ─────────────────────────────────────────────────────────────
+  // For and behalf of Foreman
+  // ─────────────────────────────────────────────────────────────
+
+  cell(R(60), 34, R(60), 48, "For and behalf of Foreman", {
+    bold: true,
+    align: "right",
+    valign: "middle",
+    size: 18,
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  // Date
+  // ─────────────────────────────────────────────────────────────
+
+  cell(R(61), 5, R(62), 8, "Date:", {
     bold: true,
     align: "left",
     valign: "middle",
     size: 18,
   });
 
-  rowH(R(58), 18);
+  cell(R(61), 9, R(62), 13, formatDate(signatureDate), {
+    align: "left",
+    valign: "middle",
+    size: 18,
+  });
 
-  cell(R(60), 5, R(61), 8, "Date:", {
+  // Authorised Officer
+  cell(R(61), 34, R(62), 48, "AUTHORISED OFFICER", {
     bold: true,
-    align: "left",
+    align: "right",
     valign: "middle",
     size: 18,
   });
 
-  cell(R(60), 9, R(61), 13, formatDate(signatureDate), {
-    align: "left",
-    valign: "middle",
-    size: 18,
-  });
+  rowH(R(60), 22);
+  rowH(R(61), 22);
+  rowH(R(62), 22);
 
-  cell(R(60), 34, R(61), 48, "AUTHORISED OFFICER", {
-    bold: true,
-    align: "left",
-    valign: "middle",
-    size: 18,
-  });
-
-  rowH(R(60), 18);
-
-  rowH(R(62), 8);
+  // Bottom spacing
+  rowH(R(63), 8);
   const buffer = await wb.xlsx.writeBuffer();
   const blob = new Blob([buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

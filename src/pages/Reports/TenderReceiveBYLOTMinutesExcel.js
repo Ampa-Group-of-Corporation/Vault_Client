@@ -425,7 +425,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   let tr = 16;
   rows.forEach((p, i) => {
     const isWinner = i === 0;
-    const branch = formData?.branch || p.branch || p.office || "-";
+    const branch = p.branch || "-";
     const discount = formatAmount(p.bid_amount || p.discount);
     if (isWinner) {
       cell(tr, 2, tr, 5, i + 1, { bold: true, align: "center" });

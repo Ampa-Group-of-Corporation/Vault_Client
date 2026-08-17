@@ -24,6 +24,7 @@ import Loader from "../../components/loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createDynamicResource,
+  deleteDynamicResource,
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
@@ -37,6 +38,7 @@ import TooltipHover from "../../utills/Tooltip";
 import moment from "moment";
 import { useLocation } from "react-router-dom";
 import InputComponent from "../../components/InputComponent";
+import Swal from "sweetalert2";
 
 const rejectedHeadings = [
   {
@@ -129,9 +131,11 @@ const Application = () => {
   const [showForm, setShowForm] = useState(false);
   const [isTransfer, setIsTransfer] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
+
   const Cookie = new Cookies();
   const role = Cookie.get("emp_role");
   const branch = Cookie.get("branch");
+  const emp_id = Cookie.get("emp_id");
   const headOffice = ["mayiladuturai", "head office"].includes(
     branch?.toLowerCase(),
   );
@@ -310,6 +314,109 @@ const Application = () => {
       }) || [];
     return winners;
   });
+  const handleTerminateReason = async (app_id) => {
+    const isDeleted = applications?.find(
+      (item) => item.applicant_id === app_id,
+    )?.is_deleted;
+    if (isDeleted) return;
+    const result = await Swal.fire({
+      title: "Terminate Application",
+      text: "Please enter the reason for terminating this application.",
+      input: "textarea",
+      inputPlaceholder: "Enter terminate reason...",
+      inputAttributes: {
+        "aria-label": "Terminate reason",
+      },
+      showCancelButton: true,
+      confirmButtonText: "Delete",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#dd2a2a",
+      cancelButtonColor: "#6c757d",
+      reverseButtons: true,
+
+      inputValidator: (value) => {
+        if (!value || !value.trim()) {
+          return "Please enter a terminate reason.";
+        }
+        return null;
+      },
+    });
+
+    if (!result.isConfirmed) {
+      return;
+    }
+
+    const terminateReason = result.value.trim();
+    await handleAppDelete(app_id, terminateReason);
+  };
+
+  const handleAppDelete = async (app_id, terminateReason) => {
+    try {
+      const payload = {
+        employee_id: emp_id,
+        terminate_reason: terminateReason.trim(),
+      };
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "terminateApplication",
+          params: {
+            applicant_id: app_id,
+          },
+          data: payload,
+        }),
+      );
+      if (response?.payload?.data?.status === 200) {
+        setShowForm(false);
+        dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplications",
+          }),
+        );
+      }
+
+      const insPaid = applications.find(
+        (item) => item?.installment_dues?.length === 0,
+      );
+
+      if (insPaid) {
+        await Swal.fire({
+          icon: "error",
+          title: "Delete Failed",
+          text: "Cannot terminate application with paid installments.",
+          confirmButtonColor: "#dd2a2a",
+        });
+      }
+
+      // const insPaid = applications.find(
+      //   (item) => item?.installment_dues?.length === 0,
+      // );
+
+      // if (insPaid) {
+      //   await Swal.fire({
+      //     icon: "error",
+      //     title: "Delete Failed",
+      //     text: "Cannot terminate application with paid installments.",
+      //     confirmButtonColor: "#dd2a2a",
+      //   });
+      // } else {
+      //   await Swal.fire({
+      //     icon: "success",
+      //     title: "Deleted",
+      //     text: "Application deleted successfully.",
+      //     confirmButtonColor: "#3085d6",
+      //   });
+      // }
+    } catch (error) {
+      console.error("Delete application error:", error);
+
+      await Swal.fire({
+        icon: "error",
+        title: "Delete Failed",
+        text:
+          error?.response?.data?.message || "Unable to delete the application.",
+      });
+    }
+  };
 
   const allAplicationHeading = [
     {
@@ -353,6 +460,19 @@ const Application = () => {
       },
     },
     { id: 10, head: "app_status" },
+    {
+      id: 11,
+      head: "applicant_id",
+      transform: (e) => {
+        return (
+          <TouchButton
+            error
+            text="Delete"
+            onClick={() => handleTerminateReason(e)}
+          />
+        );
+      },
+    },
   ];
 
   useEffect(() => {

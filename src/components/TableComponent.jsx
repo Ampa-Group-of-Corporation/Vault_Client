@@ -478,7 +478,7 @@ const TableComponent = ({
             <TableBody>
               {paginatedRows?.length > 0 ? (
                 paginatedRows?.map((row, rowIndex) => {
-                  const isDisabled = row?.customer_type === "Management";
+                  const isDisabled = row?.customer_type === "Management" || row?.is_deleted;
                   const isDisabledAuction =
                     row?.installment_dues?.[0]?.ins_paid === "unpaid" ||
                     !row?.installment_dues?.length ||

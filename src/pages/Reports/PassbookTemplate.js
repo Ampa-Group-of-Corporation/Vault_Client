@@ -144,7 +144,7 @@ tfoot td { background:#d1e7dd; font-weight:bold; }
       <div><span class="label">Lot No:</span> ${header.lot_no || "-"}</div>
     </div>
 
-    <table>
+    <table id="passbookTable">
       <thead>
         <tr>
           <th>Date</th>
@@ -171,16 +171,6 @@ tfoot td { background:#d1e7dd; font-weight:bold; }
         </tr>
       </tfoot>
     </table>
-
-    <!-- ✅ Excess Amount -->
-    <div style="display:flex; justify-content:space-between; align-items:flex-end; font-weight:bold; font-size:16px; width:220px; margin-top:15px; margin-left:25px">
-      <span>Excess Amount :</span>
-      <span style="display:inline-block; text-align:right; font-size:20px;">
-        ${Number(excessAmount || 0).toLocaleString("en-IN")}
-        <div style="border-bottom:1.4px dashed black; width:80px; margin-top:-2px;"></div>
-      </span>
-    </div>
-
   </div>
 </body>
 </html>

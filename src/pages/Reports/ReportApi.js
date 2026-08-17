@@ -274,7 +274,7 @@ class ReportAPI {
           return await this.generateRemovalIndividualLedgerReport(
             formData,
             exportType,
-            returnBlob,
+            returnBlob, 
           );
         }
       }
@@ -733,10 +733,7 @@ class ReportAPI {
     exportType,
     returnBlob = false,
   ) {
-    if (
-      !formData?.to_date ||
-      formData?.to_date.trim() === ""
-    ) {
+    if (!formData?.to_date || formData?.to_date.trim() === "") {
       throw new Error("To Date is required");
     }
     try {
@@ -762,7 +759,9 @@ class ReportAPI {
       const params = new URLSearchParams({
         chit_id: formData.chit_id || "",
         branch: branch,
-        from_date: moment(formData.from_date).isValid() ? moment(formData.from_date).format("YYYY-MM-DD") : "",
+        from_date: moment(formData.from_date).isValid()
+          ? moment(formData.from_date).format("YYYY-MM-DD")
+          : "",
         to_date: formatDate(formData.to_date),
       });
 
@@ -3749,7 +3748,6 @@ class ReportAPI {
           item.surety_type || "-",
           item.group_status || "-",
           arrear,
-          
         ];
 
         values.forEach((v, idx) => {
@@ -3992,7 +3990,7 @@ class ReportAPI {
 
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
-     const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
         ? formData?.branch === "Head Office"
           ? "All"
           : formData?.branch
@@ -6332,20 +6330,267 @@ class ReportAPI {
         };
       }
 
+      // if (exportType === "PDF") {
+      //   const htmlContent = await generatePassbookTemplate(json, formData);
+
+      //   const printWindow = window.open("", "_blank");
+      //   printWindow.document.open();
+      //   printWindow.document.write(htmlContent);
+      //   printWindow.document.close();
+
+      //   printWindow.onload = () => {
+      //     printWindow.focus();
+      //     printWindow.print();
+      //   };
+
+      //   return { success: true };
+      // }
+
       if (exportType === "PDF") {
-        const htmlContent = await generatePassbookTemplate(json, formData);
-        
-        const printWindow = window.open("", "_blank");
-        printWindow.document.open();
-        printWindow.document.write(htmlContent);
-        printWindow.document.close();
+        try {
+          const htmlContent = await generatePassbookTemplate(json, formData);
 
-        printWindow.onload = () => {
-          printWindow.focus();
-          printWindow.print();
-        };
+          // ── Load libraries ───────────────────────────────────────────
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
+          );
+          await new Promise((resolve) => setTimeout(resolve, 200));
 
-        return { success: true };
+          if (!window.html2canvas || !window.jspdf)
+            throw new Error("Required libraries failed to load");
+
+          if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
+            throw new Error("autoTable plugin failed to attach to jsPDF");
+
+          // ── iframe: render full HTML so we can read the real table rows ──
+          const iframe = document.createElement("iframe");
+          iframe.style.cssText = `
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      width: 1050px;
+      height: auto;
+      border: none;
+      visibility: hidden;
+    `;
+          document.body.appendChild(iframe);
+
+          const iframeDoc =
+            iframe.contentDocument || iframe.contentWindow.document;
+          iframeDoc.open();
+          iframeDoc.write(htmlContent);
+          iframeDoc.close();
+
+          // Wait for render (logo image, layout)
+          await new Promise((resolve) => setTimeout(resolve, 800));
+
+          const tableEl = iframeDoc.querySelector("table");
+          if (!tableEl) {
+            document.body.removeChild(iframe);
+            throw new Error("Passbook table not found in template");
+          }
+
+          // ── Extract headers + body rows from the DOM ──
+          const headerCells = Array.from(tableEl.querySelectorAll("thead th"));
+          const tableHeaders = headerCells.map((th) => th.textContent.trim());
+
+          const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
+          const tableBody = bodyRows.map((tr) =>
+            Array.from(tr.querySelectorAll("td")).map((td) =>
+              td.textContent.trim(),
+            ),
+          );
+
+          // Footer (TOTAL row) — render as an extra styled row via autoTable's foot option
+          const footRow = tableEl.querySelector("tfoot tr");
+          const footCells = footRow
+            ? Array.from(footRow.querySelectorAll("td")).map((td) =>
+                td.textContent.trim(),
+              )
+            : null;
+
+          // ── Render everything above the table (logo, title, info section) as an image ──
+          let headerImgData = null;
+          let headerImgRatio = 1;
+          const container = iframeDoc.querySelector(".container");
+          const headerContainer = iframeDoc.createElement("div");
+
+          Array.from(container?.childNodes || []).forEach((node) => {
+            if (node === tableEl || node.contains?.(tableEl)) return;
+            headerContainer.appendChild(node.cloneNode(true));
+          });
+
+          if (headerContainer.childNodes.length) {
+            const tempWrapper = iframeDoc.createElement("div");
+            tempWrapper.style.cssText =
+              "position:absolute; top:-99999px; left:0; width:1000px; background:#ffffff; padding:10px;";
+            tempWrapper.appendChild(headerContainer);
+            iframeDoc.body.appendChild(tempWrapper);
+
+            const headerCanvas = await window.html2canvas(tempWrapper, {
+              scale: window.devicePixelRatio > 2 ? 2 : 3,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#ffffff",
+              logging: false,
+            });
+
+            headerImgData = headerCanvas.toDataURL("image/png");
+            headerImgRatio = headerCanvas.height / headerCanvas.width;
+
+            iframeDoc.body.removeChild(tempWrapper);
+          }
+
+          // ── Render the "Excess Amount" block (after the table) as an image too ──
+          let footerImgData = null;
+          let footerImgRatio = 1;
+          const afterTableNodes = [];
+          let foundTable = false;
+          Array.from(container?.childNodes || []).forEach((node) => {
+            if (node === tableEl) {
+              foundTable = true;
+              return;
+            }
+            if (foundTable) afterTableNodes.push(node);
+          });
+
+          if (afterTableNodes.length) {
+            const footerWrapper = iframeDoc.createElement("div");
+            footerWrapper.style.cssText =
+              "position:absolute; top:-99999px; left:0; width:1000px; background:#ffffff; padding:10px;";
+            afterTableNodes.forEach((n) =>
+              footerWrapper.appendChild(n.cloneNode(true)),
+            );
+            iframeDoc.body.appendChild(footerWrapper);
+
+            const footerCanvas = await window.html2canvas(footerWrapper, {
+              scale: window.devicePixelRatio > 2 ? 2 : 3,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#ffffff",
+              logging: false,
+            });
+
+            footerImgData = footerCanvas.toDataURL("image/png");
+            footerImgRatio = footerCanvas.height / footerCanvas.width;
+
+            iframeDoc.body.removeChild(footerWrapper);
+          }
+
+          document.body.removeChild(iframe);
+
+          // ── Build PDF ────────────────────────────
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "portrait",
+            unit: "px",
+            format: "a4",
+          });
+
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const margin = { top: 24, left: 24, right: 24, bottom: 24 };
+          let startY = margin.top;
+
+          if (headerImgData) {
+            const imgWidth = pageWidth - margin.left - margin.right;
+            const imgHeight = imgWidth * headerImgRatio;
+            pdf.addImage(
+              headerImgData,
+              "PNG",
+              margin.left,
+              startY,
+              imgWidth,
+              imgHeight,
+              undefined,
+              "FAST",
+            );
+            startY += imgHeight + 12;
+          }
+
+          pdf.autoTable({
+            head: [tableHeaders],
+            body: tableBody,
+            foot: footCells ? [footCells] : undefined,
+            startY,
+            margin: {
+              left: margin.left,
+              right: margin.right,
+              bottom: margin.bottom,
+            },
+            styles: { fontSize: 7, cellPadding: 3, overflow: "linebreak" },
+            headStyles: {
+              fillColor: [207, 216, 220],
+              textColor: [0, 0, 0],
+              fontStyle: "bold",
+              fontSize: 7,
+            },
+            footStyles: {
+              fillColor: [209, 231, 221],
+              textColor: [0, 0, 0],
+              fontStyle: "bold",
+              fontSize: 7,
+            },
+            didDrawPage: () => {
+              const pageCount = pdf.internal.getNumberOfPages();
+              pdf.setFontSize(8);
+              pdf.text(
+                `Page ${pageCount}`,
+                pageWidth - margin.right - 40,
+                pdf.internal.pageSize.getHeight() - 10,
+              );
+            },
+          });
+
+          let finalY = pdf.lastAutoTable.finalY + 12;
+
+          if (footerImgData) {
+            const imgWidth = 250;
+            const imgHeight = imgWidth * footerImgRatio;
+            // check page overflow
+            if (
+              finalY + imgHeight >
+              pdf.internal.pageSize.getHeight() - margin.bottom
+            ) {
+              pdf.addPage();
+              finalY = margin.top;
+            }
+            pdf.addImage(
+              footerImgData,
+              "PNG",
+              margin.left,
+              finalY,
+              imgWidth,
+              imgHeight,
+              undefined,
+              "FAST",
+            );
+          }
+
+          if (returnBlob) {
+            const blob = pdf.output("blob");
+            return { success: true, type: "file", data: { blob, type: "pdf" } };
+          }
+
+          const blob = pdf.output("blob");
+          return {
+            success: true,
+            type: "file",
+            data: {
+              blob,
+              filename: `Passbook_${full_name || lot_no}_${Date.now()}.pdf`,
+            },
+          };
+        } catch (err) {
+          console.error("Passbook PDF generation failed:", err.message);
+          console.error(err.stack);
+          return { success: false, error: err.message };
+        }
       }
 
       if (exportType === "XLS") {
@@ -6401,7 +6646,7 @@ class ReportAPI {
       }
 
       const json = await response.json();
-      
+
       if (!json || json.length === 0) {
         return {
           success: false,
@@ -7142,7 +7387,7 @@ class ReportAPI {
           ? "All"
           : formData?.branch
         : loggedInBranch;
-        
+
       const fromDate = moment(formData.from_date).isValid()
         ? moment(formData.from_date).format("YYYY-MM-DD")
         : "";
@@ -8909,7 +9154,11 @@ class ReportAPI {
       const not_recived = true;
 
       if (exportType === "XLS") {
-        return await generateTenderNotReceiveBYLOTMinutesExcel(json, not_recived, formData);
+        return await generateTenderNotReceiveBYLOTMinutesExcel(
+          json,
+          not_recived,
+          formData,
+        );
       }
     } catch (error) {
       console.error("Ordinary Tender Auction Report error:", error);
