@@ -161,7 +161,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
       orientation: "portrait",
       fitToPage: true,
       fitToWidth: 1,
-      fitToHeight: 2,
+      fitToHeight: 0,
       margins: {
         left: 0.3,
         right: 0.3,
@@ -179,7 +179,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   const cell = (r1, c1, r2, c2, value, opts = {}) => {
     const {
       bold = false,
-      sz = 11.6,
+      sz = 11,
       align = "left",
       valign = "middle",
       wrap = true,
@@ -313,7 +313,11 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   rowH(9, 17.1);
 
   // ── Monthly / Group / Lot No / Auc No / Chit Value box (rows 10-11) ──
-  cell(10, 2, 10, 10, "Monthly Rs.", { bold: true, align: "right", box: true });
+  cell(10, 2, 10, 10, "Monthly Rs.", {
+    bold: true,
+    align: "center",
+    box: true,
+  });
   cell(10, 11, 10, 17, "Group No.", { bold: true, align: "center", box: true });
   cell(10, 18, 10, 23, "Lot No.", { bold: true, align: "center", box: true });
   cell(10, 24, 10, 37, "Auc No / T.Inst", {
@@ -323,14 +327,14 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   });
   cell(10, 38, 10, 47, "Chit Value Rs.", {
     bold: true,
-    align: "right",
+    align: "center",
     box: true,
   });
   rowH(10, 20.1);
 
   cell(11, 2, 11, 10, `${formatAmount(group.monthly_due)}/-`, {
     bold: true,
-    align: "right",
+    align: "center",
     box: true,
   });
   cell(11, 11, 11, 17, chitId, { bold: true, align: "center", box: true });
@@ -346,7 +350,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   });
   cell(11, 38, 11, 46, `${formatAmount(group.amount)}/-`, {
     bold: true,
-    align: "right",
+    align: "center",
     box: true,
   });
   rowH(11, 20.1);
@@ -398,84 +402,161 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   cell(13, 38, 13, 46, "Sec. 17 (2a, 2d)", { bold: true, align: "right" });
   rowH(13, 15.0);
 
-  // ── TENDERS RECEIVED (row 14) ───────────────────────────────────────────
-  cell(14, 1, 14, 46, "TENDERS RECEIVED", {
+  // ── TENDERS RECEIVED ────────────────────────────────────────────────
+
+  cell(14, 1, 14, 47, "TENDERS RECEIVED", {
     bold: true,
     underline: true,
     align: "center",
+    valign: "middle",
+    size: 14,
   });
-  rowH(14, 17.1);
 
-  // ── Tender table headers (row 15) ───────────────────────────────────────
-  cell(15, 2, 15, 5, "S.No.", { bold: true, align: "center" });
-  cell(15, 6, 15, 10, "C.No.", { bold: true, align: "center" });
+  rowH(14, 20);
+
+  // ── Tender table headers ────────────────────────────────────────────
+
+  cell(15, 2, 15, 5, "S.No.", {
+    bold: true,
+    align: "center",
+    valign: "middle",
+    size: 13,
+  });
+
+  cell(15, 6, 15, 10, "C.No.", {
+    bold: true,
+    align: "center",
+    valign: "middle",
+    size: 13,
+  });
+
   cell(15, 11, 15, 28, "Name of the Subscribers", {
     bold: true,
-    align: "left",
+    align: "center",
+    valign: "middle",
+    size: 13,
   });
-  cell(15, 29, 15, 37, "Branch", { bold: true, align: "left" });
-  cell(15, 38, 15, 47, "Discount Rs.", { bold: true, align: "left" });
-  rowH(15, 20.1);
 
-  // ── Tender rows (row 16 onward) ─────────────────────────────────────────
-  // The winner row (first row) uses columns B:E / F:J / K:AB / AC:AK / AL:AT
-  // (matching the header). Every following tender row is shifted one column
-  // to the right — C:F / G:K / L:AC / AD:AL / AM:AV — exactly as in the
-  // reference workbook.
+  cell(15, 29, 15, 37, "Branch", {
+    bold: true,
+    align: "center",
+    valign: "middle",
+    size: 13,
+  });
+
+  cell(15, 38, 15, 47, "Discount Rs.", {
+    bold: true,
+    align: "center",
+    valign: "middle",
+    size: 13,
+  });
+
+  rowH(15, 22);
+
+  // ── Tender rows ────────────────────────────────────────────────────
+  // IMPORTANT:
+  // Every row uses exactly the same column ranges.
+  // This prevents the rows from shifting horizontally.
+
   let tr = 16;
-  rows.forEach((p, i) => {
-    const isWinner = i === 0;
+
+  const allTenderRows = [
+    ...rows.map((p, idx) => ({
+      ...p,
+      __isWinner: idx === 0,
+      __sno: idx + 1,
+    })),
+
+    ...rejectedParticipants.map((p, idx) => ({
+      ...p,
+      __isWinner: false,
+      __sno: rows.length + idx + 1,
+    })),
+  ];
+
+  allTenderRows.forEach((p) => {
+    const isWinner = p.__isWinner;
+
+    const sno = p.__sno;
+    const cNo = p.lot_no ||"-";
+    const name = p.full_name || "-";
     const branch = p.branch || "-";
     const discount = formatAmount(p.bid_amount || p.discount);
-    if (isWinner) {
-      cell(tr, 2, tr, 5, i + 1, { bold: true, align: "center" });
-      cell(tr, 6, tr, 10, p.lot_no || p.c_no || "-", {
-        bold: true,
-        align: "center",
-      });
-      cell(tr, 11, tr, 28, p.full_name || p.name || "-", {
-        bold: true,
-        align: "left",
-      });
-      cell(tr, 29, tr, 37, branch, { bold: true, align: "left" });
-      cell(tr, 38, tr, 46, discount, { bold: true, align: "left" });
-    } else {
-      cell(tr, 3, tr, 6, i + 1, { align: "left" });
-      cell(tr, 7, tr, 11, p.lot_no || p.c_no || "-", { align: "center" });
-      cell(tr, 12, tr, 29, p.full_name || p.name || "-", { align: "left" });
-      cell(tr, 30, tr, 38, branch, { align: "left" });
-      cell(tr, 39, tr, 48, discount, { align: "left" });
-    }
-    rowH(tr, 18.75);
+
+    // S.No.
+    cell(tr, 2, tr, 5, sno, {
+      bold: isWinner,
+      align: "center",
+      valign: "middle",
+      size: 13,
+    });
+
+    // C.No.
+    cell(tr, 6, tr, 10, cNo, {
+      bold: isWinner,
+      align: "center",
+      valign: "middle",
+      size: 13,
+    });
+
+    // Name
+    cell(tr, 11, tr, 28, name, {
+      bold: isWinner,
+      align: "center",
+      valign: "middle",
+      size: 13,
+    });
+
+    // Branch
+    cell(tr, 29, tr, 37, branch, {
+      bold: isWinner,
+      align: "center",
+      valign: "middle",
+      size: 13,
+    });
+
+    // Discount
+    cell(tr, 38, tr, 47, discount, {
+      bold: isWinner,
+      align: "center",
+      valign: "middle",
+      size: 13,
+    });
+
+    // Give every row enough height for the text.
+    rowH(tr, 22);
+
     tr++;
   });
 
-  rejectedParticipants.forEach((p, idx) => {
-    const sno = rows.length + idx + 1;
-    cell(tr, 3, tr, 6, sno, { align: "center" });
-    cell(tr, 7, tr, 11, p.lot_no || "-", { align: "center" });
-    cell(tr, 12, tr, 29, p.full_name || "-", { align: "left" });
-    cell(tr, 30, tr, 38, p.branch || "-", { align: "left" });
-    cell(tr, 39, tr, 48, formatAmount(p.bid_amount), { align: "left" });
-    rowH(tr, 18.75);
-    tr++;
-  });
+  // ── Small spacer after table ───────────────────────────────────────
 
-  // blank spacer row (matches template row 30)
-  rowH(tr, 6.75);
+  rowH(tr, 8);
   tr++;
-
-  // ── "BY LOT" / invalidated note row (matches template row 31) ──────────
+  // ── "BY LOT" / invalidated note ────────────────────────────────
   let noteText = "";
+
   if (rows.length > 1) {
-    noteText += `SI.Nos. 1 to ${rows.length} are the same highest amount of discount , the successful bidder was decided "BYLOT". `;
+    noteText += `SI.Nos. 1 to ${rows.length} are the same highest amount of discount, the successful bidder was decided "BYLOT".`;
   }
+
   if (hasRejected) {
+    const rejectedStart = rows.length + 1;
+    const rejectedEnd = rows.length + rejectedParticipants.length;
+
     if (noteText) noteText += "\n";
-    noteText += `SI.Nos. _________has been invalidated, as ______________`;
+
+    noteText += `SI.Nos. ${rejectedStart} to ${rejectedEnd} has been invalidated, as ______________`;
   }
-  cell(tr, 3, tr, 46, noteText, { bold: true, align: "center", wrap: true });
-  rowH(tr, 18.75);
+
+  cell(tr, 3, tr, 46, noteText, {
+    bold: true,
+    align: "center",
+    valign: "middle",
+    wrap: true,
+  });
+
+  rowH(tr, 32);
   tr++;
 
   // ── Everything below the tender block keeps the exact relative spacing of
@@ -782,7 +863,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
     align: "right",
   });
   rowH(base + 15, 17.1);
-
+  ws.getRow(base + 15).addPageBreak();
   cell(
     base + 16,
     1,

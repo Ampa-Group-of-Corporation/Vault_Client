@@ -180,7 +180,7 @@ export const generateAuctionMinutesExcel = async (
   const cell = (r1, c1, r2, c2, value, opts = {}) => {
     const {
       bold = false,
-      sz = 11.6,
+      sz = 11,
       align = "left",
       valign = "middle",
       wrap = true,
@@ -235,7 +235,7 @@ export const generateAuctionMinutesExcel = async (
   cell(2, 10, 2, 42, "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD", {
     bold: true,
     align: "center",
-    sz: 14,
+    sz: 12,
   });
 
   cell(3, 10, 3, 42, "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001", {
@@ -260,7 +260,7 @@ export const generateAuctionMinutesExcel = async (
   cell(5, 1, 5, 47, "MINUTES OF AUCTION PROCEEDINGS", {
     bold: true,
     align: "center",
-    sz: 14,
+    sz: 12,
   });
 
   cell(
@@ -271,7 +271,7 @@ export const generateAuctionMinutesExcel = async (
     "to be filled u/s 18 of the Central Chit Funds Act. 40/ 1982",
     {
       align: "center",
-      sz: 13,
+      sz: 12,
     },
   );
 
@@ -290,14 +290,14 @@ export const generateAuctionMinutesExcel = async (
     bold: true,
     align: "center",
     box: true,
-    sz: 13,
+    sz: 11.5,
   });
 
   cell(7, 28, 7, 40, "Instalment No / T.Inst", {
     bold: true,
     align: "center",
     box: true,
-    sz: 13,
+    sz: 11.5,
   });
 
   rowH(7, 24);
@@ -308,7 +308,7 @@ export const generateAuctionMinutesExcel = async (
     bold: true,
     align: "center",
     box: true,
-    sz: 13,
+    sz: 12,
   });
 
   cell(
@@ -323,7 +323,7 @@ export const generateAuctionMinutesExcel = async (
       bold: true,
       align: "center",
       box: true,
-      sz: 13,
+      sz: 12,
     },
   );
 
@@ -331,7 +331,7 @@ export const generateAuctionMinutesExcel = async (
     bold: true,
     align: "center",
     box: true,
-    sz: 13,
+    sz: 12,
   });
 
   rowH(8, 24);
@@ -353,74 +353,74 @@ export const generateAuctionMinutesExcel = async (
 
   cell(11, 2, 11, 10, "Monthly Rs.", {
     bold: true,
-    align: "right",
+    align: "center",
     box: true,
-    sz: 13,
+    sz: 12,
   });
 
   cell(11, 11, 11, 17, "Group No.", {
     bold: true,
     align: "center",
     box: true,
-    sz: 13,
+    sz: 12,
   });
 
   cell(11, 18, 11, 23, "Lot No.", {
     bold: true,
     align: "center",
     box: true,
-    sz: 13,
+    sz: 12,
   });
 
   cell(11, 24, 11, 38, "Auc No / T.Inst", {
     bold: true,
     align: "center",
     box: true,
-    sz: 13,
+    sz: 12,
   });
 
   cell(11, 39, 11, 48, "Chit Value Rs.", {
     bold: true,
-    align: "right",
+    align: "center",
     box: true,
-    sz: 13,
+    sz: 12,
   });
 
   rowH(11, 24);
 
   cell(12, 2, 12, 10, `${formatAmount(group.monthly_due)}/-`, {
     bold: true,
-    align: "right",
+    align: "center",
     box: true,
-    sz: 13,
+    sz: 11.5,
   });
 
   cell(12, 11, 12, 17, chitId, {
     bold: true,
     align: "center",
     box: true,
-    sz: 13,
+    sz: 11.5,
   });
 
   cell(12, 18, 12, 23, winner.lot_no || "-", {
     bold: true,
     align: "center",
     box: true,
-    sz: 13,
+    sz: 11.5,
   });
 
   cell(12, 24, 12, 38, `${auctionNo} / ${group.duration || "-"}`, {
     bold: true,
     align: "center",
     box: true,
-    sz: 13,
+    sz: 11.5,
   });
 
   cell(12, 39, 12, 48, `${formatAmount(group.amount)}/-`, {
     bold: true,
-    align: "right",
+    align: "center",
     box: true,
-    sz: 13,
+    sz: 11.5,
   });
 
   rowH(12, 24);
@@ -525,7 +525,7 @@ export const generateAuctionMinutesExcel = async (
   cell(14, 40, 14, 49, "Sec. 17 (2a, 2d)", {
     bold: true,
     align: "left",
-    sz: 13,
+    sz: 12,
   });
 
   rowH(14, 24);
@@ -533,32 +533,32 @@ export const generateAuctionMinutesExcel = async (
     bold: true,
     underline: true,
     align: "center",
-    sz: 14,
+    sz: 13,
   });
   rowH(15, 22);
 
   cell(16, 2, 16, 5, "S.No.", {
     bold: true,
     align: "center",
-    sz: 13,
+    sz: 12,
   });
 
   cell(16, 6, 16, 10, "C.No.", {
     bold: true,
     align: "center",
-    sz: 13,
+    sz: 12,
   });
 
   cell(16, 11, 16, 28, "Name of the Subscribers", {
     bold: true,
-    align: "left",
-    sz: 13,
+    align: "center",
+    sz: 12,
   });
 
   cell(16, 39, 16, 48, "Discount Rs.", {
     bold: true,
     align: "right",
-    sz: 13,
+    sz: 12,
   });
 
   rowH(16, 24);
@@ -572,31 +572,31 @@ export const generateAuctionMinutesExcel = async (
     cell(tr, 2, tr, 4, i + 1, {
       bold: isWinner,
       align: "center",
-      sz: 13,
+      sz: 11.5,
     });
 
-    cell(tr, 7, tr, 11, p.lot_no || p.c_no || "-", {
+    cell(tr, 7, tr, 11, p.lot_no || "-", {
       bold: isWinner,
       align: "center",
-      sz: 12,
+      sz: 11.5,
     });
 
-    cell(tr, 12, tr, 29, p.full_name || p.name || "-", {
+    cell(tr, 12, tr, 29, p.full_name || "-", {
       bold: isWinner,
-      align: "left",
-      sz: 13,
+      align: "center",
+      sz: 11.5,
     });
 
     cell(tr, 30, tr, 39, p.branch || "-", {
       bold: isWinner,
       align: "left",
-      sz: 13,
+      sz: 11.5,
     });
 
-    cell(tr, 40, tr, 49, formatAmount(p.bid_amount || p.discount), {
+    cell(tr, 40, tr, 49, formatAmount(p.bid_amount ), {
       bold: isWinner,
       align: "center",
-      sz: 12,
+      sz: 11.5,
     });
 
     rowH(tr, 24);
@@ -609,27 +609,27 @@ export const generateAuctionMinutesExcel = async (
 
     cell(tr, 2, tr, 4, sNo, {
       align: "center",
-      sz: 13,
+      sz: 11.5,
     });
 
-    cell(tr, 7, tr, 11, p.lot_no || p.c_no || "-", {
+    cell(tr, 7, tr, 11, p.lot_no || "-", {
       align: "center",
-      sz: 13,
+      sz: 11.5,
     });
 
-    cell(tr, 12, tr, 29, p.full_name || p.name || "-", {
-      align: "left",
-      sz: 13,
+    cell(tr, 12, tr, 29, p.full_name || "-", {
+      align: "center",
+      sz: 11.5,
     });
 
     cell(tr, 30, tr, 39, p.branch || "-", {
       align: "left",
-      sz: 13,
+      sz: 11.5,
     });
 
-    cell(tr, 40, tr, 49, formatAmount(p.bid_amount || p.discount), {
-      align: "right",
-      sz: 13,
+    cell(tr, 40, tr, 49, formatAmount(p.bid_amount), {
+      align: "center",
+      sz: 11.5,
     });
 
     rowH(tr, 24);
@@ -670,7 +670,7 @@ export const generateAuctionMinutesExcel = async (
   cell(R(22), 38, R(22), 47, "Sec. 17 (2c)", {
     bold: true,
     align: "right",
-    sz: 13,
+    sz: 12,
   });
 
   rowH(R(22), 24);
@@ -679,40 +679,40 @@ export const generateAuctionMinutesExcel = async (
     bold: true,
     underline: true,
     align: "center",
-    sz: 14,
+    sz: 13,
   });
 
   rowH(R(23), 26);
   cell(R(24), 2, R(24), 15, "Prize Amount", {
     bold: true,
     align: "left",
-    sz: 13,
+    sz: 12,
   });
 
   cell(R(24), 16, R(24), 16, "Rs.", {
     align: "right",
-    sz: 10.5,
+    sz: 10,
   });
 
   cell(R(24), 17, R(24), 23, formatAmount(prizeAmount), {
     align: "right",
-    sz: 13,
+    sz: 11.5,
   });
 
   cell(R(24), 27, R(24), 38, "Dividend Distributable", {
     bold: true,
     align: "left",
-    sz: 13,
+    sz: 12,
   });
 
   cell(R(24), 39, R(24), 39, "Rs.", {
     align: "right",
-    sz: 10.5,
+    sz: 10,
   });
 
   cell(R(24), 43, R(24), 47, dividendDistributable, {
     align: "right",
-    sz: 13,
+    sz: 11.5,
   });
 
   rowH(R(24), 20.1);
@@ -720,33 +720,33 @@ export const generateAuctionMinutesExcel = async (
   cell(R(25), 2, R(25), 9, "Commission", {
     bold: true,
     align: "left",
-    sz: 13,
+    sz: 12,
   });
 
   cell(R(25), 10, R(25), 10, "Rs.", {
     align: "right",
-    sz: 10.5,
+    sz: 10,
   });
 
   cell(R(25), 11, R(25), 15, commission, {
     align: "right",
-    sz: 13,
+    sz: 11.5,
   });
 
   cell(R(25), 27, R(26), 38, "Dividend for each Subscriber", {
     bold: true,
     align: "left",
-    sz: 13,
+    sz: 12,
   });
 
   cell(R(25), 39, R(26), 42, "Rs.", {
     align: "right",
-    sz: 10.5,
+    sz: 10,
   });
 
   cell(R(25), 43, R(26), 47, dividendPerSub, {
     align: "right",
-    sz: 13,
+    sz: 11.5,
   });
 
   rowH(R(25), 20.1);
@@ -754,17 +754,17 @@ export const generateAuctionMinutesExcel = async (
   cell(R(26), 2, R(26), 9, "Dividend", {
     bold: true,
     align: "left",
-    sz: 13,
+    sz: 12,
   });
 
   cell(R(26), 10, R(26), 10, "Rs.", {
     align: "right",
-    sz: 10.5,
+    sz: 10,
   });
 
   cell(R(26), 11, R(26), 15, dividendTotal, {
     align: "right",
-    sz: 13,
+    sz: 11.5,
   });
 
   rowH(R(26), 20.1);
@@ -772,18 +772,18 @@ export const generateAuctionMinutesExcel = async (
   cell(R(27), 2, R(27), 9, "Round Off A/C", {
     bold: true,
     align: "left",
-    sz: 13,
+    sz: 12,
   });
 
   cell(R(27), 10, R(27), 10, "Rs.", {
     align: "right",
-    sz: 10.5,
+    sz: 10,
   });
 
   cell(R(27), 11, R(27), 15, roundOff, {
     align: "right",
     dashedTop: true,
-    sz: 13,
+    sz: 11.5,
   });
 
   rowH(R(27), 20.1);
@@ -791,17 +791,17 @@ export const generateAuctionMinutesExcel = async (
   cell(R(28), 2, R(28), 15, "Discount", {
     bold: true,
     align: "left",
-    sz: 13,
+    sz: 12,
   });
 
   cell(R(28), 16, R(28), 16, "Rs.", {
     align: "right",
-    sz: 10.5,
+    sz: 10,
   });
 
   cell(R(28), 17, R(28), 23, discountVal, {
     align: "right",
-    sz: 13,
+    sz: 11.5,
   });
 
   rowH(R(28), 20.1);
@@ -809,19 +809,19 @@ export const generateAuctionMinutesExcel = async (
   cell(R(29), 2, R(29), 15, "Auction Amount", {
     bold: true,
     align: "left",
-    sz: 13,
+    sz: 12,
   });
 
   cell(R(29), 16, R(29), 16, "Rs.", {
     align: "right",
-    sz: 10.5,
+    sz: 10,
   });
 
   cell(R(29), 17, R(29), 23, auctionAmount, {
     align: "right",
     dashedTop: true,
     dashedBottom: true,
-    sz: 13,
+    sz: 11.5,
   });
 
   rowH(R(29), 20.1);
@@ -1023,7 +1023,7 @@ export const generateAuctionMinutesExcel = async (
     R(42),
     18,
     "Particulars of deposit, if any of the prize\nAmount u/s/22(2) of the Central Chit Funds\nAct 40/1982 since the date of the Previous draw",
-    { valign: "center", size: 18 },
+    { valign: "center", size: 12 },
   );
   cell(R(41), 26, R(41), 26, "-", { align: "center" });
   cell(
@@ -1032,7 +1032,7 @@ export const generateAuctionMinutesExcel = async (
     R(42),
     45,
     bankDepositPrize === "-" ? "---" : bankDepositPrize,
-    { align: "center", size: 18 },
+    { align: "center", size: 12 },
   );
   rowH(R(40), 9.95);
   rowH(R(41), 20.1);
@@ -1044,7 +1044,7 @@ export const generateAuctionMinutesExcel = async (
     R(45),
     18,
     "Particulars of deposit, if any, money u/s/22(1)\n30(1) & 33(4) of the Central Chit Funds\nAct 40/1982 Since the date of the previous draw",
-    { valign: "center", size: 18 },
+    { valign: "center", size: 12 },
   );
   cell(R(44), 26, R(44), 26, "-", { align: "center" });
   cell(
@@ -1065,7 +1065,7 @@ export const generateAuctionMinutesExcel = async (
     R(50),
     18,
     "Amount withdrawn from the approved bank\n\n1. The name of the Bank\n\n2. The purpose for which the amount was\n    withdrawn since the date of the previous\n    draw",
-    { valign: "center", size: 18 },
+    { valign: "center", size: 12 },
   );
   cell(R(48), 26, R(48), 26, "-", { align: "center" });
   cell(
@@ -1076,7 +1076,7 @@ export const generateAuctionMinutesExcel = async (
     [bankWithdrawnName, bankWithdrawnPurpose]
       .filter((v) => v && v !== "-")
       .join(" / ") || "---",
-    { align: "center", size: 18 },
+    { align: "center", size: 12 },
   );
   rowH(R(46), 17.25);
   rowH(R(47), 18.0);
@@ -1087,22 +1087,22 @@ export const generateAuctionMinutesExcel = async (
   cell(R(51), 23, R(51), 46, "Signature of the Subscribers present", {
     bold: true,
     align: "left",
-    size: 18,
+    size: 12,
   });
   rowH(R(51), 20.1);
   cell(R(52), 23, R(52), 43, "Chit Agreement number", {
     bold: true,
     align: "left",
-    size: 18,
+    size: 12,
   });
   rowH(R(52), 20.1);
 
-  cell(R(53), 22, R(53), 32, "S. No", { bold: true, align: "left", size: 18 });
-  cell(R(53), 33, R(53), 35, "C.NO", { bold: true, align: "left", size: 18 });
+  cell(R(53), 22, R(53), 32, "S. No", { bold: true, align: "left", size: 12 });
+  cell(R(53), 33, R(53), 35, "C.NO", { bold: true, align: "left", size: 12 });
   cell(R(53), 37, R(53), 43, "Sd . . .", {
     bold: true,
     align: "left",
-    size: 18,
+    size: 12,
   });
   rowH(R(53), 20.1);
 
@@ -1117,95 +1117,112 @@ export const generateAuctionMinutesExcel = async (
   cell(R(54), 21, R(54), 24, safeStr(sigs[0]?.sno ?? 1), {
     bold: true,
     align: "left",
-    size: 18,
+    size: 12,
   });
   rowH(R(54), 34.5);
   cell(R(55), 21, R(55), 24, safeStr(sigs[1]?.sno ?? 2), {
     bold: true,
     align: "left",
-    size: 18,
+    size: 12,
   });
   rowH(R(56), 12);
-  // ─────────────────────────────────────────────────────────────
-  // Row 58-59 : Place | True Copy | Sd . . .
-  // ─────────────────────────────────────────────────────────────
+ // ─────────────────────────────────────────────────────────────
+// Signature / Footer Block
+// ─────────────────────────────────────────────────────────────
 
-  rowH(R(57), 12);
+// Row 57 — small top spacing
+rowH(R(57), 4);
 
-  // Place
-  cell(R(58), 5, R(59), 8, "Place:", {
-    bold: true,
-    align: "left",
-    valign: "middle",
-    size: 18,
-  });
+// ─────────────────────────────────────────────────────────────
+// ROW 58 — Place | True Copy | Sd . . .
+// ─────────────────────────────────────────────────────────────
 
-  // Place value
-  cell(R(58), 9, R(59), 13, signaturePlace || "-", {
-    align: "left",
-    valign: "middle",
-    size: 18,
-  });
+rowH(R(58), 18);
 
-  // True Copy
-  cell(R(58), 17, R(59), 24, "True Copy", {
-    bold: true,
-    align: "center",
-    valign: "middle",
-    size: 18,
-  });
+// Place
+cell(R(58), 5, R(58), 8, "Place:", {
+  bold: true,
+  align: "left",
+  valign: "middle",
+  size: 12,
+});
 
-  // Sd . . .
-  cell(R(58), 40, R(59), 48, "Sd . . .", {
-    bold: true,
-    align: "right",
-    valign: "middle",
-    size: 18,
-  });
+// Place value
+cell(R(58), 9, R(58), 13, signaturePlace || "-", {
+  align: "left",
+  valign: "middle",
+  size: 12,
+});
 
-  rowH(R(58), 22);
-  rowH(R(59), 22);
+// True Copy
+cell(R(58), 17, R(58), 24, "True Copy", {
+  bold: true,
+  align: "center",
+  valign: "middle",
+  size: 12,
+});
 
-  // ─────────────────────────────────────────────────────────────
-  // For and behalf of Foreman
-  // ─────────────────────────────────────────────────────────────
+// Sd . . .
+cell(R(58), 40, R(58), 48, "Sd . . .", {
+  bold: true,
+  align: "right",
+  valign: "middle",
+  size: 12,
+});
 
-  cell(R(60), 34, R(60), 48, "For and behalf of Foreman", {
-    bold: true,
-    align: "right",
-    valign: "middle",
-    size: 18,
-  });
+// ─────────────────────────────────────────────────────────────
+// ROW 59 — 3px gap
+// ─────────────────────────────────────────────────────────────
 
-  // ─────────────────────────────────────────────────────────────
-  // Date
-  // ─────────────────────────────────────────────────────────────
+rowH(R(59), 3);
 
-  cell(R(61), 5, R(62), 8, "Date:", {
-    bold: true,
-    align: "left",
-    valign: "middle",
-    size: 18,
-  });
+// ─────────────────────────────────────────────────────────────
+// ROW 60 — Date | For and behalf of Foreman
+// ─────────────────────────────────────────────────────────────
 
-  cell(R(61), 9, R(62), 13, formatDate(signatureDate), {
-    align: "left",
-    valign: "middle",
-    size: 18,
-  });
+rowH(R(60), 18);
 
-  // Authorised Officer
-  cell(R(61), 34, R(62), 48, "AUTHORISED OFFICER", {
-    bold: true,
-    align: "right",
-    valign: "middle",
-    size: 18,
-  });
+// Date
+cell(R(60), 5, R(60), 8, "Date:", {
+  bold: true,
+  align: "left",
+  valign: "middle",
+  size: 12,
+});
 
-  rowH(R(60), 22);
-  rowH(R(61), 22);
-  rowH(R(62), 22);
+// Date value
+cell(R(60), 9, R(60), 13, formatDate(signatureDate), {
+  align: "left",
+  valign: "middle",
+  size: 12,
+});
 
+// For and behalf of Foreman
+cell(R(60), 34, R(60), 48, "For and behalf of Foreman", {
+  bold: true,
+  align: "right",
+  valign: "middle",
+  size: 12,
+});
+
+// ─────────────────────────────────────────────────────────────
+// ROW 61 — Authorised Officer
+// ─────────────────────────────────────────────────────────────
+
+rowH(R(61), 18);
+
+cell(R(61), 34, R(61), 48, "AUTHORISED OFFICER", {
+  bold: true,
+  align: "right",
+  valign: "middle",
+  size: 12,
+});
+
+// ─────────────────────────────────────────────────────────────
+// Row 62 — small bottom spacing
+// ─────────────────────────────────────────────────────────────
+
+rowH(R(62), 4);
   // Bottom spacing
   rowH(R(63), 8);
   const buffer = await wb.xlsx.writeBuffer();

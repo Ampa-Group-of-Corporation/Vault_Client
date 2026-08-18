@@ -160,7 +160,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       cell,
       {
         bold = false,
-        sz = 18,
+        sz = 12,
         halign = "left",
         valign = "middle",
         wrap = false,
@@ -205,7 +205,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(1, 3), {
       value: "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD",
       bold: true,
-      sz: 15,
+      sz: 13,
       halign: "center",
       valign: "middle",
     });
@@ -250,35 +250,35 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(6, 1), {
       value: "Monthly Rs.",
       bold: true,
-      sz: 12,
-      halign: "right",
+      sz: 11.5,
+      halign: "center",
     });
     ms(6, 4, 6, 6);
     applyStyle(ws.getCell(6, 4), {
       value: "Group No.",
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "center",
     });
     applyStyle(ws.getCell(6, 7), {
       value: "Lot No.",
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "center",
     });
     ms(6, 8, 6, 10);
     applyStyle(ws.getCell(6, 8), {
       value: "Auc No / T.Inst",
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "center",
     });
     ms(6, 11, 6, 13);
     applyStyle(ws.getCell(6, 11), {
       value: "Chit Value Rs.",
       bold: true,
-      sz: 12,
-      halign: "right",
+      sz: 11.5,
+      halign: "center",
     });
 
     // ── ROW 7: Values ─────────────────────────────────────────────
@@ -287,35 +287,35 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(7, 1), {
       value: monthlyDue ? `${monthlyDue}/-` : "",
       bold: true,
-      sz: 12,
-      halign: "right",
+      sz: 11,
+      halign: "center",
     });
     ms(7, 4, 7, 6);
     applyStyle(ws.getCell(7, 4), {
       value: chitId,
       bold: true,
-      sz: 12,
+      sz: 11,
       halign: "center",
     });
     applyStyle(ws.getCell(7, 7), {
       value: fmt(winnerDetails.lot_no),
       bold: true,
-      sz: 12,
+      sz: 11,
       halign: "center",
     });
     ms(7, 8, 7, 10);
     applyStyle(ws.getCell(7, 8), {
       value: `${auctionNo} / ${duration}`,
       bold: true,
-      sz: 12,
+      sz: 11,
       halign: "center",
     });
     ms(7, 11, 7, 12);
     applyStyle(ws.getCell(7, 11), {
       value: chitValue ? `${chitValue}/-` : "",
       bold: true,
-      sz: 12,
-      halign: "right",
+      sz: 11,
+      halign: "center",
     });
 
     // ── ROW 8: Winner declaration ─────────────────────────────────
@@ -394,7 +394,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       value:
         "Note : The Prized Subscriber is liable to pay CGST & SGST as per Central Govt. Notification.",
       bold: true,
-      sz: 12,
+      sz: 11,
       halign: "left",
       valign: "top",
     });
@@ -423,11 +423,11 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     ms(11, 2, 11, 3);
     setHdr(ws.getCell(11, 2), "C.No.", "center");
     ms(11, 4, 11, 9);
-    setHdr(ws.getCell(11, 4), "Name of the Subscribers", "left");
+    setHdr(ws.getCell(11, 4), "Name of the Subscribers", "center");
     ms(11, 10, 11, 11);
-    setHdr(ws.getCell(11, 10), "Branch", "left");
+    setHdr(ws.getCell(11, 10), "Branch", "center");
     ms(11, 12, 11, 13);
-    setHdr(ws.getCell(11, 12), "Discount Rs.", "right");
+    setHdr(ws.getCell(11, 12), "Discount Rs.", "center");
 
     // ── ROW 12+: Accepted participants (sorted — winner first) ────
     sorted.forEach((p, idx) => {
@@ -437,36 +437,36 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       applyStyle(ws.getCell(r, 1), {
         value: idx + 1,
         bold: bld,
-        sz: 12,
+        sz: 11,
         halign: "center",
       });
       ms(r, 2, r, 3);
       applyStyle(ws.getCell(r, 2), {
         value: fmt(p.lot_no),
         bold: bld,
-        sz: 12,
+        sz: 11,
         halign: "center",
       });
       ms(r, 4, r, 9);
       applyStyle(ws.getCell(r, 4), {
         value: fmt(p.full_name),
         bold: bld,
-        sz: 12,
-        halign: "left",
+        sz: 11,
+        halign: "center",
       });
       ms(r, 10, r, 11);
       applyStyle(ws.getCell(r, 10), {
         value: fmt(p.branch),
         bold: bld,
-        sz: 12,
-        halign: "left",
+        sz: 11,
+        halign: "center",
       });
       ms(r, 12, r, 13);
       applyStyle(ws.getCell(r, 12), {
         value: fmtAmount(p.bid_amount),
         bold: bld,
-        sz: 12,
-        halign: "right",
+        sz: 11,
+        halign: "center",
       });
     });
 
@@ -478,32 +478,32 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       setH(r, 20);
       applyStyle(ws.getCell(r, 1), {
         value: sNo,
-        sz: 12,
+        sz: 11,
         halign: "center",
       });
       ms(r, 2, r, 3);
       applyStyle(ws.getCell(r, 2), {
         value: fmt(p.lot_no),
-        sz: 12,
+        sz: 11,
         halign: "center",
       });
       ms(r, 4, r, 9);
       applyStyle(ws.getCell(r, 4), {
         value: fmt(p.full_name),
-        sz: 12,
-        halign: "left",
+        sz: 11,
+        halign: "center",
       });
       ms(r, 10, r, 11);
       applyStyle(ws.getCell(r, 10), {
         value: fmt(p.branch),
-        sz: 12,
-        halign: "left",
+        sz: 11,
+        halign: "center",
       });
       ms(r, 12, r, 13);
       applyStyle(ws.getCell(r, 12), {
         value: fmtAmount(p.bid_amount),
-        sz: 12,
-        halign: "right",
+        sz: 11,
+        halign: "center",
       });
     });
 
@@ -556,7 +556,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(noteRow, 1), {
       value: noteText,
       bold: true,
-      sz: 12,
+      sz: 11,
       halign: "left",
       wrap: true,
     });
@@ -590,23 +590,23 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(d0, 1), {
       value: "Prize Amount",
       bold: true,
-      sz: 12,
+      sz: 11,
     });
-    applyStyle(ws.getCell(d0, 5), { value: "Rs.", sz: 12, halign: "right" });
+    applyStyle(ws.getCell(d0, 5), { value: "Rs.", sz: 11, halign: "right" });
     applyStyle(ws.getCell(d0, 6), {
       value: prizeAmount,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     applyStyle(ws.getCell(d0, 9), {
       value: "Dividend Distributable",
       bold: true,
-      sz: 12,
+      sz: 11,
     });
-    applyStyle(ws.getCell(d0, 11), { value: "Rs.", sz: 12, halign: "right" });
+    applyStyle(ws.getCell(d0, 11), { value: "Rs.", sz: 11, halign: "right" });
     applyStyle(ws.getCell(d0, 12), {
       value: dividend,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
 
@@ -615,18 +615,18 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(d0 + 1, 1), {
       value: "Commission",
       bold: true,
-      sz: 12,
+      sz: 11,
       valign: "middle",
     });
     applyStyle(ws.getCell(d0 + 1, 3), {
       value: "Rs.",
-      sz: 12,
+      sz: 11,
       halign: "right",
       valign: "middle",
     });
     applyStyle(ws.getCell(d0 + 1, 4), {
       value: commission,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
       valign: "middle",
     });
@@ -634,19 +634,19 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(d0 + 1, 9), {
       value: "Dividend for each\nSubscriber",
       bold: true,
-      sz: 12,
+      sz: 11,
       valign: "middle",
       wrap: true,
     });
     applyStyle(ws.getCell(d0 + 1, 11), {
       value: "Rs.",
-      sz: 12,
+      sz: 11,
       halign: "right",
       valign: "middle",
     });
     applyStyle(ws.getCell(d0 + 1, 12), {
       value: divPerPerson,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
       valign: "middle",
     });
@@ -656,16 +656,16 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(d0 + 2, 1), {
       value: "Dividend",
       bold: true,
-      sz: 12,
+      sz: 11,
     });
     applyStyle(ws.getCell(d0 + 2, 3), {
       value: "Rs.",
-      sz: 12,
+      sz: 11,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 2, 4), {
       value: dividend,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     ws.getCell(d0 + 2, 4).border = dashBorder;
@@ -675,16 +675,16 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(d0 + 3, 1), {
       value: "Round Off A/C",
       bold: true,
-      sz: 12,
+      sz: 11,
     });
     applyStyle(ws.getCell(d0 + 3, 3), {
       value: "Rs.",
-      sz: 12,
+      sz: 11,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 3, 4), {
       value: roundOff,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
 
@@ -693,16 +693,16 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(d0 + 4, 1), {
       value: "Discount",
       bold: true,
-      sz: 12,
+      sz: 11,
     });
     applyStyle(ws.getCell(d0 + 4, 5), {
       value: "Rs.",
-      sz: 12,
+      sz: 11,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 4, 6), {
       value: discount,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     ws.getCell(d0 + 4, 6).border = dashBorder;
@@ -712,16 +712,16 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     applyStyle(ws.getCell(d0 + 5, 1), {
       value: "Auction Amount",
       bold: true,
-      sz: 12,
+      sz: 11,
     });
     applyStyle(ws.getCell(d0 + 5, 5), {
       value: "Rs.",
-      sz: 12,
+      sz: 11,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 5, 6), {
       value: chitValue,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     ws.getCell(d0 + 5, 6).border = dashBorder;
@@ -755,31 +755,31 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       richText: [
         {
           text: "The next auction will be held on ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: nextAucDate,
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " between ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: "3:30",
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " and ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: "3:45 P.M",
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " at No.13-A1, Cutchery Road, Mayiladuturai.",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
       ],
     };
@@ -798,23 +798,23 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       richText: [
         {
           text: "Therefore Subscribers are requested to remit the next instalment due ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: `Rs.${nextInst}/-`,
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " on or before ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: nextAucDate,
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " and maintain the schedule amount. On failure of payment, the dividend will be penalised.",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
       ],
     };
@@ -840,63 +840,63 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       richText: [
         {
           text: "The prize amount of Rs.",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: `${prevPrizeAmount}/-`,
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " in the auction No.",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: `${prevAuctionNoText}`,
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " held on ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: prevAuctionDate,
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " was paid to the subscriber Sri ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: prevWinnerName || "-",
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " Lot No.",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: prevLotNo || "-",
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " of ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: prevBranch || "-",
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " on ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: chequeIssuedDate || "-",
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: ".",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
       ],
     };
@@ -917,55 +917,55 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       richText: [
         {
           text: "The prize amount of Rs.",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: `${prevPrizeAmount}/-`,
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " in the auction No.",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: prevAuctionNoText,
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " held on ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: prevAuctionDate,
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " was deposited on _____________ in The Karur Vysya Bank Ltd., at Mayiladuturai for the subscriber Sri ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: prevWinnerName || "-",
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " Lot No.",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: prevLotNo || "-",
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: " of ",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
         {
           text: prevBranch || "-",
-          font: { name: "Arial", size: 14, bold: true },
+          font: { name: "Arial", size: 11.5, bold: true },
         },
         {
           text: ".",
-          font: { name: "Arial", size: 14 },
+          font: { name: "Arial", size: 11.5 },
         },
       ],
     };

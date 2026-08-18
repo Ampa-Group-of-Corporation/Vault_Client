@@ -170,7 +170,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   const cell = (r1, c1, r2, c2, value, opts = {}) => {
     const {
       bold = false,
-      sz = 11.6,
+      sz = 10.5,
       align = "left",
       valign = "middle",
       wrap = true,

@@ -657,34 +657,34 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
         richText: [
           {
             text: "The next auction will be held on ",
-            font: { name: "Arial", size: 12 },
+            font: { name: "Arial", size: 11 },
           },
           {
             text: nextAucDate,
-            font: { bold: true, name: "Arial", size: 12 },
+            font: { bold: true, name: "Arial", size: 11 },
           },
-          { text: " between ", font: { name: "Arial", size: 12 } },
+          { text: " between ", font: { name: "Arial", size: 11 } },
           {
             text: startTime,
-            font: { bold: true, name: "Arial", size: 12 },
+            font: { bold: true, name: "Arial", size: 11 },
           },
           { text: " and " },
           {
             text: endTime,
-            font: { bold: true, name: "Arial", size: 12 },
+            font: { bold: true, name: "Arial", size: 11 },
           },
           {
             text: " at No.13-A1, Cutchery Road, ",
-            font: { name: "Arial", size: 12 },
+            font: { name: "Arial", size: 11 },
           },
           {
             text: "Mayiladuturai",
-            font: { bold: true, name: "Arial", size: 12 },
+            font: { bold: true, name: "Arial", size: 11 },
           },
           { text: "." },
         ],
       },
-      sz: 14,
+      sz: 11.5,
       halign: "justify",
       wrap: true,
     });
@@ -696,27 +696,27 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
         richText: [
           {
             text: "Therefore Subscribers are requested to remit the next instalment due Rs.",
-            font: { name: "Arial", size: 12 },
+            font: { name: "Arial", size: 11 },
           },
           {
             text: `${nextInst}/-`,
-            font: { bold: true, name: "Arial", size: 12 },
+            font: { bold: true, name: "Arial", size: 11 },
           },
           {
             text: " on or before ",
-            font: { name: "Arial", size: 12 },
+            font: { name: "Arial", size: 11 },
           },
           {
             text: nextAucDate,
-            font: { bold: true, name: "Arial", size: 12 },
+            font: { bold: true, name: "Arial", size: 11 },
           },
           {
             text: " and maintain the schedule amount. On failure of payment, the dividend will be penalised.",
-            font: { name: "Arial", size: 12 },
+            font: { name: "Arial", size: 11 },
           },
         ],
       },
-      sz: 14,
+      sz: 11.5,
       halign: "justify",
       wrap: true,
     });
@@ -732,23 +732,23 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
             ? [
                 {
                   text: "The prize amount of Rs.",
-                  font: { name: "Arial", size: 12 },
+                  font: { name: "Arial", size: 11 },
                 },
                 {
                   text: `${prevPrizeAmount}/-`,
-                  font: { bold: true, name: "Arial", size: 12 },
+                  font: { bold: true, name: "Arial", size: 11 },
                 },
 
                 {
                   text: " in the auction No.",
-                  font: { name: "Arial", size: 12 },
+                  font: { name: "Arial", size: 11 },
                 },
                 {
                   text: prevAuctionNo,
-                  font: { bold: true, name: "Arial", size: 12 },
+                  font: { bold: true, name: "Arial", size: 11 },
                 },
 
-                { text: " held on ", font: { name: "Arial", size: 12 } },
+                { text: " held on ", font: { name: "Arial", size: 11 } },
                 {
                   text: fmtDate(previousWinner.auction_date),
                   font: { bold: true, name: "Arial" },
@@ -756,59 +756,59 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
 
                 {
                   text: " was paid to the subscriber Sri. ",
-                  font: { name: "Arial", size: 12 },
+                  font: { name: "Arial", size: 11 },
                 },
                 { text: prevWinnerName, font: { bold: true } },
 
-                { text: " Lot No.", font: { name: "Arial", size: 12 } },
-                { text: prevLotNo, font: { bold: true, size: 12 } },
+                { text: " Lot No.", font: { name: "Arial", size: 11 } },
+                { text: prevLotNo, font: { bold: true, size: 11 } },
 
-                { text: " of ", font: { name: "Arial", size: 12 } },
-                { text: prevBranch, font: { bold: true, size: 12 } },
+                { text: " of ", font: { name: "Arial", size: 11 } },
+                { text: prevBranch, font: { bold: true, size: 11 } },
 
-                { text: " on ", font: { name: "Arial", size: 12 } },
-                { text: chequeIssuedDate, font: { bold: true, size: 12 } },
+                { text: " on ", font: { name: "Arial", size: 11 } },
+                { text: chequeIssuedDate, font: { bold: true, size: 11 } },
 
                 { text: "." },
               ]
             : [
                 {
                   text: "The prize amount of Rs.",
-                  font: { name: "Arial", size: 12 },
+                  font: { name: "Arial", size: 11 },
                 },
                 {
                   text: `${prevPrizeAmount}/-`,
-                  font: { bold: true, size: 12 },
+                  font: { bold: true, size: 11 },
                 },
 
                 {
                   text: " in the auction No.",
-                  font: { name: "Arial", size: 12 },
+                  font: { name: "Arial", size: 11 },
                 },
-                { text: `${prevAuctionNo}`, font: { bold: true, size: 12 } },
+                { text: `${prevAuctionNo}`, font: { bold: true, size: 11 } },
 
-                { text: " held on ", font: { name: "Arial", size: 12 } },
-                { text: prevAucDate, font: { bold: true, size: 12 } },
+                { text: " held on ", font: { name: "Arial", size: 11 } },
+                { text: prevAucDate, font: { bold: true, size: 11 } },
 
                 {
                   text: " was paid to the subscriber Sri. ",
-                  font: { name: "Arial", size: 12 },
+                  font: { name: "Arial", size: 11 },
                 },
-                { text: prevWinnerName, font: { bold: true, size: 12 } },
+                { text: prevWinnerName, font: { bold: true, size: 11 } },
 
-                { text: " Lot No.", font: { name: "Arial", size: 12 } },
-                { text: prevLotNo, font: { bold: true, size: 12 } },
+                { text: " Lot No.", font: { name: "Arial", size: 11 } },
+                { text: prevLotNo, font: { bold: true, size: 11 } },
 
-                { text: " of ", font: { name: "Arial", size: 12 } },
-                { text: prevBranch, font: { bold: true, size: 12 } },
+                { text: " of ", font: { name: "Arial", size: 11 } },
+                { text: prevBranch, font: { bold: true, size: 11 } },
 
-                { text: " on ", font: { name: "Arial", size: 12 } },
-                { text: chequeIssuedDate, font: { bold: true, size: 12 } },
+                { text: " on ", font: { name: "Arial", size: 11 } },
+                { text: chequeIssuedDate, font: { bold: true, size: 11 } },
 
-                { text: ".", font: { name: "Arial", size: 12 } },
+                { text: ".", font: { name: "Arial", size: 11 } },
               ],
       },
-      sz: 10,
+      sz: 11.5,
       halign: "justify",
       wrap: true,
     });
@@ -821,49 +821,49 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
         richText: [
           {
             text: "The prize amount of Rs.",
-            font: { name: "Arial", size: 12 },
+            font: { name: "Arial", size: 11 },
           },
           {
             text: `${prevPrizeAmount || "-"} /-`,
-            font: { bold: true, size: 12 },
+            font: { bold: true, size: 11 },
           },
 
-          { text: " in the auction No.", font: { name: "Arial", size: 12 } },
-          { text: `${prevAuctionNo || "-"}`, font: { bold: true, size: 12 } },
+          { text: " in the auction No.", font: { name: "Arial", size: 11 } },
+          { text: `${prevAuctionNo || "-"}`, font: { bold: true, size: 11 } },
 
-          { text: " held on ", font: { name: "Arial", size: 12 } },
-          { text: prevAucDate, font: { bold: true, size: 12 } },
+          { text: " held on ", font: { name: "Arial", size: 11 } },
+          { text: prevAucDate, font: { bold: true, size: 11 } },
 
           {
             text: " was deposited on _____________ in ",
-            font: { name: "Arial", size: 12 },
+            font: { name: "Arial", size: 11 },
           },
 
-          { text: "The Karur Vysya Bank Ltd.", font: { bold: true, size: 12 } },
+          { text: "The Karur Vysya Bank Ltd.", font: { bold: true, size: 11 } },
 
-          { text: ", at ", font: { name: "Arial", size: 12 } },
+          { text: ", at ", font: { name: "Arial", size: 11 } },
 
-          { text: "Mayiladuturai", font: { bold: true, size: 12 } },
+          { text: "Mayiladuturai", font: { bold: true, size: 11 } },
 
           {
             text: " for the subscriber Sri ",
-            font: { name: "Arial", size: 12 },
+            font: { name: "Arial", size: 11 },
           },
 
-          { text: prevWinnerName || "-", font: { name: "Arial", size: 12 } },
+          { text: prevWinnerName || "-", font: { name: "Arial", size: 11 } },
 
-          { text: " Lot No.", font: { name: "Arial", size: 12 } },
+          { text: " Lot No.", font: { name: "Arial", size: 11 } },
 
-          { text: `${prevLotNo || "-"}`, font: { bold: true, size: 12 } },
+          { text: `${prevLotNo || "-"}`, font: { bold: true, size: 11 } },
 
-          { text: " of ", font: { name: "Arial", size: 12 } },
+          { text: " of ", font: { name: "Arial", size: 11 } },
 
-          { text: `${prevBranch || "-"}`, font: { bold: true, size: 12 } },
+          { text: `${prevBranch || "-"}`, font: { bold: true, size: 11 } },
 
-          { text: ".", font: { name: "Arial", size: 12 } },
+          { text: ".", font: { name: "Arial", size: 11 } },
         ],
       },
-      sz: 14,
+      sz: 11.5,
       halign: "justify",
       wrap: true,
     });

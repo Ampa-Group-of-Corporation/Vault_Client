@@ -185,7 +185,7 @@ export async function generateOrdinaryTenderAuctionExcel(
       cell,
       {
         bold = false,
-        sz = 12,
+        sz = 10.5,
         halign = "left",
         valign = "middle",
         wrap = false,
@@ -275,34 +275,34 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(6, 1), {
       value: "Monthly Rs.",
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "right",
     });
     ms(6, 4, 6, 6);
     applyStyle(ws.getCell(6, 4), {
       value: "Group No.",
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "center",
     });
     applyStyle(ws.getCell(6, 7), {
       value: "Lot No.",
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "center",
     });
     ms(6, 8, 6, 10);
     applyStyle(ws.getCell(6, 8), {
       value: "Auc No / T.Inst",
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "center",
     });
     ms(6, 11, 6, 13);
     applyStyle(ws.getCell(6, 11), {
       value: "Chit Value Rs.",
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "right",
     });
 
@@ -312,34 +312,34 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(7, 1), {
       value: monthlyDue ? `${monthlyDue}/-` : "",
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "right",
     });
     ms(7, 4, 7, 6);
     applyStyle(ws.getCell(7, 4), {
       value: chitId,
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "center",
     });
     applyStyle(ws.getCell(7, 7), {
       value: fmt(winnerDetails.lot_no),
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "center",
     });
     ms(7, 8, 7, 10);
     applyStyle(ws.getCell(7, 8), {
       value: `${auctionNo} / ${duration}`,
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "center",
     });
     ms(7, 11, 7, 12);
     applyStyle(ws.getCell(7, 11), {
       value: chitValue ? `${chitValue}/-` : "",
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "right",
     });
 
@@ -429,7 +429,7 @@ export async function generateOrdinaryTenderAuctionExcel(
       value:
         "Note : The Prized Subscriber is liable to pay CGST & SGST as per Central Govt. Notification.",
       bold: true,
-      sz: 12,
+      sz: 11,
       halign: "left",
       valign: "top",
     });
@@ -447,7 +447,7 @@ export async function generateOrdinaryTenderAuctionExcel(
 
     tenderHeading.font = {
       name: "Arial",
-      size: 12,
+      size: 11.5,
       bold: true,
       underline: true,
     };
@@ -475,7 +475,7 @@ export async function generateOrdinaryTenderAuctionExcel(
 
       cell.font = {
         name: "Arial",
-        size: 13,
+        size: 11.5,
         bold: true,
       };
 
@@ -519,7 +519,7 @@ export async function generateOrdinaryTenderAuctionExcel(
 
       const font = {
         name: "Arial",
-        size: 13,
+        size: 11.5,
         bold: isWinner,
       };
 
@@ -541,7 +541,7 @@ export async function generateOrdinaryTenderAuctionExcel(
 
       const cNoCell = ws.getCell(r, 2);
 
-      cNoCell.value = fmt(p?.lot_no || p?.c_no);
+      cNoCell.value = fmt(p?.lot_no);
 
       cNoCell.font = font;
 
@@ -556,7 +556,7 @@ export async function generateOrdinaryTenderAuctionExcel(
 
       const nameCell = ws.getCell(r, 4);
 
-      nameCell.value = fmt(p?.full_name || p?.name);
+      nameCell.value = fmt(p?.full_name);
 
       nameCell.font = font;
 
@@ -572,7 +572,7 @@ export async function generateOrdinaryTenderAuctionExcel(
 
       const branchCell = ws.getCell(r, 10);
 
-      branchCell.value = fmt(formData?.branch || p?.branch || p?.office);
+      branchCell.value = fmt(p?.branch || "-");
 
       branchCell.font = font;
 
@@ -588,7 +588,7 @@ export async function generateOrdinaryTenderAuctionExcel(
 
       const discountCell = ws.getCell(r, 12);
 
-      discountCell.value = fmtAmount(p?.bid_amount || p?.discount);
+      discountCell.value = fmtAmount(p?.bid_amount);
 
       discountCell.font = font;
 
@@ -631,15 +631,6 @@ export async function generateOrdinaryTenderAuctionExcel(
 
     const emptyRow = 12 + totalParticipantRows;
     const noteRow = emptyRow + 1;
-    // NOTE: the "BY LOT" highest-discount note used to be written to the
-    // same row as the "DIVIDEND ASSESSMENT MEMO" heading (`divHead`). A
-    // second applyStyle() call on that same cell (for the heading text)
-    // overwrote the note's `value` entirely — cell.value is simply
-    // replaced, not appended — so the "SI.Nos. 1 to N ... BY LOT" text
-    // never actually made it into the exported file. It now gets its own
-    // row (highestBidRow), the same way the rejected-tender note already
-    // has its own row (noteRow). Everything below shifts down by one row
-    // to make room, via the same relative `divHead`/`d0`/`f0` variables.
     const highestBidRow = noteRow + 1;
     const divHead = highestBidRow + 1;
     const d0 = divHead + 1;
@@ -676,7 +667,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     applyStyle(ws.getCell(noteRow, 1), {
       value: noteText,
       bold: true,
-      sz: 12,
+      sz: 11.5,
       halign: "left",
       valign: "middle",
       wrap: true,
@@ -739,10 +730,10 @@ export async function generateOrdinaryTenderAuctionExcel(
       bold: true,
       sz: 11,
     });
-    applyStyle(ws.getCell(d0, 5), { value: "Rs.", sz: 13, halign: "right" });
+    applyStyle(ws.getCell(d0, 5), { value: "Rs.", sz: 11.5, halign: "right" });
     applyStyle(ws.getCell(d0, 6), {
       value: prizeAmount,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     applyStyle(ws.getCell(d0, 9), {
@@ -750,10 +741,10 @@ export async function generateOrdinaryTenderAuctionExcel(
       bold: true,
       sz: 11,
     });
-    applyStyle(ws.getCell(d0, 11), { value: "Rs.", sz: 13, halign: "right" });
+    applyStyle(ws.getCell(d0, 11), { value: "Rs.", sz: 11.5, halign: "right" });
     applyStyle(ws.getCell(d0, 12), {
       value: netDividends,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
 
@@ -767,13 +758,13 @@ export async function generateOrdinaryTenderAuctionExcel(
     });
     applyStyle(ws.getCell(d0 + 1, 3), {
       value: "Rs.",
-      sz: 13,
+      sz: 11.5,
       halign: "right",
       valign: "middle",
     });
     applyStyle(ws.getCell(d0 + 1, 4), {
       value: commission,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
       valign: "middle",
     });
@@ -787,13 +778,13 @@ export async function generateOrdinaryTenderAuctionExcel(
     });
     applyStyle(ws.getCell(d0 + 1, 11), {
       value: "Rs.",
-      sz: 13,
+      sz: 11.5,
       halign: "right",
       valign: "middle",
     });
     applyStyle(ws.getCell(d0 + 1, 12), {
       value: divPerPerson,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
       valign: "middle",
     });
@@ -807,12 +798,12 @@ export async function generateOrdinaryTenderAuctionExcel(
     });
     applyStyle(ws.getCell(d0 + 2, 3), {
       value: "Rs.",
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 2, 4), {
       value: dividend,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     ws.getCell(d0 + 2, 4).border = dashBorder;
@@ -826,12 +817,12 @@ export async function generateOrdinaryTenderAuctionExcel(
     });
     applyStyle(ws.getCell(d0 + 3, 3), {
       value: "Rs.",
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 3, 4), {
       value: displayRoundOff,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
 
@@ -844,12 +835,12 @@ export async function generateOrdinaryTenderAuctionExcel(
     });
     applyStyle(ws.getCell(d0 + 4, 5), {
       value: "Rs.",
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 4, 6), {
       value: discount,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     ws.getCell(d0 + 4, 6).border = dashBorder;
@@ -863,12 +854,12 @@ export async function generateOrdinaryTenderAuctionExcel(
     });
     applyStyle(ws.getCell(d0 + 5, 5), {
       value: "Rs.",
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 5, 6), {
       value: chitValue,
-      sz: 13,
+      sz: 11.5,
       halign: "right",
     });
     ws.getCell(d0 + 5, 6).border = dashBorder;
@@ -895,7 +886,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     // ───────────────── Footer ─────────────────
 
     // Common footer style
-    const footerFontSize = 12;
+    const footerFontSize = 11.5;
 
     const footerCellStyle = {
       sz: footerFontSize,

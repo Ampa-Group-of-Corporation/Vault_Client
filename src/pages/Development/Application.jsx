@@ -321,12 +321,20 @@ const Application = () => {
     if (isDeleted) return;
     const result = await Swal.fire({
       title: "Terminate Application",
-      text: "Please enter the reason for terminating this application.",
+
+      html: `
+    <div>
+      Please enter the reason for terminating this application
+      <span style="color: red; font-weight: bold;">*</span>
+    </div>
+  `,
+
       input: "textarea",
       inputPlaceholder: "Enter terminate reason...",
       inputAttributes: {
         "aria-label": "Terminate reason",
       },
+
       showCancelButton: true,
       confirmButtonText: "Delete",
       cancelButtonText: "Cancel",
@@ -374,38 +382,27 @@ const Application = () => {
         );
       }
 
-      const insPaid = applications.find(
-        (item) => item?.installment_dues?.length === 0,
+      const application = applications.find(
+        (item) => item?.applicant_id === app_id,
       );
 
-      if (insPaid) {
+      const installmentCount = application?.installment_dues?.length ?? 0;
+
+      if (installmentCount > 0) {
         await Swal.fire({
           icon: "error",
           title: "Delete Failed",
           text: "Cannot terminate application with paid installments.",
           confirmButtonColor: "#dd2a2a",
         });
+      } else {
+        await Swal.fire({
+          icon: "success",
+          title: "Deleted",
+          text: "Application deleted successfully.",
+          confirmButtonColor: "#3085d6",
+        });
       }
-
-      // const insPaid = applications.find(
-      //   (item) => item?.installment_dues?.length === 0,
-      // );
-
-      // if (insPaid) {
-      //   await Swal.fire({
-      //     icon: "error",
-      //     title: "Delete Failed",
-      //     text: "Cannot terminate application with paid installments.",
-      //     confirmButtonColor: "#dd2a2a",
-      //   });
-      // } else {
-      //   await Swal.fire({
-      //     icon: "success",
-      //     title: "Deleted",
-      //     text: "Application deleted successfully.",
-      //     confirmButtonColor: "#3085d6",
-      //   });
-      // }
     } catch (error) {
       console.error("Delete application error:", error);
 
@@ -460,19 +457,22 @@ const Application = () => {
       },
     },
     { id: 10, head: "app_status" },
-    {
-      id: 11,
-      head: "applicant_id",
-      transform: (e) => {
-        return (
-          <TouchButton
-            error
-            text="Delete"
-            onClick={() => handleTerminateReason(e)}
-          />
-        );
-      },
-    },
+    ...(role === "General Manager-Development"
+      ? [
+          {
+            id: 11,
+            head: "applicant_id",
+            change: () => "App Delete",
+            transform: (e) => (
+              <TouchButton
+                error
+                text="Delete"
+                onClick={() => handleTerminateReason(e)}
+              />
+            ),
+          },
+        ]
+      : []),
   ];
 
   useEffect(() => {
