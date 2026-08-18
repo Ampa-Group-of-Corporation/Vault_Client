@@ -82,7 +82,7 @@ const Router = () => {
         // { path: "/banking", element: <Banking /> },
         { path: "/installmentDividend", element: <InstallmentDividend /> },
         { path: "/account/transaction", element: <TransactionEntries /> },
-        { path: "/account/transaction/savings", element: <JournalEntries /> },
+        { path: "/account/transaction/:journal_group_id", element: <JournalEntries /> },
         { path: "/account/headers", element: <Headers /> },
         { path: "/account/foremanprofit", element: <ForemanProfit /> },
         { path: "/account/headers/op_balance", element: <OpeningBal /> },

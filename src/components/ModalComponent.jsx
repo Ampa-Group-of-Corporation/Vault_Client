@@ -44,6 +44,7 @@ import DividendProvided from "./modelComponent/DividendProvided.jsx";
 import DividendRevokedForm from "./modelComponent/DividendRevokedForm.jsx";
 import { useDividendRevokedForm } from "../hooks/modelForms/useDividendRevokedForm.js";
 import RejectedForm from "./modelComponent/RejectedForm.jsx";
+import AccountTransactionForm from "./modelComponent/AccountTransactionForm.jsx";
 
 const ModalComponent = ({
   open,
@@ -111,7 +112,7 @@ const ModalComponent = ({
     onSubmit,
     dropDownData,
   });
-   const revokedDividendForm = useDividendRevokedForm({
+  const revokedDividendForm = useDividendRevokedForm({
     onClose,
     selectedData,
     dropDownData,
@@ -122,7 +123,7 @@ const ModalComponent = ({
     selectedData,
     applications,
     employee,
-    employee_id
+    employee_id,
   });
   const proposedForm = useProposedForm({ onClose, update });
   const paymentForm = usePaymentForm({
@@ -776,6 +777,20 @@ const ModalComponent = ({
           dropDownData={dropDownData}
           customHeight={customHeight}
           selectedDocuments={accountHeadForm.selectedDocuments}
+        />
+      </>
+    );
+  } else if (selectedProp === "add_transaction_details") {
+    content = (
+      <>
+        <AccountTransactionForm
+          values={state}
+          errors={error}
+          onChange={onChange}
+          onSubmit={onSubmit}
+          onCancel={onClose}
+          dropDownData={dropDownData}
+          customHeight={customHeight}
         />
       </>
     );

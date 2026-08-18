@@ -59,9 +59,9 @@ export async function generateRetentionListExcel(
       { width: 7 }, // A  S.No
       { width: 18 }, // B  Full Name
       { width: 16 }, // C  Branch
-      { width: 32 }, // D  Last Group Details
+      { width: 40 }, // D  Last Group Details
       { width: 14 }, // E  Mobile
-      { width: 28 }, // F  Address
+      { width: 32 }, // F  Address
     ];
 
     // ── Style helpers ─────────────────────────────────────────────
@@ -151,24 +151,6 @@ export async function generateRetentionListExcel(
       halign: "left",
     });
 
-    // ── ROW 5 — From Date ─────────────────────────────────────────
-    ws.getRow(5).height = 18;
-    ms(5, 1, 5, 6);
-    applyStyle(ws.getCell(5, 1), {
-      value: "From Date: " + fmtDate(formData?.from_date),
-      sz: 10,
-      halign: "left",
-    });
-
-    // ── ROW 6 — To Date ───────────────────────────────────────────
-    ws.getRow(6).height = 18;
-    ms(6, 1, 6, 6);
-    applyStyle(ws.getCell(6, 1), {
-      value: "To Date: " + fmtDate(formData?.to_date),
-      sz: 10,
-      halign: "left",
-    });
-
     // ── ROW 7 — Title ─────────────────────────────────────────────
     ws.getRow(7).height = 24;
     ms(7, 1, 7, 6);
@@ -210,16 +192,16 @@ export async function generateRetentionListExcel(
         .filter(Boolean)
         .join(", ");
 
-      const groupDetails = Array.isArray(item.lates_chit)
-        ? item.lates_chit.join(" / ")
-        : item.lates_chit || "-";
+      const groupDetails = Array.isArray(item.latest_chit)
+        ? item.latest_chit.join(" / ")
+        : item.latest_chit || "-";
 
       const rowData = [
         { v: index + 1, halign: "center" },
         { v: item.full_name || "-", halign: "left" },
         { v: item.employee_name || "-", halign: "left" },
         { v: item.branch || "-", halign: "center" },
-        { v: item.lates_chit || "-", halign: "left", wrap: true },
+        { v: item.latest_chit || "-", halign: "left", wrap: true },
         { v: item.mobile_no || "-", halign: "center" },
         { v: fullAddress || "-", halign: "left", wrap: true },
       ];
@@ -253,12 +235,6 @@ export async function generateRetentionListExcel(
         },
       };
     }
-
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(link.href);
 
     return {
       success: true,

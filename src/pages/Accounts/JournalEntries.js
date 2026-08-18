@@ -12,7 +12,7 @@ import InputComponent from "../../components/InputComponent";
 import AccountingTable from "../../components/AccountingTable";
 import TouchButton from "../../components/Buttons/TouchButton";
 import { IoIosArrowBack } from "react-icons/io";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 const columns = [
   {
@@ -20,15 +20,14 @@ const columns = [
     label: "Account Particulars",
     type: "autocomplete",
     placeholder: "Search account…",
-    width: "220px",
-    // options: [...] ← optional; if omitted, uses accountOptions prop
+    width: "100px",
   },
   {
     field: "credit",
     label: "Credit Amount",
     type: "number",
     placeholder: "0",
-    showTotal: true, // ← shows sum in the Totals row
+    showTotal: true,
   },
   {
     field: "debit",
@@ -42,16 +41,16 @@ const columns = [
     label: "Entry Description",
     type: "text",
     placeholder: "Enter description…",
+    width: "250px",
   },
-  // ── Example: dropdown column ─────────────────────────────────────────────
   {
     field: "entry_type",
     label: "Entry Type",
     type: "dropdown",
     placeholder: "Select type",
     options: [
-      { value: "dr", label: "Debit" },
-      { value: "cr", label: "Credit" },
+      { id: 1, name: "Debit" },
+      { id: 2, name: "Credit" },
     ],
   },
 ];
@@ -71,17 +70,30 @@ const accountOptions = [
   "Current Account",
 ];
 
-const createEmptyRow = () => ({
-  id: 1,
-  accountParticular: "",
-  creditAmount: "",
-  debitAmount: "",
-  entryDescription: "",
+// const createEmptyRow = () => ({
+//   id: 1,
+//   account: "",
+//   credit: "",
+//   debit: "",
+//   description: "",
+//   entry_type: "",
+// });
+
+const createEmptyRow = (id) => ({
+  id,
+  account: "",
+  credit: "",
+  debit: "",
+  description: "",
+  entry_type: "",
 });
 
 export default function JournalEntries() {
-  const [rows, setRows] = useState([createEmptyRow()]);
+  const [rows, setRows] = useState([]);
   const [isEditing, setIsEditing] = useState(true);
+  const [showButtons, setShowButtons] = useState(false);
+  const loadingRedux = useSelector((state) => state.resource.loading);
+  const [showValidation, setShowValidation] = useState(false);
   const [data, setData] = useState({
     journal_date: "",
     journal_branch: "",
@@ -89,9 +101,11 @@ export default function JournalEntries() {
   });
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { journal_group_id } = useParams();
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches"),
   );
+
   useEffect(() => {
     if (!getAllBranch) {
       dispatch(
@@ -102,13 +116,72 @@ export default function JournalEntries() {
     }
   }, [dispatch, getAllBranch]);
 
+  const getJournelEntrie = async () => {
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getJournalId`,
+          params: {
+            journal_group_id: journal_group_id,
+          },
+        }),
+      );
+
+      const journalData = response?.payload?.data?.journal || [];
+
+      if (journalData.length > 0) {
+        setData({
+          journal_date: journalData?.[0]?.entry_date || "",
+          journal_branch: journalData?.[0]?.branch || "",
+          journal_no: journalData?.[0]?.journal_group_id || "",
+        });
+
+        setRows(
+          journalData.map((item, idx) => ({
+            id: idx + 1,
+            account: item?.account_name || "",
+            credit: item?.credit ?? "",
+            debit: item?.debit ?? "",
+            description: item?.remarks || "",
+            entry_type: item?.entry_type || "",
+          })),
+        );
+        setIsEditing(false);
+        setShowButtons(true);
+      } else {
+        setData({
+          journal_date: "",
+          journal_branch: "",
+          journal_no: "",
+        });
+        setRows([]);
+        setIsEditing(true);
+      }
+    } catch (e) {
+      console.log(e);
+      setRows([]);
+      setIsEditing(true);
+    }
+  };
+
+  console.log(rows, "rows-=-=--");
+
+  useEffect(() => {
+    if (journal_group_id) {
+      getJournelEntrie();
+    } else {
+      setIsEditing(true);
+      setRows([]);
+    }
+  }, [journal_group_id]);
+
   const handleGoBack = () => {
-    navigate(-1); // go to previous page
+    navigate(-1);
   };
 
   const handleJouralChanges = (e) => {
     const { name, value } = e.target;
-    if (!name) return; // prevent updating if name is missing
+    if (!name) return;
     setData((prev) => ({
       ...prev,
       [name]: value,
@@ -125,8 +198,12 @@ export default function JournalEntries() {
     setRows((prev) => prev.filter((row) => row.id !== id));
   };
 
+  // const addRow = () => {
+  //   setRows((prev) => [...prev, createEmptyRow()]);
+  // };
+
   const addRow = () => {
-    setRows((prev) => [...prev, createEmptyRow()]);
+    setRows((prev) => [...prev, createEmptyRow(prev.length + 1)]);
   };
 
   const handleSave = () => {
@@ -138,13 +215,17 @@ export default function JournalEntries() {
   };
 
   const handleCancel = () => {
-    setIsEditing(false);
+    // ⭐ If we're cancelling out of an edit on already-fetched data, revert to view mode
+    if (journal_group_id) {
+      setIsEditing(false);
+    }
   };
 
   const branchList = getAllBranch?.branches?.map((item, index) => ({
     id: index,
     name: item.branch,
   }));
+
   return (
     <Card
       sx={{
@@ -178,6 +259,7 @@ export default function JournalEntries() {
                 name={"journal_date"}
                 value={data.journal_date}
                 onChange={handleJouralChanges}
+                disabled={!isEditing}
               />
             </Grid>
             <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
@@ -189,45 +271,52 @@ export default function JournalEntries() {
                 name={"journal_branch"}
                 value={data.journal_branch}
                 onChange={handleJouralChanges}
+                disabled={!isEditing}
               />
             </Grid>
-            <Grid
-              item
-              xl={3}
-              lg={3}
-              md={3}
-              sm={6}
-              xs={12}
-              sx={{
-                ml: { xl: "auto", lg: "auto", md: 0, sm: 0, xs: 0 }, // Right on XL, left on smaller screens
-              }}
-            >
-              <InputComponent
-                isLabel
-                label={"Journal No"}
-                size={"small"}
-                name={"journal_no"}
-                value={data.journal_no}
-                onChange={handleJouralChanges}
-              />
-            </Grid>
+            {rows.length > 0 && (
+              <Grid
+                item
+                xl={3}
+                lg={3}
+                md={3}
+                sm={6}
+                xs={12}
+                sx={{
+                  ml: { xl: "auto", lg: "auto", md: 0, sm: 0, xs: 0 },
+                }}
+              >
+                <InputComponent
+                  isLabel
+                  label={"Journal No"}
+                  size={"small"}
+                  name={"journal_no"}
+                  value={data.journal_no}
+                  onChange={handleJouralChanges}
+                  disabled={!isEditing}
+                />
+              </Grid>
+            )}
           </Grid>
         </Box>
         <AccountingTable
           rows={rows}
           setRows={setRows}
-          columns={columns} // ← your dynamic columns
+          columns={columns}
           isEditing={isEditing}
+          showButtons={showButtons}
+          loading={loadingRedux}
           accountOptions={accountOptions}
           handleInputChange={handleInputChange}
           deleteRow={deleteRow}
-          addRow={addRow} // ← enables "+ Add Row" button
+          addRow={addRow}
           handleSave={handleSave}
           handleEdit={handleEdit}
           handleCancel={handleCancel}
+          showValidation={showValidation}
+          setShowValidation={setShowValidation}
         />
       </Grid>
     </Card>
   );
 }
-;

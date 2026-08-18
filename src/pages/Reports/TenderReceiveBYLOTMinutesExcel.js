@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import Helpers from "../../utills/Helpers";
 
 const safeStr = (v) => (v === null || v === undefined ? "-" : String(v));
 const FONT = "Arial";
@@ -28,74 +29,6 @@ const formatAmount = (value) => {
   return num.toLocaleString("en-IN");
 };
 
-const numberToWords = (num) => {
-  const ones = [
-    "",
-    "One",
-    "Two",
-    "Three",
-    "Four",
-    "Five",
-    "Six",
-    "Seven",
-    "Eight",
-    "Nine",
-    "Ten",
-    "Eleven",
-    "Twelve",
-    "Thirteen",
-    "Fourteen",
-    "Fifteen",
-    "Sixteen",
-    "Seventeen",
-    "Eighteen",
-    "Nineteen",
-  ];
-  const tens = [
-    "",
-    "",
-    "Twenty",
-    "Thirty",
-    "Forty",
-    "Fifty",
-    "Sixty",
-    "Seventy",
-    "Eighty",
-    "Ninety",
-  ];
-  if (!num || num === 0) return "Zero";
-  const n = Number(num);
-  if (isNaN(n)) return "-";
-  const convert = (n) => {
-    if (n < 20) return ones[n];
-    if (n < 100)
-      return tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
-    if (n < 1000)
-      return (
-        ones[Math.floor(n / 100)] +
-        " Hundred" +
-        (n % 100 ? " " + convert(n % 100) : "")
-      );
-    if (n < 100000)
-      return (
-        convert(Math.floor(n / 1000)) +
-        " Thousand" +
-        (n % 1000 ? " " + convert(n % 1000) : "")
-      );
-    if (n < 10000000)
-      return (
-        convert(Math.floor(n / 100000)) +
-        " Lakh" +
-        (n % 100000 ? " " + convert(n % 100000) : "")
-      );
-    return (
-      convert(Math.floor(n / 10000000)) +
-      " Crore" +
-      (n % 10000000 ? " " + convert(n % 10000000) : "")
-    );
-  };
-  return "Rupees " + convert(n) + " Only";
-};
 
 const MEDIUM = { style: "medium", color: { argb: "FF000000" } };
 const DASHED = { style: "dashed", color: { argb: "FF000000" } };
@@ -373,7 +306,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
       run(prizeAmt, { bold: true }),
 
       run("/- ("),
-      run(numberToWords(prizeAmount), { bold: true }),
+      run(Helpers.numberToWords(prizeAmount), { bold: true }),
       run(") in the "),
 
       run(`${auctionNo}th`, { bold: true }),

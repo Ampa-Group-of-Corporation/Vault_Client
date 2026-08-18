@@ -13,15 +13,19 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
+import InputComponent from "../../components/InputComponent";
+import ModalComponent from "../../components/ModalComponent";
+import LocalDatabase from "../../utills/LocalDatabase";
+import Cookies from "universal-cookie";
 
-const dummyAccountTypes = [
-  { id: 1, name: "savings" },
-  { id: 2, name: "current" },
-  { id: 3, name: "fixed_deposit" },
-  { id: 4, name: "recurring_deposit" },
-  { id: 5, name: "nri_account" },
-  { id: 6, name: "joint_account" },
-  { id: 7, name: "demat_acount" },
+const transactionType = [
+  { id: 1, name: "cash_payment" },
+  { id: 2, name: "cash_receipt" },
+  { id: 3, name: "cash_deposit" },
+  { id: 4, name: "bank_payment" },
+  { id: 5, name: "bank_receipt" },
+  { id: 6, name: "bank_to_bank" },
+  { id: 7, name: "journal_entries" },
 ];
 
 const entriesHeading = [
@@ -44,8 +48,22 @@ const entriesHeading = [
   // { id: 11, head: "remarks" },
 ];
 
+const initialTransactionDetail = {
+  branch: "",
+  transaction_date: "",
+  transaction_type: "",
+  credit_bank: "",
+  debit_bank: "",
+  mode_of_payment: "",
+  amount: "",
+  remark: "",
+};
+
 export default function TransactionEntries() {
-  const [initialAccountTypes, setInitialAccountTypes] = useState("Add Entries");
+  const [transactionDetail, setTransactionDetail] = useState(
+    initialTransactionDetail,
+  );
+  const [errorValidation, setErrorValidation] = useState({});
   const [dateRange, setDateRange] = useState({
     startDate: null,
     endDate: null,
@@ -60,10 +78,16 @@ export default function TransactionEntries() {
   const getAllTransactions = useSelector((state) =>
     getResourceCode(state, "getTransitionAccounts"),
   );
+  const [isOpen, setIsOpen] = useState(false);
   const [transactionModel, setTransactionModel] = useState(false);
   const loading = useSelector((state) => state.resource.loading);
+  const getAllBranch = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
+  );
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const branch = cookies.get("branch");
   const gridRef = useRef();
 
   useEffect(() => {
@@ -77,10 +101,24 @@ export default function TransactionEntries() {
   }, [dispatch, getAllTransactions]);
 
   useEffect(() => {
+    if (!getAllBranch) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllBranches",
+        }),
+      );
+    }
+  }, [dispatch, getAllBranch]);
+
+  useEffect(() => {
     if (gridRef?.current) {
       gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [rowsPerPage, currentPage]);
+
+  const headOffice = ["head office"].includes(
+    transactionDetail.branch?.toLowerCase(),
+  );
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -112,15 +150,106 @@ export default function TransactionEntries() {
     });
   };
 
-  const handleNavigations = (e) => {
-    setInitialAccountTypes(e.target.value);
-    navigate(`/account/transaction/${e.target.value}`);
+  const handleTransactionChange = (e) => {
+    const { name, value } = e.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
+
+    setTransactionDetail((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const addTransactionDetails = () => {
+    const { credit_bank, debit_bank, ...rest } = transactionDetail;
+
+    const payload = {
+      ...rest,
+
+      ...(transactionDetail.transaction_type === "bank_payment" && {
+        credit_bank,
+      }),
+
+      ...(transactionDetail.transaction_type === "bank_receipt" && {
+        debit_bank,
+      }),
+
+      ...(transactionDetail.transaction_type === "bank_to_bank" && {
+        credit_bank,
+        debit_bank,
+      }),
+    };
+    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      console.log(errorValidation, "error validaion");
+      return;
+    }
+    console.log("Transaction details:", payload);
+  };
+
+  const handleClearTransaction = () => {
+    setTransactionDetail(initialTransactionDetail);
+    setIsOpen(false);
+    setErrorValidation({});
+  };
+
+  const handleNavigations = () => {
+    navigate(`/account/transaction/addEntries`);
   };
 
   const openApplicationModel = (e) => {
     setSelectedRowData(e);
     setTransactionModel(true);
+    navigate(`/account/transaction/${e.journal_group_id}`);
   };
+
+  const branchList = getAllBranch?.branches?.map((item, index) => ({
+    id: item.branch_id,
+    name: item.branch,
+  }));
+
+  const allBankDetails = headOffice
+    ? [
+        ...new Map(
+          getAllBranch?.branches
+            ?.flatMap((b) => b.bank_details || [])
+            .map((item) => [item.bank_account, item]),
+        ).values(),
+      ]
+    : getAllBranch?.branches?.find((b) => b.branch === transactionDetail.branch)
+        ?.bank_details || [];
+
+  const addDefaultDetails = getAllBranch?.branches
+    ?.find((item) => item.branch === "Mayiladuturai")
+    ?.bank_details?.find(
+      (item) => item.account_type?.trim().toUpperCase() === "DEFAULT",
+    );
+
+  console.log(addDefaultDetails, "addDefaultDetails-=-");
+
+  const defaultMerge = [addDefaultDetails, ...allBankDetails];
+
+  const uniqueBanks = [
+    ...new Map(
+      (defaultMerge || [])
+        .filter(Boolean)
+        .filter((item) => item?.bank_account)
+        .map((item) => [item.bank_account, item]),
+    ).values(),
+  ];
+
+  const bankList = uniqueBanks?.map((item, i) => ({
+    id: `${i + 1}`,
+    name: item.bank_account,
+  }));
 
   const filteredEntries = useMemo(() => {
     const journal = getAllTransactions?.journal ?? [];
@@ -199,26 +328,18 @@ export default function TransactionEntries() {
                   endDateLabel="To Date"
                 />
               </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+              <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                 <Box sx={{ display: "flex", marginTop: 3, gap: 1.5 }}>
                   <Box mt={0.75}>
                     <TouchButton text={"Reset"} onClick={handleResetFilters} />
                   </Box>
-                  <Box
-                    sx={{
-                      ml: { xl: "auto", lg: "auto", md: 0, sm: 0, xs: 0 },
-                    }}
-                  >
-                    <DropDown
-                      isLabel
-                      isSearch
-                      style={{
-                        background: "green",
-                        width: "125px",
+                  <Box mt={0.75}>
+                    <TouchButton
+                      text={"Add Transaction"}
+                      onClick={() => {
+                        setIsOpen(true);
                       }}
-                      value={Helpers.transformString(initialAccountTypes)}
-                      data={dummyAccountTypes}
-                      onChange={handleNavigations}
+                      success
                     />
                   </Box>
                 </Box>
@@ -227,7 +348,7 @@ export default function TransactionEntries() {
             <TableComponent
               heading={entriesHeading}
               rows={filteredEntries}
-              openModal={true}
+              openModal
               getTotalPage={handleCurrentPage}
               getTotalRowPage={handleCurrentRowPage}
               onPageChange={handlePageChange}
@@ -240,6 +361,25 @@ export default function TransactionEntries() {
           </Box>
         </Grid>
       </Card>
+      {isOpen && (
+        <ModalComponent
+          selectedProp="add_transaction_details"
+          title={"Transaction Details"}
+          open={isOpen}
+          onClose={handleClearTransaction}
+          width={"600px"}
+          state={transactionDetail}
+          onSubmit={addTransactionDetails}
+          onChange={handleTransactionChange}
+          error={errorValidation}
+          dropDownData={[
+            branchList,
+            transactionType,
+            LocalDatabase.modeOfPayment.slice(0, 4),
+            bankList,
+          ]}
+        />
+      )}
     </div>
   );
 }

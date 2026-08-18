@@ -19,7 +19,7 @@ export function useAccountHeadForm({
     acc_entry: "",
     subledger: "",
     report_type: "",
-    is_bank: "",
+    is_bank: "no",
   };
   const [accountingValues, setAccountingValues] = useState(
     initialAccountingDetails,
@@ -73,10 +73,12 @@ export function useAccountHeadForm({
         }),
       );
       if (response.payload?.data?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAccounts",
+          }),
+        );
         onClose();
-        await fetchDynamicResource({
-          resourceType: "getAccounts",
-        });
         setShowForm(false);
         setAccountingValues(initialAccountingDetails);
       }

@@ -19,27 +19,9 @@ function AccountHeaderForm({
   selectedDocuments,
 }) {
   const formLabel = [
-    { id: 1, name: "Subscriber", key: "Subscriber" },
-    { id: 2, name: "Employee", key: "Employee" },
-    { id: 3, name: "Land", key: "Land" },
-    { id: 4, name: "Mutual Fund", key: "Mutual Fund" },
-    { id: 5, name: "Building", key: "Building" },
-    { id: 6, name: "Furniture", key: "Furniture" },
-    { id: 7, name: "Plant & Machinery", key: "Plant & Machinery" },
-    { id: 8, name: "Software Package", key: "Software Package" },
-    { id: 9, name: "Lease Hold Improvements", key: "Lease Hold Improvements" },
-    {
-      id: 10,
-      name: "Site For Office Building A/C",
-      key: "Site For Office Building A/C",
-    },
-    { id: 11, name: "Shares", key: "Shares" },
-    { id: 12, name: "Sbi Shares", key: "Sbi Shares" },
-    { id: 13, name: "Land No: 13", key: "Land No: 13" },
-    { id: 14, name: "Land No: 14", key: "Land No: 14" },
-    { id: 15, name: "Land No: 15", key: "Land No: 15" },
-    { id: 16, name: "Land No: 23-3c(East)", key: "Land No: 23-3c(East)" },
-    { id: 17, name: "23-3c(west)", key: "23-3c(west)" },
+    { id: 1, name: "Subscriber", key: "subscriber" },
+    { id: 2, name: "Employee", key: "employee" },
+    { id: 3, name: "Vendor", key: "vendor" },
   ];
 
   return (
@@ -65,7 +47,7 @@ function AccountHeaderForm({
               name="branch_id"
               size={"small"}
               data={dropDownData[0]}
-              value={values?.branch_id || selectedData?.branch_id}
+              value={values?.branch_id || selectedData?.BranchesModal?.branch}
               onChange={onChange}
               error={errors.branch_id}
               validationMessage={errors.branch_id}
@@ -102,10 +84,11 @@ function AccountHeaderForm({
               label={"Is Bank"}
               name="is_bank"
               data={LocalDatabase.dropdown}
-              value={Helpers.toCapitalize(values?.is_bank) || (selectedData?.is_bank ? "Yes" : "No")  }
+              value={
+                Helpers.toCapitalize(values?.is_bank) ||
+                (selectedData?.is_bank ? "Yes" : "No")
+              }
               onChange={onChange}
-              validationMessage={errors.is_bank}
-              error={errors.is_bank}
             />
           </Grid>
 
@@ -194,7 +177,6 @@ function AccountHeaderForm({
                         fontFamily: "Garet",
                         fontSize: "12px",
                         fontWeight: 500,
-                        marginLeft: "-24px",
                       }}
                     >
                       Report type is missing
@@ -240,14 +222,16 @@ function AccountHeaderForm({
             size="small"
             touchStyle={{ padding: "6px 16px" }}
           />
-          <TouchButton
-            success
-            variant="contained"
-            text={"Save"}
-            onClick={onSubmit}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
-          />
+          {!selectedData?.BranchesModal?.branch && (
+            <TouchButton
+              success
+              variant="contained"
+              text={"Save"}
+              onClick={onSubmit}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+          )}
         </Box>
       </Grid>
     </>

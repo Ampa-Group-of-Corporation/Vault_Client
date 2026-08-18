@@ -282,7 +282,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
     totalRow.height = 22;
 
     // Merge "Total" label across cols 1–6 (matches colspan="6" in tfoot)
-    ws.mergeCells(totalRowNum, 1, totalRowNum, 8);
+    ws.mergeCells(totalRowNum, 1, totalRowNum, 7);
     const labelCell = totalRow.getCell(1);
     labelCell.value = `Total:${totalInsDue}`;
     labelCell.font = { name: "Arial", size: 11, bold: true };

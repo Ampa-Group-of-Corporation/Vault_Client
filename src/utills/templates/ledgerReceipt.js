@@ -247,8 +247,7 @@ const generateHTMLContent = (chitData) => {
     <p style="position:absolute;top:309px;left:1465px;white-space:nowrap" class="ft10">\${applicationInfo.lot_no || '-'}</p>
     <p style="position:absolute;top:309px;left:1675px;white-space:nowrap" class="ft10">\${groupInfo.amount || '-'}</p>
     <p style="position:absolute;top:384px;left:86px;white-space:nowrap" class="ft11">NAME OF THE SUBSCRIBER</p>
-    <p style="position:absolute;top:421px;left:50px;width:300px; white-space:normal;word-break:break-word" class="ft10">\${applicationInfo.salutation.charAt(0).toUpperCase() + applicationInfo.salutation.slice(1).toLowerCase()}. \${applicationInfo.full_name}</p>
-    <p style="position:absolute;top:384px;left:1185px;white-space:nowrap" class="ft11">NAME OF THE SURETY AND ADDRESS</p>
+    <p style="position:absolute;top:421px;left:50px;width:300px; white-space:normal;word-break:break-word" class="ft10">\${applicationInfo.salutation ? applicationInfo.salutation.charAt(0).toUpperCase() + applicationInfo.salutation.slice(1).toLowerCase() + ". " : ""}\${applicationInfo.full_name || "-"}</p>    <p style="position:absolute;top:384px;left:1185px;white-space:nowrap" class="ft11">NAME OF THE SURETY AND ADDRESS</p>
     <p style="position:absolute;top:384px;left:370px;white-space:nowrap" class="ft11">SUBSCRIBER ADRESS</p>
     <p style="position:absolute;top:410px;left:358px;white-space:nowrap; width:450px;display: -webkit-box;-webkit-line-clamp: 3;-webkit-box-orient: vertical;white-space:normal;word-break:break-word;" class="ft10">\${applicationInfo.address || ''}, <br /> \${applicationInfo.city || ''}, \${applicationInfo.state || ''}, \${applicationInfo.pincode || ''}</p>
     <p style="position:absolute;top:405px;left:850px;white-space:nowrap;width:950px;display: -webkit-box;-webkit-line-clamp: 3;-webkit-box-orient: vertical;white-space:normal;word-break:break-word;" class="ft9">\${truncateText(suretyDisplay, 440)}</p>
@@ -503,6 +502,7 @@ const generateHTMLContent = (chitData) => {
 };
 
 export const ledgerReceiptPDF = async (chitData, formData = {}) => {
+  console.log(chitData, "chitData-=-==");
   try {
     const loadScript = (src) =>
       new Promise((resolve, reject) => {
@@ -540,7 +540,7 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
 
     const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
     const htmlContent = generateHTMLContent(chitData, page1Bg, formData);
-
+ 
     iframeDoc.open();
     iframeDoc.write(htmlContent);
     iframeDoc.close();

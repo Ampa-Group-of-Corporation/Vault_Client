@@ -23,6 +23,7 @@ import FileUpload from "./FileUpload";
 import InputComponent from "./InputComponent";
 import { toast } from "react-toastify";
 import Helpers from "../utills/Helpers";
+import Loader from "./loader/Loader";
 
 const commonSx = {
   "& .MuiInputBase-input": { color: "#fff" },
@@ -37,6 +38,7 @@ const AccountingTable = ({
   rows = [],
   setRows,
   isEditing = true,
+  showButtons = false,
   isTotal = true,
   accountOptions = [],
   handleInputChange,
@@ -52,7 +54,6 @@ const AccountingTable = ({
   validationType = "all",
   btnShow,
 }) => {
-
   const isRowFilled = (row) => {
     return columns.some((col) => {
       if (!col.required) return false;
@@ -364,36 +365,37 @@ const AccountingTable = ({
               </TableHead>
               <TableBody>
                 {loading ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={columns.length + 1}
-                      sx={{
-                        textAlign: "center",
-                        padding: "40px",
-                        border: BORDER,
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          gap: 1.5,
-                        }}
-                      >
-                        <CircularProgress size={28} sx={{ color: "#90caf9" }} />
-                        <Typography
-                          sx={{
-                            color: "rgba(255,255,255,0.45)",
-                            fontSize: 13,
-                            fontFamily: "Garet, sans-serif",
-                          }}
-                        >
-                          Fetching data…
-                        </Typography>
-                      </Box>
-                    </TableCell>
-                  </TableRow>
+                  // <TableRow>
+                  //   <TableCell
+                  //     colSpan={columns.length + 1}
+                  //     sx={{
+                  //       textAlign: "center",
+                  //       padding: "40px",
+                  //       border: BORDER,
+                  //     }}
+                  //   >
+                  //     <Box
+                  //       sx={{
+                  //         display: "flex",
+                  //         flexDirection: "column",
+                  //         alignItems: "center",
+                  //         gap: 1.5,
+                  //       }}
+                  //     >
+                  //       <CircularProgress size={28} sx={{ color: "#90caf9" }} />
+                  //       <Typography
+                  //         sx={{
+                  //           color: "rgba(255,255,255,0.45)",
+                  //           fontSize: 13,
+                  //           fontFamily: "Garet, sans-serif",
+                  //         }}
+                  //       >
+                  //         Fetching data…
+                  //       </Typography>
+                  //     </Box>
+                  //   </TableCell>
+                  // </TableRow>
+                  <Loader />
                 ) : rows.length === 0 ? (
                   <TableRow>
                     <TableCell
@@ -567,36 +569,38 @@ const AccountingTable = ({
                 />
               )}
             </Box>
-            <Box sx={{ display: "flex", gap: 2 }}>
-              <TouchButton
-                text="Cancel"
-                onClick={handleCancel}
-                cancel
-                touchStyle={{ width: "75px" }}
-              />
-              {isEditing ? (
+            {!showButtons && (
+              <Box sx={{ display: "flex", gap: 2 }}>
                 <TouchButton
-                  text="Save"
-                  onClick={() => {
-                    setShowValidation(true);
-                    const validation = validateRows();
-                    if (!validation.valid) {
-                      toast.info(validation.message);
-                      return;
-                    }
-                    handleSave();
-                  }}
-                  success
+                  text="Cancel"
+                  onClick={handleCancel}
+                  cancel
                   touchStyle={{ width: "75px" }}
                 />
-              ) : (
-                <TouchButton
-                  text="Update"
-                  onClick={handleEdit}
-                  touchStyle={{ width: "75px" }}
-                />
-              )}
-            </Box>
+                {isEditing ? (
+                  <TouchButton
+                    text="Save"
+                    onClick={() => {
+                      setShowValidation(true);
+                      const validation = validateRows();
+                      if (!validation.valid) {
+                        toast.info(validation.message);
+                        return;
+                      }
+                      handleSave();
+                    }}
+                    success
+                    touchStyle={{ width: "75px" }}
+                  />
+                ) : (
+                  <TouchButton
+                    text="Update"
+                    onClick={handleEdit}
+                    touchStyle={{ width: "75px" }}
+                  />
+                )}
+              </Box>
+            )}
           </Box>
         </Paper>
       </Box>

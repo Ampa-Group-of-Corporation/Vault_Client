@@ -35,6 +35,18 @@ export async function generatePassbookExcel(
   const excessAmount = apiData.excess_amount ?? 0;
   const rows = apiData.Entry_section || [];
 
+  // ⭐ Base font sizes bumped +4pt from the original defaults
+  const FONT = {
+    title: 18,      // was 14
+    subtitle: 15,   // was default 11
+    sectionTitle: 15, // was default 11 (bold)
+    label: 15,      // was default 11
+    tableHeader: 15, // was default 11 (bold)
+    body: 15,       // was default 11
+    total: 15,      // was default 11 (bold)
+    excess: 15,     // was default 11 (bold)
+  };
+
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Passbook");
 
@@ -58,22 +70,24 @@ export async function generatePassbookExcel(
   worksheet.getCell("A3").value =
     "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED";
   worksheet.getCell("A3").alignment = { horizontal: "center" };
-  worksheet.getCell("A3").font = { bold: true, size: 14 };
+  worksheet.getCell("A3").font = { bold: true, size: FONT.title };
 
   worksheet.mergeCells("A4:H4");
   worksheet.getCell("A4").value =
     "13 - A1, Cutchery Road, MAYILADUTURAI - 609001, Tamil Nadu";
   worksheet.getCell("A4").alignment = { horizontal: "center" };
+  worksheet.getCell("A4").font = { size: FONT.subtitle };
 
   worksheet.mergeCells("A5:H5");
   worksheet.getCell("A5").value = "Ph: 04364-223132, 223360";
   worksheet.getCell("A5").alignment = { horizontal: "center" };
+  worksheet.getCell("A5").font = { size: FONT.subtitle };
 
   // ⭐ Title
   worksheet.mergeCells("A7:H7");
   worksheet.getCell("A7").value = "PassBook";
   worksheet.getCell("A7").alignment = { horizontal: "center" };
-  worksheet.getCell("A7").font = { bold: true };
+  worksheet.getCell("A7").font = { bold: true, size: FONT.sectionTitle };
 
   // ⭐ Salutation
   const salutation = header?.salutation
@@ -83,21 +97,27 @@ export async function generatePassbookExcel(
 
   // ⭐ Info Section
   worksheet.addRow([]);
-  worksheet.addRow([
+  const infoRow1 = worksheet.addRow([
     "Branch:",
     header.branch || "-",
     "",
     "Name:",
     `${salutation ? salutation + ". " : ""}${header.full_name || "-"}`,
   ]);
+  infoRow1.eachCell((cell) => {
+    cell.font = { size: FONT.label };
+  });
 
-  worksheet.addRow([
+  const infoRow2 = worksheet.addRow([
     "Chit Id:",
     header.chit_id || "-",
     "",
     "Lot No:",
     header.lot_no || "-",
   ]);
+  infoRow2.eachCell((cell) => {
+    cell.font = { size: FONT.label };
+  });
 
   worksheet.addRow([]);
 
@@ -116,7 +136,7 @@ export async function generatePassbookExcel(
   const headerRow = worksheet.addRow(tableHeader);
 
   headerRow.eachCell((cell) => {
-    cell.font = { bold: true };
+    cell.font = { bold: true, size: FONT.tableHeader };
     cell.alignment = { horizontal: "center" };
     cell.border = borderStyle();
     cell.fill = {
@@ -160,6 +180,7 @@ export async function generatePassbookExcel(
     row.eachCell((cell) => {
       cell.alignment = { horizontal: "center", wrapText: true };
       cell.border = borderStyle();
+      cell.font = { size: FONT.body };
     });
 
     // ⭐ Special Row Highlight
@@ -170,7 +191,7 @@ export async function generatePassbookExcel(
           pattern: "solid",
           fgColor: { argb: "FFFFFACD" },
         };
-        cell.font = { bold: true };
+        cell.font = { bold: true, size: FONT.body };
       });
     }
   });
@@ -206,7 +227,7 @@ export async function generatePassbookExcel(
   worksheet.mergeCells(`A${totalRow.number}:C${totalRow.number}`);
 
   totalRow.eachCell((cell, col) => {
-    cell.font = { bold: true };
+    cell.font = { bold: true, size: FONT.total };
     cell.border = borderStyle();
     if (col === 4) {
       cell.alignment = { horizontal: "right" };
@@ -223,10 +244,10 @@ export async function generatePassbookExcel(
   worksheet.mergeCells(`A${excessRow.number}:G${excessRow.number}`);
 
   excessRow.getCell(1).alignment = { horizontal: "left" };
-  excessRow.getCell(1).font = { bold: true };
+  excessRow.getCell(1).font = { bold: true, size: FONT.excess };
 
   excessRow.getCell(2).alignment = { horizontal: "left" };
-  excessRow.getCell(2).font = { bold: true };
+  excessRow.getCell(2).font = { bold: true, size: FONT.excess };
 
   // ⭐ Column Width
   worksheet.columns = [
@@ -240,6 +261,25 @@ export async function generatePassbookExcel(
     { width: 18 },
   ];
 
+  // ⭐ Page Setup — force portrait, fit all columns to one page width
+  worksheet.pageSetup = {
+    orientation: "portrait",
+    paperSize: 9, // A4
+    fitToPage: true,
+    fitToWidth: 1,
+    fitToHeight: 0, // 0 = unlimited pages tall, rows flow naturally
+    horizontalCentered: true,
+    margins: {
+      left: 0.4,
+      right: 0.4,
+      top: 0.5,
+      bottom: 0.5,
+      header: 0.2,
+      footer: 0.2,
+    },
+  };
+
+  // ⭐ Export
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -260,6 +300,9 @@ export async function generatePassbookExcel(
       },
     };
   } else if (Array.isArray(returnBlob) && returnBlob.length > 0) {
+    saveAs(new Blob([buffer]), fileName);
+  } else {
+    // fallback: default download when returnBlob wasn't passed or was plain false
     saveAs(new Blob([buffer]), fileName);
   }
 }

@@ -990,11 +990,6 @@ class ReportAPI {
         bottom: { style: "thin" },
         right: { style: "thin" },
       };
-
-      cell.fill = {
-        type: "pattern",
-        pattern: "solid",
-      };
     });
 
     sheet.columns = [
@@ -1680,10 +1675,6 @@ class ReportAPI {
         right: { style: "thin" },
       };
 
-      cell.fill = {
-        type: "pattern",
-        pattern: "solid",
-      };
     });
 
     sheet.columns = [
@@ -3824,11 +3815,6 @@ class ReportAPI {
     exportType,
     returnBlob = false,
   ) {
-    if (!formData.from_date) {
-      throw new Error("From Date is required");
-    } else if (!formData.to_date) {
-      throw new Error("To Date is required");
-    }
     try {
       const baseUrl = getApiBaseUrl();
 
@@ -3852,8 +3838,6 @@ class ReportAPI {
 
       const params = new URLSearchParams({
         branch: branch,
-        from_date: formatDate(formData.from_date),
-        to_date: formatDate(formData.to_date),
       });
 
       const url = `${baseUrl}/retentionList?${params.toString()}`;
@@ -6654,178 +6638,6 @@ class ReportAPI {
         };
       }
 
-      // const latestPaid =
-      //   json?.Main_section?.transfer?.latest_paid_insNo ||
-      //   json?.Main_section?.removal?.latest_paid_insNo;
-
-      // const isSubsuiteMember = json?.Main_section?.application?.removal_by
-      //   ? json?.Main_section?.application?.removal_by.trim() !== ""
-      //   : false;
-
-      // let updatedEntrySection =
-      //   latestPaid != null
-      //     ? json?.Entry_section?.filter(
-      //         (item) => Number(item.ins_no) <= Number(latestPaid),
-      //       )
-      //     : json?.Entry_section;
-
-      // let updatedEntrySection = json?.Entry_section;
-
-      // const transformByReceipt = (data) => {
-      //   const receiptMap = {};
-      //   const others = [];
-
-      //   data.forEach((item) => {
-      //     const receipt = Array.isArray(item.receipt_no)
-      //       ? item.receipt_no[0]
-      //       : item.receipt_no;
-
-      //     if (!receipt || receipt === "-" || item.ins_paid !== "paid") {
-      //       others.push(item);
-      //       return;
-      //     }
-
-      //     if (!receiptMap[receipt]) {
-      //       receiptMap[receipt] = {
-      //         items: [],
-      //       };
-      //     }
-
-      //     receiptMap[receipt].items.push(item);
-      //   });
-
-      //   const result = [];
-
-      //   Object.values(receiptMap).forEach((group) => {
-      //     const items = group.items;
-
-      //     // sort by ins_no
-      //     const sorted = items
-      //       .filter((i) => i.ins_no !== null)
-      //       .sort((a, b) => a.ins_no - b.ins_no);
-
-      //     if (sorted.length === 0) return;
-
-      //     const first = sorted[0];
-      //     const last = sorted[sorted.length - 1];
-
-      //     if (isSubsuiteMember) {
-      //       const maxInsNoRow = sorted.reduce(
-      //         (max, item) =>
-      //           Number(item.ins_no) > Number(max.ins_no) ? item : max,
-      //         sorted[0],
-      //       );
-
-      //       result.push({
-      //         ...last,
-      //         ins_no:
-      //           sorted.length > 1
-      //             ? `${first.ins_no}-${last.ins_no}`
-      //             : `${last.ins_no}`,
-      //         date: maxInsNoRow.date, // ✅
-      //         ins_due: last.total || last.ins_due,
-      //         total: last.total || last.ins_due,
-      //       });
-      //     } else {
-      //       // ✅ normal case — existing logic
-      //       result.push({
-      //         ...last,
-      //         ins_no:
-      //           sorted.length > 1
-      //             ? `${first.ins_no}-${last.ins_no}`
-      //             : `${last.ins_no}`,
-      //         ins_due: last.total || last.ins_due,
-      //         total: last.total || last.ins_due,
-      //       });
-      //     }
-      //   });
-
-      //   return [...result, ...others];
-      // };
-
-      // updatedEntrySection = isSubsuiteMember
-      //   ? transformByReceipt(updatedEntrySection)
-      //   : updatedEntrySection;
-
-      // let getSubData = updatedEntrySection
-      //   ?.filter(
-      //     (data) =>
-      //       data.amount_type == "SUB" &&
-      //       data.ins_no != 0
-      //       //  &&
-      //       // data.ins_paid == "paid",
-      //   )
-      //   .sort((a, b) => a.ins_no - b.ins_no);
-      // let getDivData = json.Entry_section?.filter(
-      //   (data) => data.amount_type == "DIV" && data.ins_no != 0,
-      // );
-      // let getPrizeData = json.Entry_section?.filter(
-      //   (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
-      // );
-
-      // let getOpeningBal = json.Entry_section?.filter(
-      //   (data) => data.amount_type == "OPENING BALANCE",
-      // );
-
-      // let formatData = [];
-      // if (getOpeningBal?.length > 0) {
-      //   formatData.push(getOpeningBal[0]);
-      // }
-      // getSubData?.forEach((insData) => {
-      //   let checkPrizeData = getPrizeData?.filter(
-      //     (data) => data.auction_no == insData.ins_no,
-      //   );
-      //   let checkDivIns = getDivData?.filter(
-      //     (data) => data.auction_no == insData.ins_no,
-      //   );
-      //   formatData.push(insData);
-      //   if (checkPrizeData?.length !== 0) {
-      //     formatData.push(checkPrizeData[0]);
-      //   }
-      //   if (checkDivIns?.length !== 0) {
-      //     formatData.push(checkDivIns[0]);
-      //   }
-      // });
-
-      // json.Entry_section = updatedEntrySection.map((txn) => ({
-      //   ...txn,
-      //   amount_type: (txn.amount_type || "")
-      //     .replace(
-      //       /PRIZE AMOUNT PAID \(MC to FD\)/gi,
-      //       "PRIZE AMOUNT <br/> PAID <br/> (MC to FD)",
-      //     )
-      //     .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT <br/> PAID"),
-      // }));
-
-      // json.Entry_section = updatedEntrySection.map((txn) => ({
-      //   ...txn,
-      //   amount_type: (txn.amount_type || "").replace(
-      //     /OPENING BALANCE/gi,
-      //     "OPENING <br/> BALANCE",
-      //   ),
-      // }));
-
-      // const sortedData = [...formatData].sort(
-      //   (a, b) => new Date(a.ins_no) - new Date(b.ins_no),
-      // );
-
-      // json.Entry_section = (formatData || []).map((txn) => ({
-      //   ...txn,
-      //   amount_type: (txn?.amount_type || "")
-      //     .replace(
-      //       /PRIZE AMOUNT PAID \(MC to FD\)/gi,
-      //       "PRIZE AMOUNT<br>PAID<br>(MC to FD)",
-      //     )
-      //     .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT<br>PAID"),
-      // }));
-      // json.Entry_section = (formatData || []).map((txn) => ({
-      //   ...txn,
-      //   amount_type: (txn.amount_type || "").replace(
-      //     /OPENING BALANCE/gi,
-      //     "OPENING <br/> BALANCE",
-      //   ),
-      // }));
-
       // ================= PDF EXPORT =================
       if (exportType === "PDF") {
         let pdfBlob = null;
@@ -9243,13 +9055,6 @@ class ReportAPI {
       }
     }
     if (subModule === "Development" && reportValue === "Canvasser Report") {
-      if (!formData.from_date) {
-        errors.push("From Date is required");
-      } else if (!formData.to_date) {
-        errors.push("To Date is required");
-      }
-    }
-    if (subModule === "Development" && reportValue === "Retention List") {
       if (!formData.from_date) {
         errors.push("From Date is required");
       } else if (!formData.to_date) {

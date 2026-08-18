@@ -1,6 +1,7 @@
 // generateOrdinaryTenderAuction.js
 
 import moment from "moment";
+import Helpers from "../../utills/Helpers";
 
 const formatDate = (value) => {
   if (!value) return "-";
@@ -53,80 +54,6 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
     if (bIsWinner) return 1;
     return (Number(b.bid_amount) || 0) - (Number(a.bid_amount) || 0);
   });
-
-  // ✅ Add this function at top of file
-  const numberToWords = (num) => {
-    const ones = [
-      "",
-      "One",
-      "Two",
-      "Three",
-      "Four",
-      "Five",
-      "Six",
-      "Seven",
-      "Eight",
-      "Nine",
-      "Ten",
-      "Eleven",
-      "Twelve",
-      "Thirteen",
-      "Fourteen",
-      "Fifteen",
-      "Sixteen",
-      "Seventeen",
-      "Eighteen",
-      "Nineteen",
-    ];
-    const tens = [
-      "",
-      "",
-      "Twenty",
-      "Thirty",
-      "Forty",
-      "Fifty",
-      "Sixty",
-      "Seventy",
-      "Eighty",
-      "Ninety",
-    ];
-
-    if (!num || num === 0) return "Zero";
-
-    const n = Number(num);
-    if (isNaN(n)) return "-";
-
-    const convert = (n) => {
-      if (n < 20) return ones[n];
-      if (n < 100)
-        return tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
-      if (n < 1000)
-        return (
-          ones[Math.floor(n / 100)] +
-          " Hundred" +
-          (n % 100 ? " " + convert(n % 100) : "")
-        );
-      if (n < 100000)
-        return (
-          convert(Math.floor(n / 1000)) +
-          " Thousand" +
-          (n % 1000 ? " " + convert(n % 1000) : "")
-        );
-      if (n < 10000000)
-        return (
-          convert(Math.floor(n / 100000)) +
-          " Lakh" +
-          (n % 100000 ? " " + convert(n % 100000) : "")
-        );
-      return (
-        convert(Math.floor(n / 10000000)) +
-        " Crore" +
-        (n % 10000000 ? " " + convert(n % 10000000) : "")
-      );
-    };
-
-    return "Rupees " + convert(n) + " Only";
-  };
 
   // ✅ Tender rows
   const tenderRows =
@@ -310,7 +237,7 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
     ${applicant.city || ""} ${applicant.pincode ? "- " + applicant.pincode : ""}
     has been declared as prized subscriber for
     <b>Rs.${formatAmount(winner.prize_amount)}/-</b>
-     (${numberToWords(winner.prize_amount)}) in the
+     (${Helpers.numberToWords(winner.prize_amount)}) in the
     <b>${getOrdinal(auctionNo)}</b> auction held on
     <b>${auctionDate}</b> between 03:30 and 03:45 P.M at No.13-A1, Cutchery Road, Mayiladuturai.
   </p>

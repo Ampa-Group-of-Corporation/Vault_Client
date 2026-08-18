@@ -161,8 +161,77 @@ class Helpers {
     return new Intl.NumberFormat("en-IN").format(value);
   }
 
+  // numberToWords(num) {
+  //   if (num === 0) return "Zero";
+
+  //   const a = [
+  //     "",
+  //     "One",
+  //     "Two",
+  //     "Three",
+  //     "Four",
+  //     "Five",
+  //     "Six",
+  //     "Seven",
+  //     "Eight",
+  //     "Nine",
+  //     "Ten",
+  //     "Eleven",
+  //     "Twelve",
+  //     "Thirteen",
+  //     "Fourteen",
+  //     "Fifteen",
+  //     "Sixteen",
+  //     "Seventeen",
+  //     "Eighteen",
+  //     "Nineteen",
+  //   ];
+
+  //   const b = [
+  //     "",
+  //     "",
+  //     "Twenty",
+  //     "Thirty",
+  //     "Forty",
+  //     "Fifty",
+  //     "Sixty",
+  //     "Seventy",
+  //     "Eighty",
+  //     "Ninety",
+  //   ];
+
+  //   const places = [
+  //     { value: 10000000, str: "Crore" },
+  //     { value: 100000, str: "Lakh" },
+  //     { value: 1000, str: "Thousand" },
+  //     { value: 100, str: "Hundred" },
+  //   ];
+
+  //   function convert(n) {
+  //     if (n < 20) return a[n];
+  //     if (n < 100)
+  //       return b[Math.floor(n / 10)] + (n % 10 ? " " + a[n % 10] : "");
+  //     return "";
+  //   }
+
+  //   let result = "";
+
+  //   for (const p of places) {
+  //     if (num >= p.value) {
+  //       result += convert(Math.floor(num / p.value)) + " " + p.str + " ";
+  //       num = num % p.value;
+  //     }
+  //   }
+
+  //   if (num > 0) {
+  //     result += convert(num);
+  //   }
+
+  //   return result.trim() + " Only";
+  // }
+
   numberToWords(num) {
-    if (num === 0) return "Zero";
+    if (num === 0) return "Zero Only";
 
     const a = [
       "",
@@ -201,16 +270,19 @@ class Helpers {
     ];
 
     const places = [
-      { value: 10000000, str: "Crore" },
-      { value: 100000, str: "Lakh" },
-      { value: 1000, str: "Thousand" },
-      { value: 100, str: "Hundred" },
+      { value: 10000000, singular: "Crore", plural: "Crores" },
+      { value: 100000, singular: "Lakh", plural: "Lakhs" },
+      { value: 1000, singular: "Thousand", plural: "Thousands" },
+      { value: 100, singular: "Hundred", plural: "Hundreds" },
     ];
 
     function convert(n) {
       if (n < 20) return a[n];
-      if (n < 100)
+
+      if (n < 100) {
         return b[Math.floor(n / 10)] + (n % 10 ? " " + a[n % 10] : "");
+      }
+
       return "";
     }
 
@@ -218,7 +290,11 @@ class Helpers {
 
     for (const p of places) {
       if (num >= p.value) {
-        result += convert(Math.floor(num / p.value)) + " " + p.str + " ";
+        const count = Math.floor(num / p.value);
+
+        result +=
+          convert(count) + " " + (count > 1 ? p.plural : p.singular) + " ";
+
         num = num % p.value;
       }
     }
@@ -243,30 +319,30 @@ class Helpers {
     });
     return formData;
   }
-  
+
   getIncidentalCharges = (chitValue) => {
-  const value = Number(chitValue);
+    const value = Number(chitValue);
 
-  const charge = LocalDatabase?.INCIDENTAL_CHARGES?.find(
-    (item) => item.chit_value === value
-  );
+    const charge = LocalDatabase?.INCIDENTAL_CHARGES?.find(
+      (item) => item.chit_value === value,
+    );
 
-  if (!charge) {
+    if (!charge) {
+      return {
+        icCharges: 0,
+        sgst: 0,
+        cgst: 0,
+        total: 0,
+      };
+    }
+
     return {
-      icCharges: 0,
-      sgst: 0,
-      cgst: 0,
-      total: 0,
+      icCharges: charge.ic,
+      sgst: charge.sgst,
+      cgst: charge.cgst,
+      total: charge.total,
     };
-  }
-
-  return {
-    icCharges: charge.ic,
-    sgst: charge.sgst,
-    cgst: charge.cgst,
-    total: charge.total,
   };
-};
 
   validateAllFields = (data) => {
     let errorValidation = {};

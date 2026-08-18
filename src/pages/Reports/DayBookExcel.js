@@ -8,7 +8,7 @@ const AMOUNT_TYPE_COLUMN_MAP = {
   subscription: "subscription_amount",
   dividend: "dividend",
   charges: "charges",
-  others_dividend_from_auction: "others_dividend_from_auction",
+  other_auction_dividend: "other_auction_dividend",
   cheque_bounce: "cheque_bounce",
   dividend_withheld: "dividend_withheld",
   others: "others",
@@ -80,7 +80,7 @@ export const generateDayBookExcel = async (data, formData = {}) => {
       net_dividend: Number(r.net_dividend) || 0,
       prize_amount: Number(r.prize_amount) || 0,
       company_commission: Number(r.company_commission) || 0,
-      others_dividend_from_auction: Number(r.others_dividend_from_auction) || 0,
+      other_auction_dividend: Number(r.other_auction_dividend) || 0,
       cheque_bounce: Number(r.cheque_bounce) || 0,
       dividend_withheld: Number(r.dividend_withheld) || 0,
       others: Number(r.others) || 0,
@@ -121,8 +121,8 @@ export const generateDayBookExcel = async (data, formData = {}) => {
   const totalOthersDividendFromAuction = rows.reduce(
     (s, r) =>
       s +
-      (typeof r.others_dividend_from_auction === "number"
-        ? r.others_dividend_from_auction
+      (typeof r.other_auction_dividend === "number"
+        ? r.other_auction_dividend
         : 0),
     0,
   );
@@ -244,8 +244,8 @@ export const generateDayBookExcel = async (data, formData = {}) => {
   // ── TABLE ROWS ───────────────────────────────────────────────────────
   rows.forEach((row, i) => {
     const isRealizedText =
-      typeof row.others_dividend_from_auction === "string" &&
-      row.others_dividend_from_auction.toLowerCase() === "realized";
+      typeof row.other_auction_dividend === "string" &&
+      row.other_auction_dividend.toLowerCase() === "realized";
 
     const dataRow = sheet.getRow(r);
     const values = [
@@ -264,7 +264,7 @@ export const generateDayBookExcel = async (data, formData = {}) => {
       row.net_dividend || 0,
       row.prize_amount || 0,
       row.company_commission || 0,
-      isRealizedText ? "Realized" : row.others_dividend_from_auction || 0,
+      isRealizedText ? "Realized" : row.other_auction_dividend || 0,
       row.cheque_bounce || 0,
       row.dividend_withheld || 0,
       row.others || 0,

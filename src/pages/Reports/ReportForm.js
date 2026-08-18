@@ -1317,21 +1317,32 @@ const ReportForm = ({ modules }) => {
     if (subModules === "Account Transation") {
       if (reportValue === "Daybook Report") {
         fields.push(
-          ...(canSelectBranch
-            ? [
-                <Grid item xs={12} key="branch">
-                  <DropDown
-                    isSearch
-                    isLabel
-                    label="Branch"
-                    name="branch"
-                    value={selectedBranch || formData.branch || ""}
-                    data={filteredBranchList}
-                    onChange={handleInputChange}
-                  />
-                </Grid>,
-              ]
-            : []),
+          ...(canSelectBranch ? (
+            [
+              <Grid item xs={12} key="branch">
+                <DropDown
+                  isSearch
+                  isLabel
+                  label="Branch"
+                  name="branch"
+                  value={selectedBranch || formData.branch || ""}
+                  data={filteredBranchList}
+                  onChange={handleInputChange}
+                />
+              </Grid>,
+            ]
+          ) : (
+            <Grid item xs={12} key="branch">
+              <InputComponent
+                isLabel
+                label="Branch"
+                name="branch"
+                size={"small"}
+                value={loggedInBranch || ""}
+                onChange={() => {}}
+              />
+            </Grid>
+          )),
 
           <Grid item xs={12} key="chit_id">
             <DropDown
@@ -1529,35 +1540,34 @@ const ReportForm = ({ modules }) => {
         reportValue === "Substitute" ||
         reportValue === "Transfer"
       )
-        if (canSelectBranch) {
-          // fields.push(
-          //     <Grid item xs={12} key={"branch"}>
-          //       <DropDown
-          //         isLabel
-          //         isSearch
-          //         label={"Branch"}
-          //         name={"branch"}
-          //         value={formData.branch || ""}
-          //         data={filteredBranchList}
-          //         onChange={handleInputChange}
-          //       />
-          //     </Grid>,
-          //   );
-
-          fields.push(
-            <Grid item xs={12} key={"branch"}>
-              <DropDown
+        fields.push(
+          canSelectBranch ? (
+            [
+              <Grid item xs={12} key="branch">
+                <DropDown
+                  isSearch
+                  isLabel
+                  label="Branch"
+                  name="branch"
+                  value={selectedBranch || formData.branch || ""}
+                  data={filteredBranchList}
+                  onChange={handleInputChange}
+                />
+              </Grid>,
+            ]
+          ) : (
+            <Grid item xs={12} key="branch">
+              <InputComponent
                 isLabel
-                isSearch
-                label={"Branch"}
-                name={"branch"}
-                value={formData.branch || loggedInBranch || ""}
-                data={filteredBranchList}
-                onChange={handleInputChange}
+                label="Branch"
+                name="branch"
+                size={"small"}
+                value={loggedInBranch || ""}
+                onChange={() => {}}
               />
-            </Grid>,
-          );
-        }
+            </Grid>
+          ),
+        );
     }
 
     if (subModules === "Development") {
@@ -1721,44 +1731,104 @@ const ReportForm = ({ modules }) => {
           </>,
         );
       }
+      // if (reportValue === "Groupwise subscribers Receipts summary") {
+      //   // if (canSelectBranch) {
+      //   //   fields.push(
+      //   //     <Grid item xs={12} key={"branch"}>
+      //   //       <DropDown
+      //   //         isLabel
+      //   //         isSearch
+      //   //         label={"Branch"}
+      //   //         name={"branch"}
+      //   //         value={formData.branch || loggedInBranch || ""}
+      //   //         data={filteredBranchList}
+      //   //         onChange={handleInputChange}
+      //   //       />
+      //   //     </Grid>,
+      //   // <Grid item xs={12} key="date">
+      //   //   <DateComponent
+      //   //     label="Date"
+      //   //     value={formData.date || ""}
+      //   //     name={"date"}
+      //   //     onChange={handleDateChange}
+      //   //   />
+      //   // </Grid>,
+      //   //   );
+      //   // }
+      //   fields.push(
+      //     ...(canSelectBranch ? (
+      //       [
+      //         <Grid item xs={12} key="branch">
+      //           <DropDown
+      //             isSearch
+      //             isLabel
+      //             label="Branch"
+      //             name="branch"
+      //             value={selectedBranch || formData.branch || ""}
+      //             data={filteredBranchList}
+      //             onChange={handleInputChange}
+      //           />
+      //         </Grid>,
+      //       ]
+      //     ) : (
+      //       <Grid item xs={12} key="branch">
+      //         <InputComponent
+      //           isLabel
+      //           label="Branch"
+      //           name="branch"
+      //           size={"small"}
+      //           value={loggedInBranch || ""}
+      //           onChange={() => {}}
+      //         />
+      //       </Grid>
+      //     )),
+      //     <Grid item xs={12} key="date">
+      //       <DateComponent
+      //         label="Date"
+      //         value={formData.date || ""}
+      //         name={"date"}
+      //         onChange={handleDateChange}
+      //       />
+      //     </Grid>,
+      //   );
+      // }
       if (reportValue === "Groupwise subscribers Receipts summary") {
-        // fields.push(
-        //   <>
-        //     <Grid item xs={12} key={"branch"}>
-        //       <DropDown
-        //         isLabel
-        //         isSearch
-        //         label={"Branch"}
-        //         name={"branch"}
-        //         value={formData.branch || ""}
-        //         data={filteredBranchList}
-        //         onChange={handleInputChange}
-        //       />
-        //     </Grid>
-        // );
-        if (canSelectBranch) {
-          fields.push(
-            <Grid item xs={12} key={"branch"}>
-              <DropDown
-                isLabel
-                isSearch
-                label={"Branch"}
-                name={"branch"}
-                value={formData.branch || loggedInBranch || ""}
-                data={filteredBranchList}
-                onChange={handleInputChange}
-              />
-            </Grid>,
-            <Grid item xs={12} key="date">
-              <DateComponent
-                label="Date"
-                value={formData.date || ""}
-                name={"date"}
-                onChange={handleDateChange}
-              />
-            </Grid>,
-          );
-        }
+        fields.push(
+          ...(canSelectBranch
+            ? [
+                <Grid item xs={12} key="branch">
+                  <DropDown
+                    isSearch
+                    isLabel
+                    label="Branch"
+                    name="branch"
+                    value={selectedBranch || formData.branch || ""}
+                    data={filteredBranchList}
+                    onChange={handleInputChange}
+                  />
+                </Grid>,
+              ]
+            : [
+                <Grid item xs={12} key="branch">
+                  <InputComponent
+                    isLabel
+                    label="Branch"
+                    name="branch"
+                    size="small"
+                    value={loggedInBranch || ""}
+                    onChange={() => {}}
+                  />
+                </Grid>,
+              ]),
+          <Grid item xs={12} key="date">
+            <DateComponent
+              label="Date"
+              value={formData.date || ""}
+              name="date"
+              onChange={handleDateChange}
+            />
+          </Grid>,
+        );
       }
       if (
         ["Subscription Statement", "Main balance sheet"].includes(reportValue)
@@ -1972,21 +2042,21 @@ const ReportForm = ({ modules }) => {
     }
 
     if (subModules === "Receipt") {
-      if (canSelectBranch) {
-        fields.push(
-          <Grid item xs={12} key={"branch"}>
-            <DropDown
-              isLabel
-              isSearch
-              label={"Branch"}
-              name={"branch"}
-              value={formData.branch || loggedInBranch || ""}
-              data={filteredBranchList}
-              onChange={handleInputChange}
-            />
-          </Grid>,
-        );
-      }
+      // if (canSelectBranch) {
+      //   fields.push(
+      //     <Grid item xs={12} key={"branch"}>
+      //       <DropDown
+      //         isLabel
+      //         isSearch
+      //         label={"Branch"}
+      //         name={"branch"}
+      //         value={formData.branch || loggedInBranch || ""}
+      //         data={filteredBranchList}
+      //         onChange={handleInputChange}
+      //       />
+      //     </Grid>,
+      //   );
+      // }
       // fields.push(
       //   <Grid item xs={12} key={"branch"}>
       //     <DropDown
@@ -2000,6 +2070,34 @@ const ReportForm = ({ modules }) => {
       //     />
       //   </Grid>,
       // );
+      fields.push(
+        canSelectBranch ? (
+          [
+            <Grid item xs={12} key="branch">
+              <DropDown
+                isSearch
+                isLabel
+                label="Branch"
+                name="branch"
+                value={selectedBranch || formData.branch || ""}
+                data={filteredBranchList}
+                onChange={handleInputChange}
+              />
+            </Grid>,
+          ]
+        ) : (
+          <Grid item xs={12} key="branch">
+            <InputComponent
+              isLabel
+              label="Branch"
+              name="branch"
+              value={loggedInBranch || ""}
+              size={"small"}
+              onChange={() => {}}
+            />
+          </Grid>
+        ),
+      );
     }
     if (
       ["Collection due details", "Collection paid details"].includes(
@@ -2077,7 +2175,12 @@ const ReportForm = ({ modules }) => {
 
   const renderCommonFields = () => {
     const fields = [];
-    if (REPORTS_DATA.commonFields.includes(reportValue)) {
+    if (
+      REPORTS_DATA.commonFields.includes(reportValue) &&
+      !["Retention List", "Branchwise Subscriber Statement"].includes(
+        reportValue,
+      )
+    ) {
       fields.push(
         <Grid item xs={12} key="from_date_common">
           <DateComponent
@@ -2189,9 +2292,7 @@ const ReportForm = ({ modules }) => {
         {loading && <Loader />}
         <Grid container spacing={2}>
           {renderFormFields()}
-          {reportValue === "Branchwise Subscriber Statement"
-            ? null
-            : renderCommonFields()}
+          {renderCommonFields()}
         </Grid>
         {showPreview && previewBlobUrl && (
           <Dialog

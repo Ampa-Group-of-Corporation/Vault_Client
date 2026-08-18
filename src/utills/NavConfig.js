@@ -204,6 +204,7 @@ const roleToRouteMap = {
         ...route,
         submenu: route.submenu?.filter((item) => item.id === 60),
       })),
+     ...accountsRoute
     ],
   },
   collection: {
@@ -281,6 +282,7 @@ const roleToRouteMap = {
       ...paymentRoute,
       ...hrRoute,
       ...adminRoutes,
+      ...accountsRoute
     ],
   },
   // individualRoute: { roles: local.individual, routes: [...individualRoute] },
