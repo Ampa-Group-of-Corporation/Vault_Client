@@ -20,7 +20,7 @@ const columns = [
     label: "Account Particulars",
     type: "autocomplete",
     placeholder: "Search account…",
-    width: "100px",
+    width: "200px",
   },
   {
     field: "credit",
@@ -55,30 +55,6 @@ const columns = [
   },
 ];
 
-const accountOptions = [
-  "Fixed Deposit",
-  "ABC bank",
-  "Federal Bank",
-  "IOB bank",
-  "CUB bank",
-  "HDFC bank",
-  "ICICI bank",
-  "SBI bank",
-  "Axis bank",
-  "Cash Account",
-  "Savings Account",
-  "Current Account",
-];
-
-// const createEmptyRow = () => ({
-//   id: 1,
-//   account: "",
-//   credit: "",
-//   debit: "",
-//   description: "",
-//   entry_type: "",
-// });
-
 const createEmptyRow = (id) => ({
   id,
   account: "",
@@ -105,6 +81,19 @@ export default function JournalEntries() {
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches"),
   );
+  const getAllAccHeaders = useSelector((state) =>
+    getResourceCode(state, "getAccounts"),
+  );
+
+  useEffect(() => {
+    if (!getAllAccHeaders) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAccounts",
+        }),
+      );
+    }
+  }, [dispatch, getAllAccHeaders]);
 
   useEffect(() => {
     if (!getAllBranch) {
@@ -115,6 +104,8 @@ export default function JournalEntries() {
       );
     }
   }, [dispatch, getAllBranch]);
+
+  const options = (getAllAccHeaders?.data || [])?.map((item) => item.acc_name);
 
   const getJournelEntrie = async () => {
     try {
@@ -306,7 +297,7 @@ export default function JournalEntries() {
           isEditing={isEditing}
           showButtons={showButtons}
           loading={loadingRedux}
-          accountOptions={accountOptions}
+          accountOptions={options}
           handleInputChange={handleInputChange}
           deleteRow={deleteRow}
           addRow={addRow}

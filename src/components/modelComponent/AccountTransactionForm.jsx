@@ -24,8 +24,8 @@ function AccountTransactionForm({
   };
 
   const BANK_FIELD_LABELS = {
-    credit_bank: "Credit Bank",
-    debit_bank: "Debit Bank",
+    credit_bank: "Credit Bank Name",
+    debit_bank: "Debit Bank Name",
   };
 
   const activeBankFields =
@@ -88,7 +88,7 @@ function AccountTransactionForm({
               label={"Transaction Type"}
               name="transaction_type"
               data={dropDownData[1]}
-              value={Helpers.transformString(values?.transaction_type)}
+              value={values?.transaction_type}
               onChange={onChange}
               error={errors.transaction_type}
             />
@@ -103,18 +103,7 @@ function AccountTransactionForm({
               value={values?.amount}
               onChange={onChange}
               errorMessage={errors.amount}
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <DropDown
-              isLabel
-              isSearch
-              label={"Mode Of Payment"}
-              name="mode_of_payment"
-              data={dropDownData[2]}
-              value={values?.mode_of_payment}
-              onChange={onChange}
-              error={errors.mode_of_payment}
+              number
             />
           </Grid>
           {activeBankFields.map((field) => (
@@ -131,6 +120,45 @@ function AccountTransactionForm({
               />
             </Grid>
           ))}
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DropDown
+              isLabel
+              isSearch
+              label={"Mode Of Payment"}
+              name="mode_of_payment"
+              data={dropDownData[2]}
+              value={values?.mode_of_payment}
+              onChange={onChange}
+              error={errors.mode_of_payment}
+            />
+          </Grid>
+          {["Cheque", "NEFT", "Client Transfer"].includes(
+            values?.mode_of_payment,
+          ) && (
+            <>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  isLabel
+                  label="Cheque/Trans No"
+                  size="small"
+                  name={"cheque-trans_no"}
+                  value={values["cheque-trans_no"] || ""}
+                  onChange={onChange}
+                  errorMessage={errors["cheque-trans_no"]}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <DateComponent
+                  label="Cheque/Trans Date"
+                  name={"cheque-trans_date"}
+                  value={values["cheque-trans_date"] || ""}
+                  onChange={onChange}
+                  errorMessage={errors["cheque-trans_date"]}
+                />
+              </Grid>
+            </>
+          )}
+
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TextAreaComponent
               textAreaLabel={"Remark"}

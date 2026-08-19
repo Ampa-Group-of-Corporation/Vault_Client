@@ -15,7 +15,14 @@ function OpeiningBalanceForm({
   selectedData,
   customHeight,
 }) {
-    console.log(errors,"customHeight");
+  const options = (dropDownData?.[2] || [])
+    ?.filter((item) => item.branch === values?.branch)
+    ?.map((item, idx) => {
+      return {
+        id: item.acc_code,
+        name: item.acc_name,
+      };
+    });
   return (
     <>
       <Box
@@ -56,6 +63,19 @@ function OpeiningBalanceForm({
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DropDown
+              isSearch
+              isLabel
+              label={"Header Name"}
+              name="acc_code"
+              data={options}
+              value={values?.acc_code || selectedData?.acc_code}
+              onChange={onChange}
+              error={errors.acc_code}
+              valueKey="id"
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel
               label={"Amount *"}
@@ -67,7 +87,7 @@ function OpeiningBalanceForm({
               number
             />
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+          {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
               label={"Type *"}
@@ -79,37 +99,37 @@ function OpeiningBalanceForm({
                error={errors.type}
               size={"small"}
             />
-          </Grid>
+          </Grid> */}
         </Grid>
       </Box>
-        <Grid item xl={12}>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              padding: "0.3rem 0px",
-              marginTop: "2rem",
-            }}
-          >
-            <TouchButton
-              text={"Cancel"}
-              error
-              onClick={onCancel}
-              size="small"
-              touchStyle={{ padding: "6px 16px" }}
-            />
-            <TouchButton
-              success
-              variant="contained"
-              text={"Save"}
-              onClick={onSubmit}
-              size="small"
-              touchStyle={{ padding: "6px 16px" }}
-            />
-          </Box>
-        </Grid>
+      <Grid item xl={12}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            padding: "0.3rem 0px",
+            marginTop: "2rem",
+          }}
+        >
+          <TouchButton
+            text={"Cancel"}
+            error
+            onClick={onCancel}
+            size="small"
+            touchStyle={{ padding: "6px 16px" }}
+          />
+          <TouchButton
+            success
+            variant="contained"
+            text={"Save"}
+            onClick={onSubmit}
+            size="small"
+            touchStyle={{ padding: "6px 16px" }}
+          />
+        </Box>
+      </Grid>
     </>
   );
 }

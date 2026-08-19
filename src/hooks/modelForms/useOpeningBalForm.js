@@ -14,12 +14,13 @@ export function useOpeningBalForm({
   selectedData,
   setShowForm,
   label,
+  dropDownData
 }) {
   const initialOpeningBalDetails = {
     financial_year: "",
     branch: "",
     amount: "",
-    type: "",
+    acc_code: "",
   };
   const [balanceValues, setBalanceValues] = useState(initialOpeningBalDetails);
   const [errorValidation, setErrorValidation] = useState({});
@@ -38,6 +39,16 @@ export function useOpeningBalForm({
       return updatedErrors;
     });
 
+    if (name === "acc_code") {
+      const selectedOption = dropDownData?.[2]?.find((opt) => opt.id === value);
+
+      setBalanceValues((prev) => ({
+        ...prev,
+        acc_code: value,
+      }));
+      return;
+    }
+
     setBalanceValues((prev) => ({
       ...prev,
       [name]: value,
@@ -45,26 +56,26 @@ export function useOpeningBalForm({
   };
 
   const handleCreateOpeningBal = async () => {
-    if (
-      role !== "Senior Manager-Accounts" &&
-      role !== "General Manager-Accounts" &&
-      role !== "Assistant Manager-Accounts" &&
-      role !== "Associates-Accounts"
-    ) {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to rejected the application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
-    const { isValid, errorValidation } =
-      Helpers.validateAllFields(balanceValues);
-    if (!isValid) {
-      setErrorValidation(errorValidation);
-      return;
-    }
+    // if (
+    //   role !== "Senior Manager-Accounts" &&
+    //   role !== "General Manager-Accounts" &&
+    //   role !== "Assistant Manager-Accounts" &&
+    //   role !== "Associates-Accounts"
+    // ) {
+    //   Swal.fire({
+    //     title: "Warning",
+    //     text: "You are not authorized to rejected the application",
+    //     icon: "warning",
+    //     confirmButtonText: "Ok",
+    //   });
+    //   return;
+    // }
+    // const { isValid, errorValidation } =
+    //   Helpers.validateAllFields(balanceValues);
+    // if (!isValid) {
+    //   setErrorValidation(errorValidation);
+    //   return;
+    // }
     console.log(balanceValues, "create balance values");
     // try {
     //   const response = await dispatch(

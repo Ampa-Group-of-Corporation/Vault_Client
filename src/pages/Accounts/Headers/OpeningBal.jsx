@@ -138,20 +138,32 @@ export default function OpeningBal() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const getAllBranch = useSelector((state) =>
-    getResourceCode(state, "getAllBranches")
+    getResourceCode(state, "getAllBranches"),
   );
   const [selectedRowData, setSelectedRowData] = useState(null);
-
+  const getAllAccHeaders = useSelector((state) =>
+    getResourceCode(state, "getAccounts"),
+  );
   const dispatch = useDispatch();
   useEffect(() => {
     if (!getAllBranch) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllBranches",
-        })
+        }),
       );
     }
   }, [dispatch, getAllBranch]);
+
+  useEffect(() => {
+    if (!getAllAccHeaders) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAccounts",
+        }),
+      );
+    }
+  }, [dispatch, getAllAccHeaders]);
 
   const handleOpen = () => {
     setOpen(!open);
@@ -168,6 +180,7 @@ export default function OpeningBal() {
     id: index,
     name: item.branch,
   }));
+
 
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
@@ -222,12 +235,11 @@ export default function OpeningBal() {
         onClose={handleClose}
         title={"Opening Balance"}
         width={"550px"}
-        height={ "auto"}
+        height={"auto"}
         selectedProp="openingBalanceCreation"
-        dropDownData={[branchList, dummyAccountTypes]}
+        dropDownData={[branchList, dummyAccountTypes, getAllAccHeaders?.data]}
         selectedData={selectedRowData}
       />
-     
     </>
   );
 }

@@ -15,15 +15,15 @@ import TouchButton from "../../../components/Buttons/TouchButton";
 import ModalComponent from "../../../components/ModalComponent";
 import Helpers from "../../../utills/Helpers";
 
-const dummyHead = [
+const accountsHead = [
   { id: 1, head: "acc_id" },
   { id: 2, head: "acc_code" },
   { id: 3, head: "acc_name" },
   {
     id: 4,
-    head: "BranchesModal",
+    head: "branch",
     transform: (e) => {
-      return e?.branch;
+      return e ?? "-";
     },
   },
   {
@@ -233,7 +233,7 @@ export default function Headers() {
               </Grid>
             </Grid>
             <TableComponent
-              heading={dummyHead}
+              heading={accountsHead}
               rows={filteredData}
               openModal={true}
               getTotalPage={handleCurrentPage}

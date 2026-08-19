@@ -19,13 +19,14 @@ import LocalDatabase from "../../utills/LocalDatabase";
 import Cookies from "universal-cookie";
 
 const transactionType = [
-  { id: 1, name: "cash_payment" },
-  { id: 2, name: "cash_receipt" },
-  { id: 3, name: "cash_deposit" },
-  { id: 4, name: "bank_payment" },
-  { id: 5, name: "bank_receipt" },
-  { id: 6, name: "bank_to_bank" },
-  { id: 7, name: "journal_entries" },
+  { id: 1, name: "Cash Payment" },
+  { id: 2, name: "Cash Receipt" },
+  { id: 3, name: "Cash Deposit" },
+  { id: 4, name: "Bank Payment" },
+  { id: 5, name: "Bank Receipt" },
+  { id: 5, name: "Bank Deposit" },
+  { id: 6, name: "Bank to Bank" },
+  { id: 7, name: "Journal Voucher" },
 ];
 
 const entriesHeading = [
@@ -55,7 +56,19 @@ const initialTransactionDetail = {
   credit_bank: "",
   debit_bank: "",
   mode_of_payment: "",
+  "cheque-trans_no": "",
+  "cheque-trans_date": "",
   amount: "",
+  remark: "",
+};
+
+const initialHeadDetail = {
+  header: "",
+  amount: "",
+  entity_type: "",
+  entity_name: "",
+  chit_id: "",
+  lot_no: "",
   remark: "",
 };
 
@@ -63,6 +76,7 @@ export default function TransactionEntries() {
   const [transactionDetail, setTransactionDetail] = useState(
     initialTransactionDetail,
   );
+  const [createHeadDetail, setCreateHeadDetail] = useState(initialHeadDetail);
   const [errorValidation, setErrorValidation] = useState({});
   const [dateRange, setDateRange] = useState({
     startDate: null,
@@ -78,7 +92,11 @@ export default function TransactionEntries() {
   const getAllTransactions = useSelector((state) =>
     getResourceCode(state, "getTransitionAccounts"),
   );
+  const getAllApplications = useSelector((state) =>
+    getResourceCode(state, "getAllApplicationDetails"),
+  );
   const [isOpen, setIsOpen] = useState(false);
+  const [openAcc, setOpenAcc] = useState(false);
   const [transactionModel, setTransactionModel] = useState(false);
   const loading = useSelector((state) => state.resource.loading);
   const getAllBranch = useSelector((state) =>
@@ -89,6 +107,36 @@ export default function TransactionEntries() {
   const cookies = new Cookies();
   const branch = cookies.get("branch");
   const gridRef = useRef();
+  const getAllAccHeaders = useSelector((state) =>
+    getResourceCode(state, "getAccounts"),
+  );
+  const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
+
+  useEffect(() => {
+    if (!getGroup) {
+      dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
+    }
+  }, [dispatch, getGroup]);
+
+  useEffect(() => {
+    if (!getAllAccHeaders) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAccounts",
+        }),
+      );
+    }
+  }, [dispatch, getAllAccHeaders]);
+
+  useEffect(() => {
+    if (!getAllApplications) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllApplicationDetails",
+        }),
+      );
+    }
+  }, [dispatch, getAllApplications]);
 
   useEffect(() => {
     if (!getAllTransactions) {
@@ -115,6 +163,20 @@ export default function TransactionEntries() {
       gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [rowsPerPage, currentPage]);
+
+  const options = (getAllAccHeaders?.data || [])?.map((item, idx) => {
+    return {
+      id: item.acc_code,
+      name: item.acc_name,
+    };
+  });
+
+  const groupList = (getGroup || [])?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.chit_id,
+    };
+  });
 
   const headOffice = ["head office"].includes(
     transactionDetail.branch?.toLowerCase(),
@@ -167,6 +229,88 @@ export default function TransactionEntries() {
     }));
   };
 
+  const splitText = (text) => {
+    if (text.includes(" (")) {
+      const [name, type] = text.split(" (");
+      return {
+        name,
+        type: type.replace(")", ""),
+      };
+    }
+    return {
+      name: text,
+      type: "",
+    };
+  };
+  const handleHeadChange = (e) => {
+    const { name, value } = e.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
+
+    if (name === "header") {
+      const selectedOption = options?.find((opt) => opt.id === value);
+
+      setCreateHeadDetail((prev) => ({
+        ...prev,
+        header: value,
+        entity_type: selectedOption?.subledger || "",
+      }));
+      return;
+    }
+
+    if (name === "lot_no") {
+      const { name, type } = splitText(value);
+      console.log(name, type, "lot, type");
+      setCreateHeadDetail((prev) => ({
+        ...prev,
+        lot_no: name,
+        entity_name: type || "",
+      }));
+      return;
+    }
+
+    setCreateHeadDetail((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const applicantOptions = (getAllApplications?.data || [])
+    ?.filter(
+      (app) =>
+        !app.lot_no?.startsWith("MFC-00") &&
+        app.chit_id === createHeadDetail.chit_id,
+    )
+    ?.map((application, i) => ({
+      id: i,
+      name: `${application.lot_no} (${application.full_name})`,
+    }));
+
+  const applications = applicantOptions?.sort((a, b) => {
+    const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+    const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+    return numA - numB;
+  });
+
+  const updateTransactionDetails = () => {
+    const { chit_id, lot_no, entity_name, entity_type, ...rest } =
+      createHeadDetail;
+
+    const { isValid, errorValidation } = Helpers.validateAllFields(rest);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      console.log(errorValidation, "error validaion");
+      return;
+    }
+    console.log("Transaction details:", rest);
+  };
+
   const addTransactionDetails = () => {
     const { credit_bank, debit_bank, ...rest } = transactionDetail;
 
@@ -201,14 +345,17 @@ export default function TransactionEntries() {
     setErrorValidation({});
   };
 
-  const handleNavigations = () => {
-    navigate(`/account/transaction/addEntries`);
+  const handleClearHead = () => {
+    setCreateHeadDetail(initialHeadDetail);
+    setOpenAcc(false);
+    setErrorValidation({});
   };
 
   const openApplicationModel = (e) => {
     setSelectedRowData(e);
     setTransactionModel(true);
-    navigate(`/account/transaction/${e.journal_group_id}`);
+    setOpenAcc(true);
+    // navigate(`/account/transaction/${e.journal_group_id}`);
   };
 
   const branchList = getAllBranch?.branches?.map((item, index) => ({
@@ -232,8 +379,6 @@ export default function TransactionEntries() {
     ?.bank_details?.find(
       (item) => item.account_type?.trim().toUpperCase() === "DEFAULT",
     );
-
-  console.log(addDefaultDetails, "addDefaultDetails-=-");
 
   const defaultMerge = [addDefaultDetails, ...allBankDetails];
 
@@ -378,6 +523,21 @@ export default function TransactionEntries() {
             LocalDatabase.modeOfPayment.slice(0, 4),
             bankList,
           ]}
+        />
+      )}
+      {openAcc && (
+        <ModalComponent
+          selectedProp="update_transaction_details"
+          title={"Credit Head"}
+          open={openAcc}
+          onClose={handleClearHead}
+          width={"600px"}
+          state={createHeadDetail}
+          onSubmit={updateTransactionDetails}
+          onChange={handleHeadChange}
+          error={errorValidation}
+          dropDownData={[options, groupList, applications]}
+          selectedData={selectedRowData}
         />
       )}
     </div>

@@ -14,9 +14,10 @@ export function useAccountHeadForm({
   dropDownData,
 }) {
   const initialAccountingDetails = {
-    branch_id: "",
+    branch: "",
     acc_name: "",
     acc_entry: "",
+    entry_type: "",
     subledger: "",
     report_type: "",
     is_bank: "no",
@@ -55,16 +56,10 @@ export function useAccountHeadForm({
       return;
     }
 
-    const matchedID = dropDownData[0]?.find(
-      (item) => item.name === accountingValues.branch_id,
-    )?.id;
-
     const payload = {
       ...accountingValues,
-      branch_id: matchedID,
       is_bank: accountingValues?.is_bank === "no" ? false : true,
     };
-
     try {
       const response = await dispatch(
         createDynamicResource({
