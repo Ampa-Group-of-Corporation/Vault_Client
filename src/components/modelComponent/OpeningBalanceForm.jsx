@@ -15,14 +15,21 @@ function OpeiningBalanceForm({
   selectedData,
   customHeight,
 }) {
-  const options = (dropDownData?.[2] || [])
-    ?.filter((item) => item.branch === values?.branch)
-    ?.map((item, idx) => {
-      return {
-        id: item.acc_code,
-        name: item.acc_name,
-      };
-    });
+  
+  // const options = (dropDownData?.[2] || [])
+  //   ?.filter((item) => item.branch === values?.branch)
+  //   ?.map((item, idx) => {
+  //     return {
+  //       id: item.acc_code,
+  //       name: item.acc_name,
+  //     };
+  //   });
+
+  const options = (dropDownData?.[2] || []).map((item) => ({
+    id: item.acc_code,
+    name: item.acc_code,
+  }));
+
   return (
     <>
       <Box

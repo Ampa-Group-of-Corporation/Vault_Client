@@ -7,6 +7,7 @@ import TouchButton from "../Buttons/TouchButton";
 import LocalDatabase from "../../utills/LocalDatabase";
 import Helpers from "../../utills/Helpers";
 import TextAreaComponent from "../TextAreaComponent";
+import moment from "moment";
 
 function AccountTransactionForm({
   values,
@@ -28,8 +29,29 @@ function AccountTransactionForm({
     debit_bank: "Debit Bank Name",
   };
 
+  const selectedTypeName = dropDownData?.[1]?.find(
+    (item) =>
+      item.id === values?.transaction_type ||
+      item.name === values?.transaction_type,
+  )?.name;
+
+  const transactionTypeKey = selectedTypeName
+    ?.toLowerCase()
+    .trim()
+    .replace(/\s+/g, "_");
+
   const activeBankFields =
-    BANK_FIELDS_BY_TRANSACTION_TYPE[values?.transaction_type] || [];
+    BANK_FIELDS_BY_TRANSACTION_TYPE[transactionTypeKey] || [];
+
+  const getCurrentDate = () => {
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
 
   return (
     <>
@@ -62,7 +84,8 @@ function AccountTransactionForm({
             <DateComponent
               label={"Transaction Date"}
               name="transaction_date"
-              value={values?.transaction_date}
+              value={moment().format("YYYY-MM-DD")}
+              disabled={true}
               onChange={onChange}
             />
             {errors?.transaction_date && (

@@ -382,27 +382,27 @@ const Application = () => {
         );
       }
 
-      const application = applications.find(
-        (item) => item?.applicant_id === app_id,
-      );
+      // const application = applications.find(
+      //   (item) => item?.applicant_id === app_id,
+      // );
 
-      const installmentCount = application?.installment_dues?.length ?? 0;
+      // const installmentCount = application?.installment_dues?.length ?? 0;
 
-      if (installmentCount > 0) {
-        await Swal.fire({
-          icon: "error",
-          title: "Delete Failed",
-          text: "Cannot terminate application with paid installments.",
-          confirmButtonColor: "#dd2a2a",
-        });
-      } else {
-        await Swal.fire({
-          icon: "success",
-          title: "Deleted",
-          text: "Application deleted successfully.",
-          confirmButtonColor: "#3085d6",
-        });
-      }
+      // if (installmentCount > 0) {
+      //   await Swal.fire({
+      //     icon: "error",
+      //     title: "Delete Failed",
+      //     text: "Cannot terminate application with paid installments.",
+      //     confirmButtonColor: "#dd2a2a",
+      //   });
+      // } else {
+      //   await Swal.fire({
+      //     icon: "success",
+      //     title: "Deleted",
+      //     text: "Application deleted successfully.",
+      //     confirmButtonColor: "#3085d6",
+      //   });
+      // }
     } catch (error) {
       console.error("Delete application error:", error);
 
