@@ -186,9 +186,8 @@ const Application = () => {
       : []),
   ];
 
-  const getAllChits = useSelector(
-    (state) => getResourceCode(state, "getAllChits"),
-    // state.resource.globalStore.getAllChits
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits"),
   );
   const transferedResource = headOffice
     ? "getAllTransferedApplications"
@@ -1210,6 +1209,13 @@ const Application = () => {
 
   const arrayDetails = isTransfer ? arr1 : [...arr1, ...arr2];
 
+  const sortedChit = chitIds?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       <Card
@@ -1275,7 +1281,7 @@ const Application = () => {
                           isLabel
                           label="Chit Id"
                           isSearch
-                          data={chitIds}
+                          data={sortedChit}
                           value={filterState.filteredall}
                           onChange={handleAll}
                         />
@@ -1375,7 +1381,7 @@ const Application = () => {
                           isSearch
                           isLabel
                           label={"Chit Id"}
-                          data={chitIds}
+                          data={sortedChit}
                           name={"chit_id"}
                           value={selectedQuery.chit_id}
                           onChange={handleselectedQuery}
@@ -1527,7 +1533,7 @@ const Application = () => {
                         isLabel
                         label="Chit Id"
                         isSearch
-                        data={chitIds}
+                        data={sortedChit}
                         value={removalState.filteredall}
                         onChange={handleAll}
                       />
@@ -1623,7 +1629,7 @@ const Application = () => {
                         isLabel
                         label="Chit Id"
                         isSearch
-                        data={chitIds}
+                        data={sortedChit}
                         name={"chit_id"}
                         value={rejectState.filteredall}
                         onChange={handleAll}
@@ -1702,7 +1708,7 @@ const Application = () => {
                           isLabel
                           label="Chit Id"
                           isSearch
-                          data={chitIds}
+                          data={sortedChit}
                           name={"chit_id"}
                           value={suretyState.filteredall}
                           onChange={handleAll}
@@ -1760,7 +1766,7 @@ const Application = () => {
       </Card>
       <ModalComponent
         transferedByName={separatedData}
-        dropDownData={chitIds}
+        dropDownData={sortedChit}
         applications={applications}
         open={modalOpen}
         selectedData={selectedRowData}

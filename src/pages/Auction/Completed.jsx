@@ -58,6 +58,13 @@ const Completed = () => {
     }
   }, [dispatch, getAllChits]);
 
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const getSelectedAuctionDetails = async (data) => {
     const { chit_id, auction_no } = data;
     setSelectedAuctionDetails({ chit_id, auction_no });
@@ -442,7 +449,7 @@ const Completed = () => {
                   <DropDown
                     isLabel
                     label={"Chit Id"}
-                    data={getAllChits}
+                    data={sortedChit}
                     isSearch
                     value={dropDownValue}
                     testid="dropdown-component"

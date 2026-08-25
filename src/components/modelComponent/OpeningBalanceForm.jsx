@@ -15,20 +15,14 @@ function OpeiningBalanceForm({
   selectedData,
   customHeight,
 }) {
-  
-  // const options = (dropDownData?.[2] || [])
-  //   ?.filter((item) => item.branch === values?.branch)
-  //   ?.map((item, idx) => {
-  //     return {
-  //       id: item.acc_code,
-  //       name: item.acc_name,
-  //     };
-  //   });
-
-  const options = (dropDownData?.[2] || []).map((item) => ({
-    id: item.acc_code,
-    name: item.acc_code,
-  }));
+  const options = (dropDownData?.[2] || [])
+    ?.filter((item) => item.branch === values?.branch)
+    ?.map((item, idx) => {
+      return {
+        id: item.acc_code,
+        name: `${item.acc_name} - (${values.branch})`,
+      };
+    });
 
   return (
     <>
@@ -59,6 +53,7 @@ function OpeiningBalanceForm({
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
+              isSearch
               label={"Branch *"}
               name="branch"
               data={dropDownData[0]}

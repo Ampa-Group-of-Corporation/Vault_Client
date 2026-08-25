@@ -71,13 +71,13 @@ export default function JournalEntries() {
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [showValidation, setShowValidation] = useState(false);
   const [data, setData] = useState({
-    journal_date: "",
-    journal_branch: "",
-    journal_no: "",
+    transaction_date: "",
+    branch: "",
+    journal_id: "",
   });
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { journal_group_id } = useParams();
+  const { id } = useParams();
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches"),
   );
@@ -111,29 +111,29 @@ export default function JournalEntries() {
     try {
       const response = await dispatch(
         fetchDynamicResource({
-          resourceType: `getJournalId`,
+          resourceType: `getTransationByID`,
           params: {
-            journal_group_id: journal_group_id,
+            id: id,
           },
         }),
       );
-
-      const journalData = response?.payload?.data?.journal || [];
-
-      if (journalData.length > 0) {
+      const entryDetails =
+        response?.payload?.data?.data?.[0]?.entry_details || [];
+      const journalDetails = response?.payload?.data?.data?.[0]
+      if (entryDetails.length > 0) {
         setData({
-          journal_date: journalData?.[0]?.entry_date || "",
-          journal_branch: journalData?.[0]?.branch || "",
-          journal_no: journalData?.[0]?.journal_group_id || "",
+          journal_date: journalDetails?.transaction_date || "",
+          journal_branch: journalDetails?.branch || "",
+          journal_no: journalDetails?.journal_id || "",
         });
 
         setRows(
-          journalData.map((item, idx) => ({
+          entryDetails?.map((item, idx) => ({
             id: idx + 1,
             account: item?.account_name || "",
             credit: item?.credit ?? "",
             debit: item?.debit ?? "",
-            description: item?.remarks || "",
+            description: item?.command || "",
             entry_type: item?.entry_type || "",
           })),
         );
@@ -155,16 +155,14 @@ export default function JournalEntries() {
     }
   };
 
-  console.log(rows, "rows-=-=--");
-
   useEffect(() => {
-    if (journal_group_id) {
+    if (id) {
       getJournelEntrie();
     } else {
       setIsEditing(true);
       setRows([]);
     }
-  }, [journal_group_id]);
+  }, [id]);
 
   const handleGoBack = () => {
     navigate(-1);
@@ -207,7 +205,7 @@ export default function JournalEntries() {
 
   const handleCancel = () => {
     // ⭐ If we're cancelling out of an edit on already-fetched data, revert to view mode
-    if (journal_group_id) {
+    if (id) {
       setIsEditing(false);
     }
   };

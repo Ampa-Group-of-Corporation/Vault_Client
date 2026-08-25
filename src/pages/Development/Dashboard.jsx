@@ -247,6 +247,13 @@ const Dashboard = () => {
     ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")
     : selectedDate;
 
+  const sortedChit = getallChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const value = date;
   let day, month, year;
 
@@ -378,7 +385,7 @@ const Dashboard = () => {
                 isLabel
                 label={"Chit Id"}
                 isSearch
-                data={getallChits}
+                data={sortedChit}
                 value={filteredChitIds}
                 onChange={(e) => setFilteredChitIds(e.target.value)}
               />

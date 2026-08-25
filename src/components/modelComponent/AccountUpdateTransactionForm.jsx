@@ -52,11 +52,11 @@ function AccountUpdateTransactionForm({
               isLabel
               isSearch
               label={"Header Name"}
-              name="header"
+              name="acc_code"
               data={dropDownData[0]}
-              value={values?.header}
+              value={values?.acc_code}
               onChange={onChange}
-              error={errors.header}
+              error={errors.acc_code}
               valueKey="id"
             />
           </Grid>
@@ -67,21 +67,10 @@ function AccountUpdateTransactionForm({
               label={"Amount"}
               name="amount"
               size={"small"}
-              value={values?.amount}
+              value={values?.amount || Number(selectedData.amount)}
               onChange={onChange}
               errorMessage={errors.amount}
               number
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent
-              isLabel
-              isSearch
-              label={"Entity Type"}
-              name="entity_type"
-              size={"small"}
-              value={values?.entity_type || "-"}
-              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -113,23 +102,23 @@ function AccountUpdateTransactionForm({
               isLabel
               isSearch
               label={"Entity Name"}
-              name="entity_name"
+              name="full_name"
               size={"small"}
-              value={values?.entity_name || "-"}
+              value={values?.full_name || "-"}
               disabled
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TextAreaComponent
               textAreaLabel={"Remark"}
-              name="remark"
+              name="command"
               size={"small"}
-              value={values?.remark}
+              value={values?.command}
               onChange={onChange}
               style={{
                 minHeight: "100px",
               }}
-              error={errors.remark}
+              error={errors.command}
             />
           </Grid>
         </Grid>

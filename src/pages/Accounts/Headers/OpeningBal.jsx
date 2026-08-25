@@ -11,13 +11,29 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../../redux/resourceSlice";
+import Loader from "../../../components/loader/Loader";
 
 const dummyHead = [
-  { id: 1, head: "financial_year" },
-  { id: 2, head: "branch" },
-  { id: 3, head: "amount" },
-  { id: 4, head: "type" },
+  { id: 1, head: "id" },
+  { id: 2, head: "financial_year" },
+  {
+    id: 3,
+    head: "aoccuntHead",
+    transform: (e) => {
+      return e ? e.branch : "-";
+    },
+  },
+  {
+    id: 4,
+    head: "aoccuntHead",
+    transform: (e) => {
+      return e ? e.acc_name : "-";
+    },
+  },
+  { id: 5, head: "opening_balance" },
+  { id: 6, head: "closeing_balance" },
 ];
+
 const dummyFinancialEntries = [
   {
     financial_year: "2023-2024",
@@ -144,6 +160,11 @@ export default function OpeningBal() {
   const getAllAccHeaders = useSelector((state) =>
     getResourceCode(state, "getAccounts"),
   );
+  const getAllOpeningBal = useSelector((state) =>
+    getResourceCode(state, "getAllOpeningBalance"),
+  );
+  const loadingRedux = useSelector((state) => state.resource.loading);
+
   const dispatch = useDispatch();
   useEffect(() => {
     if (!getAllBranch) {
@@ -154,6 +175,16 @@ export default function OpeningBal() {
       );
     }
   }, [dispatch, getAllBranch]);
+
+  useEffect(() => {
+    if (!getAllOpeningBal) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllOpeningBalance",
+        }),
+      );
+    }
+  }, [dispatch, getAllOpeningBal]);
 
   useEffect(() => {
     if (!getAllAccHeaders) {
@@ -181,13 +212,13 @@ export default function OpeningBal() {
     name: item.branch,
   }));
 
-
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setOpen(true);
   };
   return (
     <>
+      {loadingRedux && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -223,7 +254,7 @@ export default function OpeningBal() {
 
         <TableComponent
           heading={dummyHead}
-          rows={dummyFinancialEntries}
+          rows={getAllOpeningBal?.data || []}
           openModal={true}
           // loading={loading}
           selectedData={openApplicationModel}

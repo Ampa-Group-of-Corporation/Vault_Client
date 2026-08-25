@@ -101,6 +101,13 @@ const RemovalPayment = () => {
     }
   }, [dispatch, getAllChits]);
 
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const allBankDetails = headOffice
     ? [
         ...new Map(
@@ -220,7 +227,7 @@ const RemovalPayment = () => {
               isLabel
               label="Chit Id"
               isSearch
-              data={getAllChits}
+              data={sortedChit}
               value={filterState.filteredall}
               onChange={handleAll}
             />

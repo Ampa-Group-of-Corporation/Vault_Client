@@ -3836,6 +3836,13 @@ const ApplicationForm = ({
   //     // );
   //   };
 
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const handleSuretysetChange = (index, field, value) => {
     const sections = [
       "property_charges",
@@ -8376,7 +8383,7 @@ const ApplicationForm = ({
                         label="Chit Id"
                         isSearch
                         name={"chitId"}
-                        data={getAllChits}
+                        data={sortedChit}
                         value={caseValue.chitId}
                         onChange={handleCaseChanges}
                       />
@@ -9914,7 +9921,7 @@ const ApplicationForm = ({
                           label="Chit ID"
                           name="chit_id"
                           value={collectionDetails.chit_id || ""}
-                          data={getAllChits}
+                          data={sortedChit}
                           onChange={handleCollectionChange}
                           isSearch
                           onScroll={handleScroll}
@@ -10554,7 +10561,7 @@ const ApplicationForm = ({
                           label="Chit ID"
                           name="chit_id"
                           value={collectionDetails.chit_id}
-                          data={getAllChits}
+                          data={sortedChit}
                           onChange={handleCollectionChange}
                           isSearch
                           onScroll={handleScroll}
@@ -10963,7 +10970,7 @@ const ApplicationForm = ({
                                     isSearch
                                     label={"Pledged Chit ID"}
                                     size={"small"}
-                                    data={getAllChits}
+                                    data={sortedChit}
                                     name={"pledged_chit_id"}
                                     value={guaranty?.pledged_chit_id}
                                     onChange={(e) => {
@@ -11448,7 +11455,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Chit Id"}
-                            data={getAllChits}
+                            data={sortedChit}
                             name={"chit_id"}
                             value={finalPaymentSurety?.chit_id}
                             onChange={handleFinalSurety}
@@ -11621,7 +11628,7 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Chit Id"}
-                                data={getAllChits}
+                                data={sortedChit}
                                 value={guaranty?.chit_id}
                                 onChange={(e) => {
                                   handleSuretysetChange(
@@ -11752,7 +11759,7 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Chit Id"}
-                                data={getAllChits}
+                                data={sortedChit}
                                 name={"chit_id"}
                                 value={guaranty.chit_id}
                                 onChange={(e) =>
@@ -11977,7 +11984,7 @@ const ApplicationForm = ({
                                 isSearch
                                 label={"Chit ID"}
                                 size={"small"}
-                                data={getAllChits}
+                                data={sortedChit}
                                 name={"chit_id"}
                                 value={guaranty?.chit_id}
                                 onChange={(e) => {
@@ -12295,7 +12302,7 @@ const ApplicationForm = ({
                           name={"chit_id"}
                           value={finalPaymentSurety?.chit_id}
                           size={"small"}
-                          data={getAllChits}
+                          data={sortedChit}
                           onChange={handleFinalSurety}
                           error={
                             errorValidation[`final_settlement_value.chit_id`]
@@ -12426,7 +12433,7 @@ const ApplicationForm = ({
                               name={"other_chit_id"}
                               value={finalPaymentSurety?.other_chit_id}
                               size={"small"}
-                              data={getAllChits}
+                              data={sortedChit}
                               onChange={handleFinalSurety}
                               error={
                                 errorValidation[
@@ -13568,7 +13575,7 @@ const ApplicationForm = ({
                                     isSearch
                                     label="Pledged Chit ID"
                                     size="small"
-                                    data={getAllChits}
+                                    data={sortedChit}
                                     name="pledged_chit_id"
                                     value={guaranty?.pledged_chit_id}
                                     onChange={(e) =>
@@ -14072,7 +14079,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Chit Id"}
-                            data={getAllChits}
+                            data={sortedChit}
                             name={"chit_id"}
                             value={
                               JSON.parse(
@@ -14261,7 +14268,7 @@ const ApplicationForm = ({
                                 isLabel
                                 isSearch
                                 label={"Chit Id"}
-                                data={getAllChits}
+                                data={sortedChit}
                                 value={guaranty?.chit_id}
                                 onChange={(e) => {
                                   handleSuretyupdateChange(
@@ -14401,7 +14408,7 @@ const ApplicationForm = ({
                                 isLabel
                                 isSearch
                                 label={"Chit Id"}
-                                data={getAllChits}
+                                data={sortedChit}
                                 name={"chit_id"}
                                 value={guaranty.chit_id}
                                 onChange={(e) =>
@@ -14572,7 +14579,7 @@ const ApplicationForm = ({
                             )?.chit_id || ""
                           }
                           size={"small"}
-                          data={getAllChits}
+                          data={sortedChit}
                           onChange={handleChangeFinalSurety}
                         />
                       </Grid>
@@ -14719,7 +14726,7 @@ const ApplicationForm = ({
                               isSearch
                               label={"Chit ID"}
                               name={"other_chit_id"}
-                              data={getAllChits}
+                              data={sortedChit}
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.final_settlement_value ||
@@ -14876,7 +14883,7 @@ const ApplicationForm = ({
                                 isSearch
                                 label={"Chit ID"}
                                 size={"small"}
-                                data={getAllChits}
+                                data={sortedChit}
                                 name={"chit_id"}
                                 value={guaranty?.chit_id}
                                 onChange={(e) =>
@@ -18977,7 +18984,7 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Chit Id"}
-                                data={getAllChits}
+                                data={sortedChit}
                                 name={"surety_chit_id"}
                                 value={editApplication?.surety_chit_id}
                                 error={errorValidation.surety_chit_id}
@@ -19609,7 +19616,7 @@ const ApplicationForm = ({
                           : editApplication
                   }
                   label={modalConfig.type === "md" ? "Payment" : "Application"}
-                  dropDownData={[getAllChits, getAllApplications]}
+                  dropDownData={[sortedChit, getAllApplications]}
                 />
               )}
               {isOpened && (

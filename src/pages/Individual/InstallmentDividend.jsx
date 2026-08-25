@@ -153,6 +153,13 @@ const InstallmentDividend = () => {
     setLotNo("");
   };
 
+  const sortedChit = getallChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   return (
     <>
       <div className="scroll-to-top" ref={gridRef}>
@@ -180,7 +187,7 @@ const InstallmentDividend = () => {
                   isLabel
                   label={"Chit Id"}
                   isSearch
-                  data={getallChits}
+                  data={sortedChit}
                   value={filteredChitIds}
                   onChange={(e) => setFilteredChitIds(e.target.value)}
                 />

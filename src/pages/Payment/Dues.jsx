@@ -174,6 +174,13 @@ export default function Dues() {
     },
   ];
 
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const paymentMap = Object.fromEntries(
     (getPaymentCharge?.data || []).map((p) => [String(p.applicant_id), p]),
   );
@@ -384,7 +391,7 @@ export default function Dues() {
                       isLabel
                       label="Chit Id"
                       isSearch
-                      data={getAllChits}
+                      data={sortedChit}
                       value={filterState.filteredall}
                       onChange={handleAll}
                     />

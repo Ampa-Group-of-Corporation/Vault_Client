@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import Helpers from "../../utills/Helpers";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
@@ -32,44 +33,42 @@ const transactionType = [
 const entriesHeading = [
   { id: 1, head: "journal_id" },
   { id: 2, head: "branch" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "lot_no" },
-  { id: 5, head: "full_name" },
   {
-    id: 6,
-    head: "entry_date",
+    id: 3,
+    head: "transaction_date",
     transform: (e) => {
       return moment(e).format("DD-MM-YYYY");
     },
   },
-  { id: 7, head: "entry_type" },
-  { id: 9, head: "credit" },
-  { id: 10, head: "debit" },
-  { id: 8, head: "ins_status" },
-  // { id: 11, head: "remarks" },
+  { id: 4, head: "transaction_type" },
+  { id: 5, head: "amount" },
+  { id: 6, head: "transaction_status" },
+  { id: 7, head: "remark" },
 ];
 
 const initialTransactionDetail = {
   branch: "",
   transaction_date: "",
   transaction_type: "",
-  credit_bank: "",
-  debit_bank: "",
+  credit_bank_name: "",
+  debit_bank_name: "",
   mode_of_payment: "",
-  "cheque-trans_no": "",
-  "cheque-trans_date": "",
+  cheque_no: "",
+  cheque_date: "",
   amount: "",
   remark: "",
 };
 
 const initialHeadDetail = {
-  header: "",
+  journal_group_id: "",
+  acc_code: "",
   amount: "",
-  entity_type: "",
-  entity_name: "",
-  chit_id: "",
-  lot_no: "",
-  remark: "",
+  full_name: null,
+  chit_id: null,
+  lot_no: null,
+  applicant_id: null,
+  entry_type: "",
+  command: "",
 };
 
 export default function TransactionEntries() {
@@ -89,8 +88,9 @@ export default function TransactionEntries() {
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [selectedRowData, setSelectedRowData] = useState({});
+  const [headCreated, setHeadCreated] = useState([]);
   const getAllTransactions = useSelector((state) =>
-    getResourceCode(state, "getTransitionAccounts"),
+    getResourceCode(state, "getAllTransation"),
   );
   const getAllApplications = useSelector((state) =>
     getResourceCode(state, "getAllApplicationDetails"),
@@ -105,6 +105,7 @@ export default function TransactionEntries() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const cookies = new Cookies();
+  const employee_id = cookies.get("emp_id");
   const branch = cookies.get("branch");
   const gridRef = useRef();
   const getAllAccHeaders = useSelector((state) =>
@@ -142,7 +143,7 @@ export default function TransactionEntries() {
     if (!getAllTransactions) {
       dispatch(
         fetchDynamicResource({
-          resourceType: "getTransitionAccounts",
+          resourceType: "getAllTransation",
         }),
       );
     }
@@ -164,12 +165,14 @@ export default function TransactionEntries() {
     }
   }, [rowsPerPage, currentPage]);
 
-  const options = (getAllAccHeaders?.data || [])?.map((item, idx) => {
-    return {
-      id: item.acc_code,
-      name: item.acc_name,
-    };
-  });
+  const options = (getAllAccHeaders?.data || [])
+    ?.filter((item) => item.branch === selectedRowData.branch)
+    ?.map((item, idx) => {
+      return {
+        id: item.acc_code,
+        name: item.acc_name,
+      };
+    });
 
   const groupList = (getGroup || [])?.map((item, idx) => {
     return {
@@ -253,13 +256,13 @@ export default function TransactionEntries() {
       return updatedErrors;
     });
 
-    if (name === "header") {
+    if (name === "acc_code") {
       const selectedOption = options?.find((opt) => opt.id === value);
 
       setCreateHeadDetail((prev) => ({
         ...prev,
-        header: value,
-        entity_type: selectedOption?.subledger || "",
+        acc_code: value,
+        // entity_type: selectedOption?.subledger || "",
       }));
       return;
     }
@@ -270,7 +273,7 @@ export default function TransactionEntries() {
       setCreateHeadDetail((prev) => ({
         ...prev,
         lot_no: name,
-        entity_name: type || "",
+        full_name: type || "",
       }));
       return;
     }
@@ -298,47 +301,6 @@ export default function TransactionEntries() {
     return numA - numB;
   });
 
-  const updateTransactionDetails = () => {
-    const { chit_id, lot_no, entity_name, entity_type, ...rest } =
-      createHeadDetail;
-
-    const { isValid, errorValidation } = Helpers.validateAllFields(rest);
-    if (!isValid) {
-      setErrorValidation(errorValidation);
-      console.log(errorValidation, "error validaion");
-      return;
-    }
-    console.log("Transaction details:", rest);
-  };
-
-  const addTransactionDetails = () => {
-    const { credit_bank, debit_bank, ...rest } = transactionDetail;
-
-    const payload = {
-      ...rest,
-
-      ...(transactionDetail.transaction_type === "bank_payment" && {
-        credit_bank,
-      }),
-
-      ...(transactionDetail.transaction_type === "bank_receipt" && {
-        debit_bank,
-      }),
-
-      ...(transactionDetail.transaction_type === "bank_to_bank" && {
-        credit_bank,
-        debit_bank,
-      }),
-    };
-    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
-    if (!isValid) {
-      setErrorValidation(errorValidation);
-      console.log(errorValidation, "error validaion");
-      return;
-    }
-    console.log("Transaction details:", payload);
-  };
-
   const handleClearTransaction = () => {
     setTransactionDetail(initialTransactionDetail);
     setIsOpen(false);
@@ -351,11 +313,167 @@ export default function TransactionEntries() {
     setErrorValidation({});
   };
 
-  const openApplicationModel = (e) => {
-    setSelectedRowData(e);
-    setTransactionModel(true);
-    setOpenAcc(true);
-    // navigate(`/account/transaction/${e.journal_group_id}`);
+  console.log(selectedRowData, "selectedRowData-=-");
+
+  const getTransactionDetails = async (id) => {
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "getTransationByID",
+          params: { id },
+        }),
+      );
+
+      const journalData =
+        response?.payload?.data?.data?.[0]?.entry_details || [];
+
+      setHeadCreated(journalData);
+
+      return journalData;
+    } catch (error) {
+      console.error("Something went wrong:", error);
+      setHeadCreated([]);
+      return [];
+    }
+  };
+
+  const addTransactionDetails = async () => {
+    const {
+      credit_bank_name,
+      debit_bank_name,
+      cheque_date,
+      cheque_no,
+      ...rest
+    } = transactionDetail;
+    const today = new Date();
+
+    const day = String(today.getDate()).padStart(2, "0");
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const year = today.getFullYear();
+
+    const formattedDate = `${day}-${month}-${year}`;
+    const payload = {
+      ...rest,
+      transaction_date: formattedDate,
+      amount: Number(transactionDetail.amount),
+      ...(transactionDetail.transaction_type === "bank_payment" &&
+        transactionDetail.mode_of_payment !== "Cash" && {
+          credit_bank_name,
+          cheque_date,
+          cheque_no,
+        }),
+
+      ...(transactionDetail.transaction_type === "bank_receipt" &&
+        transactionDetail.mode_of_payment !== "Cash" && {
+          debit_bank_name,
+          cheque_date,
+          cheque_no,
+        }),
+
+      ...(transactionDetail.transaction_type === "bank_to_bank" &&
+        transactionDetail.mode_of_payment !== "Cash" && {
+          credit_bank_name,
+          debit_bank_name,
+          cheque_date,
+          cheque_no,
+        }),
+      emp_id: employee_id,
+    };
+    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      console.log(errorValidation, "error validaion");
+      return;
+    }
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createTransation",
+          data: payload,
+        }),
+      );
+      if (response.payload.data.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllTransation",
+          }),
+        );
+        handleClearTransaction();
+      }
+    } catch (e) {}
+  };
+
+  const updateTransactionDetails = async () => {
+    const {
+      chit_id,
+      lot_no,
+      entry_type,
+      applicant_id,
+      full_name,
+      amount,
+      journal_group_id,
+      ...rest
+    } = createHeadDetail;
+
+    const matchedId = getAllApplications?.data?.find(
+      (item) => item.chit_id === chit_id && item.lot_no === lot_no,
+    )?.applicant_id;
+
+    const payload = {
+      ...createHeadDetail,
+      amount: Number(selectedRowData?.amount),
+      entry_type: ["Cash Receipt", "Bank Receipt"].includes(
+        selectedRowData?.transaction_type,
+      )
+        ? "credit"
+        : ["Cash Payment", "Bank Payment", "Bank to Bank"].includes(
+              selectedRowData?.transaction_type,
+            )
+          ? "debit"
+          : "credit & debit",
+      applicant_id: matchedId,
+      emp_id: employee_id,
+      branch: selectedRowData?.branch,
+      journal_group_id: Number(selectedRowData?.id),
+    };
+
+    const { isValid, errorValidation } = Helpers.validateAllFields(rest);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      console.log(errorValidation, "error validaion");
+      return;
+    }
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createCreditDebitEntry",
+          data: payload,
+        }),
+      );
+      if (response.payload.data.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllTransation",
+          }),
+        );
+        handleClearHead();
+      }
+    } catch (e) {
+      console.log(e, "somthing went wrong");
+    }
+  };
+
+  const openApplicationModel = async (row) => {
+    setSelectedRowData(row);
+
+    const journalData = await getTransactionDetails(Number(row.id));
+
+    if (journalData.length > 0) {
+      navigate(`/account/transaction/${row.id}`);
+    } else {
+      setTransactionModel(true);
+      setOpenAcc(true);
+    }
   };
 
   const branchList = getAllBranch?.branches?.map((item, index) => ({
@@ -397,7 +515,7 @@ export default function TransactionEntries() {
   }));
 
   const filteredEntries = useMemo(() => {
-    const journal = getAllTransactions?.journal ?? [];
+    const journal = getAllTransactions?.data ?? [];
     let filtered = [...journal];
 
     if (filterState.accountFilter && filterState.accountFilter !== "") {
@@ -430,7 +548,7 @@ export default function TransactionEntries() {
 
     return filtered;
   }, [
-    getAllTransactions?.journal,
+    getAllTransactions?.data,
     filterState.accountFilter,
     dateRange.startDate,
     dateRange.endDate,

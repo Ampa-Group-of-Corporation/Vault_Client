@@ -157,6 +157,13 @@ const IndividualPaid = () => {
     );
   }, [getAllChits, winnerList]);
 
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const arr = [
     {
       icon: (
@@ -238,7 +245,7 @@ const IndividualPaid = () => {
                       isLabel
                       label="Chit Id"
                       isSearch
-                      data={getAllChits}
+                      data={sortedChit}
                       value={filterState.filteredall}
                       onChange={handleAll}
                     />

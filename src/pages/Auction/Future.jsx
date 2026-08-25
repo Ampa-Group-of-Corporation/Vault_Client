@@ -805,6 +805,13 @@ const Future = () => {
     }
   }, [dispatch, groups]);
 
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const getSpecialAuctionList = async () => {
     const { chit_id, auction_no } = selectedAuctionPayload;
     if (!chit_id && !auction_no) {
@@ -2374,7 +2381,7 @@ const Future = () => {
                 <DropDown
                   isLabel
                   label={"Chit Id"}
-                  data={getAllChits}
+                  data={sortedChit}
                   isSearch
                   value={todayAuctionDropDownValue}
                   onChange={(e) => {
@@ -2430,7 +2437,7 @@ const Future = () => {
                 <DropDown
                   isLabel
                   label={"Chit Id"}
-                  data={getAllChits}
+                  data={sortedChit}
                   isSearch
                   value={dropDownValue}
                   onChange={(e) => {

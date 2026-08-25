@@ -17,7 +17,7 @@ export function useTransferForm({
   const initialtransferDetails = {
     chit_id: "",
     full_name: "",
-    branch:"",
+    branch: "",
     lot_no: "",
     applicant_id: "",
     amount: "",
@@ -189,9 +189,9 @@ export function useTransferForm({
           full_name: user_name,
           applicant_id: filteredApplication?.applicant_id,
           lot_no: filteredApplication?.lot_no,
-          branch:filteredApplication?.branch,
+          branch: filteredApplication?.branch,
           amount: chitAmount,
-          duration:originalDuration,
+          duration: originalDuration,
           received_amount: totalCollectedAmount,
           remaining_amount: remainingAmount,
           installment_due: latestPaidIns,
@@ -206,7 +206,7 @@ export function useTransferForm({
           applicant_id: "",
           lot_no: "",
           amount: "",
-          branch:"",
+          branch: "",
           duration: "",
           received_amount: "",
           remaining_amount: "",
@@ -255,7 +255,6 @@ export function useTransferForm({
     }
 
     const finalData = Helpers.createFormData(transferQuery);
-
     try {
       const response = await dispatch(
         createDynamicResource({

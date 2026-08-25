@@ -140,6 +140,12 @@ const ChargeForm = ({
 
     return null;
   };
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
   return (
     <>
       <Box
@@ -161,7 +167,7 @@ const ChargeForm = ({
               label="Chit Id"
               isSearch
               name={"chit_id"}
-              data={getAllChits}
+              data={sortedChit}
               value={values.chit_id || selectedData?.[2]?.chit_id || ""}
               onChange={onChange}
               error={errors.chit_id}

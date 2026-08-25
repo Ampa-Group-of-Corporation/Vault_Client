@@ -119,6 +119,12 @@ export default function Dues() {
   });
 
   const removeName = (str) => str?.split("(")[0]?.trim();
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
 
   const handleAll = (e) => {
     const chitId = e.target.value;
@@ -1032,7 +1038,7 @@ export default function Dues() {
                         isLabel
                         label="Chit Id"
                         isSearch
-                        data={getAllChits}
+                        data={sortedChit}
                         value={filterState.filteredall}
                         onChange={handleAll}
                       />

@@ -244,6 +244,13 @@ export default function Surety() {
     },
   ];
 
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const filteredWinner = application?.filter(
     (e) =>
       e?.is_auction_winner === true &&
@@ -430,7 +437,7 @@ export default function Surety() {
                       isLabel
                       label="Chit Id"
                       isSearch
-                      data={getAllChits}
+                      data={sortedChit}
                       value={filterState.filteredall}
                       onChange={handleAll}
                     />

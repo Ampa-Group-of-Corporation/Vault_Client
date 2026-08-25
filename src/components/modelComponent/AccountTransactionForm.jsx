@@ -88,7 +88,7 @@ function AccountTransactionForm({
               disabled={true}
               onChange={onChange}
             />
-            {errors?.transaction_date && (
+            {/* {errors?.transaction_date && (
               <span
                 style={{
                   color: "#f3de05",
@@ -102,7 +102,7 @@ function AccountTransactionForm({
               >
                 {errors.transaction_date}
               </span>
-            )}
+            )} */}
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
@@ -164,19 +164,19 @@ function AccountTransactionForm({
                   isLabel
                   label="Cheque/Trans No"
                   size="small"
-                  name={"cheque-trans_no"}
-                  value={values["cheque-trans_no"] || ""}
+                  name={"cheque_no"}
+                  value={values.cheque_no || ""}
                   onChange={onChange}
-                  errorMessage={errors["cheque-trans_no"]}
+                  errorMessage={errors.cheque_no}
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <DateComponent
                   label="Cheque/Trans Date"
-                  name={"cheque-trans_date"}
-                  value={values["cheque-trans_date"] || ""}
+                  name={"cheque_date"}
+                  value={values.cheque_date || ""}
                   onChange={onChange}
-                  errorMessage={errors["cheque-trans_date"]}
+                  errorMessage={errors.cheque_date}
                 />
               </Grid>
             </>

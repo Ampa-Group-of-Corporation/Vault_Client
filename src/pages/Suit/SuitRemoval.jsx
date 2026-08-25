@@ -139,6 +139,13 @@ const SuitRemoval = () => {
     name: item.bank_account,
   }));
 
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
@@ -312,7 +319,7 @@ const SuitRemoval = () => {
               isLabel
               label="Chit Id"
               isSearch
-              data={getAllChits}
+              data={sortedChit}
               value={filterState.filteredall}
               onChange={handleAll}
             />

@@ -189,6 +189,13 @@ const ReportForm = ({ modules }) => {
   const loggedInBranch = cookies.get("branch");
   const loggedEmpID = cookies.get("emp_id");
 
+  const sortedChit = getallChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
     name: `${item.branch}`,
@@ -1349,7 +1356,7 @@ const ReportForm = ({ modules }) => {
               isLabel
               label="Chit Id"
               isSearch
-              data={getallChits}
+              data={sortedChit}
               name="chit_id"
               value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
@@ -1466,7 +1473,7 @@ const ReportForm = ({ modules }) => {
             isLabel
             label={"Chit Id"}
             isSearch
-            data={getallChits}
+            data={sortedChit}
             name={"chit_id"}
             value={filteredChitIds || formData.chit_id}
             onChange={handleInputChange}
@@ -1605,7 +1612,7 @@ const ReportForm = ({ modules }) => {
               isLabel
               label={"Chit Id"}
               isSearch
-              data={getallChits}
+              data={sortedChit}
               name={"chit_id"}
               value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
@@ -1675,7 +1682,7 @@ const ReportForm = ({ modules }) => {
               isLabel
               label={"Chit Id"}
               isSearch
-              data={getallChits}
+              data={sortedChit}
               name={"chit_id"}
               value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
@@ -1886,7 +1893,7 @@ const ReportForm = ({ modules }) => {
             isLabel
             label={"Chit Id"}
             isSearch
-            data={getallChits}
+            data={sortedChit}
             name={"chit_id"}
             value={filteredChitIds || formData.chit_id}
             onChange={handleInputChange}
@@ -1969,7 +1976,7 @@ const ReportForm = ({ modules }) => {
                 isLabel
                 label={"Chit Id"}
                 isSearch
-                data={getallChits}
+                data={sortedChit}
                 name={"chit_id"}
                 value={filteredChitIds || formData.chit_id}
                 onChange={handleInputChange}
@@ -2009,7 +2016,7 @@ const ReportForm = ({ modules }) => {
               isLabel
               label={"Chit Id"}
               isSearch
-              data={getallChits}
+              data={sortedChit}
               name={"chit_id"}
               value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
@@ -2111,7 +2118,7 @@ const ReportForm = ({ modules }) => {
               isLabel
               label={"Chit Id"}
               isSearch
-              data={getallChits}
+              data={sortedChit}
               name={"chit_id"}
               value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
@@ -2150,7 +2157,7 @@ const ReportForm = ({ modules }) => {
               isLabel
               label={"Chit Id"}
               isSearch
-              data={getallChits}
+              data={sortedChit}
               name={"chit_id"}
               value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}

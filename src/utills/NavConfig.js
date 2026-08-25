@@ -155,7 +155,6 @@ const adminRoute = [
 const accountsRoute = [
   {
     id: 5,
-    route: "/account",
     name: "Accounts",
     icon: <AccountBoxIcon />,
     submenu: [

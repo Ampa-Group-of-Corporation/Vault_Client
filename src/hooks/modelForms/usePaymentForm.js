@@ -353,7 +353,7 @@ export function usePaymentForm({
     try {
       let approveAPI;
       let approvePayload;
-      if (isRemoval && role === "General Manager-Payment") {
+      if (isRemoval && paymentTeam) {
         approveAPI = "approveSettlement";
         approvePayload = { settlement_approval: true };
       } else if (paymentTeam) {

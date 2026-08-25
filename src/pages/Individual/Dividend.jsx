@@ -137,6 +137,13 @@ const IndividualDividend = () => {
     setModelCreation(false);
   };
 
+  const sortedChit = getallChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       <Card sx={{ background: background_color }}>
@@ -147,7 +154,7 @@ const IndividualDividend = () => {
                 isLabel
                 label={"Chit Id"}
                 isSearch
-                data={getallChits}
+                data={sortedChit}
                 value={filteredData.chit_id}
                 onChange={(e) =>
                   setFilteredData((prev) => ({

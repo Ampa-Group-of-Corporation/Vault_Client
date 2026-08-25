@@ -124,6 +124,13 @@ export default function PaymentCharge() {
     );
   }, [getAllChits, winnerList]);
 
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const latestListHead = [
     {
       id: 1,
@@ -257,7 +264,7 @@ export default function PaymentCharge() {
                     isLabel
                     label="Chit Id"
                     isSearch
-                    data={getAllChits}
+                    data={sortedChit}
                     value={filterState.filteredall}
                     onChange={handleAll}
                   />

@@ -97,6 +97,13 @@ export default function Paid() {
     },
   ];
 
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const winnerMap = Object.fromEntries(
     (winnerList || []).map((w) => [String(w.applicant_id), w]),
   );
@@ -351,7 +358,7 @@ export default function Paid() {
                       isLabel
                       label="Chit Id"
                       isSearch
-                      data={getAllChits}
+                      data={sortedChit}
                       value={filterState.filteredall}
                       onChange={handleAll}
                     />

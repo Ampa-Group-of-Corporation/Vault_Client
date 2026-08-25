@@ -86,6 +86,13 @@ export function useOpeningBalForm({
       return updatedErrors;
     });
 
+    if (name === "branch") {
+      setBalanceValues((prev) => ({
+        ...prev,
+        acc_code: "",
+      }));
+    }
+
     // Update form state
     setBalanceValues((prev) => ({
       ...prev,
