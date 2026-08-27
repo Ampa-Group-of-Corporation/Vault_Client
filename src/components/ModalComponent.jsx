@@ -46,6 +46,8 @@ import { useDividendRevokedForm } from "../hooks/modelForms/useDividendRevokedFo
 import RejectedForm from "./modelComponent/RejectedForm.jsx";
 import AccountTransactionForm from "./modelComponent/AccountTransactionForm.jsx";
 import AccountUpdateTransactionForm from "./modelComponent/AccountUpdateTransactionForm.jsx";
+import CanvasserForm from "./modelComponent/CanvasserForm.jsx";
+import { useCanvasserForm } from "../hooks/modelForms/useCanvasserForm.js";
 
 const ModalComponent = ({
   open,
@@ -88,7 +90,7 @@ const ModalComponent = ({
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const dashboardForm = useGroupForm({ onClose, role, selectedData });
   const bankForm = useBankForm({ onClose, dropDownData, role });
-
+  const canvasserForm = useCanvasserForm({ onClose, role, selectedData });
   const transferForm = useTransferForm({
     onClose,
     applications,
@@ -180,7 +182,7 @@ const ModalComponent = ({
     setShowForm,
     selectedData,
     onClose,
-    dropDownData
+    dropDownData,
   });
   const accountHeadForm = useAccountHeadForm({
     setShowForm,
@@ -243,6 +245,20 @@ const ModalComponent = ({
         onAdminDecision={dashboardForm.handleAdminDecision}
         onCancel={dashboardForm.handleClearForm}
         errors={dashboardForm.errorValidation}
+      />
+    );
+  } else if (selectedProp === "canvasserCretion") {
+    content = (
+      <CanvasserForm
+        values={canvasserForm.seriesCreation}
+        customHeight={customHeight}
+        selectedData={selectedData}
+        role={role}
+        isViewMode={canvasserForm.isViewMode}
+        onChange={canvasserForm.handleChange}
+        onSubmit={canvasserForm.handleSubmit}
+        onCancel={canvasserForm.handleClearForm}
+        errors={canvasserForm.errorValidation}
       />
     );
   } else if (selectedProp === "transferCreation") {

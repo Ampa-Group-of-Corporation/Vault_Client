@@ -275,7 +275,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   cell(13, 1, 13, 47, null, {
     align: "justify",
     richText: [
-      run(`Sri ${applicant.full_name || "-"}`, { bold: true }),
+      run(`${applicant.full_name || "-"}`, { bold: true }),
       run(
         `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${safeStr(applicant.city || "")}${applicant.pincode ? " - " + applicant.pincode : ""} has been declared as prized subscriber for `,
       ),

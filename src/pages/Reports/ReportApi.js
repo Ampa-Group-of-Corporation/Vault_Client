@@ -71,6 +71,7 @@ import generateBranchwiseSubScriberExcel, {
   downloadBranchwiseSubScriberExcel,
   previewAndPrintBranchwiseSubScriberExcel,
 } from "./BranchWiseSubscriberExcel.js";
+import { generateDailyCanvasserReport } from "./DailyCanvasserReport.js";
 
 const getImageBuffer = async (url) => {
   try {
@@ -274,7 +275,7 @@ class ReportAPI {
           return await this.generateRemovalIndividualLedgerReport(
             formData,
             exportType,
-            returnBlob, 
+            returnBlob,
           );
         }
       }
@@ -288,6 +289,15 @@ class ReportAPI {
         }
         if (reportValue === "Collection paid details") {
           return await this.generateCollectionPaidDetailsReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+      }
+      if (subModule === "Canvasser") {
+        if (reportValue === "Daily Canvasser Report") {
+          return await this.generateDailyCanvasserReport(
             formData,
             exportType,
             returnBlob,
@@ -481,6 +491,99 @@ class ReportAPI {
         success: false,
         error: error.message || "Failed to generate report",
       };
+    }
+  }
+
+  static async generateDailyCanvasserReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    console.log("formData..", formData);
+
+    //  if (!formData?.date || formData?.date.trim() === "") {
+    //       throw new Error("Date is required");
+    //     }
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const loggedEmpID = cookies.get("emp_id");
+      const role = cookies.get("emp_role");
+      const loggedInBranch = cookies.get("branch");
+
+      const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
+          ? ""
+          : formData?.branch
+        : loggedInBranch;
+
+      const params = new URLSearchParams({
+        branch: branch,
+        canvasser_type: formData.canvasser_type ? "all" : "",
+        employee_id: formData.ref_code?.split(" ")[0] || "",
+        from_date: moment(formData.from_date).format("YYYY-MM-DD"),
+        to_date: moment(formData.to_date).format("YYYY-MM-DD"),
+      });
+
+      // if (role !== "Super Admin") {
+      //   params.append("employee_id", formData.emp_id);
+      // }
+
+      const apiUrl = `${baseUrl}/allCanvasserActivitiesReport?${params.toString()}`;
+
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch Application List Report");
+      }
+
+      const json = await response.json();
+
+      console.log("json..", json.data);
+
+      if (!json.data || json.data.length === 0) {
+        throw new Error("No application data found");
+      }
+
+      // ---------- PDF ----------
+      if (exportType === "PDF") {
+        const html = await generateDailyCanvasserReport(json.data, formData);
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: html, type: "html" }, // ✅ html string
+          };
+        }
+
+        const printWindow = window.open("", "_blank");
+        printWindow.document.open();
+        printWindow.document.write(html);
+        printWindow.document.close();
+
+        printWindow.onload = () => {
+          printWindow.print();
+        };
+        return { success: true };
+      }
+
+      // ---------- EXCEL ----------
+      if (exportType === "XLS") {
+        return await this.generateApplicationListExcel(
+          json.data,
+          formData,
+          returnBlob,
+        );
+      }
+    } catch (err) {
+      console.error("Application List Error:", err);
+      return { success: false, error: err.message };
     }
   }
 
@@ -1674,7 +1777,6 @@ class ReportAPI {
         bottom: { style: "thin" },
         right: { style: "thin" },
       };
-
     });
 
     sheet.columns = [

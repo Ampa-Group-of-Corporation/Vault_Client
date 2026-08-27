@@ -1,5 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Grid, Alert, Dialog, Box, Button } from "@mui/material";
+import {
+  Grid,
+  Alert,
+  Dialog,
+  Box,
+  Button,
+  Checkbox,
+  FormGroup,
+  FormControlLabel,
+} from "@mui/material";
 import { REPORTS_DATA } from "./ReportsData";
 import ReportAPI from "./ReportApi.js";
 import TouchButton from "../../components/Buttons/TouchButton.jsx";
@@ -18,6 +27,8 @@ import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 import Cookies from "universal-cookie";
 import instance from "../../utills/instance.js";
+import CheckBoxComponent from "../../components/CheckBoxComponent.jsx";
+import { CheckBox } from "@mui/icons-material";
 
 const OrderData = [
   { id: 1, name: "Business value" },
@@ -63,10 +74,12 @@ const ReportForm = ({ modules }) => {
     from_date: "",
     to_date: "",
     ref_code: "",
+    emp_id: "",
     chit_id: "",
     branch: "",
     canvasser_comment: "",
     export_type: "PDF",
+    canvasser_type: "",
     applicant_id: "",
     lot_no: "",
     full_name: "",
@@ -93,6 +106,7 @@ const ReportForm = ({ modules }) => {
   const [showPreview, setShowPreview] = useState(false);
   const [previewBlobUrl, setPreviewBlobUrl] = useState(null);
   const [previewHtml, setPreviewHtml] = useState("");
+  const [checked, setChecked] = useState(true);
   const dispatch = useDispatch();
   const cookies = new Cookies();
 
@@ -188,6 +202,17 @@ const ReportForm = ({ modules }) => {
 
   const loggedInBranch = cookies.get("branch");
   const loggedEmpID = cookies.get("emp_id");
+  const empRole = cookies.get("emp_role");
+
+  const handleCheckboxChange = (name) => (event) => {
+    const checked = event.target.checked;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: checked,
+      ...(name === "canvasser_type" && checked ? { ref_code: "" } : {}),
+    }));
+  };
 
   const sortedChit = getallChits?.map((item, idx) => {
     return {
@@ -296,6 +321,52 @@ const ReportForm = ({ modules }) => {
     }));
   }, [employeeList]);
 
+  const EmpNameList = useMemo(() => {
+    if (
+      !employeeList ||
+      !Array.isArray(employeeList) ||
+      employeeList.length === 0
+    ) {
+      return [];
+    }
+
+    const filteredEmployees =
+      empRole === "Super Admin"
+        ? employeeList
+        : employeeList.filter(
+            (item) => String(item.emp_id) === String(loggedEmpID),
+          );
+
+    return filteredEmployees.map((item) => ({
+      id: String(item.id),
+      name: `${item.emp_id} ( ${item.full_name} )`,
+    }));
+  }, [employeeList, empRole, loggedEmpID]);
+
+  const branchListCanvasser = useMemo(() => {
+    if (!getAllBranch?.branches || !Array.isArray(getAllBranch.branches)) {
+      return [];
+    }
+
+    return [
+      { id: "all", name: "All" },
+      ...getAllBranch.branches.map((item) => ({
+        id: String(item.id),
+        name: item.branch,
+      })),
+    ];
+  }, [getAllBranch?.branches]);
+
+  const filteredCanvasserBranchList = useMemo(() => {
+    if (empRole === "Super Admin") {
+      return branchListCanvasser;
+    }
+
+    return branchListCanvasser.filter(
+      (item) => String(item.name) === String(loggedInBranch),
+    );
+  }, [branchListCanvasser, empRole, loggedInBranch]);
+
   useEffect(() => {
     setFormData(initialFormState);
     setFilteredChitIds("");
@@ -334,6 +405,7 @@ const ReportForm = ({ modules }) => {
 
   const handleReset = () => {
     setFormData(initialFormState);
+    setSelectedBranch("");
     setFilteredChitIds("");
     setError("");
     setSuccess("");
@@ -468,7 +540,7 @@ const ReportForm = ({ modules }) => {
           exportFormData,
           exportFormData.export_type || "PDF",
           // applications,
-          false
+          false,
         );
       } else {
         result = await ReportAPI.generateReport(
@@ -1465,6 +1537,107 @@ const ReportForm = ({ modules }) => {
     //     );
     //   }
     // }
+
+    if (subModules === "Canvasser") {
+      if (reportValue === "Daily Canvasser Report") {
+        fields.push(
+          <React.Fragment key="daily-canvasser-report">
+            {canSelectBranch ? (
+              <Grid item xs={12}>
+                <DropDown
+                  isSearch
+                  isLabel
+                  label="Branch"
+                  name="branch"
+                  value={selectedBranch || formData.branch || ""}
+                  data={filteredCanvasserBranchList || []}
+                  onChange={handleInputChange}
+                />
+              </Grid>
+            ) : (
+              <Grid item xs={12}>
+                <InputComponent
+                  isLabel
+                  label="Branch"
+                  name="branch"
+                  value={loggedInBranch || ""}
+                  size="small"
+                  onChange={() => {}}
+                />
+              </Grid>
+            )}
+            <Grid item xs={12}>
+              <DateComponent
+                label="From Date"
+                value={formData.from_date || ""}
+                name="from_date"
+                onChange={handleDateChange}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <DateComponent
+                label="To Date"
+                value={formData.to_date || ""}
+                name="to_date"
+                onChange={handleDateChange}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <div
+                style={{
+                  marginTop: 1,
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                <Checkbox
+                  name="canvasser_type"
+                  checked={formData.canvasser_type}
+                  sx={{
+                    color: "#fff",
+                    "&.Mui-checked": {
+                      color: "#fff",
+                    },
+
+                    "&:hover": {
+                      backgroundColor: "transparent",
+                    },
+
+                    "& .MuiTouchRipple-root": {
+                      display: "none",
+                    },
+                  }}
+                  // disableRipple
+                  onChange={handleCheckboxChange("canvasser_type")}
+                />
+                <p
+                  style={{
+                    fontSize: "15px",
+                    color: "#b1d0e0",
+                    fontWeight: "600",
+                    fontFamily: "garet",
+                  }}
+                >
+                  All Employees
+                </p>
+              </div>
+            </Grid>
+            <Grid item xs={12}>
+              <DropDown
+                isLabel
+                isSearch
+                label="Employee Name"
+                name="ref_code"
+                value={formData.ref_code || ""}
+                data={EmpNameList || []}
+                onChange={handleInputChange}
+                disabled={formData.canvasser_type}
+              />
+            </Grid>
+          </React.Fragment>,
+        );
+      }
+    }
 
     if (subModules === "Auction") {
       fields.push(

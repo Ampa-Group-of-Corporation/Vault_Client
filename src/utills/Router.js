@@ -53,6 +53,7 @@ import CollectionInstallment from "../pages/Collection/Migrate";
 import PaymentInstallment from "../pages/Payment/Migrate";
 import AuctionInstallment from "../pages/Auction/Migrate";
 import MigrateBRS from "../pages/Collection/MigrateBrs";
+import Canvasser from "../components/Canvasser";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -157,7 +158,7 @@ const Router = () => {
           ...local.payment,
           ...local.adminResource,
           ...local.suitRecovery,
-          ...local.humanResource
+          ...local.humanResource,
         ]),
         buildPrivateRoute("/collection/paid", <Paid />, [
           ...local.individual,
@@ -167,7 +168,7 @@ const Router = () => {
           ...local.payment,
           ...local.adminResource,
           ...local.suitRecovery,
-          ...local.humanResource
+          ...local.humanResource,
         ]),
         buildPrivateRoute("/collection/migrate", <CollectionInstallment />, [
           ...local.individual,
@@ -287,7 +288,7 @@ const Router = () => {
           ...local.individual,
           ...local.adminResource,
           ...local.payment,
-          ...local.bankings
+          ...local.bankings,
         ]),
         buildPrivateRoute("/banking/banking", <Banking />, [
           // ...local.development,
@@ -322,6 +323,7 @@ const Router = () => {
           ...local.adminResource,
         ]),
         { path: "/user", element: <UserList /> },
+        { path: "/canvasser", element: <Canvasser /> },
       ],
     },
     { path: "/404", element: <NotFoundPage /> },

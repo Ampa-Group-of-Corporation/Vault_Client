@@ -17,6 +17,7 @@ export const REPORTS_DATA = {
     { id: 9, name: "Payments(Confirmation)" },
     { id: 10, name: "Account Transation" },
     { id: 11, name: "Forms" },
+    { id: 12, name: "Canvasser" },
   ],
 
   exportType: [
@@ -111,6 +112,10 @@ export const REPORTS_DATA = {
     {
       category: "Banking",
       items: [{ id: 1, name: "Banking Dashboard" }],
+    },
+    {
+      category: "Canvasser",
+      items: [{ id: 1, name: "Daily Canvasser Report" }],
     },
     {
       category: "Individual",

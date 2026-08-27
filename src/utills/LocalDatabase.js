@@ -470,6 +470,24 @@ const duration = [
   { id: 3, name: "fortnight" },
 ];
 
+const PurposeofVisit = [
+  { id: 1, name: "Canvassing" },
+  { id: 2, name: "Collection" },
+  { id: 3, name: "Payment" },
+  { id: 3, name: "Recovery" },
+  { id: 3, name: "Suit - Legal" },
+];
+
+const ChitApplication = [
+  { id: 1, name: "Yes" },
+  { id: 2, name: "No" },
+];
+
+const ApplicantCustomer = [
+  { id: 1, name: "New" },
+  { id: 2, name: "Old" },
+];
+
 const suretyHeadings = [
   { id: 1, head: "s_no" },
   { id: 2, head: "full_name" },
@@ -560,7 +578,7 @@ const removalCreation = [
     id: 5,
     head: "removal_date",
     transform: (e) => {
-      if (!e) return "-"
+      if (!e) return "-";
       return moment(e).format("DD-MM-YYYY");
     },
   },
@@ -1479,6 +1497,9 @@ export default {
   removalCreation,
   formattedData,
   duration,
+  PurposeofVisit,
+  ChitApplication,
+  ApplicantCustomer,
   chargesList,
   PropertySecurityDrop,
   trackDummyData,

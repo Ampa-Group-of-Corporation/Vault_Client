@@ -293,7 +293,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   cell(12, 1, 12, 46, null, {
     align: "justify",
     richText: [
-      run("Sri " + (applicant.full_name || "-"), { bold: true }),
+      run((applicant.full_name || "-"), { bold: true }),
 
       run(
         `, ${safeStr(applicant.address || "")}${

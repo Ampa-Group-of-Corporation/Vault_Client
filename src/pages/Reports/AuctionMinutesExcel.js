@@ -415,10 +415,6 @@ export const generateAuctionMinutesExcel = async (
     valign: "middle",
     wrap: true,
     richText: [
-      run("Sri. ", {
-        bold: true,
-      }),
-
       run(applicant.full_name || "-", {
         bold: true,
       }),

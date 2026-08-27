@@ -325,7 +325,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     ws.getCell(8, 1).value = {
       richText: [
         {
-          text: `Sri ${winnerName}`,
+          text: `${winnerName}`,
           font: { name: "Arial", size: 10, bold: true },
         },
         {

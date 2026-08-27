@@ -1,7 +1,7 @@
 import React from "react";
 import { TbHomeFilled } from "react-icons/tb";
 import { MdOutlineAddBusiness, MdAccountTree } from "react-icons/md";
-import { FaUsers } from "react-icons/fa";
+import { FaUser, FaUsers } from "react-icons/fa";
 import { GiReceiveMoney, GiPayMoney, GiThroneKing } from "react-icons/gi";
 import { RiSecurePaymentFill, RiDeviceRecoverLine } from "react-icons/ri";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
@@ -350,12 +350,12 @@ export const navItems = [
     name: "Reports",
     icon: <GrDocumentCloud />,
   },
-  // {
-  //   id: 5,
-  //   route: "/reports",
-  //   name: "Reports",
-  //   icon: <GrDocumentCloud />,
-  // },
+  {
+    id: 4,
+    route: "/canvasser",
+    name: "Canvasser",
+    icon: <FaUser />,
+  },
   // {
   //   id: 5,
   //   route: "/banking",

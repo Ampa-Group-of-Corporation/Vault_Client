@@ -351,7 +351,7 @@ class Helpers {
     const formatLabel = (key) => this.toCapitalize(key.replace(/_/g, " "));
 
     const validate = (obj, parentKey = "") => {
-      Object.keys(obj).forEach((key) => {
+      Object?.keys(obj)?.forEach((key) => {
         const value = obj[key];
         const fieldName = parentKey ? `${parentKey}.${key}` : key;
 

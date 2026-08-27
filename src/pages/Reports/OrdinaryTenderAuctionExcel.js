@@ -350,7 +350,7 @@ export async function generateOrdinaryTenderAuctionExcel(
       value: {
         richText: [
           {
-            text: `Sri: ${winnerName}, `,
+            text: `${winnerName}, `,
             font: { bold: true, size: 12 },
           },
           {
