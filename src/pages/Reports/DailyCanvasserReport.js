@@ -295,7 +295,7 @@ export function generateDailyCanvasserReport(data, formData) {
 
         ${
           !isAllCanvasser && employeeName
-            ? `<h4 class="section-text">Full Name: ${employeeName}</h4>`
+            ? `<h4 class="section-text">Employee Name: ${employeeName}</h4>`
             : ""
         }
       <table>
@@ -308,7 +308,7 @@ export function generateDailyCanvasserReport(data, formData) {
                 ? `
                     <th>Employee ID</th>
                     <th>Branch</th>
-                    <th>Full Name</th>
+                    <th>Employee Name</th>
                   `
                 : ""
             }

@@ -29,7 +29,6 @@ const formatAmount = (value) => {
   return num.toLocaleString("en-IN");
 };
 
-
 const MEDIUM = { style: "medium", color: { argb: "FF000000" } };
 const DASHED = { style: "dashed", color: { argb: "FF000000" } };
 
@@ -112,7 +111,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   const cell = (r1, c1, r2, c2, value, opts = {}) => {
     const {
       bold = false,
-      sz = 11,
+      sz = 10,
       align = "left",
       valign = "middle",
       wrap = true,
@@ -293,12 +292,12 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   cell(12, 1, 12, 46, null, {
     align: "justify",
     richText: [
-      run((applicant.full_name || "-"), { bold: true }),
+      run(applicant.full_name || "-", { bold: true }),
 
       run(
         `, ${safeStr(applicant.address || "")}${
           applicant.address ? ", " : ""
-        }${safeStr(applicant.city || "")}${
+        }${
           applicant.pincode ? " - " + applicant.pincode : ""
         } has been declared as prized subscriber for Rs. `,
       ),
@@ -393,8 +392,15 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
 
   let tr = 16;
 
+  const sortedRows = [...rows].sort((a, b) => {
+    const aLotNo = Number(String(a.lot_no).match(/\d+/)?.[0]) || 0;
+    const bLotNo = Number(String(b.lot_no).match(/\d+/)?.[0]) || 0;
+
+    return aLotNo - bLotNo;
+  });
+
   const allTenderRows = [
-    ...rows.map((p, idx) => ({
+    ...sortedRows.map((p, idx) => ({
       ...p,
       __isWinner: idx === 0,
       __sno: idx + 1,
@@ -403,15 +409,15 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
     ...rejectedParticipants.map((p, idx) => ({
       ...p,
       __isWinner: false,
-      __sno: rows.length + idx + 1,
+      __sno: sortedRows.length + idx + 1,
     })),
   ];
 
   allTenderRows.forEach((p) => {
     const isWinner = p.__isWinner;
-
     const sno = p.__sno;
-    const cNo = p.lot_no ||"-";
+
+    const cNo = p.lot_no || "-";
     const name = p.full_name || "-";
     const branch = p.branch || "-";
     const discount = formatAmount(p.bid_amount || p.discount);
@@ -456,7 +462,6 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
       size: 13,
     });
 
-    // Give every row enough height for the text.
     rowH(tr, 22);
 
     tr++;
@@ -735,7 +740,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
       run(" held on "),
       run(formatDate(previousAuction.auction_date || "-"), { bold: true }),
 
-      run(" was paid to the subscriber Sri "),
+      run(" was paid to the subscriber"),
       run(previousAuction.full_name || "-", { bold: true }),
 
       run(" Lot No."),
@@ -773,7 +778,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
 
       run("Mayiladuturai", { bold: true }),
 
-      run(" for the subscriber Sri "),
+      run(" for the subscriber"),
 
       run(previousAuction.full_name || "-"),
 
@@ -894,8 +899,8 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   cell(base + 30, 22, base + 30, 32, "S. No", { bold: true, align: "left" });
   cell(base + 30, 33, base + 30, 35, "C.NO", { bold: true, align: "left" });
   cell(base + 30, 37, base + 30, 42, "Sd . . .", { bold: true, align: "left" });
-  rowH(base + 30, 20.1);
-
+  rowH(base + 30, 45);
+  rowH(base + 31, 45);
   const sigs =
     Array.isArray(data?.signatures) && data.signatures.length
       ? data.signatures
@@ -907,13 +912,16 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   cell(base + 31, 21, base + 31, 24, safeStr(sigs[0]?.sno ?? 1), {
     bold: true,
     align: "left",
+    valign: "top",
   });
-  rowH(base + 31, 31.5);
+  rowH(base + 31, 45);
+  rowH(base + 31, 45);
   cell(base + 32, 21, base + 32, 24, safeStr(sigs[1]?.sno ?? 2), {
     bold: true,
     align: "left",
   });
-  rowH(base + 32, 20.1);
+  rowH(base + 32, 45);
+  rowH(base + 32, 45);
 
   cell(base + 33, 34, base + 33, 40, "Sd ..", { bold: true, align: "center" });
   rowH(base + 33, 15);
@@ -931,7 +939,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   rowH(base + 34, 20.1);
 
   cell(base + 35, 5, base + 35, 8, "Date:", { bold: true, align: "left" });
-  cell(base + 35, 9, base + 35, 12, formatDate(signatureDate), {
+  cell(base + 35, 9, base + 35, 12, auctionDate, {
     align: "left",
   });
   cell(base + 35, 32, base + 35, 43, "AUTHORISED OFFICER", {

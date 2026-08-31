@@ -255,6 +255,7 @@ const ModalComponent = ({
         selectedData={selectedData}
         role={role}
         isViewMode={canvasserForm.isViewMode}
+        isDateLocked={canvasserForm.isDateLocked}
         onChange={canvasserForm.handleChange}
         onSubmit={canvasserForm.handleSubmit}
         onCancel={canvasserForm.handleClearForm}

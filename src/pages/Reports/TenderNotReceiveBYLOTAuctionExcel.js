@@ -118,7 +118,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
         : previousWinner.branch || "";
 
     const winnerName = winner.full_name || applicant.full_name || "";
-    const winnerAddr = applicant.address || winner.address || "";
+    const winnerAddr = applicant.address || "";
     const pinCode = applicant.pincode || winner.pincode || "";
     const aucDate = fmtDate(currentAuction.auction_date);
     const nextAucDate = fmtDate(nextAuction.auction_date);
@@ -755,7 +755,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
                 },
 
                 {
-                  text: " was paid to the subscriber Sri. ",
+                  text: " was paid to the subscriber",
                   font: { name: "Arial", size: 11 },
                 },
                 { text: prevWinnerName, font: { bold: true } },
@@ -791,7 +791,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
                 { text: prevAucDate, font: { bold: true, size: 11 } },
 
                 {
-                  text: " was paid to the subscriber Sri. ",
+                  text: " was paid to the subscriber",
                   font: { name: "Arial", size: 11 },
                 },
                 { text: prevWinnerName, font: { bold: true, size: 11 } },
@@ -846,7 +846,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
           { text: "Mayiladuturai", font: { bold: true, size: 11 } },
 
           {
-            text: " for the subscriber Sri ",
+            text: " for the subscriber",
             font: { name: "Arial", size: 11 },
           },
 

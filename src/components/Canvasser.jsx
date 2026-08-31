@@ -226,11 +226,13 @@ const Canvasser = () => {
                   marginTop: 3,
                 }}
               >
-                <TouchButton
-                  success
-                  onClick={handleSeriesModalOpen}
-                  text="Add"
-                />
+                {role !== "Super Admin" && (
+                  <TouchButton
+                    success
+                    onClick={handleSeriesModalOpen}
+                    text="Add"
+                  />
+                )}
                 &nbsp;&nbsp;
                 <TouchButton error text="Reset" onClick={handleReset} />
               </Box>

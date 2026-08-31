@@ -9,6 +9,7 @@ import { useDispatch } from "react-redux";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
+import moment from "moment";
 
 export function useCanvasserForm({ onClose, role, selectedData }) {
   const dispatch = useDispatch();
@@ -76,6 +77,18 @@ export function useCanvasserForm({ onClose, role, selectedData }) {
     }
     setErrorValidation({});
   }, [selectedData]);
+
+  const isDateLocked = (() => {
+    if (!selectedData?.date) return false;
+
+    const selectedDate = moment(selectedData.date).startOf("day");
+    const today = moment().startOf("day");
+
+    return today.diff(selectedDate, "days") >= 1;
+  })();
+
+  console.log("isDateLocked..",isDateLocked);
+  
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -217,5 +230,6 @@ export function useCanvasserForm({ onClose, role, selectedData }) {
     handleSubmit,
     handleClearForm,
     errorValidation,
+    isDateLocked,
   };
 }

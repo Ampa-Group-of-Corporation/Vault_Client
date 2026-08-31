@@ -29,7 +29,6 @@ const formatAmount = (value) => {
   return num.toLocaleString("en-IN");
 };
 
-
 const MEDIUM = { style: "medium", color: { argb: "FF000000" } };
 const DASHED = { style: "dashed", color: { argb: "FF000000" } };
 
@@ -277,7 +276,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
     richText: [
       run(`${applicant.full_name || "-"}`, { bold: true }),
       run(
-        `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${safeStr(applicant.city || "")}${applicant.pincode ? " - " + applicant.pincode : ""} has been declared as prized subscriber for `,
+        `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${applicant.pincode ? " - " + applicant.pincode : ""} has been declared as prized subscriber for `,
       ),
       run(prizeAmt, { bold: true }),
       run(
@@ -557,8 +556,8 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   // instead of deleting the entire sentence.
   const prevAuctionText =
     Number(previousAuction?.auction_no) === 2
-      ? `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction?.auction_no || "-"} held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`
-      : `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction?.auction_no || "-"} held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber Sri.${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`;
+      ? `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction?.auction_no || "-"} held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber ${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`
+      : `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction?.auction_no || "-"} held on ${formatDate(previousAuction.auction_date)} was paid to the subscriber ${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"} on ${chequeIssuedDate}.`;
 
   cell(tr, 2, tr, 48, prevAuctionText, { align: "justify" });
   rowH(tr, 38.25);
@@ -571,7 +570,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
     2,
     tr,
     48,
-    `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction.auction_no || "-"} held on ${formatDate(previousAuction.auction_date || "-")} was deposited on _____________ in The Karur Vysya Bank Ltd., at Mayiladuturai for the subscriber Sri ${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"}`,
+    `The prize amount of Rs.${formatAmount(previousAuction.prize_amount)}/- in the auction No.${previousAuction.auction_no || "-"} held on ${formatDate(previousAuction.auction_date || "-")} was deposited on _____________ in The Karur Vysya Bank Ltd., at Mayiladuturai for the subscriber${previousAuction.full_name || "-"} Lot No.${previousAuction.lot_no || "-"} of ${previousAuction.branch || "-"}`,
     { align: "justify" },
   );
   rowH(tr, 39.95);
@@ -591,64 +590,134 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   cell(tr, 3, tr, 49, "The Auction Minutes of Previous Month was filed on ", {
     bold: true,
     align: "left",
+    valign: "center",
   });
+
   rowH(tr, 20.1);
   tr++;
 
-  // ── Deposit particulars block ───────────────────────────────────────────
+  // ── Deposit particulars block 1 ───────────────────────────────────────────
+
   cell(
     tr,
     4,
     tr + 2,
     18,
-    "Particulars of deposit, if any of the prize\nAmount u/s/22(2) of the Central Chit Funds\nAct 40/1982 since the date of the Previous draw",
-    { valign: "center" },
+    "Particulars of deposit, if any of the prize\n" +
+      "Amount u/s/22(2) of the Central Chit Funds\n" +
+      "Act 40/1982 since the date of the Previous draw",
+    {
+      valign: "center",
+      align: "left",
+    },
   );
-  cell(tr + 1, 26, tr + 1, 26, "-", { align: "center" });
+
+  cell(tr + 1, 26, tr + 1, 26, "-", {
+    align: "center",
+    valign: "center",
+  });
+
   cell(
     tr,
     35,
     tr + 2,
     45,
     bankDepositPrize === "-" ? "---" : bankDepositPrize,
-    { align: "center" },
+    {
+      align: "center",
+      valign: "center",
+    },
   );
-  rowH(tr, 9.95);
-  rowH(tr + 1, 20.1);
-  rowH(tr + 2, 17.1);
+
+  // Enough total height for 3 wrapped lines (was 9.95/20.1/17.1 = 47.15,
+  // now generously 20/20/20 = 60 to avoid any clipping/overlap).
+  rowH(tr, 20);
+  rowH(tr + 1, 20);
+  rowH(tr + 2, 20);
+
   tr += 3;
+
+  // ── Deposit particulars block 2 ───────────────────────────────────────────
 
   cell(
     tr,
     4,
     tr + 2,
     18,
-    "Particulars of deposit, if any, money u/s/22(1)\n30(1) & 33(4) of the Central Chit Funds\nAct 40/1982 Since the date of the previous draw",
-    { valign: "center" },
+    "Particulars of deposit, if any, money u/s/22(1)\n" +
+      "30(1) & 33(4) of the Central Chit Funds\n" +
+      "Act 40/1982 Since the date of the previous draw",
+    {
+      valign: "center",
+      align: "left",
+      padding: 2,
+    },
   );
-  cell(tr + 1, 26, tr + 1, 26, "-", { align: "center" });
+
+  cell(tr + 1, 26, tr + 1, 26, "-", {
+    align: "center",
+    valign: "center",
+    padding: 2,
+  });
+
   cell(
     tr,
     35,
     tr + 2,
     45,
     bankDepositMoney === "-" ? "---" : bankDepositMoney,
-    { align: "center" },
+    {
+      align: "center",
+      valign: "center",
+      padding: 2,
+    },
   );
-  rowH(tr, 17.1);
-  rowH(tr + 1, 20.1);
-  rowH(tr + 2, 9.95);
+
+  // Same fix as block 1: 3 even rows of 20 (was 17.1/20.1/9.95 — too short
+  // on the last row, which is what caused the earlier overlap with the
+  // "Amount withdrawn..." block below it).
+  rowH(tr, 20);
+  rowH(tr + 1, 20);
+  rowH(tr + 2, 20);
+
   tr += 3;
 
+  // ── Spacer row so block 2's last line has clear breathing room before
+  //    block 3 starts ─────────────────────────────────────────────────────
+  rowH(tr, 8);
+  tr += 1;
+
+  // ── Amount withdrawn from approved bank ───────────────────────────────────
+  // This merged cell holds 7 physical lines of text (title, blank line,
+  // "1. name", blank line, and 3 wrapped lines for "2. purpose..."), but
+  // was previously spread across 5 rows totaling only 90.45 in height and
+  // very unevenly sized (17.25/18.0/17.1/12.0/26.1). That mismatch between
+  // "5 uneven rows" and "7 lines of content" is what corrupted the render
+  // of the very first line ("Amount withdrawn from the approved bank").
+  // Fix: make all 5 rows generous and uniform so the merge comfortably
+  // contains all 7 lines with room to spare.
   cell(
     tr,
     4,
     tr + 4,
     18,
-    "Amount withdrawn from the approved bank\n\n1. The name of the Bank\n\n2. The purpose for which the amount was\n    withdrawn since the date of the previous\n    draw",
-    { valign: "center" },
+    "Amount withdrawn from the approved bank\n\n" +
+      "1. The name of the Bank\n\n" +
+      "2. The purpose for which the amount was\n" +
+      "   withdrawn since the date of the previous\n" +
+      "   draw",
+    {
+      valign: "center",
+      align: "left",
+      padding: 2,
+    },
   );
-  cell(tr + 2, 26, tr + 2, 26, "-", { align: "center" });
+
+  cell(tr + 2, 26, tr + 2, 26, "-", {
+    align: "center",
+    valign: "center",
+  });
+
   cell(
     tr + 1,
     35,
@@ -657,15 +726,22 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
     [bankWithdrawnName, bankWithdrawnPurpose]
       .filter((v) => v && v !== "-")
       .join(" / ") || "---",
-    { align: "center" },
+    {
+      align: "center",
+      valign: "center",
+    },
   );
-  rowH(tr, 17.25);
-  rowH(tr + 1, 18.0);
-  rowH(tr + 2, 17.1);
-  rowH(tr + 3, 12.0);
-  rowH(tr + 4, 26.1);
-  tr += 5;
 
+  // Row heights: 5 uniform rows of 24 = 120 total, comfortably fitting the
+  // 7 physical lines (was 17.25/18.0/17.1/12.0/26.1 = 90.45, too tight and
+  // too uneven).
+  rowH(tr, 24);
+  rowH(tr + 1, 24);
+  rowH(tr + 2, 24);
+  rowH(tr + 3, 24);
+  rowH(tr + 4, 24);
+
+  tr += 5;
   // ── Signature block ──────────────────────────────────────────────────────
   cell(tr, 23, tr, 46, "Signature of the Subscribers present", {
     bold: true,
@@ -696,7 +772,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
     bold: true,
     align: "left",
   });
-  rowH(tr, 34.5);
+  rowH(tr, 45);
   tr++;
 
   cell(tr, 21, tr, 24, safeStr(sigs[1]?.sno ?? 2), {
@@ -739,7 +815,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
     valign: "middle",
   });
 
-  cell(tr + 1, 9, tr + 1, 12, formatDate(signatureDate), {
+  cell(tr + 1, 9, tr + 1, 12, auctionDate, {
     align: "left",
     valign: "middle",
   });
