@@ -88,7 +88,7 @@ export default function TransactionEntries() {
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [selectedRowData, setSelectedRowData] = useState({});
-  const [headCreated, setHeadCreated] = useState([]);
+  const [isAmountMatched, setIsAmountMatched] = useState(false);
   const getAllTransactions = useSelector((state) =>
     getResourceCode(state, "getAllTransation"),
   );
@@ -313,8 +313,6 @@ export default function TransactionEntries() {
     setErrorValidation({});
   };
 
-  console.log(selectedRowData, "selectedRowData-=-");
-
   const getTransactionDetails = async (id) => {
     try {
       const response = await dispatch(
@@ -324,15 +322,11 @@ export default function TransactionEntries() {
         }),
       );
 
-      const journalData =
-        response?.payload?.data?.data?.[0]?.entry_details || [];
-
-      setHeadCreated(journalData);
+      const journalData = response?.payload.data.data[0].entry_details || [];
 
       return journalData;
     } catch (error) {
       console.error("Something went wrong:", error);
-      setHeadCreated([]);
       return [];
     }
   };
@@ -345,16 +339,11 @@ export default function TransactionEntries() {
       cheque_no,
       ...rest
     } = transactionDetail;
-    const today = new Date();
-
-    const day = String(today.getDate()).padStart(2, "0");
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const year = today.getFullYear();
-
-    const formattedDate = `${day}-${month}-${year}`;
     const payload = {
       ...rest,
-      transaction_date: formattedDate,
+      transaction_date: moment(transactionDetail.transaction_date).format(
+        "DD-MM-YYYY",
+      ),
       amount: Number(transactionDetail.amount),
       ...(transactionDetail.transaction_type === "bank_payment" &&
         transactionDetail.mode_of_payment !== "Cash" && {
@@ -421,7 +410,7 @@ export default function TransactionEntries() {
 
     const payload = {
       ...createHeadDetail,
-      amount: Number(selectedRowData?.amount),
+      amount: Number(createHeadDetail.amount),
       entry_type: ["Cash Receipt", "Bank Receipt"].includes(
         selectedRowData?.transaction_type,
       )
@@ -468,8 +457,23 @@ export default function TransactionEntries() {
 
     const journalData = await getTransactionDetails(Number(row.id));
 
-    if (journalData.length > 0) {
-      navigate(`/account/transaction/${row.id}`);
+    if (journalData?.length > 1) {
+      const debitAmount = journalData
+        ?.filter((item) => item?.is_debit === true)
+        ?.reduce((total, item) => total + Number(item?.amount || 0), 0);
+
+      const creditAmount = journalData
+        ?.filter((item) => item?.is_credit === true)
+        ?.reduce((total, item) => total + Number(item?.amount || 0), 0);
+
+      const isMatched = debitAmount === creditAmount;
+
+      navigate(`/account/transaction/${row.id}`, {
+        state: {
+          isAmountMatched: isMatched,
+          journalData,
+        },
+      });
     } else {
       setTransactionModel(true);
       setOpenAcc(true);

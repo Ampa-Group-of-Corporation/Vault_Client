@@ -25,9 +25,16 @@ const DateComponent = ({
   endDateLabel = "End Date",
   borderError,
 }) => {
+  // const parsedValue = value ? dayjs(value) : null;
+  // const parsedStartDate = startDate ? dayjs(startDate) : null;
+  // const parsedEndDate = endDate ? dayjs(endDate) : null;
+
   const parsedValue = value ? dayjs(value) : null;
   const parsedStartDate = startDate ? dayjs(startDate) : null;
   const parsedEndDate = endDate ? dayjs(endDate) : null;
+
+  const parsedMinDate = minDate ? dayjs(minDate) : undefined;
+  const parsedMaxDate = maxDate ? dayjs(maxDate) : undefined;
 
   const datePickerStyles = {
     width: "100%",
@@ -166,8 +173,10 @@ const DateComponent = ({
                 }
                 format={format || "DD-MM-YYYY"}
                 value={parsedStartDate}
-                maxDate={parsedEndDate || maxDate}
-                minDate={minDate}
+                // maxDate={parsedEndDate || maxDate}
+                // minDate={minDate}
+                minDate={parsedMinDate}
+                maxDate={parsedMaxDate}
                 views={views}
                 onChange={handleStartDateChange}
                 slotProps={{

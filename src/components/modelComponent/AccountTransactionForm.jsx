@@ -8,6 +8,7 @@ import LocalDatabase from "../../utills/LocalDatabase";
 import Helpers from "../../utills/Helpers";
 import TextAreaComponent from "../TextAreaComponent";
 import moment from "moment";
+import dayjs from "dayjs";
 
 function AccountTransactionForm({
   values,
@@ -43,15 +44,10 @@ function AccountTransactionForm({
   const activeBankFields =
     BANK_FIELDS_BY_TRANSACTION_TYPE[transactionTypeKey] || [];
 
-  const getCurrentDate = () => {
-    const today = new Date();
+  const currentYear = dayjs().year();
 
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-  };
+  const financialYearStart = dayjs(`${currentYear}-04-01`);
+  const financialYearEnd = dayjs(`${currentYear + 1}-03-31`);
 
   return (
     <>
@@ -84,11 +80,12 @@ function AccountTransactionForm({
             <DateComponent
               label={"Transaction Date"}
               name="transaction_date"
-              value={moment().format("YYYY-MM-DD")}
-              disabled={true}
+              value={values.transaction_date}
+              minDate={financialYearStart}
+              maxDate={financialYearEnd}
               onChange={onChange}
             />
-            {/* {errors?.transaction_date && (
+            {errors?.transaction_date && (
               <span
                 style={{
                   color: "#f3de05",
@@ -102,7 +99,7 @@ function AccountTransactionForm({
               >
                 {errors.transaction_date}
               </span>
-            )} */}
+            )}
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown

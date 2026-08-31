@@ -67,7 +67,7 @@ function AccountUpdateTransactionForm({
               label={"Amount"}
               name="amount"
               size={"small"}
-              value={values?.amount || Number(selectedData.amount)}
+              value={values?.amount }
               onChange={onChange}
               errorMessage={errors.amount}
               number

@@ -4,6 +4,7 @@ import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import DateComponent from "../DateComponent";
 import TouchButton from "../Buttons/TouchButton";
+import Helpers from "../../utills/Helpers";
 
 function OpeiningBalanceForm({
   values,
@@ -23,6 +24,11 @@ function OpeiningBalanceForm({
         name: `${item.acc_name} - (${values.branch})`,
       };
     });
+
+  const entryType = [
+    { id: 1, name: "credit" },
+    { id: 2, name: "debit" },
+  ];
 
   return (
     <>
@@ -89,19 +95,20 @@ function OpeiningBalanceForm({
               number
             />
           </Grid>
-          {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <DropDown
               isLabel
-              label={"Type *"}
-              name="type"
-              data={dropDownData[1]}
-              value={values?.type || selectedData?.type}
+              isSearch
+              label={"Entry Type"}
+              name="entry_type"
+              data={entryType}
+              value={Helpers.transformString(
+                values.entry_type || selectedData?.entry_type,
+              )}
               onChange={onChange}
-              validationMessage={errors.type}
-               error={errors.type}
-              size={"small"}
+              error={errors.entry_type}
             />
-          </Grid> */}
+          </Grid>
         </Grid>
       </Box>
       <Grid item xl={12}>

@@ -12,9 +12,6 @@ import {
   Box,
   Autocomplete,
   Typography,
-  Select,
-  MenuItem,
-  CircularProgress,
 } from "@mui/material";
 import TouchButton from "./Buttons/TouchButton";
 import DateComponent from "./DateComponent";
@@ -34,11 +31,17 @@ const commonSx = {
   },
 };
 
+const ALWAYS_EDITABLE_FIELDS = ["credit", "debit"];
+
 const AccountingTable = ({
   rows = [],
   setRows,
   isEditing = true,
+  editableRowIds = [], // ids of rows fully unlocked (all fields)
+  isAmountsMatched = false, // used ONLY to disable "Add Row"
   showButtons = false,
+  updateBtn = false,
+  update,
   isTotal = true,
   accountOptions = [],
   handleInputChange,
@@ -54,6 +57,9 @@ const AccountingTable = ({
   validationType = "all",
   btnShow,
 }) => {
+  
+  const isRowEditable = (row) => editableRowIds.includes(row.id);
+
   const isRowFilled = (row) => {
     return columns.some((col) => {
       if (!col.required) return false;
@@ -94,9 +100,7 @@ const AccountingTable = ({
         };
       }
 
-      return {
-        valid: true,
-      };
+      return { valid: true };
     }
     const invalidRow = rows.find((row) => !isRowComplete(row));
 
@@ -106,9 +110,7 @@ const AccountingTable = ({
         message: "Please fill all required fields in all rows.",
       };
     }
-    return {
-      valid: true,
-    };
+    return { valid: true };
   };
 
   const isFieldInvalid = (row, col) => {
@@ -142,7 +144,7 @@ const AccountingTable = ({
   }, [rows, columns]);
 
   const renderCell = (row, col) => {
-    const isDisabled = !isEditing || col.disabled;
+    const isDisabled = !isRowEditable(row) || col.disabled;
 
     switch (col.type) {
       case "autocomplete": {
@@ -216,11 +218,7 @@ const AccountingTable = ({
           <DateComponent
             value={row[col.field] || ""}
             onChange={(e) =>
-              handleInputChange(
-                row.id,
-                col.field,
-                e?.target?.value ?? e, // handle both cases safely
-              )
+              handleInputChange(row.id, col.field, e?.target?.value ?? e)
             }
             disabled={isDisabled}
             borderError={isFieldInvalid(row, col)}
@@ -241,15 +239,10 @@ const AccountingTable = ({
             fullWidth
             error={isFieldInvalid(row, col)}
             style={{
-              // borderRadius: "4px",
               top: "-14px",
               ...(isFieldInvalid(row, col) && {
-                "& fieldset": {
-                  border: "2px solid red !important",
-                },
-                "&:hover fieldset": {
-                  border: "2px solid red !important",
-                },
+                "& fieldset": { border: "2px solid red !important" },
+                "&:hover fieldset": { border: "2px solid red !important" },
                 "&.Mui-focused fieldset": {
                   border: "2px solid red !important",
                 },
@@ -274,12 +267,8 @@ const AccountingTable = ({
               ...commonSx,
               top: "-14px",
               ...(isFieldInvalid(row, col) && {
-                "& fieldset": {
-                  border: "2px solid red !important",
-                },
-                "&:hover fieldset": {
-                  border: "2px solid red !important",
-                },
+                "& fieldset": { border: "2px solid red !important" },
+                "&:hover fieldset": { border: "2px solid red !important" },
                 "&.Mui-focused fieldset": {
                   border: "2px solid red !important",
                 },
@@ -292,7 +281,7 @@ const AccountingTable = ({
 
   const BORDER = "1px solid rgba(255,255,255,0.18)";
   const HEADER_SX = {
-    background: "#000A49", // semi-black header
+    background: "#000A49",
     width: 64,
     textAlign: "center",
     color: "#e5e5e5",
@@ -345,14 +334,7 @@ const AccountingTable = ({
             <Table sx={{ borderCollapse: "collapse" }}>
               <TableHead>
                 <TableRow>
-                  <TableCell
-                    sx={{
-                      ...HEADER_SX,
-                    }}
-                  >
-                    S.No
-                  </TableCell>
-
+                  <TableCell sx={{ ...HEADER_SX }}>S.No</TableCell>
                   {columns.map((col) => (
                     <TableCell
                       key={col.field}
@@ -365,36 +347,6 @@ const AccountingTable = ({
               </TableHead>
               <TableBody>
                 {loading ? (
-                  // <TableRow>
-                  //   <TableCell
-                  //     colSpan={columns.length + 1}
-                  //     sx={{
-                  //       textAlign: "center",
-                  //       padding: "40px",
-                  //       border: BORDER,
-                  //     }}
-                  //   >
-                  //     <Box
-                  //       sx={{
-                  //         display: "flex",
-                  //         flexDirection: "column",
-                  //         alignItems: "center",
-                  //         gap: 1.5,
-                  //       }}
-                  //     >
-                  //       <CircularProgress size={28} sx={{ color: "#90caf9" }} />
-                  //       <Typography
-                  //         sx={{
-                  //           color: "rgba(255,255,255,0.45)",
-                  //           fontSize: 13,
-                  //           fontFamily: "Garet, sans-serif",
-                  //         }}
-                  //       >
-                  //         Fetching data…
-                  //       </Typography>
-                  //     </Box>
-                  //   </TableCell>
-                  // </TableRow>
                   <Loader />
                 ) : rows.length === 0 ? (
                   <TableRow>
@@ -420,6 +372,7 @@ const AccountingTable = ({
                 ) : (
                   rows.map((row, rowIndex) => {
                     const isEven = rowIndex % 2 === 0;
+                    const rowIsEditable = isRowEditable(row);
                     return (
                       <TableRow
                         key={row.id}
@@ -438,7 +391,7 @@ const AccountingTable = ({
                           {deleteRow ? (
                             <IconButton
                               onClick={() => deleteRow(row.id)}
-                              disabled={!isEditing || rows.length === 1}
+                              disabled={!rowIsEditable || rows.length === 1}
                               size="small"
                               title="Remove row"
                               sx={{
@@ -463,7 +416,6 @@ const AccountingTable = ({
                           ) : (
                             <Typography
                               sx={{
-                                color: "rgba(255,255,255,0.5)",
                                 fontSize: 14,
                                 fontFamily: "Garet",
                                 color: "#e5e5e5",
@@ -480,12 +432,6 @@ const AccountingTable = ({
                             key={col.field}
                             sx={{
                               ...BODY_SX,
-                              // ...(isFieldInvalid(row, col) && {
-                              //   borderLeft: "none",
-                              //   borderRight: "none",
-                              //   borderTop: "none",
-                              //   borderBottom: "2px solid red",
-                              // }),
                               fontSize: "14px",
                               fontFamily: "Garet",
                               fontWeight: 600,
@@ -494,14 +440,8 @@ const AccountingTable = ({
                                 fontFamily: "Garet",
                                 fontWeight: 600,
                               },
-
-                              "& .MuiOutlinedInput-root": {
-                                color: "#e5e5e5",
-                              },
-
-                              "& .MuiInputBase-input": {
-                                color: "#e5e5e5",
-                              },
+                              "& .MuiOutlinedInput-root": { color: "#e5e5e5" },
+                              "& .MuiInputBase-input": { color: "#e5e5e5" },
                             }}
                           >
                             {renderCell(row, col)}
@@ -561,7 +501,7 @@ const AccountingTable = ({
             }}
           >
             <Box>
-              {addRow && isEditing && (
+              {addRow && !isAmountsMatched && (
                 <TouchButton
                   text="+ Add Row"
                   onClick={addRow}
@@ -600,6 +540,14 @@ const AccountingTable = ({
                   />
                 )}
               </Box>
+            )}
+            {updateBtn && (
+              <TouchButton
+                text="Complete"
+                onClick={update}
+                success
+                touchStyle={{ width: "75px" }}
+              />
             )}
           </Box>
         </Paper>

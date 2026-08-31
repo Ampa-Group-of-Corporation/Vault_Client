@@ -37,6 +37,7 @@ export function useOpeningBalForm({
     branch: "",
     amount: "",
     acc_code: "",
+    entry_type: ""
   };
 
   const [balanceValues, setBalanceValues] = useState(initialOpeningBalDetails);
@@ -129,6 +130,7 @@ export function useOpeningBalForm({
     */
 
     const payload = {
+      ...balanceValues,
       acc_code: balanceValues.acc_code,
       opening_balance: Number(balanceValues.amount),
       financial_year: balanceValues.financial_year,

@@ -469,7 +469,7 @@ export const buildSIPWorksheet = async (
 
   /* ---------- Subject / Ref table ---------- */
   const subjectSuffix = getSubjectSuffix(rawItem);
-  const subjectLine = `Monthly Rs. ${ctx.monthly} / Group ${ctx.groupNo} / Chit No. ${ctx.chitNo} / Chit Value Rs. ${ctx.chitValue}/- Prize amount Rs. ${ctx.prizeAmount}/- Future dues Rs. ${ctx.futureDues}/- ${subjectSuffix}`;
+  const subjectLine = `Monthly Rs. ${ctx.monthly} / Group ${ctx.chitNo} /Lot No. ${ctx.groupNo} / Chit Value Rs. ${ctx.chitValue}/- Prize amount Rs. ${ctx.prizeAmount}/- Future dues Rs. ${ctx.futureDues}/- ${subjectSuffix}`;
   const commission = commissionAmounts(ctx);
 
   const writeLabelValueRow = (label, value) => {

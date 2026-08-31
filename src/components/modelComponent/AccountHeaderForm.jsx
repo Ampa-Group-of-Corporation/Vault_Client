@@ -22,13 +22,9 @@ function AccountHeaderForm({
     { id: 1, name: "Subscriber" },
     { id: 2, name: "Employee" },
     { id: 3, name: "Vendor" },
+    { id: 4, name: "None" },
   ];
 
-  const entryType = [
-    { id: 1, name: "Credit" },
-    { id: 2, name: "Debit" },
-    { id: 3, name: "Both" },
-  ];
 
   return (
     <>
@@ -82,31 +78,6 @@ function AccountHeaderForm({
               onChange={onChange}
               validationMessage={errors.acc_entry}
               error={errors.acc_entry}
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <DropDown
-              isLabel
-              label={"Is Bank"}
-              name="is_bank"
-              data={LocalDatabase.dropdown}
-              value={
-                Helpers.toCapitalize(values?.is_bank) ||
-                (selectedData?.is_bank ? "Yes" : "No")
-              }
-              onChange={onChange}
-            />
-          </Grid>
-          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            <DropDown
-              isLabel
-              isSearch
-              label={"Entry Type"}
-              name="entry_type"
-              data={entryType}
-              value={values.entry_type || selectedData?.entry_type}
-              onChange={onChange}
-              error={errors.entry_type}
             />
           </Grid>
           {selectedData?.acc_entry !== "AUTOMATIC" && (

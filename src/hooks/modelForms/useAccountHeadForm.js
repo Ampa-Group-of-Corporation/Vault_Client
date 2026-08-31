@@ -17,10 +17,8 @@ export function useAccountHeadForm({
     branch: "",
     acc_name: "",
     acc_entry: "",
-    entry_type: "",
     subledger: "",
     report_type: "",
-    is_bank: "no",
   };
   const [accountingValues, setAccountingValues] = useState(
     initialAccountingDetails,
@@ -58,7 +56,6 @@ export function useAccountHeadForm({
 
     const payload = {
       ...accountingValues,
-      is_bank: accountingValues?.is_bank === "no" ? false : true,
     };
     try {
       const response = await dispatch(
