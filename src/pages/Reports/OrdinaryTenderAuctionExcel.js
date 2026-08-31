@@ -124,7 +124,6 @@ export async function generateOrdinaryTenderAuctionExcel(
 
     // Display value for Round Off A/C
     const displayRoundOff = `${isDownwards ? "-" : "+"} ${currentAuction?.dividend_round_off}`;
-    console.log("displayRoundOff..", displayRoundOff);
 
     // ── auction_no == 2 → auction_date, else → auction_date ──
     const prevAucDate =
@@ -143,7 +142,8 @@ export async function generateOrdinaryTenderAuctionExcel(
         : previousWinner.branch || "";
 
     const winnerName = winner.full_name || applicant.full_name || "";
-    const winnerAddr = applicant.address || winner.address || "";
+    const winnerAddr = applicant.address || "";
+    
     const pinCode = applicant.pincode || winner.pincode || "";
     const aucDate = fmtDate(currentAuction.auction_date);
     const nextAucDate = fmtDate(nextAuction.auction_date);
@@ -1150,7 +1150,7 @@ export async function generateOrdinaryTenderAuctionExcel(
               },
             },
             {
-              text: " was paid to the subscriber Sri ",
+              text: " was paid to the subscriber",
               font: { name: "Arial", size: footerFontSize },
             },
             {
@@ -1291,7 +1291,7 @@ export async function generateOrdinaryTenderAuctionExcel(
             },
           },
           {
-            text: " for the subscriber Sri ",
+            text: " for the subscriber",
             font: { name: "Arial", size: footerFontSize },
           },
           {

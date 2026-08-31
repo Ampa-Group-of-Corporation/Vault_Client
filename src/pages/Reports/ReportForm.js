@@ -29,6 +29,7 @@ import Cookies from "universal-cookie";
 import instance from "../../utills/instance.js";
 import CheckBoxComponent from "../../components/CheckBoxComponent.jsx";
 import { CheckBox } from "@mui/icons-material";
+import dayjs from "dayjs";
 
 const OrderData = [
   { id: 1, name: "Business value" },
@@ -203,6 +204,7 @@ const ReportForm = ({ modules }) => {
   const loggedInBranch = cookies.get("branch");
   const loggedEmpID = cookies.get("emp_id");
   const empRole = cookies.get("emp_role");
+  const canvasserActivity = cookies.get("canvasser_activity");
 
   const handleCheckboxChange = (name) => (event) => {
     const checked = event.target.checked;
@@ -322,26 +324,37 @@ const ReportForm = ({ modules }) => {
   }, [employeeList]);
 
   const EmpNameList = useMemo(() => {
-    if (
-      !employeeList ||
-      !Array.isArray(employeeList) ||
-      employeeList.length === 0
-    ) {
+    if (!Array.isArray(employeeList) || employeeList.length === 0) {
       return [];
     }
 
-    const filteredEmployees =
-      empRole === "Super Admin"
-        ? employeeList
-        : employeeList.filter(
-            (item) => String(item.emp_id) === String(loggedEmpID),
-          );
+    if (empRole === "Super Admin" || canvasserActivity === true) {
+      return employeeList
+        .filter((item) => {
+          // "All" selected -> show all employees
+          if (!selectedBranch || selectedBranch === "All") {
+            return true;
+          }
 
-    return filteredEmployees.map((item) => ({
-      id: String(item.id),
-      name: `${item.emp_id} ( ${item.full_name} )`,
-    }));
-  }, [employeeList, empRole, loggedEmpID]);
+          return (
+            String(item.branch).trim().toLowerCase() ===
+            String(selectedBranch).trim().toLowerCase()
+          );
+        })
+        .map((item) => ({
+          id: String(item.id),
+          name: `${item.emp_id} ( ${item.full_name} )`,
+        }));
+    }
+
+    // Normal user -> logged-in employee only
+    return employeeList
+      .filter((item) => String(item.emp_id) === String(loggedEmpID))
+      .map((item) => ({
+        id: String(item.id),
+        name: `${item.emp_id} ( ${item.full_name} )`,
+      }));
+  }, [employeeList, empRole, canvasserActivity, loggedEmpID, selectedBranch]);
 
   const branchListCanvasser = useMemo(() => {
     if (!getAllBranch?.branches || !Array.isArray(getAllBranch.branches)) {
@@ -358,14 +371,14 @@ const ReportForm = ({ modules }) => {
   }, [getAllBranch?.branches]);
 
   const filteredCanvasserBranchList = useMemo(() => {
-    if (empRole === "Super Admin") {
+    if (empRole === "Super Admin" || canvasserActivity === true) {
       return branchListCanvasser;
     }
 
     return branchListCanvasser.filter(
       (item) => String(item.name) === String(loggedInBranch),
     );
-  }, [branchListCanvasser, empRole, loggedInBranch]);
+  }, [branchListCanvasser, empRole, canvasserActivity, loggedInBranch]);
 
   useEffect(() => {
     setFormData(initialFormState);
@@ -379,12 +392,14 @@ const ReportForm = ({ modules }) => {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => {
-      let updated = { ...prev, [name]: value };
-      // if (name === "chit_id" ) {
-      //   updated.applicant_id = "";
-      //   const selectedGroup = getGroup?.find((item) => item.chit_id === value);
-      //   updated.from_date = selectedGroup?.commencement_date || "";
-      // }
+      let updated = {
+        ...prev,
+        [name]: value,
+      };
+      if (name === "branch") {
+        updated.ref_code = "";
+      }
+
       return updated;
     });
     if (name === "chit_id") {
@@ -1569,59 +1584,63 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12}>
               <DateComponent
                 label="From Date"
-                value={formData.from_date || ""}
+                value={formData.from_date ? dayjs(formData.from_date) : null}
                 name="from_date"
                 onChange={handleDateChange}
+                maxDate={formData.to_date ? dayjs(formData.to_date) : null}
               />
             </Grid>
             <Grid item xs={12}>
               <DateComponent
                 label="To Date"
-                value={formData.to_date || ""}
+                value={formData.to_date ? dayjs(formData.to_date) : null}
                 name="to_date"
                 onChange={handleDateChange}
+                minDate={formData.from_date ? dayjs(formData.from_date) : null}
               />
             </Grid>
-            <Grid item xs={12}>
-              <div
-                style={{
-                  marginTop: 1,
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                <Checkbox
-                  name="canvasser_type"
-                  checked={formData.canvasser_type}
-                  sx={{
-                    color: "#fff",
-                    "&.Mui-checked": {
-                      color: "#fff",
-                    },
-
-                    "&:hover": {
-                      backgroundColor: "transparent",
-                    },
-
-                    "& .MuiTouchRipple-root": {
-                      display: "none",
-                    },
-                  }}
-                  // disableRipple
-                  onChange={handleCheckboxChange("canvasser_type")}
-                />
-                <p
+            {(empRole === "Super Admin" || canvasserActivity === true) && (
+              <Grid item xs={12}>
+                <div
                   style={{
-                    fontSize: "15px",
-                    color: "#b1d0e0",
-                    fontWeight: "600",
-                    fontFamily: "garet",
+                    marginTop: 1,
+                    display: "flex",
+                    alignItems: "center",
                   }}
                 >
-                  All Employees
-                </p>
-              </div>
-            </Grid>
+                  <Checkbox
+                    name="canvasser_type"
+                    checked={formData.canvasser_type}
+                    sx={{
+                      color: "#fff",
+                      "&.Mui-checked": {
+                        color: "#fff",
+                      },
+
+                      "&:hover": {
+                        backgroundColor: "transparent",
+                      },
+
+                      "& .MuiTouchRipple-root": {
+                        display: "none",
+                      },
+                    }}
+                    // disableRipple
+                    onChange={handleCheckboxChange("canvasser_type")}
+                  />
+                  <p
+                    style={{
+                      fontSize: "15px",
+                      color: "#b1d0e0",
+                      fontWeight: "600",
+                      fontFamily: "garet",
+                    }}
+                  >
+                    All Employees
+                  </p>
+                </div>
+              </Grid>
+            )}
             <Grid item xs={12}>
               <DropDown
                 isLabel
@@ -2365,17 +2384,19 @@ const ReportForm = ({ modules }) => {
         <Grid item xs={12} key="from_date_common">
           <DateComponent
             label="From Date"
-            value={formData.from_date || ""}
-            name={"from_date"}
+            value={formData.from_date ? dayjs(formData.from_date) : null}
+            name="from_date"
             onChange={handleDateChange}
+            maxDate={formData.to_date ? dayjs(formData.to_date) : null}
           />
         </Grid>,
         <Grid item xs={12} key="to_date_common">
           <DateComponent
             label="To Date"
-            value={formData.to_date || ""}
-            name={"to_date"}
+            value={formData.to_date ? dayjs(formData.to_date) : null}
+            name="to_date"
             onChange={handleDateChange}
+            minDate={formData.from_date ? dayjs(formData.from_date) : null}
           />
         </Grid>,
       );

@@ -16,6 +16,7 @@ const CanvasserForm = ({
   customHeight,
   role,
   isViewMode,
+  isDateLocked,
   onChange,
   onSubmit,
   onCancel,
@@ -54,7 +55,7 @@ const CanvasserForm = ({
               value={values?.date ?? selectedData?.date ?? ""}
               onChange={onChange}
               maxDate={dayjs()}
-              disabled={isViewMode}
+              disabled={isViewMode || isDateLocked}
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -68,7 +69,7 @@ const CanvasserForm = ({
               errorMessage={
                 errors.customer_name ? "Customer Name is required *" : ""
               }
-              disabled={isViewMode}
+              disabled={isViewMode || isDateLocked}
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -77,7 +78,7 @@ const CanvasserForm = ({
               value={values?.time_in ?? selectedData?.time_in ?? ""}
               name={"time_in"}
               onChange={onChange}
-              disabled={isViewMode}
+              disabled={isViewMode || isDateLocked}
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -92,7 +93,7 @@ const CanvasserForm = ({
               }
               error={errors.purpose_of_visit}
               validationMessage={"Purpose of Visit is Required *"}
-              disabled={isViewMode}
+              disabled={isViewMode || isDateLocked}
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -109,7 +110,7 @@ const CanvasserForm = ({
               }
               error={errors.chit_application_obtained}
               validationMessage={"Chit Application is Required *"}
-              disabled={isViewMode}
+              disabled={isViewMode || isDateLocked}
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -121,7 +122,7 @@ const CanvasserForm = ({
               name={"chit_id"}
               value={values?.chit_id ?? selectedData?.chit_id ?? ""}
               errorMessage={errors.chit_id ? "Chit Id is required *" : ""}
-              disabled={isViewMode}
+              disabled={isViewMode || isDateLocked}
             />
           </Grid>
           {/* <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -149,7 +150,7 @@ const CanvasserForm = ({
               }
               error={errors.application_type}
               validationMessage={"Applicant Customer is Required *"}
-              disabled={isViewMode}
+              disabled={isViewMode || isDateLocked}
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -165,7 +166,7 @@ const CanvasserForm = ({
               errorMessage={
                 errors.mobile_number ? "Mobile No is required *" : ""
               }
-              disabled={isViewMode}
+              disabled={isViewMode || isDateLocked}
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -181,7 +182,7 @@ const CanvasserForm = ({
               style={{
                 minHeight: "100px",
               }}
-              disabled={isViewMode}
+              disabled={isViewMode || isDateLocked}
             />
           </Grid>
         </Grid>
@@ -204,7 +205,7 @@ const CanvasserForm = ({
             size="small"
             touchStyle={{ padding: "6px 16px" }}
           />
-          {role !== "Super Admin" && (
+          {role !== "Super Admin" && !isDateLocked && (
             <TouchButton
               success
               variant="contained"

@@ -78,13 +78,16 @@ const Login = () => {
         pwd: state.pwd,
       });
 
+      console.log("response***",response);
+      
+
       const cookieOptions = {
         path: "/",
         httpOnly: false,
         secure: process.env.NODE_ENV === "production", // HTTPS only in production
         sameSite: "strict",
         maxAge: 60 * 60 * 8, // 8 hours
-      };
+      };      
 
       if (response.status === 200) {
         cookies.set("emp_role", response.data.emp_role, cookieOptions);
@@ -95,6 +98,7 @@ const Login = () => {
         cookies.set("emp_id", response.data.emp_id, cookieOptions);
         cookies.set("emp_name", response.data.full_name, cookieOptions);
         cookies.set("branch", response.data.branch, cookieOptions);
+        cookies.set("canvasser_activity", response.data.canvasser_activity, cookieOptions);
         setEmpRole(response.data);
         setLoading(false);
       }
@@ -220,6 +224,8 @@ const Login = () => {
               },
               body: JSON.stringify({ email }),
             });
+            console.log("response..",response);
+            
             if (response) {
               setLoading(false);
               window.location.href = "/";

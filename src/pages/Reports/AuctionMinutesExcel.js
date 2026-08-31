@@ -420,9 +420,7 @@ export const generateAuctionMinutesExcel = async (
       }),
 
       run(
-        `, ${safeStr(applicant.address || "")}${
-          applicant.address ? ", " : ""
-        }${safeStr(applicant.city || "")}${
+        `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${
           applicant.pincode ? " - " + applicant.pincode : ""
         } has been declared as prized subscriber for Rs.`,
         {},
@@ -811,7 +809,7 @@ export const generateAuctionMinutesExcel = async (
         bold: true,
       }),
 
-      run(" was paid to the subscriber Sri ", {}),
+      run(" was paid to the subscriber", {}),
 
       run(previousAuction?.full_name || "-", { bold: true }),
 
@@ -866,7 +864,7 @@ export const generateAuctionMinutesExcel = async (
         bold: true,
       }),
 
-      run(" for the subscriber Sri ", {}),
+      run(" for the subscriber", {}),
 
       run(previousAuction?.full_name || "-", {}),
 
@@ -898,67 +896,133 @@ export const generateAuctionMinutesExcel = async (
 
   rowH(R(38), 12);
   rowH(R(39), 16);
+
   cell(
     R(39),
     3,
     R(39),
     49,
-    `The Auction Minutes of Previous Month was filed on `,
-    { bold: true, align: "left" },
+    `The Auction Minutes of Previous Month was filed on`,
+    {
+      bold: true,
+      align: "left",
+      valign: "center",
+      wrapText: true,
+    },
   );
+
   rowH(R(39), 20.1);
+
+  // =====================================================
+  // Prize Amount Deposit
+  // =====================================================
 
   cell(
     R(40),
     4,
     R(42),
     18,
-    "Particulars of deposit, if any of the prize\nAmount u/s/22(2) of the Central Chit Funds\nAct 40/1982 since the date of the Previous draw",
-    { valign: "center" },
+    "Particulars of deposit, if any of the prize\n" +
+      "Amount u/s/22(2) of the Central Chit Funds\n" +
+      "Act 40/1982 since the date of the Previous draw",
+    {
+      valign: "center",
+      wrapText: true,
+      indent: 1,
+    },
   );
-  cell(R(41), 26, R(41), 26, "-", { align: "center" });
+
+  cell(R(41), 26, R(41), 26, "-", {
+    align: "center",
+    valign: "center",
+  });
+
   cell(
     R(40),
     35,
     R(42),
     45,
     bankDepositPrize === "-" ? "---" : bankDepositPrize,
-    { align: "center" },
+    {
+      align: "center",
+      valign: "center",
+      wrapText: true,
+    },
   );
-  rowH(R(40), 9.95);
-  rowH(R(41), 20.1);
-  rowH(R(42), 17.1);
+
+  // Increased heights
+  rowH(R(40), 18);
+  rowH(R(41), 24);
+  rowH(R(42), 20);
+
+  // =====================================================
+  // Money Deposit
+  // =====================================================
 
   cell(
     R(43),
     4,
     R(45),
     18,
-    "Particulars of deposit, if any, money u/s/22(1)\n30(1) & 33(4) of the Central Chit Funds\nAct 40/1982 Since the date of the previous draw",
-    { valign: "center" },
+    "Particulars of deposit, if any, money u/s/22(1)\n" +
+      "30(1) & 33(4) of the Central Chit Funds\n" +
+      "Act 40/1982 Since the date of the previous draw",
+    {
+      valign: "center",
+      wrapText: true,
+      indent: 1,
+    },
   );
-  cell(R(44), 26, R(44), 26, "-", { align: "center" });
+
+  cell(R(44), 26, R(44), 26, "-", {
+    align: "center",
+    valign: "center",
+  });
+
   cell(
     R(43),
     35,
     R(45),
     45,
     bankDepositMoney === "-" ? "---" : bankDepositMoney,
-    { align: "center" },
+    {
+      align: "center",
+      valign: "center",
+      wrapText: true,
+    },
   );
-  rowH(R(43), 17.1);
-  rowH(R(44), 20.1);
-  rowH(R(45), 9.95);
+
+  // Increased heights
+  rowH(R(43), 20);
+  rowH(R(44), 24);
+  rowH(R(45), 20);
+
+  // =====================================================
+  // Amount Withdrawn From Approved Bank
+  // =====================================================
 
   cell(
     R(46),
     4,
     R(50),
     18,
-    "Amount withdrawn from the approved bank\n\n1. The name of the Bank\n\n2. The purpose for which the amount was\n    withdrawn since the date of the previous\n    draw",
-    { valign: "center" },
+    "Amount withdrawn from the approved bank\n\n" +
+      "1. The name of the Bank\n\n" +
+      "2. The purpose for which the amount was\n" +
+      "    withdrawn since the date of the previous\n" +
+      "    draw",
+    {
+      valign: "center",
+      wrapText: true,
+      indent: 1,
+    },
   );
-  cell(R(48), 26, R(48), 26, "-", { align: "center" });
+
+  cell(R(48), 26, R(48), 26, "-", {
+    align: "center",
+    valign: "center",
+  });
+
   cell(
     R(47),
     35,
@@ -967,13 +1031,19 @@ export const generateAuctionMinutesExcel = async (
     [bankWithdrawnName, bankWithdrawnPurpose]
       .filter((v) => v && v !== "-")
       .join(" / ") || "---",
-    { align: "center" },
+    {
+      align: "center",
+      valign: "center",
+      wrapText: true,
+    },
   );
-  rowH(R(46), 17.25);
-  rowH(R(47), 18.0);
-  rowH(R(48), 17.1);
-  rowH(R(49), 12.0);
-  rowH(R(50), 26.1);
+
+  // Increased heights
+  rowH(R(46), 22);
+  rowH(R(47), 24);
+  rowH(R(48), 24);
+  rowH(R(49), 20);
+  rowH(R(50), 30);
 
   cell(R(51), 23, R(51), 46, "Signature of the Subscribers present", {
     bold: true,
@@ -1072,7 +1142,7 @@ export const generateAuctionMinutesExcel = async (
   });
 
   // Date value
-  cell(R(60), 9, R(60), 13, formatDate(signatureDate), {
+  cell(R(60), 9, R(60), 13, auctionDate, {
     align: "left",
     valign: "middle",
   });

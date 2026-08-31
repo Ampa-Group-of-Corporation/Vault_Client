@@ -47,6 +47,9 @@ const COLUMNS = [
   { header: "Executive", key: "executive", width: 18 },
   { header: "Group Status", key: "group_status", width: 12 },
   { header: "Winner", key: "winner_status", width: 12 },
+  { header: "Mobile Number", key: "mobile_no", width: 12 },
+  { header: "Email", key: "email", width: 12 },
+  { header: "Address", key: "address", width: 12 },
 ];
 const COL_COUNT = COLUMNS.length;
 

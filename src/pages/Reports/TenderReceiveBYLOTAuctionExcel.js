@@ -62,9 +62,16 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     const sorted = [...participants].sort((a, b) => {
       const aIsWinner = a.lot_no === winnerDetails.lot_no;
       const bIsWinner = b.lot_no === winnerDetails.lot_no;
+
+      // Winner should always be first
       if (aIsWinner) return -1;
       if (bIsWinner) return 1;
-      return (Number(b.bid_amount) || 0) - (Number(a.bid_amount) || 0);
+
+      // Remaining participants -> lot_no ascending
+      const aLotNo = Number(String(a.lot_no).match(/\d+/)?.[0]) || 0;
+      const bLotNo = Number(String(b.lot_no).match(/\d+/)?.[0]) || 0;
+
+      return aLotNo - bLotNo;
     });
 
     // ── Derived values ────────────────────────────────────────────
@@ -118,7 +125,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
         : previousWinner.branch || "";
 
     const winnerName = winner.full_name || applicant.full_name || "";
-    const winnerAddr = applicant.address || winner.address || "";
+    const winnerAddr = applicant.address || "";
     const pinCode = applicant.pincode || winner.pincode || "";
     const aucDate = fmtDate(currentAuction.auction_date);
     const nextAucDate = fmtDate(nextAuction.auction_date);
@@ -863,7 +870,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
           font: { name: "Arial", size: 11.5, bold: true },
         },
         {
-          text: " was paid to the subscriber Sri ",
+          text: " was paid to the subscriber",
           font: { name: "Arial", size: 11.5 },
         },
         {
@@ -940,7 +947,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
           font: { name: "Arial", size: 11.5, bold: true },
         },
         {
-          text: " was deposited on _____________ in The Karur Vysya Bank Ltd., at Mayiladuturai for the subscriber Sri ",
+          text: " was deposited on _____________ in The Karur Vysya Bank Ltd., at Mayiladuturai for the subscriber",
           font: { name: "Arial", size: 11.5 },
         },
         {

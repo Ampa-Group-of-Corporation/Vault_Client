@@ -72,6 +72,7 @@ import generateBranchwiseSubScriberExcel, {
   previewAndPrintBranchwiseSubScriberExcel,
 } from "./BranchWiseSubscriberExcel.js";
 import { generateDailyCanvasserReport } from "./DailyCanvasserReport.js";
+import { generateDailyCanvasserExcel } from "./DailyCanvasserExcel.js";
 
 const getImageBuffer = async (url) => {
   try {
@@ -499,8 +500,6 @@ class ReportAPI {
     exportType,
     returnBlob = false,
   ) {
-    console.log("formData..", formData);
-
     //  if (!formData?.date || formData?.date.trim() === "") {
     //       throw new Error("Date is required");
     //     }
@@ -540,7 +539,7 @@ class ReportAPI {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to fetch Application List Report");
+        throw new Error("All fields are required");
       }
 
       const json = await response.json();
@@ -548,7 +547,7 @@ class ReportAPI {
       console.log("json..", json.data);
 
       if (!json.data || json.data.length === 0) {
-        throw new Error("No application data found");
+        throw new Error("Please select an employee");
       }
 
       // ---------- PDF ----------
@@ -575,7 +574,7 @@ class ReportAPI {
 
       // ---------- EXCEL ----------
       if (exportType === "XLS") {
-        return await this.generateApplicationListExcel(
+        return await generateDailyCanvasserExcel(
           json.data,
           formData,
           returnBlob,
@@ -3393,6 +3392,8 @@ class ReportAPI {
     exportType,
     returnBlob = false,
   ) {
+    console.log("formData..", formData);
+
     const baseUrl = getApiBaseUrl();
 
     try {
@@ -3419,10 +3420,10 @@ class ReportAPI {
           ? "All"
           : formData?.branch
         : loggedInBranch;
-
+      const refCode = formData.ref_code?.split(" ").pop() || "";
       const params = new URLSearchParams({
         branch: branch,
-        ref_code: formData.ref_code?.split(" ")[1] || "",
+        ref_code: refCode || "",
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
       });
@@ -3441,6 +3442,8 @@ class ReportAPI {
         throw new Error(`Network response ${res.status}`);
       }
       const json = await res.json();
+
+      console.log("json..", json);
 
       if (!json || !Array.isArray(json.data)) {
         throw new Error("No data found for selected filters");
