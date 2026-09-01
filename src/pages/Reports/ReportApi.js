@@ -500,34 +500,38 @@ class ReportAPI {
     exportType,
     returnBlob = false,
   ) {
-    //  if (!formData?.date || formData?.date.trim() === "") {
-    //       throw new Error("Date is required");
-    //     }
     try {
+      if (!formData?.branch || !formData?.from_date || !formData?.to_date) {
+        throw new Error("All fields are required");
+      }
+
+      // If canvasser type is not "all", employee is required
+      if (!formData?.canvasser_type && !formData?.ref_code) {
+        throw new Error("All fields are required");
+      }
+
       const baseUrl = getApiBaseUrl();
 
       const loggedEmpID = cookies.get("emp_id");
-      const role = cookies.get("emp_role");
       const loggedInBranch = cookies.get("branch");
 
       const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
+
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
         ? HEAD_OFFICE_BRANCHES.includes(formData?.branch)
-          ? ""
+          ? "All"
           : formData?.branch
         : loggedInBranch;
 
       const params = new URLSearchParams({
         branch: branch,
-        canvasser_type: formData.canvasser_type ? "all" : "",
-        employee_id: formData.ref_code?.split(" ")[0] || "",
-        from_date: moment(formData.from_date).format("YYYY-MM-DD"),
-        to_date: moment(formData.to_date).format("YYYY-MM-DD"),
+        canvasser_type: formData?.canvasser_type ? "all" : "",
+        employee_id: formData?.ref_code?.split(" ")[0] || "",
+        from_date: moment(formData?.from_date).format("YYYY-MM-DD"),
+        to_date: moment(formData?.to_date).format("YYYY-MM-DD"),
       });
 
-      // if (role !== "Super Admin") {
-      //   params.append("employee_id", formData.emp_id);
-      // }
+      console.log("Report Params:", params.toString());
 
       const apiUrl = `${baseUrl}/allCanvasserActivitiesReport?${params.toString()}`;
 
@@ -538,16 +542,14 @@ class ReportAPI {
         },
       });
 
-      if (!response.ok) {
-        throw new Error("All fields are required");
-      }
-
       const json = await response.json();
 
-      console.log("json..", json.data);
+      if (!response.ok) {
+        throw new Error(json?.message || "No data found");
+      }
 
-      if (!json.data || json.data.length === 0) {
-        throw new Error("Please select an employee");
+      if (!Array.isArray(json?.data) || json.data.length === 0) {
+        throw new Error(json?.message || "No data found");
       }
 
       // ---------- PDF ----------
@@ -557,11 +559,19 @@ class ReportAPI {
         if (returnBlob) {
           return {
             success: true,
-            data: { html: html, type: "html" }, // ✅ html string
+            data: {
+              html: html,
+              type: "html",
+            },
           };
         }
 
         const printWindow = window.open("", "_blank");
+
+        if (!printWindow) {
+          throw new Error("Unable to open print window");
+        }
+
         printWindow.document.open();
         printWindow.document.write(html);
         printWindow.document.close();
@@ -569,7 +579,10 @@ class ReportAPI {
         printWindow.onload = () => {
           printWindow.print();
         };
-        return { success: true };
+
+        return {
+          success: true,
+        };
       }
 
       // ---------- EXCEL ----------
@@ -580,9 +593,18 @@ class ReportAPI {
           returnBlob,
         );
       }
+
+      return {
+        success: false,
+        error: "Invalid export type",
+      };
     } catch (err) {
-      console.error("Application List Error:", err);
-      return { success: false, error: err.message };
+      console.error("Daily Canvasser Report Error:", err);
+
+      return {
+        success: false,
+        error: err?.message || "No data found",
+      };
     }
   }
 
@@ -3684,7 +3706,6 @@ class ReportAPI {
         "Prized",
         "Surety Type",
         "Status",
-        "Arrear",
       ];
 
       sheet.columns = [
@@ -3830,9 +3851,6 @@ class ReportAPI {
       // ── TABLE ROWS ───────────────────────────────────────────────
       let totalArrears = 0;
       data.forEach((item, index) => {
-        const arrear = Number(item.arrears) || 0;
-        totalArrears += arrear;
-
         const dataRow = sheet.getRow(r);
         const values = [
           index + 1,
@@ -3843,7 +3861,6 @@ class ReportAPI {
           item.is_auction_winner ? "Winner" : "Non-Winner",
           item.surety_type || "-",
           item.group_status || "-",
-          arrear,
         ];
 
         values.forEach((v, idx) => {
@@ -3865,7 +3882,6 @@ class ReportAPI {
       // ── TOTAL ROW ────────────────────────────────────────────────
       const totalRow = sheet.getRow(r);
       sheet.mergeCells(`A${r}:G${r}`);
-      sheet.getCell(`A${r}`).value = "Total Arrears:";
       sheet.getCell(`A${r}`).font = { bold: true, size: 10.5 };
       sheet.getCell(`A${r}`).alignment = { horizontal: "right" };
       sheet.getCell(`A${r}`).fill = {
@@ -3874,16 +3890,16 @@ class ReportAPI {
         fgColor: { argb: "FFEEF6EE" },
       };
 
-      const totalValCell = totalRow.getCell(8);
-      totalValCell.value = totalArrears;
-      totalValCell.numFmt = "₹#,##0";
-      totalValCell.font = { bold: true, size: 10.5 };
-      totalValCell.alignment = { horizontal: "center" };
-      totalValCell.fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: "FFEEF6EE" },
-      };
+      // const totalValCell = totalRow.getCell(8);
+      // totalValCell.value = totalArrears;
+      // totalValCell.numFmt = "₹#,##0";
+      // totalValCell.font = { bold: true, size: 10.5 };
+      // totalValCell.alignment = { horizontal: "center" };
+      // totalValCell.fill = {
+      //   type: "pattern",
+      //   pattern: "solid",
+      //   fgColor: { argb: "FFEEF6EE" },
+      // };
 
       sheet.getCell(`I${r}`).fill = {
         type: "pattern",

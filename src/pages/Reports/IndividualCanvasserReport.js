@@ -55,19 +55,6 @@ export const generateIndividualCanvasserReport = async (
     : `<tr><td colspan="8">No records found.</td></tr>`;
 
   // -----------------------------
-  // TOTALS
-  // -----------------------------
-  const totalArrears = data.reduce(
-    (sum, it) => sum + (Number(it.arrears) || 0),
-    0,
-  );
-
-  const totalRow = `
-    <tr class="total-row">
-      <td colspan="6" style="text-align:right">Total Arrears:</td>
-      <td colspan="2">${totalArrears}</td>
-    </tr>
-  `;
 
   return `<!doctype html>
 <html>
@@ -159,7 +146,6 @@ export const generateIndividualCanvasserReport = async (
     </thead>
     <tbody>
       ${rows}
-      ${totalRow}
     </tbody>
   </table>
 

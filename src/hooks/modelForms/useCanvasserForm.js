@@ -85,10 +85,7 @@ export function useCanvasserForm({ onClose, role, selectedData }) {
     const today = moment().startOf("day");
 
     return today.diff(selectedDate, "days") >= 1;
-  })();
-
-  console.log("isDateLocked..",isDateLocked);
-  
+  })();  
 
   const handleChange = (e) => {
     const { name, value } = e.target;
