@@ -7128,8 +7128,12 @@ class ReportAPI {
         : loggedInBranch;
 
       const params = new URLSearchParams({
-        from_date: formData.from_date,
-        to_date: formData.to_date,
+        from_date: moment(formData.from_date).isValid()
+          ? moment(formData.from_date).format("YYYY-MM-DD")
+          : "",
+        to_date: moment(formData.to_date).isValid()
+          ? moment(formData.to_date).format("YYYY-MM-DD")
+          : "",
       });
 
       const url = `${baseUrl}/auctionWinnerPendingPaymentReport?${params.toString()}`;

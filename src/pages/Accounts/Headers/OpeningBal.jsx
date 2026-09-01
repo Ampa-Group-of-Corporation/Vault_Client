@@ -18,17 +18,19 @@ const dummyHead = [
   { id: 2, head: "financial_year" },
   {
     id: 3,
-    head: "aoccuntHead",
+    head: "account_head",
     transform: (e) => {
-      return e ? e.branch : "-";
+      return e ? e.acc_code : "-";
     },
+    change: () => "Header Code",
   },
   {
     id: 4,
-    head: "aoccuntHead",
+    head: "account_head",
     transform: (e) => {
       return e ? e.acc_name : "-";
     },
+    change: () => "Header Name",
   },
   { id: 5, head: "opening_balance" },
   { id: 6, head: "closeing_balance" },

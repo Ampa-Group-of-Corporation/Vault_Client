@@ -79,9 +79,8 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <td class="center">
           ${row.is_auction_winner ? "Prized" : "Non Prized"}
         </td>
-        <td class="left">${row.mobile_no || "-"}</td>
+        <td class="left">${row.phone_no || "-"}</td>
         <td class="left">${row.email || "-"}</td>
-        <td class="left">${row.address || "-"}</td>
       </tr>`,
     )
     .join("");
@@ -255,9 +254,8 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <th style="width:15%">Executive</th>
         <th style="width:15%">Group Status</th>
         <th style="width:9%">Winner</th>
-        <th style="width:10%">Mobile Number</th>
+        <th style="width:10%">Phone Number</th>
         <th style="width:10%">Email</th>
-        <th style="width:15%">Address</th>
       </tr>
     </thead>
    <tbody>

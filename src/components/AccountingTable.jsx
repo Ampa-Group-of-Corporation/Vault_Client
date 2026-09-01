@@ -31,24 +31,24 @@ const commonSx = {
   },
 };
 
-const ALWAYS_EDITABLE_FIELDS = ["credit", "debit"];
-
 const AccountingTable = ({
   rows = [],
   setRows,
   isEditing = true,
-  editableRowIds = [], // ids of rows fully unlocked (all fields)
-  isAmountsMatched = false, // used ONLY to disable "Add Row"
+  editableRowIds = [],
+  isAmountsMatched = false,
+  canAddRow = true, // NEW: parent decides — false once matched OR an unsaved new row already exists
   showButtons = false,
   updateBtn = false,
   update,
   isTotal = true,
   accountOptions = [],
   handleInputChange,
+  toggleRowEdit, // NEW: per-row edit unlock
   deleteRow,
   handleSave,
   handleEdit,
-  handleCancel,
+  // handleCancel,
   addRow,
   columns = [],
   loading = false,
@@ -57,7 +57,6 @@ const AccountingTable = ({
   validationType = "all",
   btnShow,
 }) => {
-  
   const isRowEditable = (row) => editableRowIds.includes(row.id);
 
   const isRowFilled = (row) => {
@@ -92,18 +91,15 @@ const AccountingTable = ({
         };
       }
       const incompleteRow = startedRows.find((row) => !isRowComplete(row));
-
       if (incompleteRow) {
         return {
           valid: false,
           message: "Select row must have all required fields filled.",
         };
       }
-
       return { valid: true };
     }
     const invalidRow = rows.find((row) => !isRowComplete(row));
-
     if (invalidRow) {
       return {
         valid: false,
@@ -190,10 +186,7 @@ const AccountingTable = ({
             showCheckbox={col.showCheckbox}
             multiple={col.multiple}
             {...col.props}
-            style={{
-              marginLeft: "8px",
-              width: "auto",
-            }}
+            style={{ marginLeft: "8px", width: "auto" }}
             borderError={isFieldInvalid(row, col)}
           />
         );
@@ -202,9 +195,7 @@ const AccountingTable = ({
           <FileUpload
             labels={[col.label]}
             formType={col.formType || "table"}
-            data={{
-              [col.dataKey || "document_upload"]: row[col.field] || [],
-            }}
+            data={{ [col.dataKey || "document_upload"]: row[col.field] || [] }}
             onFileChange={(formType, key, files) => {
               handleInputChange(row.id, col.field, files);
             }}
@@ -230,8 +221,7 @@ const AccountingTable = ({
           <InputComponent
             value={row[col.field]}
             onChange={(e) => {
-              let value = e.target.value;
-              handleInputChange(row.id, col.field, value);
+              handleInputChange(row.id, col.field, e.target.value);
             }}
             number
             disabled={isDisabled}
@@ -250,7 +240,6 @@ const AccountingTable = ({
             }}
           />
         );
-
       case "text":
       default:
         return (
@@ -307,10 +296,7 @@ const AccountingTable = ({
     fontWeight: 600,
     verticalAlign: "middle",
   };
-  const TOTAL_SX = {
-    border: BORDER,
-    padding: "8px 14px",
-  };
+  const TOTAL_SX = { border: BORDER, padding: "8px 14px" };
 
   return (
     <Box sx={{ p: 1 }}>
@@ -334,7 +320,9 @@ const AccountingTable = ({
             <Table sx={{ borderCollapse: "collapse" }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ ...HEADER_SX }}>S.No</TableCell>
+                  <TableCell sx={{ ...HEADER_SX, width: 90 }}>
+                    Actions
+                  </TableCell>
                   {columns.map((col) => (
                     <TableCell
                       key={col.field}
@@ -373,6 +361,8 @@ const AccountingTable = ({
                   rows.map((row, rowIndex) => {
                     const isEven = rowIndex % 2 === 0;
                     const rowIsEditable = isRowEditable(row);
+                    const isExistingRow = Boolean(row.entry_id);
+
                     return (
                       <TableRow
                         key={row.id}
@@ -385,46 +375,62 @@ const AccountingTable = ({
                           fontFamily: "Garet",
                         }}
                       >
-                        <TableCell
-                          sx={{ ...BODY_SX, textAlign: "center", width: 64 }}
-                        >
-                          {deleteRow ? (
-                            <IconButton
-                              onClick={() => deleteRow(row.id)}
-                              disabled={!rowIsEditable || rows.length === 1}
-                              size="small"
-                              title="Remove row"
-                              sx={{
-                                color: "#ff6b6b",
-                                fontSize: 13,
-                                fontWeight: "bold",
-                                width: 28,
-                                height: 28,
-                                border: "1px solid rgba(255,107,107,0.45)",
-                                borderRadius: "6px",
-                                "&:hover": {
-                                  background: "rgba(255,107,107,0.15)",
-                                },
-                                "&.Mui-disabled": {
-                                  color: "rgba(255,255,255,0.2)",
-                                  border: "1px solid rgba(255,255,255,0.1)",
-                                },
-                              }}
-                            >
-                              −
-                            </IconButton>
-                          ) : (
-                            <Typography
-                              sx={{
-                                fontSize: 14,
-                                fontFamily: "Garet",
-                                color: "#e5e5e5",
-                                fontWeight: 600,
-                              }}
-                            >
-                              {rowIndex + 1}
-                            </Typography>
-                          )}
+                        <TableCell sx={{ ...BODY_SX, width: 90 }}>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              gap: 0.5,
+                              justifyContent: "center",
+                            }}
+                          >
+                            {toggleRowEdit && isEditing && (
+                              <IconButton
+                                onClick={() => toggleRowEdit(row.id)}
+                                size="small"
+                                title={rowIsEditable ? "Lock row" : "Edit row"}
+                                sx={{
+                                  color: rowIsEditable ? "#4caf50" : "#e5e5e5",
+                                  fontSize: 12,
+                                  width: 26,
+                                  height: 26,
+                                  border: "1px solid rgba(255,255,255,0.25)",
+                                  borderRadius: "6px",
+                                  "&:hover": {
+                                    background: "rgba(255,255,255,0.12)",
+                                  },
+                                }}
+                              >
+                                ✎
+                              </IconButton>
+                            )}
+
+                            {deleteRow && (
+                              <IconButton
+                                onClick={() => deleteRow(row.id)}
+                                disabled={rows.length === 1}
+                                size="small"
+                                title="Delete entry"
+                                sx={{
+                                  color: "#ff6b6b",
+                                  fontSize: 13,
+                                  fontWeight: "bold",
+                                  width: 26,
+                                  height: 26,
+                                  border: "1px solid rgba(255,107,107,0.45)",
+                                  borderRadius: "6px",
+                                  "&:hover": {
+                                    background: "rgba(255,107,107,0.15)",
+                                  },
+                                  "&.Mui-disabled": {
+                                    color: "rgba(255,255,255,0.2)",
+                                    border: "1px solid rgba(255,255,255,0.1)",
+                                  },
+                                }}
+                              >
+                                −
+                              </IconButton>
+                            )}
+                          </Box>
                         </TableCell>
 
                         {columns.map((col) => (
@@ -501,7 +507,7 @@ const AccountingTable = ({
             }}
           >
             <Box>
-              {addRow && !isAmountsMatched && (
+              {addRow && canAddRow && (
                 <TouchButton
                   text="+ Add Row"
                   onClick={addRow}
@@ -511,12 +517,12 @@ const AccountingTable = ({
             </Box>
             {!showButtons && (
               <Box sx={{ display: "flex", gap: 2 }}>
-                <TouchButton
+                {/* <TouchButton
                   text="Cancel"
                   onClick={handleCancel}
                   cancel
                   touchStyle={{ width: "75px" }}
-                />
+                /> */}
                 {isEditing ? (
                   <TouchButton
                     text="Save"
@@ -541,7 +547,7 @@ const AccountingTable = ({
                 )}
               </Box>
             )}
-            {updateBtn && (
+            {updateBtn && !isEditing && (
               <TouchButton
                 text="Complete"
                 onClick={update}

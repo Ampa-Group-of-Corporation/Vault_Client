@@ -47,9 +47,8 @@ const COLUMNS = [
   { header: "Executive", key: "executive", width: 18 },
   { header: "Group Status", key: "group_status", width: 12 },
   { header: "Winner", key: "winner_status", width: 12 },
-  { header: "Mobile Number", key: "mobile_no", width: 12 },
+  { header: "Phone Number", key: "phone_no", width: 12 },
   { header: "Email", key: "email", width: 12 },
-  { header: "Address", key: "address", width: 12 },
 ];
 const COL_COUNT = COLUMNS.length;
 
@@ -80,8 +79,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
   }
 
   const soretedRows = rows?.sort(
-    (a, b) =>
-      moment(a.due_date).valueOf() - moment(b.due_date).valueOf(),
+    (a, b) => moment(a.due_date).valueOf() - moment(b.due_date).valueOf(),
   );
 
   try {
@@ -95,12 +93,10 @@ export const generateCollectionDueExcel = async (rows, formData) => {
       ins_due: Number(row.total_due || 0),
       ins_due_date: formatDate(row.due_date),
       executive: row.excutive_name || "-",
-      group_status:row.group_status,
-      winner_status:
-        row.is_auction_winner === true
-          ? "Prized"
-          : "Non Prized"
-           
+      group_status: row.group_status,
+      winner_status: row.is_auction_winner === true ? "Prized" : "Non Prized",
+      phone_no: row.phone_no,
+      email: row.email,
     }));
 
     const totalInsDue = rows.reduce((sum, r) => sum + Number(r.total_due), 0);
@@ -189,7 +185,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
     titleCell.alignment = { horizontal: "center", vertical: "middle" };
     ws.getRow(4).height = 26;
 
-     ws.mergeCells(5, 1, 5, COL_COUNT);
+    ws.mergeCells(5, 1, 5, COL_COUNT);
     const dateCell = ws.getCell("A5");
     dateCell.value = `Branch: ${formData.branch}`;
     dateCell.font = {
@@ -200,8 +196,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
     dateCell.alignment = { horizontal: "center", vertical: "middle" };
     ws.getRow(5).height = 26;
 
-    
-     ws.mergeCells(6, 1, 6, COL_COUNT);
+    ws.mergeCells(6, 1, 6, COL_COUNT);
     const branchCell = ws.getCell("A6");
     branchCell.value = `To Date: ${moment(formData.date).format("DD-MM-YYYY")}`;
     branchCell.font = {

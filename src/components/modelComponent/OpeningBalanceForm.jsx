@@ -103,7 +103,8 @@ function OpeiningBalanceForm({
               name="entry_type"
               data={entryType}
               value={Helpers.transformString(
-                values.entry_type || selectedData?.entry_type,
+                values.entry_type ||
+                  (selectedData?.entry_type === "profit" ? "Credit" : "Debit"),
               )}
               onChange={onChange}
               error={errors.entry_type}
