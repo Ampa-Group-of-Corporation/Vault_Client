@@ -19,15 +19,17 @@ function AccountTransactionForm({
   dropDownData,
   customHeight,
 }) {
+
   const BANK_FIELDS_BY_TRANSACTION_TYPE = {
-    bank_to_bank: ["credit_bank", "debit_bank"],
-    bank_payment: ["credit_bank"],
-    bank_receipt: ["debit_bank"],
+    bank_to_bank: ["credit_bank_name", "debit_bank_name"],
+    bank_payment: ["credit_bank_name"],
+    bank_receipt: ["debit_bank_name"],
+    cash_deposit: ["debit_bank_name"],
   };
 
   const BANK_FIELD_LABELS = {
-    credit_bank: "Credit Bank Name",
-    debit_bank: "Debit Bank Name",
+    credit_bank_name: "Credit Bank Name",
+    debit_bank_name: "Debit Bank Name",
   };
 
   const selectedTypeName = dropDownData?.[1]?.find(

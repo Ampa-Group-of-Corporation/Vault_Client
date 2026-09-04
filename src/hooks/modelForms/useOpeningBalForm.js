@@ -50,25 +50,6 @@ export function useOpeningBalForm({
   const role = cookies.get("emp_role");
   const empId = cookies.get("emp_id");
 
-  const getAllAccHeaders = useSelector((state) =>
-    getResourceCode(state, "getAccounts"),
-  );
-
-  useEffect(() => {
-    if (!getAllAccHeaders) {
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getAccounts",
-        }),
-      );
-    }
-  }, [dispatch, getAllAccHeaders]);
-
-  const options = (getAllAccHeaders?.data || []).map((item) => ({
-    id: item.acc_code,
-    name: item.acc_name,
-  }));
-
   const handleFormChange = (e) => {
     const { name, value } = e.target;
 
@@ -130,12 +111,10 @@ export function useOpeningBalForm({
     */
 
     const payload = {
-      // ...balanceValues,
       acc_code: balanceValues.acc_code,
       opening_balance: Number(balanceValues.amount),
-      financial_year: balanceValues.financial_year,
-      opening_balance_type:
-        balanceValues.entry_type === "credit" ? "profit" : "loss",
+      financial_year: balanceValues.financial_year.trim(),
+      opening_balance_type: balanceValues.entry_type,
       emp_id: empId,
     };
 
@@ -224,6 +203,5 @@ export function useOpeningBalForm({
     handleClearForm,
     handleUpdateOpeningBal,
     errorValidation,
-    options,
   };
 }

@@ -79,13 +79,13 @@ export function useCanvasserForm({ onClose, role, selectedData }) {
   }, [selectedData]);
 
   const isDateLocked = (() => {
-    if (!selectedData?.date) return false;
+    if (!selectedData?.createdAt) return false;
 
-    const selectedDate = moment(selectedData.date).startOf("day");
-    const today = moment().startOf("day");
+    const selectedDate = moment(selectedData.createdAt);
+    const deadline = moment(selectedData.createdAt).add(1, "day").endOf("day");
 
-    return today.diff(selectedDate, "days") >= 1;
-  })();  
+    return moment().isAfter(deadline);
+  })();
 
   const handleChange = (e) => {
     const { name, value } = e.target;

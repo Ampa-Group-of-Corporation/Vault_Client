@@ -45,9 +45,8 @@ const tableHeading = [
 
 const statusList = [
   { id: 1, name: "installment_collected" },
-  { id: 2, name: "installment_approved" },
-  { id: 3, name: "first_level_approved" },
-  { id: 4, name: "final_level_approved" },
+  { id: 2, name: "first_level_approved" },
+  { id: 3, name: "final_level_approved" },
 ];
 
 export default function Paid() {

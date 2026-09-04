@@ -41,7 +41,7 @@ import Reports from "../pages/Reports/Reports";
 import SpinWheel from "../components/SpinWheel";
 import TransactionEntries from "../pages/Accounts/TransactionEntries";
 import JournalEntries from "../pages/Accounts/JournalEntries";
-import Headers from "../pages/Accounts/Headers";
+// import Headers from "../pages/Accounts/Headers";
 import OpeningBal from "../pages/Accounts/Headers/OpeningBal";
 import BranchBank from "../pages/Banking/BranchBank";
 import PaymentCharge from "../pages/Payment/PaymentCharge";
@@ -54,6 +54,8 @@ import PaymentInstallment from "../pages/Payment/Migrate";
 import AuctionInstallment from "../pages/Auction/Migrate";
 import MigrateBRS from "../pages/Collection/MigrateBrs";
 import Canvasser from "../components/Canvasser";
+import GeneralLedger from "../pages/Accounts/GeneralLedger";
+import AccountHeader from "../pages/Accounts/Headers/AccountHeader";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -84,11 +86,14 @@ const Router = () => {
         { path: "/installmentDividend", element: <InstallmentDividend /> },
         { path: "/account/transaction", element: <TransactionEntries /> },
         { path: "/account/transaction/:id", element: <JournalEntries /> },
-        { path: "/account/headers", element: <Headers /> },
+        { path: "/account/headers", element: <AccountHeader /> },
         { path: "/account/foremanprofit", element: <ForemanProfit /> },
+        { path: "/account/generalledger", element: <GeneralLedger /> },
         { path: "/account/headers/op_balance", element: <OpeningBal /> },
         { path: "/reports", element: <Reports /> },
         { path: "/installmentDividend", element: <InstallmentDividend /> },
+        { path: "/user", element: <UserList /> },
+        { path: "/canvasser", element: <Canvasser /> },
         buildPrivateRoute("development/application", <Application />, [
           ...local.development,
           ...local.adminResource,
@@ -322,8 +327,6 @@ const Router = () => {
           ...local.humanResource,
           ...local.adminResource,
         ]),
-        { path: "/user", element: <UserList /> },
-        { path: "/canvasser", element: <Canvasser /> },
       ],
     },
     { path: "/404", element: <NotFoundPage /> },

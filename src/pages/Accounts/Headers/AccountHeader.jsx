@@ -54,7 +54,7 @@ const dummyAccountTypes = [
   { id: 2, name: "AUTOMATIC" },
 ];
 
-export default function Headers() {
+export default function AccountHeader() {
   const [filterState, setFilterState] = useState({
     branchFilter: "",
     headFilter: "",
@@ -145,10 +145,13 @@ export default function Headers() {
     setIsOpen(true);
   };
 
-  const branchList = getAllBranch?.branches?.map((item, index) => ({
-    id: item.branch_id,
-    name: item.branch,
-  }));
+  const allBranchList = [
+    { id: 1, name: "All" },
+    ...(getAllBranch?.branches || []).map((item) => ({
+      id: item.branch_id,
+      name: item.branch,
+    })),
+  ];
 
   const filteredData = getAllAccHeaders?.data?.filter((e) => {
     const branch = filterState?.branchFilter
@@ -186,7 +189,7 @@ export default function Headers() {
                   isLabel
                   isSearch
                   label={"Branch"}
-                  data={branchList}
+                  data={allBranchList}
                   value={filterState.branchFilter}
                   onChange={handleAll}
                 />
@@ -255,7 +258,7 @@ export default function Headers() {
         title={"Create Header"}
         width={"550px"}
         selectedProp="AccountsHeaderCreation"
-        dropDownData={[branchList, dummyAccountTypes]}
+        dropDownData={[allBranchList, dummyAccountTypes]}
         selectedData={selectedRowData}
       />
     </div>

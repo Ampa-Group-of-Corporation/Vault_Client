@@ -36,16 +36,6 @@ const dummyHead = [
   { id: 6, head: "closeing_balance" },
 ];
 
-const dummyAccountTypes = [
-  { id: 1, name: "savings" },
-  { id: 2, name: "current" },
-  { id: 3, name: "fixed_deposit" },
-  { id: 4, name: "recurring_deposit" },
-  { id: 5, name: "nri_account" },
-  { id: 6, name: "joint_account" },
-  { id: 7, name: "demat_acount" },
-];
-
 export default function OpeningBal() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -103,10 +93,21 @@ export default function OpeningBal() {
   const handleGoBack = () => {
     navigate(-1);
   };
-  const branchList = getAllBranch?.branches?.map((item, index) => ({
-    id: index,
+
+  const defaultBranch = { id: 1, name: "All" };
+
+  const branch = getAllBranch?.branches?.map((item, index) => ({
+    id: item.branch_id,
     name: item.branch,
   }));
+
+  const allBranchList = [
+    { id: 1, name: "All" },
+    ...(getAllBranch?.branches || []).map((item) => ({
+      id: item.branch_id,
+      name: item.branch,
+    })),
+  ];
 
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
@@ -164,7 +165,7 @@ export default function OpeningBal() {
         width={"550px"}
         height={"auto"}
         selectedProp="openingBalanceCreation"
-        dropDownData={[branchList, dummyAccountTypes, getAllAccHeaders?.data]}
+        dropDownData={[allBranchList, getAllAccHeaders?.data]}
         selectedData={selectedRowData}
       />
     </>

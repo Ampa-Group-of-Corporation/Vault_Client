@@ -16,12 +16,14 @@ function OpeiningBalanceForm({
   selectedData,
   customHeight,
 }) {
-  const options = (dropDownData?.[2] || [])
-    ?.filter((item) => item.branch === values?.branch)
-    ?.map((item, idx) => {
+  const options = (dropDownData?.[1] || [])
+    ?.filter(
+      (item) => values?.branch === "All" || item.branch === values?.branch,
+    )
+    ?.map((item) => {
       return {
         id: item.acc_code,
-        name: `${item.acc_name} - (${values.branch})`,
+        name: `${item.acc_name} - (${item.branch})`,
       };
     });
 
@@ -63,7 +65,7 @@ function OpeiningBalanceForm({
               label={"Branch *"}
               name="branch"
               data={dropDownData[0]}
-              value={values?.branch || selectedData?.branch}
+              value={values?.branch || selectedData?.account_head?.branch}
               onChange={onChange}
               validationMessage={errors.branch}
               error={errors.branch}
@@ -77,7 +79,7 @@ function OpeiningBalanceForm({
               label={"Header Name"}
               name="acc_code"
               data={options}
-              value={values?.acc_code || selectedData?.acc_code}
+              value={values?.acc_code || selectedData?.account_head?.acc_name}
               onChange={onChange}
               error={errors.acc_code}
               valueKey="id"
@@ -88,7 +90,7 @@ function OpeiningBalanceForm({
               isLabel
               label={"Amount *"}
               name="amount"
-              value={values?.amount || selectedData?.amount}
+              value={values?.amount || selectedData?.opening_balance}
               onChange={onChange}
               errorMessage={errors.amount}
               size={"small"}
@@ -103,8 +105,7 @@ function OpeiningBalanceForm({
               name="entry_type"
               data={entryType}
               value={Helpers.transformString(
-                values.entry_type ||
-                  (selectedData?.entry_type === "profit" ? "Credit" : "Debit"),
+                values.entry_type || selectedData?.opening_entry,
               )}
               onChange={onChange}
               error={errors.entry_type}

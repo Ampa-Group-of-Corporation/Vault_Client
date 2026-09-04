@@ -18,6 +18,7 @@ import InputComponent from "../../components/InputComponent";
 import ModalComponent from "../../components/ModalComponent";
 import LocalDatabase from "../../utills/LocalDatabase";
 import Cookies from "universal-cookie";
+import { toast } from "react-toastify";
 
 const transactionType = [
   { id: 1, name: "Cash Payment" },
@@ -269,13 +270,27 @@ export default function TransactionEntries() {
 
     if (name === "lot_no") {
       const { name, type } = splitText(value);
-      console.log(name, type, "lot, type");
       setCreateHeadDetail((prev) => ({
         ...prev,
         lot_no: name,
         full_name: type || "",
       }));
       return;
+    }
+
+    if (name === "amount") {
+      const enteredAmount = Number(value);
+      const maxAmount = Number(selectedRowData?.amount || 0);
+
+      if (enteredAmount > maxAmount) {
+        toast.info(`Amount cannot exceed ${maxAmount}`);
+        return;
+      }
+
+      setCreateHeadDetail((prev) => ({
+        ...prev,
+        amount: value,
+      }));
     }
 
     setCreateHeadDetail((prev) => ({
@@ -331,6 +346,26 @@ export default function TransactionEntries() {
     }
   };
 
+  const BANK_FIELDS_BY_TRANSACTION_TYPE = {
+    bank_to_bank: ["credit_bank_name", "debit_bank_name"],
+    bank_payment: ["credit_bank_name"],
+    bank_receipt: ["debit_bank_name"],
+    cash_deposit: ["debit_bank_name"],
+  };
+
+  const transactionTypeKey = transactionDetail.transaction_type
+    ?.toLowerCase()
+    .trim()
+    .replace(/\s+/g, "_");
+
+  const activeBankFields =
+    BANK_FIELDS_BY_TRANSACTION_TYPE[transactionTypeKey] || [];
+
+  const bankFieldsPayload = activeBankFields.reduce((acc, field) => {
+    acc[field] = transactionDetail[field];
+    return acc;
+  }, {});
+
   const addTransactionDetails = async () => {
     const {
       credit_bank_name,
@@ -345,27 +380,11 @@ export default function TransactionEntries() {
         "DD-MM-YYYY",
       ),
       amount: Number(transactionDetail.amount),
-      ...(transactionDetail.transaction_type === "bank_payment" &&
-        transactionDetail.mode_of_payment !== "Cash" && {
-          credit_bank_name,
-          cheque_date,
-          cheque_no,
-        }),
-
-      ...(transactionDetail.transaction_type === "bank_receipt" &&
-        transactionDetail.mode_of_payment !== "Cash" && {
-          debit_bank_name,
-          cheque_date,
-          cheque_no,
-        }),
-
-      ...(transactionDetail.transaction_type === "bank_to_bank" &&
-        transactionDetail.mode_of_payment !== "Cash" && {
-          credit_bank_name,
-          debit_bank_name,
-          cheque_date,
-          cheque_no,
-        }),
+      ...bankFieldsPayload,
+      ...(transactionDetail.mode_of_payment !== "Cash" && {
+        cheque_date: transactionDetail.cheque_date,
+        cheque_no: transactionDetail.cheque_no,
+      }),
       emp_id: employee_id,
     };
     const { isValid, errorValidation } = Helpers.validateAllFields(payload);
@@ -388,6 +407,9 @@ export default function TransactionEntries() {
           }),
         );
         handleClearTransaction();
+        const createdTransaction = response.payload.data.data;
+        setSelectedRowData(createdTransaction.data);
+        setOpenAcc(true);
       }
     } catch (e) {}
   };
@@ -411,7 +433,7 @@ export default function TransactionEntries() {
     const payload = {
       ...createHeadDetail,
       amount: Number(createHeadDetail.amount),
-      entry_type: ["Cash Receipt", "Bank Receipt"].includes(
+      entry_type: ["Cash Receipt", "Bank Receipt", "Journal Voucher"].includes(
         selectedRowData?.transaction_type,
       )
         ? "credit"
@@ -420,16 +442,16 @@ export default function TransactionEntries() {
             )
           ? "debit"
           : "credit & debit",
-      applicant_id: matchedId,
+      applicant_id: matchedId ?? null,
       emp_id: employee_id,
       branch: selectedRowData?.branch,
-      journal_group_id: Number(selectedRowData?.id),
+      journal_group_id:
+        Number(selectedRowData?.id) || Number(selectedRowData?.transaction_id),
     };
 
     const { isValid, errorValidation } = Helpers.validateAllFields(rest);
     if (!isValid) {
       setErrorValidation(errorValidation);
-      console.log(errorValidation, "error validaion");
       return;
     }
     try {
@@ -456,8 +478,10 @@ export default function TransactionEntries() {
     setSelectedRowData(row);
 
     const journalData = await getTransactionDetails(Number(row.id));
-
-    if (journalData?.length > 1) {
+    if (
+      journalData?.length > 1 ||
+      (row.transaction_type === "Journal Voucher" && journalData?.length > 0)
+    ) {
       const debitAmount = journalData
         ?.filter((item) => item?.is_debit === true)
         ?.reduce((total, item) => total + Number(item?.amount || 0), 0);
@@ -480,10 +504,13 @@ export default function TransactionEntries() {
     }
   };
 
-  const branchList = getAllBranch?.branches?.map((item, index) => ({
-    id: item.branch_id,
-    name: item.branch,
-  }));
+  const allBranchList = [
+    { id: 1, name: "All" },
+    ...(getAllBranch?.branches || []).map((item) => ({
+      id: item.branch_id,
+      name: item.branch,
+    })),
+  ];
 
   const allBankDetails = headOffice
     ? [
@@ -640,7 +667,7 @@ export default function TransactionEntries() {
           onChange={handleTransactionChange}
           error={errorValidation}
           dropDownData={[
-            branchList,
+            allBranchList,
             transactionType,
             LocalDatabase.modeOfPayment.slice(0, 4),
             bankList,

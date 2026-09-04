@@ -229,12 +229,12 @@ const chargeTypes = [
   { id: 1, name: "Application Fees" },
   { id: 2, name: "Transfer Fees" },
   { id: 3, name: "Application-Transfer charges" },
-  { id: 3, name: "Bank Charges" },
-  { id: 4, name: "Document Charges" },
-  { id: 5, name: "Notice Charges" },
-  { id: 6, name: "Chit Payment Charges Fees" },
-  { id: 7, name: "GST" },
-  { id: 8, name: "Others" },
+  { id: 4, name: "Bank Charges" },
+  { id: 5, name: "Document Charges" },
+  { id: 6, name: "Notice Charges" },
+  { id: 7, name: "Chit Payment Charges Fees" },
+  { id: 8, name: "GST" },
+  { id: 9, name: "Others" },
 ];
 const modeOfPayment = [
   { id: 1, name: "Cash" },
@@ -474,8 +474,8 @@ const PurposeofVisit = [
   { id: 1, name: "Canvassing" },
   { id: 2, name: "Collection" },
   { id: 3, name: "Payment" },
-  { id: 3, name: "Recovery" },
-  { id: 3, name: "Suit - Legal" },
+  { id: 4, name: "Recovery" },
+  { id: 5, name: "Suit - Legal" },
 ];
 
 const ChitApplication = [
@@ -495,9 +495,9 @@ const suretyHeadings = [
   { id: 4, head: "applicant_id" },
   { id: 5, head: "surety_id" },
   { id: 6, head: "surety_info" },
-  { id: 8, head: "first_level_status" },
-  { id: 9, head: "final_level_status" },
-  { id: 7, head: "created_by" },
+  { id: 7, head: "first_level_status" },
+  { id: 8, head: "final_level_status" },
+  { id: 9, head: "created_by" },
 ];
 
 const transferCreation = [
@@ -584,14 +584,14 @@ const removalCreation = [
   },
   { id: 6, head: "duration" },
   {
-    id: 8,
+    id: 7,
     head: "received_amount",
     transform: (e) => {
       return Helpers.priceFormate(e);
     },
   },
   {
-    id: 7,
+    id: 8,
     head: "remaining_amount",
     transform: (e) => {
       return Helpers.priceFormate(e);

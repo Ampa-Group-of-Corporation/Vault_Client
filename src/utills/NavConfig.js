@@ -160,7 +160,8 @@ const accountsRoute = [
     submenu: [
       { id: 16, route: "/account/headers", text: "Headers" },
       { id: 17, route: "/account/transaction", text: "Transactions" },
-      { id: 18, route: "/account/foremanprofit", text: "Foreman Profit" },
+      { id: 18, route: "/account/generalledger", text: "General Ledger" },
+      { id: 19, route: "/account/foremanprofit", text: "Foreman Profit" },
     ],
   },
 ];
@@ -203,7 +204,7 @@ const roleToRouteMap = {
         ...route,
         submenu: route.submenu?.filter((item) => item.id === 60),
       })),
-     ...accountsRoute
+      ...accountsRoute,
     ],
   },
   collection: {
@@ -281,7 +282,7 @@ const roleToRouteMap = {
       ...paymentRoute,
       ...hrRoute,
       ...adminRoutes,
-      ...accountsRoute
+      ...accountsRoute,
     ],
   },
   // individualRoute: { roles: local.individual, routes: [...individualRoute] },

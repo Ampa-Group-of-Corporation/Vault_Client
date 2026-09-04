@@ -47,12 +47,12 @@ export function useAccountHeadForm({
   };
 
   const CreateAccountingHead = async () => {
-    const { isValid, errorValidation } =
-      Helpers.validateAllFields(accountingValues);
-    if (!isValid) {
-      setErrorValidation(errorValidation);
-      return;
-    }
+    // const { isValid, errorValidation } =
+    //   Helpers.validateAllFields(accountingValues);
+    // if (!isValid) {
+    //   setErrorValidation(errorValidation);
+    //   return;
+    // }
 
     const payload = {
       ...accountingValues,
