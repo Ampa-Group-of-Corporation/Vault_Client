@@ -101,7 +101,6 @@ export async function generateOrdinaryTenderAuctionExcel(
     );
     const discount = fmtAmount(winnerDetails.bid_amount);
     const commission = fmtAmount(winnerDetails.company_commission);
-    const netDividend = fmtAmount(winnerDetails.net_dividend);
     const dividend = fmtAmount(winnerDetails.total_dividend);
     const roundOff = fmtAmount(currentAuction.dividend_round_off);
     const roundStatus = currentAuction.round_status;
@@ -110,22 +109,18 @@ export async function generateOrdinaryTenderAuctionExcel(
     const chequeIssuedDate = fmtDate(data?.cheque_issued_date);
     const prevPrizeAmount = fmtAmount(previousWinner.prize_amount);
     const prevAuctionNo = fmt(previousWinner.auction_no);
-
-    const netDividendValue = Number(netDividend?.net_dividend || 0);
-    const roundOffValue = Number(roundOff?.dividend_round_off || 0);
+    const roundOffValue = Number(currentAuction?.dividend_round_off);
 
     const isDownwards = currentAuction?.round_status === "downwards";
 
+    const validRoundOff = Number.isNaN(roundOffValue) ? 0 : roundOffValue;
+
     const netDividends = isDownwards
-      ? Number(winnerDetails?.net_dividend) -
-        Number(currentAuction?.dividend_round_off)
-      : Number(winnerDetails?.net_dividend) +
-        Number(currentAuction?.dividend_round_off);
+      ? Number(winnerDetails?.net_dividend || 0) - validRoundOff
+      : Number(winnerDetails?.net_dividend || 0) + validRoundOff;
 
-    // Display value for Round Off A/C
-    const displayRoundOff = `${isDownwards ? "-" : "+"} ${currentAuction?.dividend_round_off}`;
+    const displayRoundOff = `${isDownwards ? "-" : "+"} ${validRoundOff}`;
 
-    // ── auction_no == 2 → auction_date, else → auction_date ──
     const prevAucDate =
       Number(auctionNo) === 2
         ? fmtDate(previousWinner.auction_date)
@@ -143,7 +138,7 @@ export async function generateOrdinaryTenderAuctionExcel(
 
     const winnerName = winner.full_name || applicant.full_name || "";
     const winnerAddr = applicant.address || "";
-    
+
     const pinCode = applicant.pincode || winner.pincode || "";
     const aucDate = fmtDate(currentAuction.auction_date);
     const nextAucDate = fmtDate(nextAuction.auction_date);
@@ -694,9 +689,6 @@ export async function generateOrdinaryTenderAuctionExcel(
     //   wrap: true,
     // });
 
-    // ─────────────────────────────────────────────
-    // Dividend heading row
-    // ─────────────────────────────────────────────
     setH(divHead, 20);
     ms(divHead, 1, divHead, 13);
 
@@ -708,7 +700,6 @@ export async function generateOrdinaryTenderAuctionExcel(
       underline: true,
     });
 
-    // ── Dividend rows ─────────────────────────────────────────────
     ms(d0, 1, d0, 4);
     ms(d0 + 1, 1, d0 + 1, 2);
     ms(d0 + 2, 1, d0 + 2, 2);
@@ -789,7 +780,6 @@ export async function generateOrdinaryTenderAuctionExcel(
       valign: "middle",
     });
 
-    // Dividend
     setH(d0 + 2, 20);
     applyStyle(ws.getCell(d0 + 2, 1), {
       value: "Dividend",

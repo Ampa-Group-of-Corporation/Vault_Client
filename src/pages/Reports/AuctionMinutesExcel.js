@@ -2,12 +2,6 @@ import ExcelJS from "exceljs";
 
 const safeStr = (v) => (v === null || v === undefined ? "-" : String(v));
 const FONT = "Arial";
-// Single source of truth for font size across the WHOLE sheet — every
-// cell() and run() call always renders at this size, full stop. Every
-// per-call sz/size/fontSize override has been removed (several were
-// already silently ignored due to a key-name bug in run(), which is
-// exactly how the sheet ended up with mismatched sizes in the first
-// place) so "same size everywhere" cannot drift out of sync again.
 const UNIFORM_SIZE = 10.4;
 
 // ── exact column widths copied from the reference template (cols A..AW) ────
@@ -143,13 +137,22 @@ export const generateAuctionMinutesExcel = async (
   const chequeIssuedDate = formatDate(data?.cheque_issued_date);
   const commission = formatAmount(winner.company_commission);
   const dividendTotal = formatAmount(winner.total_dividend);
-  const roundOff = formatAmount(currentAuction.dividend_round_off);
   const dividendDistributable = formatAmount(winner.total_dividend);
   const dividendPerSub = formatAmount(winner.dividend_per_person);
   const discountVal = formatAmount(winner.bid_amount);
   const auctionAmount = formatAmount(group.amount);
   const prizeAmount = winner?.prize_amount ?? 0;
+  const roundOffValue = Number(currentAuction?.dividend_round_off);
 
+  const isDownwards = currentAuction?.round_status === "downwards";
+
+  const validRoundOff = Number.isNaN(roundOffValue) ? 0 : roundOffValue;
+
+  const netDividends = isDownwards
+    ? Number(winner?.net_dividend || 0) - validRoundOff
+    : Number(winner?.net_dividend || 0) + validRoundOff;
+
+  const displayRoundOff = `${isDownwards ? "-" : "+"} ${validRoundOff}`;
   // winner's row is shown first & bold, same as the reference (Elango's row is bold)
   const sorted = [...participants].sort((a, b) => {
     const aIsWinner = a.lot_no === winner.lot_no;
@@ -408,7 +411,7 @@ export const generateAuctionMinutesExcel = async (
 
   rowH(12, 24);
 
-  const prizeAmt = prizeAmount ? `Rs.${formatAmount(prizeAmount)}/-` : "-";
+  const prizeAmt = prizeAmount ? `${formatAmount(prizeAmount)}` : "-";
 
   cell(13, 1, 13, 47, null, {
     align: "left",
@@ -637,7 +640,7 @@ export const generateAuctionMinutesExcel = async (
     align: "right",
   });
 
-  cell(R(24), 43, R(24), 47, dividendDistributable, {
+  cell(R(24), 43, R(24), 47, netDividends, {
     align: "right",
   });
 
@@ -695,7 +698,7 @@ export const generateAuctionMinutesExcel = async (
     align: "right",
   });
 
-  cell(R(27), 11, R(27), 15, roundOff, {
+  cell(R(27), 11, R(27), 15, displayRoundOff, {
     align: "right",
     dashedTop: true,
   });

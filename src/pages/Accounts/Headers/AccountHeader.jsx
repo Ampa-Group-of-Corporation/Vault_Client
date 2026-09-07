@@ -146,12 +146,19 @@ export default function AccountHeader() {
   };
 
   const allBranchList = [
-    { id: 1, name: "All" },
+    // { id: 1, name: "All" },
     ...(getAllBranch?.branches || []).map((item) => ({
       id: item.branch_id,
       name: item.branch,
     })),
   ];
+
+    const defaultBranch = {
+    id: 0,
+    name: "All",
+  };
+
+  const filteredBranchList = [defaultBranch, ...(allBranchList || [])];
 
   const filteredData = getAllAccHeaders?.data?.filter((e) => {
     const branch = filterState?.branchFilter

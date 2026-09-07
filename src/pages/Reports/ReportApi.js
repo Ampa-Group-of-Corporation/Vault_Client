@@ -63,6 +63,7 @@ import generateAuctionMinutesExcel from "./AuctionMinutesExcel.js";
 import { generateTenderNotReceiveBYLOTAuctionExcel } from "./TenderNotReceiveBYLOTAuctionExcel.js";
 import generateTenderNotReceiveBYLOTMinutesExcel from "./TenderNotReceiveBYLOTMinutesExcel.js";
 import { generateTenderReceiveBYLOTAuctionExcel } from "./TenderReceiveBYLOTAuctionExcel.js";
+import { generateMinimumSlabExcel } from "./TenderMinimumSlabExcel.js";
 import { generateTenderReceiveBYLOTMinutesExcel } from "./TenderReceiveBYLOTMinutesExcel.js";
 import generatePaymentGstTemplate from "./PaymentGstTemplate.js";
 import generateGroupListTemplate from "./GroupListTemplate.js";
@@ -73,6 +74,7 @@ import generateBranchwiseSubScriberExcel, {
 } from "./BranchWiseSubscriberExcel.js";
 import { generateDailyCanvasserReport } from "./DailyCanvasserReport.js";
 import { generateDailyCanvasserExcel } from "./DailyCanvasserExcel.js";
+import generateMinimumSlabMinutes from "./MinimumSlabMinutes.js";
 
 const getImageBuffer = async (url) => {
   try {
@@ -412,6 +414,13 @@ class ReportAPI {
         }
         if (reportValue === "Tender Receive ByLot Auction") {
           return await this.generateTenderReceiveByLotReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Tender Not Receive Bylot (Percentage based auction)") {
+          return await this.generateMinimumSlabReport(
             formData,
             exportType,
             returnBlob,
@@ -8801,6 +8810,201 @@ class ReportAPI {
         );
 
         const minutesExcel = await generateTenderReceiveBYLOTMinutesExcel(
+          json,
+          formData,
+          true,
+        );
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: [
+              {
+                ...ordinaryExcel.data,
+                type: "xlsx",
+              },
+              {
+                ...minutesExcel.data,
+                type: "xlsx",
+              },
+            ],
+          };
+        }
+
+        const downloadFile = ({ blob, filename }) => {
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+
+        downloadFile(ordinaryExcel.data);
+
+        // Small delay so browsers don't ignore the second download
+        setTimeout(() => {
+          downloadFile(minutesExcel.data);
+        }, 300);
+
+        return { success: true };
+      }
+    } catch (error) {
+      console.error("Ordinary Tender Auction Report error:", error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  static async generateMinimumSlabReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData.chit_id) {
+      throw new Error("Chit Id is required");
+    } else if (!formData.auction_no) {
+      throw new Error("Auction No is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+        auction_no: formData.auction_no,
+      });
+
+      const apiUrl = `${baseUrl}/regularAuctionReport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: { "Employee-ID": loggedEmpID },
+      });
+      if (!response.ok && response.status !== 304) {
+        return { success: false, error: `Server error: ${response.status}` };
+      }
+      const json = await response.json();
+
+      if (exportType === "PDF") {
+        // ── Load libraries (once) ─────────────────────────────────
+        const loadScript = (src) => {
+          return new Promise((resolve, reject) => {
+            if (document.querySelector(`script[src="${src.trim()}"]`)) {
+              resolve();
+              return;
+            }
+            const script = document.createElement("script");
+            script.src = src.trim();
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        };
+
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+        );
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+        );
+        await new Promise((resolve) => setTimeout(resolve, 200));
+
+        if (!window.html2canvas || !window.jspdf)
+          throw new Error("Required libraries failed to load");
+
+        // ── Reusable: html string -> jsPDF instance ────────────────
+        const htmlToPdf = async (htmlString) => {
+          const iframe = document.createElement("iframe");
+          iframe.style.position = "absolute";
+          iframe.style.left = "-9999px";
+          iframe.style.top = "-9999px";
+          iframe.style.width = "794px";
+          iframe.style.height = "1123px";
+          document.body.appendChild(iframe);
+
+          const iframeDoc =
+            iframe.contentDocument || iframe.contentWindow.document;
+          iframeDoc.open();
+          iframeDoc.write(htmlString);
+          iframeDoc.close();
+
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "portrait",
+            unit: "px",
+            format: [794, 1123],
+          });
+
+          const canvas = await window.html2canvas(iframeDoc.body, {
+            scale: 1.8,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+            width: 794,
+            height: 1123,
+            logging: false,
+          });
+
+          const imgData = canvas.toDataURL("image/jpeg", 0.82);
+          pdf.addImage(imgData, "JPEG", 0, 0, 794, 1123, undefined, "FAST");
+
+          document.body.removeChild(iframe);
+          return pdf;
+        };
+
+        const dateTag = new Date()
+          .toLocaleDateString("en-IN")
+          .replace(/\//g, "-");
+
+        // ── 1️⃣ Auction Proceedings Memo ────────────────────────────
+        const memoHtml = generateOrdinaryTenderAuction(json, formData);
+        const memoPdf = await htmlToPdf(memoHtml);
+        const memoFilename = `OrdinaryTender_${formData?.chit_id || ""}_${formData?.auction_no || ""}_${dateTag}.pdf`;
+
+        // ── 2️⃣ Minutes of Auction Proceedings (same data) ─────────
+        const minutesHtml = generateAuctionMinutesMemo(json, formData);
+        const minutesPdf = await htmlToPdf(minutesHtml);
+        const minutesFilename = `AuctionMinutes_${formData?.chit_id || ""}_${formData?.auction_no || ""}_${dateTag}.pdf`;
+
+        // ✅ Preview mode — return both blobs, don't download
+        if (returnBlob) {
+          return {
+            success: true,
+            data: [
+              {
+                blob: memoPdf.output("blob"),
+                type: "pdf",
+                filename: memoFilename,
+              },
+              {
+                blob: minutesPdf.output("blob"),
+                type: "pdf",
+                filename: minutesFilename,
+              },
+            ],
+          };
+        }
+
+        // ✅ Export mode — download both, one after the other
+        memoPdf.save(memoFilename);
+        minutesPdf.save(minutesFilename);
+
+        return { success: true };
+      }
+
+      if (exportType === "XLS") {
+        const ordinaryExcel = await generateMinimumSlabExcel(
+          json,
+          formData,
+          true,
+        );
+
+        const minutesExcel = await generateMinimumSlabMinutes(
           json,
           formData,
           true,

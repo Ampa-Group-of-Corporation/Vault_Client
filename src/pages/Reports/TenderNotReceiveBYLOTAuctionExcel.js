@@ -37,7 +37,6 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     const applicant = data?.applicant_details || {};
     const nextInstalment = data?.next_installment_amount ?? 0;
     const previousWinner = data?.previousWinner || {};
-
     const chitId = formData?.chit_id || currentAuction?.chit_id || "";
     const auctionNo = formData?.auction_no ?? currentAuction?.auction_no ?? "";
 
@@ -83,7 +82,6 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
 
     const startTime = aucTimeParts[0] || "03:30";
     const endTime = aucTimeParts[1] || "03:45 P.M.";
-
     const monthlyDue = fmtAmount(groupDetails.monthly_due);
     const chitValue = fmtAmount(groupDetails.amount);
     const duration = fmt(groupDetails.duration);
@@ -100,8 +98,12 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     const chequeIssuedDate = fmtDate(data?.cheque_issued_date);
     const prevPrizeAmount = fmtAmount(previousWinner.prize_amount);
     const prevAuctionNo = fmt(previousWinner.auction_no);
+    const roundOffValue = Number(currentAuction?.dividend_round_off);
+    const isDownwards = currentAuction?.round_status === "downwards";
+    const validRoundOff = Number.isNaN(roundOffValue) ? 0 : roundOffValue;
+    
+    const displayRoundOff = `${isDownwards ? "-" : "+"} ${validRoundOff}`;
 
-    // ── auction_no == 2 → first_auction_date, else → auction_date ──
     const prevAucDate =
       Number(auctionNo) === 2
         ? fmtDate(previousWinner.first_auction_date)
@@ -422,8 +424,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     setH(9, 21);
     ms(9, 1, 9, 13);
     applyStyle(ws.getCell(9, 1), {
-      value:
-        "Note : The Prized Subscriber is liable to pay CGST & SGST as per Central Govt. Notification.",
+      value: `Note : The Prized Subscriber is liable to pay ${applicant?.is_igst ? "IGST" : "CGST & SGST "} as per Central Govt. Notification.`,
       bold: true,
       sz: 10,
       halign: "left",
@@ -562,15 +563,11 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 3, 4), {
-      value: roundOff,
+      value: displayRoundOff,
       sz: 10,
       halign: "right",
     });
 
-    // Unlabeled row showing the real bid/discount amount, directly above
-    // the "Discount" row below — matches the reference design exactly
-    // (this row intentionally has no label; the "Discount" row underneath
-    // is what officially reads "Nil" since no tender was received).
     setH(d0 + 4, 20);
     applyStyle(ws.getCell(d0 + 4, 1), {
       value: "",
@@ -589,11 +586,6 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     });
     ws.getCell(d0 + 4, 6).border = dashBorder;
 
-    // Discount
-    // "Nil" is intentional here — this is the Tender NOT Received report
-    // (no tenders were submitted; the winner was picked "BY LOT"), so the
-    // official Discount line reads "Nil" even though the row above shows
-    // the raw bid amount.
     setH(d0 + 5, 20);
     applyStyle(ws.getCell(d0 + 5, 1), {
       value: "Discount",

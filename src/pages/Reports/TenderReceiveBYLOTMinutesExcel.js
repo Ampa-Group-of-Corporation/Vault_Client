@@ -61,7 +61,6 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   const signaturePlace = data?.signature_place || "Mayiladuturai";
   const signatureDate = data?.signature_date || new Date();
   const currentAuction = data?.current_auction || {};
-  const roundOff = formatAmount(currentAuction.dividend_round_off);
   const auctionDate = formatDate(winner.auction_date);
   const nextAuctionDate = formatDate(nextAuction.auction_date);
   const chequeIssuedDate = formatDate(data?.cheque_issued_date);
@@ -74,8 +73,12 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   const prizeAmount = winner?.prize_amount ?? 0;
   const rejectedParticipants = data?.rejected_participants || [];
   const hasRejected = rejectedParticipants.length > 0;
+  const roundOffValue = Number(currentAuction?.dividend_round_off);
+  const isDownwards = currentAuction?.round_status === "downwards";
+  const validRoundOff = Number.isNaN(roundOffValue) ? 0 : roundOffValue;
 
-  // winner's row is shown first & bold, same as the reference
+  const displayRoundOff = `${isDownwards ? "-" : "+"} ${validRoundOff}`;
+
   const sorted = [...participants].sort((a, b) => {
     const aIsWinner = a.lot_no === winner.lot_no;
     const bIsWinner = b.lot_no === winner.lot_no;
@@ -288,16 +291,14 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   rowH(11, 20.1);
 
   // ── Winner paragraph (row 12) ────────────────────────────────────────────
-  const prizeAmt = prizeAmount ? `Rs.${formatAmount(prizeAmount)}/-` : "-";
+  const prizeAmt = prizeAmount ? `${formatAmount(prizeAmount)}` : "-";
   cell(12, 1, 12, 46, null, {
     align: "justify",
     richText: [
       run(applicant.full_name || "-", { bold: true }),
 
       run(
-        `, ${safeStr(applicant.address || "")}${
-          applicant.address ? ", " : ""
-        }${
+        `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${
           applicant.pincode ? " - " + applicant.pincode : ""
         } has been declared as prized subscriber for Rs. `,
       ),
@@ -623,7 +624,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
     align: "right",
   });
 
-  cell(base + 5, 11, base + 5, 15, roundOff, {
+  cell(base + 5, 11, base + 5, 15, displayRoundOff, {
     align: "right",
   });
 

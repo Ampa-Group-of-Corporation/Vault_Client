@@ -28,7 +28,6 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
   returnBlob = false,
 ) {
   try {
-    // ── API field mapping ─────────────────────────────────────────
     const participants = data?.participants || [];
     const winnerDetails = data?.winner_details || {};
     const groupDetails = data?.group_details || {};
@@ -41,7 +40,6 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     const chitId = formData?.chit_id || currentAuction?.chit_id || "";
     const auctionNo = formData?.auction_no ?? currentAuction?.auction_no ?? "";
 
-    // ── Helpers ───────────────────────────────────────────────────
     const fmt = (v) => (v == null ? "" : String(v));
     const fmtAmount = (v) => {
       const num = parseFloat(v);
@@ -58,33 +56,25 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       return `${day}.${month}.${year}`;
     };
 
-    // ── Sort — winner first, then by bid_amount descending ────────
     const sorted = [...participants].sort((a, b) => {
       const aIsWinner = a.lot_no === winnerDetails.lot_no;
       const bIsWinner = b.lot_no === winnerDetails.lot_no;
 
-      // Winner should always be first
       if (aIsWinner) return -1;
       if (bIsWinner) return 1;
 
-      // Remaining participants -> lot_no ascending
       const aLotNo = Number(String(a.lot_no).match(/\d+/)?.[0]) || 0;
       const bLotNo = Number(String(b.lot_no).match(/\d+/)?.[0]) || 0;
 
       return aLotNo - bLotNo;
     });
 
-    // ── Derived values ────────────────────────────────────────────
     const winner =
       participants.find((p) => p.lot_no === winnerDetails.lot_no) || {};
     const aucTimeParts = groupDetails.auction_time
       ? groupDetails.auction_time.split(" - ")
       : [];
 
-    // Participants who were rejected / invalidated (below the ceiling
-    // amount of discount with minimum slab). Comes from the API — replace
-    // this hardcoded sample with `data?.rejected_participants || []` once
-    // the backend field is wired up.
     const rejectedParticipants = data?.rejected_participants || [];
     const hasRejected = rejectedParticipants.length > 0;
 
@@ -107,6 +97,12 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     const chequeIssuedDate = fmtDate(data?.cheque_issued_date);
     const prevPrizeAmount = fmtAmount(previousWinner.prize_amount);
     const prevAuctionNo = fmt(previousWinner.auction_no);
+
+    const roundOffValue = Number(currentAuction?.dividend_round_off);
+    const isDownwards = currentAuction?.round_status === "downwards";
+    const validRoundOff = Number.isNaN(roundOffValue) ? 0 : roundOffValue;
+
+    const displayRoundOff = `${isDownwards ? "-" : "+"} ${validRoundOff}`;
 
     // ── auction_no == 2 → first_auction_date, else → auction_date ──
     const prevAucDate =
@@ -398,8 +394,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     setH(9, 21);
     ms(9, 1, 9, 13);
     applyStyle(ws.getCell(9, 1), {
-      value:
-        "Note : The Prized Subscriber is liable to pay CGST & SGST as per Central Govt. Notification.",
+      value: `Note : The Prized Subscriber is liable to pay ${applicant?.is_igst ? "IGST" : "CGST & SGST "} as per Central Govt. Notification.`,
       bold: true,
       sz: 11,
       halign: "left",
@@ -690,7 +685,7 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 3, 4), {
-      value: roundOff,
+      value: displayRoundOff,
       sz: 11.5,
       halign: "right",
     });

@@ -67,8 +67,12 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
   const auctionAmount = formatAmount(group.amount);
   const prizeAmount = winner?.prize_amount ?? 0;
   const currentAuction = data?.current_auction || {};
-  const roundOff = formatAmount(currentAuction.dividend_round_off);
+  const roundOffValue = Number(currentAuction?.dividend_round_off);
+  const isDownwards = currentAuction?.round_status === "downwards";
+  const validRoundOff = Number.isNaN(roundOffValue) ? 0 : roundOffValue;
 
+  const displayRoundOff = `${isDownwards ? "-" : "+"} ${validRoundOff}`;
+  
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("TENDER NOT RECEIVED BYLOT", {
     views: [{ showGridLines: false }],
@@ -421,7 +425,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
     align: "right",
   });
 
-  cell(tr, 11, tr, 15, formatAmount(roundOff), {
+  cell(tr, 11, tr, 15, formatAmount(displayRoundOff), {
     align: "right",
   });
 

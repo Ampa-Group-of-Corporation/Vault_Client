@@ -16,7 +16,7 @@ import { toast } from "react-toastify";
 
 const heading = [
   { id: 1, head: "branch" },
-  { id: 2, head: "transaction_id" },
+  { id: 2, head: "journal_id", change: () => "Transaction ID" },
   {
     id: 3,
     head: "transaction_date",

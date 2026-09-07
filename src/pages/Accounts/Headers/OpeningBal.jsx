@@ -94,8 +94,6 @@ export default function OpeningBal() {
     navigate(-1);
   };
 
-  const defaultBranch = { id: 1, name: "All" };
-
   const branch = getAllBranch?.branches?.map((item, index) => ({
     id: item.branch_id,
     name: item.branch,
