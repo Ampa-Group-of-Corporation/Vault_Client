@@ -20,9 +20,9 @@ const dummyHead = [
     id: 3,
     head: "account_head",
     transform: (e) => {
-      return e ? e.acc_code : "-";
+      return e ? e.branch : "-";
     },
-    change: () => "Header Code",
+    change: () => "Branch",
   },
   {
     id: 4,
@@ -99,13 +99,17 @@ export default function OpeningBal() {
     name: item.branch,
   }));
 
-  const allBranchList = [
-    { id: 1, name: "All" },
-    ...(getAllBranch?.branches || []).map((item) => ({
-      id: item.branch_id,
-      name: item.branch,
-    })),
-  ];
+  const allBranchList = (getAllBranch?.branches || []).map((item) => ({
+    id: item.branch_id,
+    name: item.branch,
+  }));
+
+  const defaultBranch = {
+    id: 0,
+    name: "All",
+  };
+
+  const filteredBranchList = [defaultBranch, ...(allBranchList || [])];
 
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
@@ -163,7 +167,7 @@ export default function OpeningBal() {
         width={"550px"}
         height={"auto"}
         selectedProp="openingBalanceCreation"
-        dropDownData={[allBranchList, getAllAccHeaders?.data]}
+        dropDownData={[filteredBranchList, getAllAccHeaders?.data]}
         selectedData={selectedRowData}
       />
     </>

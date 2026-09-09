@@ -13,6 +13,7 @@ import ModalComponent from "../../components/ModalComponent";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import Loader from "../../components/loader/Loader";
 
 const heading = [
   { id: 1, head: "branch" },
@@ -79,13 +80,17 @@ const GeneralLedger = () => {
       };
     });
 
-  const allBranchList = [
-    { id: 1, name: "All" },
-    ...(getAllBranch?.branches || []).map((item) => ({
-      id: item.branch_id,
-      name: item.branch,
-    })),
-  ];
+  const allBranchList = (getAllBranch?.branches || []).map((item) => ({
+    id: item.branch_id,
+    name: item.branch,
+  }));
+
+  const defaultBranch = {
+    id: 0,
+    name: "All",
+  };
+
+  const filteredBranchList = [defaultBranch, ...(allBranchList || [])];
 
   const handleGet = async () => {
     if (!filteredData.branch || !filteredData.acc_code) {
@@ -144,6 +149,7 @@ const GeneralLedger = () => {
 
   return (
     <div className="scroll-to-top" ref={gridRef}>
+      {loadingRedux && <Loader />}
       <Card sx={{ background: background_color }}>
         <Box>
           <Grid container spacing={2} p={1}>
@@ -152,14 +158,16 @@ const GeneralLedger = () => {
                 isLabel
                 label={"Branch"}
                 isSearch
-                data={allBranchList}
+                data={filteredBranchList}
                 value={filteredData.branch}
-                onChange={(e) =>
+                onChange={(e) => {
                   setFilteredData((prev) => ({
                     ...prev,
                     branch: e.target.value,
-                  }))
-                }
+                    acc_code: "",
+                  }));
+                  setLedgerDetail([]);
+                }}
               />
             </Grid>
             <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
@@ -192,6 +200,7 @@ const GeneralLedger = () => {
               rows={updatedData}
               loading={loadingRedux}
               //   selectedData={(e) => handleModalOpen(e)}
+              selectedData={() => {}}
               openModal
             />
           </Box>

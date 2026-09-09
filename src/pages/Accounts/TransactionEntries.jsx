@@ -26,9 +26,9 @@ const transactionType = [
   { id: 3, name: "Cash Deposit" },
   { id: 4, name: "Bank Payment" },
   { id: 5, name: "Bank Receipt" },
-  { id: 5, name: "Bank Deposit" },
-  { id: 6, name: "Bank to Bank" },
-  { id: 7, name: "Journal Voucher" },
+  { id: 6, name: "Bank Deposit" },
+  { id: 7, name: "Bank to Bank" },
+  { id: 8, name: "Journal Voucher" },
 ];
 
 const entriesHeading = [
@@ -207,6 +207,7 @@ export default function TransactionEntries() {
 
   const handleRangeChange = ({ startDate, endDate }) => {
     setDateRange({ startDate, endDate });
+    console.log(startDate, endDate, "startDate");
   };
 
   const handleAccountTypeChange = (event) => {
@@ -504,24 +505,30 @@ export default function TransactionEntries() {
     }
   };
 
-  const allBranchList = [
-    { id: 1, name: "All" },
-    ...(getAllBranch?.branches || []).map((item) => ({
-      id: item.branch_id,
-      name: item.branch,
-    })),
-  ];
+  const allBranchList = (getAllBranch?.branches || []).map((item) => ({
+    id: item.branch_id,
+    name: item.branch,
+  }));
 
-  const allBankDetails = headOffice
-    ? [
-        ...new Map(
-          getAllBranch?.branches
-            ?.flatMap((b) => b.bank_details || [])
-            .map((item) => [item.bank_account, item]),
-        ).values(),
-      ]
-    : getAllBranch?.branches?.find((b) => b.branch === transactionDetail.branch)
-        ?.bank_details || [];
+  const defaultBranch = {
+    id: 0,
+    name: "All",
+  };
+
+  const filteredBranchList = [defaultBranch, ...(allBranchList || [])];
+
+  const bankDetails =
+    transactionDetail?.branch === "All"
+      ? getAllBranch?.branches?.flatMap(
+          (branch) => branch.bank_details || [],
+        ) || []
+      : getAllBranch?.branches?.find(
+          (branch) => branch.branch === transactionDetail?.branch,
+        )?.bank_details || [];
+
+  const allBankDet = [
+    ...new Map(bankDetails.map((item) => [item.bank_account, item])).values(),
+  ];
 
   const addDefaultDetails = getAllBranch?.branches
     ?.find((item) => item.branch === "Mayiladuturai")
@@ -529,7 +536,7 @@ export default function TransactionEntries() {
       (item) => item.account_type?.trim().toUpperCase() === "DEFAULT",
     );
 
-  const defaultMerge = [addDefaultDetails, ...allBankDetails];
+  const defaultMerge = [addDefaultDetails, ...allBankDet];
 
   const uniqueBanks = [
     ...new Map(
@@ -552,13 +559,14 @@ export default function TransactionEntries() {
     if (filterState.accountFilter && filterState.accountFilter !== "") {
       filtered = filtered.filter(
         (entry) =>
-          Helpers.transform(entry.account_type) === filterState.accountFilter,
+          entry.branch.toLowerCase() ===
+          filterState.accountFilter.toLowerCase(),
       );
     }
 
     if (dateRange.startDate || dateRange.endDate) {
       filtered = filtered.filter((entry) => {
-        const entryDate = moment(entry.entry_date);
+        const entryDate = moment(entry.transaction_date);
 
         if (dateRange.startDate && !dateRange.endDate) {
           return entryDate.isSameOrAfter(moment(dateRange.startDate), "day");
@@ -602,16 +610,16 @@ export default function TransactionEntries() {
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <Box>
             <Grid container spacing={2} p={1}>
-              {/* <Grid mt={0.5} item xl={3} lg={3} md={3} sm={3} xs={12}>
+              <Grid mt={0.5} item xl={3} lg={3} md={3} sm={3} xs={12}>
                 <DropDown
                   isLabel
+                  label={"Branch"}
                   isSearch
-                  label={"Account Type"}
-                  data={dummyAccountTypes}
-                  value={Helpers.transformString(filterState.accountFilter)}
+                  data={filteredBranchList}
+                  value={filterState.accountFilter}
                   onChange={handleAccountTypeChange}
                 />
-              </Grid> */}
+              </Grid>
               <Grid item xl={6} lg={6} md={6} sm={6} xs={12}>
                 <DateComponent
                   isRangeFilter={true}
@@ -622,7 +630,7 @@ export default function TransactionEntries() {
                   endDateLabel="To Date"
                 />
               </Grid>
-              <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                 <Box sx={{ display: "flex", marginTop: 3, gap: 1.5 }}>
                   <Box mt={0.75}>
                     <TouchButton text={"Reset"} onClick={handleResetFilters} />
@@ -667,7 +675,7 @@ export default function TransactionEntries() {
           onChange={handleTransactionChange}
           error={errorValidation}
           dropDownData={[
-            allBranchList,
+            filteredBranchList,
             transactionType,
             LocalDatabase.modeOfPayment.slice(0, 4),
             bankList,

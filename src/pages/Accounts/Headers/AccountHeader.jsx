@@ -17,8 +17,6 @@ import Helpers from "../../../utills/Helpers";
 
 const accountsHead = [
   { id: 1, head: "acc_id" },
-  { id: 2, head: "acc_code" },
-  { id: 3, head: "acc_name" },
   {
     id: 4,
     head: "branch",
@@ -26,6 +24,8 @@ const accountsHead = [
       return e ?? "-";
     },
   },
+  { id: 3, head: "acc_name" },
+  { id: 2, head: "acc_code" },
   {
     id: 5,
     head: "report_type",
@@ -145,15 +145,12 @@ export default function AccountHeader() {
     setIsOpen(true);
   };
 
-  const allBranchList = [
-    // { id: 1, name: "All" },
-    ...(getAllBranch?.branches || []).map((item) => ({
-      id: item.branch_id,
-      name: item.branch,
-    })),
-  ];
+  const allBranchList = (getAllBranch?.branches || []).map((item) => ({
+    id: item.branch_id,
+    name: item.branch,
+  }));
 
-    const defaultBranch = {
+  const defaultBranch = {
     id: 0,
     name: "All",
   };
@@ -166,9 +163,7 @@ export default function AccountHeader() {
       : true;
 
     const headers = filterState.headFilter
-      ? e.account_name
-          .toLowerCase()
-          .includes(filterState.headFilter.toLowerCase())
+      ? e.acc_name.toLowerCase().includes(filterState.headFilter.toLowerCase())
       : true;
     return branch && headers;
   });
@@ -196,7 +191,7 @@ export default function AccountHeader() {
                   isLabel
                   isSearch
                   label={"Branch"}
-                  data={allBranchList}
+                  data={filteredBranchList}
                   value={filterState.branchFilter}
                   onChange={handleAll}
                 />
@@ -265,7 +260,7 @@ export default function AccountHeader() {
         title={"Create Header"}
         width={"550px"}
         selectedProp="AccountsHeaderCreation"
-        dropDownData={[allBranchList, dummyAccountTypes]}
+        dropDownData={[filteredBranchList, dummyAccountTypes]}
         selectedData={selectedRowData}
       />
     </div>

@@ -116,9 +116,9 @@ const SuitRemoval = () => {
   const startedGroups = useMemo(() => {
     return (getGroups || [])
       .filter((g) => g.active_status === "Started")
-      .map((g) => ({
+      .map((g, i) => ({
+        id: g.group_id,
         name: g.chit_id,
-        value: g.chit_id,
       }));
   }, [getGroups]);
 
@@ -188,7 +188,7 @@ const SuitRemoval = () => {
   }, [dispatch, getRemoval?.data?.length > 0]);
 
   const RemovalApp = getRemoval?.data?.filter(
-    (app) => !app?.removal_final_approval 
+    (app) => !app?.removal_final_approval,
   );
 
   const filterBySearch = RemovalApp?.filter((e) => {
@@ -293,8 +293,8 @@ const SuitRemoval = () => {
     return winners;
   });
 
- const exitingHeading = local.removalCreation.filter((_, i) => i !== 3);
- 
+  const exitingHeading = local.removalCreation.filter((_, i) => i !== 3);
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       {loadingRedux && <Loader />}

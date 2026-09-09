@@ -137,8 +137,6 @@ export default function JournalEntries() {
 
         const loadedRows = entryDetails?.map((item) => ({
           id: nextRowId(),
-          // Adjust this to whatever your API actually calls the entry's
-          // primary key (item.id / item.entry_id / item.entryId, etc.)
           entry_id: item?.id ?? item?.entry_id ?? null,
           account: item?.account_head?.acc_name ?? "",
           credit: item.is_credit ? Number(item.amount) : 0,
@@ -148,7 +146,6 @@ export default function JournalEntries() {
         }));
 
         setRows(loadedRows);
-        // Nothing is editable until the user explicitly taps the row's edit icon.
         setEditableRowIds([]);
 
         if (entryDetails?.length > 1) {
@@ -203,8 +200,6 @@ export default function JournalEntries() {
   const isAmountsMatched =
     rows.length > 1 && totals.debitTotal === totals.creditTotal;
 
-  // Only one *new* (unsaved) row is allowed at a time, and none once
-  // debit/credit are balanced.
   const hasUnsavedNewRow = rows.some((row) => !row.entry_id);
   const canAddRow = !isAmountsMatched && !hasUnsavedNewRow;
 
@@ -231,18 +226,11 @@ export default function JournalEntries() {
     );
   };
 
-  // Explicit per-row edit toggle — this is what actually unlocks a row's
-  // fields now (see AccountingTable's isRowEditable/isDisabled logic).
   const toggleRowEdit = (id) => {
     setEditableRowIds((prev) =>
       prev.includes(id) ? prev.filter((rid) => rid !== id) : [...prev, id],
     );
   };
-
-  // const deleteRow = (id) => {
-  //   setRows((prev) => prev.filter((row) => row.id !== id));
-  //   setEditableRowIds((prev) => prev.filter((rid) => rid !== id));
-  // };
 
   const transactionType = ["Cash Receipt", "Bank Receipt"].includes(
     data.transaction_type,
@@ -357,8 +345,12 @@ export default function JournalEntries() {
 
   const deleteRow = async (rowId) => {
     const row = rows.find((r) => r.id === rowId);
-    if (!row) return;
 
+    if (!row) return;
+    if (data?.transaction_status === "Completed") {
+      toast.info("Once the Journal ID is created, the row cannot be deleted.");
+      return;
+    }
     if (!row.entry_id) {
       setRows((prev) => prev.filter((r) => r.id !== rowId));
       setEditableRowIds((prev) => prev.filter((rid) => rid !== rowId));
@@ -493,29 +485,6 @@ export default function JournalEntries() {
             )}
           </Grid>
         </Box>
-        {/* <AccountingTable
-          rows={rows}
-          setRows={setRows}
-          columns={columns}
-          isEditing={isEditing}
-          editableRowIds={editableRowIds}
-          isAmountsMatched={isAmountsMatched}
-          canAddRow={canAddRow}
-          updateBtn={updateBtn}
-          update={handleComplete}
-          showButtons={showButtons}
-          loading={loadingRedux}
-          accountOptions={options}
-          handleInputChange={handleInputChange}
-          toggleRowEdit={toggleRowEdit}
-          deleteRow={deleteRow}
-          addRow={addRow}
-          handleSave={handleSave}
-          handleEdit={handleEdit}
-          handleCancel={handleCancel}
-          showValidation={showValidation}
-          setShowValidation={setShowValidation}
-        /> */}
         <AccountingTable
           rows={rows}
           setRows={setRows}
