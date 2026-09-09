@@ -48,6 +48,8 @@ import AccountTransactionForm from "./modelComponent/AccountTransactionForm.jsx"
 import AccountUpdateTransactionForm from "./modelComponent/AccountUpdateTransactionForm.jsx";
 import CanvasserForm from "./modelComponent/CanvasserForm.jsx";
 import { useCanvasserForm } from "../hooks/modelForms/useCanvasserForm.js";
+import CollectionEditForm from "./modelComponent/CollectionEditForm.jsx";
+import { useCollectionEditForm } from "../hooks/modelForms/useCollectionEditForm.js";
 
 const ModalComponent = ({
   open,
@@ -82,7 +84,7 @@ const ModalComponent = ({
   error,
   getAllCheques,
   closeOnOutsideClick = true,
-}) => {
+}) => {  
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const employee = cookies.get("emp_name");
@@ -91,6 +93,15 @@ const ModalComponent = ({
   const dashboardForm = useGroupForm({ onClose, role, selectedData });
   const bankForm = useBankForm({ onClose, dropDownData, role });
   const canvasserForm = useCanvasserForm({ onClose, role, selectedData });
+  const collectionEditForm = useCollectionEditForm({
+    onClose,
+    role,
+    selectedData,
+    bankingList,
+    // dropDownData,
+    // sortedChit,
+    // getLotList,
+  });
   const transferForm = useTransferForm({
     onClose,
     applications,
@@ -260,6 +271,23 @@ const ModalComponent = ({
         onSubmit={canvasserForm.handleSubmit}
         onCancel={canvasserForm.handleClearForm}
         errors={canvasserForm.errorValidation}
+      />
+    );
+  } else if (selectedProp === "collectionEditCretion") {
+    content = (
+      <CollectionEditForm
+        values={collectionEditForm.collectionDetails}
+        customHeight={customHeight}
+        selectedData={selectedData}
+        dropDownData={dropDownData}
+        role={role}
+        onChange={collectionEditForm.handleChange}
+        onSubmit={collectionEditForm.handleSubmit}
+        onCancel={collectionEditForm.handleClearForm}
+        errors={collectionEditForm.errorValidation}
+        bankingList={collectionEditForm.bankingList}
+        sortedChit={collectionEditForm.sortedChit}
+        getLotList={collectionEditForm.getLotList}
       />
     );
   } else if (selectedProp === "transferCreation") {

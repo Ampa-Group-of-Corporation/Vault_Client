@@ -1,4 +1,4 @@
-import { Box, Button, Card, Dialog, Grid } from "@mui/material";
+import { Box, Button, Card, Dialog, Grid, Tooltip } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
 import { useEffect, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
@@ -33,6 +33,7 @@ import Cookies from "universal-cookie";
 import InputComponent from "../../components/InputComponent";
 import moment from "moment";
 import DateComponent from "../../components/DateComponent";
+import { Edit } from "@mui/icons-material";
 
 const tableHeading = [
   { id: 1, name: "All" },
@@ -53,6 +54,7 @@ export default function Paid() {
   const [PaidShowForm, setPaidShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [modelCreation, setModelCreation] = useState(false);
   const [modalType, setModalType] = useState("");
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -62,6 +64,7 @@ export default function Paid() {
   const [showPreview, setShowPreview] = useState(false);
   const [previewPages, setPreviewPages] = useState([]);
   const [installment, setIntallment] = useState([]);
+  const [selectedEditData, setSelectedEditData] = useState(false);
   const gridRef = useRef(null);
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
@@ -110,8 +113,11 @@ export default function Paid() {
     searchFilter: "",
     dropdownFilter: "",
     branchFilter: "",
+    receiptFilter: "",
   });
+  const [receiptInput, setReceiptInput] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [filterPopupOpen, setFilterPopupOpen] = useState(false);
 
   const removeName = (str) => str?.split("(")[0]?.trim();
   const sortedChit = getAllChits?.map((item, idx) => {
@@ -136,6 +142,13 @@ export default function Paid() {
     setFilterState((prevState) => ({
       ...prevState,
       searchFilter: removeName(searchValue.toUpperCase()),
+    }));
+  };
+
+  const handleEnter = () => {
+    setFilterState((prev) => ({
+      ...prev,
+      receiptFilter: receiptInput.trim(),
     }));
   };
 
@@ -231,6 +244,39 @@ export default function Paid() {
   useEffect(() => {
     getInstaments();
   }, []);
+
+  const allBankDetails = headOffice
+    ? [
+        ...new Map(
+          getBrancheList?.branches
+            ?.flatMap((b) => b.bank_details || [])
+            .map((item) => [item.bank_account, item]),
+        ).values(),
+      ]
+    : getBrancheList?.branches?.find((b) => b.branch === branch)
+        ?.bank_details || [];
+
+  const addDefaultDetails = getBrancheList?.branches
+    ?.find((item) => item.branch === "Mayiladuturai")
+    ?.bank_details?.find(
+      (item) => item.account_type?.trim().toUpperCase() === "DEFAULT",
+    );
+
+  const defaultMerge = [addDefaultDetails, ...allBankDetails];
+
+  const uniqueBanks = [
+    ...new Map(
+      (defaultMerge || [])
+        .filter(Boolean)
+        .filter((item) => item?.bank_account)
+        .map((item) => [item.bank_account, item]),
+    ).values(),
+  ];
+
+  const bankList = uniqueBanks?.map((item, i) => ({
+    id: `${i + 1}`,
+    name: item.bank_account,
+  }));
 
   const latestListHead = [
     {
@@ -372,6 +418,15 @@ export default function Paid() {
       id: 7,
       head: "payment_charge_status",
     },
+    // {
+    //   id: 8,
+    //   head: "Edit",
+    //   transform: () => {
+    //     return (
+    //       <TouchButton text="Edit" success onClick={() => handleModalOpen()} />
+    //     );
+    //   },
+    // },
   ];
 
   const app_indivual_charges_head = [
@@ -400,6 +455,7 @@ export default function Paid() {
       const lotNo = filterState.searchFilter;
       const status = filterState.dropdownFilter;
       const branch = filterState.branchFilter;
+      const receiptNo = filterState?.receiptFilter?.trim();
       const fromDate = moment(dateRange.startDate).isValid()
         ? moment(dateRange.startDate).format("YYYY-MM-DD")
         : "";
@@ -419,6 +475,9 @@ export default function Paid() {
       if (fromDate && toDate) {
         query.append("from_date", fromDate);
         query.append("to_date", toDate);
+      }
+      if (receiptNo) {
+        query.append("receipt_no", receiptNo);
       }
       if (selected === 1) query.append("feeType", "applicantFees");
       if (selected === 2) query.append("feeType", "subscriptionFees");
@@ -462,6 +521,7 @@ export default function Paid() {
       lotNo: filterState.searchFilter,
       status: filterState.dropdownFilter,
       branch: filterState.branchFilter,
+      receiptNo: filterState.receiptFilter,
       fromDate: dateRange.startDate,
       toDate: dateRange.endDate,
       tab: selected, // ✅ add selected to key
@@ -477,6 +537,7 @@ export default function Paid() {
     filterState.searchFilter,
     filterState.dropdownFilter,
     filterState.branchFilter,
+    filterState.receiptFilter,
     dateRange.startDate && dateRange.endDate,
     selected,
   ]);
@@ -753,34 +814,51 @@ export default function Paid() {
           filterState.dropdownFilter.toLowerCase()
         : true;
 
+      // Receipt Number filter
+      const receiptMatch = filterState.receiptFilter
+        ? e?.receipt_no
+            ?.toString()
+            .toLowerCase()
+            .includes(filterState.receiptFilter.toLowerCase())
+        : true;
+
       // Date filter
-      // let dateMatch = true;
+      let dateMatch = true;
 
-      // if (dateRange.startDate || dateRange.endDate) {
-      //   if (!e?.installments?.[0]?.ins_paid) return false;
+      if (dateRange?.startDate || dateRange?.endDate) {
+        const paidDate = e?.installments?.[0]?.ins_paid_date;
 
-      //   const entryDate = moment(
-      //     e?.installments?.[0]?.ins_paid,
-      //     "DD-MM-YYYY",
-      //     true,
-      //   );
-      //   const start = moment(dateRange.startDate).format("DD-MM-YYYY");
-      //   const end = moment(dateRange.endDate).format("DD-MM-YYYY");
-      //   // if (!entryDate.isValid()) return false;
+        // No paid date -> don't show when date filter is applied
+        if (!paidDate) {
+          dateMatch = false;
+        } else {
+          const entryDate = moment(paidDate).startOf("day");
 
-      //   // if (dateRange.startDate && !dateRange.endDate) {
-      //   //   dateMatch = entryDate.isSameOrAfter(start, "day");
-      //   // } else if (!dateRange.startDate && dateRange.endDate) {
-      //   //   dateMatch = entryDate.isSameOrBefore(end, "day");
-      //   // } else
-      //   if (dateRange.startDate && dateRange.endDate) {
-      //     dateMatch = entryDate.isBetween(start, end, "day", "[]");
-      //   }
-      // }
+          const startDate = dateRange?.startDate
+            ? moment(dateRange.startDate).startOf("day")
+            : null;
+
+          const endDate = dateRange?.endDate
+            ? moment(dateRange.endDate).endOf("day")
+            : null;
+
+          if (startDate && entryDate.isBefore(startDate)) {
+            dateMatch = false;
+          }
+
+          if (endDate && entryDate.isAfter(endDate)) {
+            dateMatch = false;
+          }
+        }
+      }
 
       return (
-        chitMatch && filterdName && branchName && dropDownData
-        // && dateMatch
+        chitMatch &&
+        filterdName &&
+        branchName &&
+        dropDownData &&
+        receiptMatch &&
+        dateMatch
       );
     });
 
@@ -872,12 +950,20 @@ export default function Paid() {
       branchFilter: headOffice ? "" : branch,
       dropdownFilter: "",
     });
+    setReceiptInput("");
     setDateRange({ startDate: null, endDate: null });
+  };
+
+  const handleModalOpen = () => {
+    setModelCreation(true);
+    setModalOpen(false);
   };
 
   const openPaymentCharge = (rowData) => {
     setSelectedRowData(rowData);
+
     setModalType("paymentCharge");
+
     setModalOpen(true);
     getRocNumber((prev) => ({
       ...prev,
@@ -924,6 +1010,8 @@ export default function Paid() {
 
   const closeModal = () => {
     setModalOpen(false);
+    setSelectedRowData(null);
+    setSelectedEditData(null);
     setModalType("");
   };
   const backwardModal = () => {
@@ -1142,11 +1230,11 @@ export default function Paid() {
                   p={1}
                   sx={{
                     display: "flex",
-                    alignItems: "center",
+                    alignItems: "flex-end", // aligns inputs+buttons on the same baseline
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                  <Grid item xl={2.5} lg={2.5} md={3} sm={6} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
@@ -1156,7 +1244,8 @@ export default function Paid() {
                       onChange={handleAll}
                     />
                   </Grid>
-                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+
+                  <Grid item xl={2.5} lg={2.5} md={3} sm={6} xs={12}>
                     <DropDown
                       isLabel
                       isSearch
@@ -1167,49 +1256,144 @@ export default function Paid() {
                       onChange={handleSearch}
                     />
                   </Grid>
-                  {[0, 1, 2].includes(selected) && (
-                    <>
-                      {" "}
-                      <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
-                        <DropDown
-                          isLabel
-                          label={"Status"}
-                          data={statusList}
-                          value={Helpers.transformString(
-                            filterState.dropdownFilter,
-                          )}
-                          onChange={handleDropdown}
-                        />
-                      </Grid>
-                    </>
-                  )}
-                  {headOffice && (
-                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
-                      <DropDown
-                        isLabel
-                        label="Branch"
-                        isSearch
-                        data={branchList}
-                        value={filterState.branchFilter}
-                        onChange={handleSelectBranch}
-                      />
-                    </Grid>
-                  )}
-                  {/* {[0, 1, 2].includes(selected) && (
-                    <Grid item xl={6} lg={6} md={6} sm={6} xs={12}>
-                      <DateComponent
-                        isRangeFilter={true}
-                        startDate={dateRange.startDate}
-                        endDate={dateRange.endDate}
-                        onRangeChange={handleRangeChange}
-                        startDateLabel="From Date"
-                        endDateLabel="To Date"
-                      />
-                    </Grid>
-                  )} */}
-                  <Grid item xl={2} lg={2} md={2} sm={4} xs={12} mt={3}>
-                    <TouchButton error text={"Reset"} onClick={handleReset} />
+
+                  <Grid item xl={2.5} lg={2.5} md={3} sm={6} xs={12}>
+                    <InputComponent
+                      prefix={"MFC-RCPT-"}
+                      placeholder="Enter Receipt No"
+                      isLabel
+                      label={"Receipt No"}
+                      size={"small"}
+                      name="receiptFilter"
+                      value={receiptInput}
+                      onChange={(e) => setReceiptInput(e.target.value)}
+                    />
                   </Grid>
+
+                  <Grid item xl={1.3} lg={1.2} md={3} sm={6} xs={6}>
+                    <TouchButton
+                      text={"Enter"}
+                      onClick={handleEnter}
+                      fullWidth
+                    />
+                  </Grid>
+
+                  <Grid item xl={1.6} lg={1.8} md={3} sm={6} xs={6}>
+                    <TouchButton
+                      text={"Advance Filters"}
+                      onClick={() => setFilterPopupOpen(true)}
+                      fullWidth
+                    />
+                  </Grid>
+
+                  <Grid item xl={1.6} lg={1.8} md={3} sm={6} xs={6}>
+                    <TouchButton
+                      error
+                      text={"Reset"}
+                      onClick={handleReset}
+                      fullWidth
+                    />
+                  </Grid>
+
+                  <Dialog
+                    open={filterPopupOpen}
+                    onClose={() => setFilterPopupOpen(false)}
+                    fullWidth
+                    maxWidth="sm"
+                    PaperProps={{
+                      sx: { backgroundColor: "#000a49" },
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "10px 16px",
+                        background: "#1a2e5a",
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: "white",
+                          fontWeight: 600,
+                          fontSize: 16,
+                        }}
+                      >
+                        Advance Filters
+                      </span>
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        sx={{ color: "white", borderColor: "white" }}
+                        onClick={() => setFilterPopupOpen(false)}
+                      >
+                        Close
+                      </Button>
+                    </Box>
+
+                    <Box sx={{ padding: "20px" }}>
+                      <Grid container spacing={2}>
+                        {[0, 1, 2].includes(selected) && (
+                          <Grid item xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Status"}
+                              data={statusList}
+                              value={Helpers.transformString(
+                                filterState.dropdownFilter,
+                              )}
+                              onChange={handleDropdown}
+                            />
+                          </Grid>
+                        )}
+
+                        {headOffice && (
+                          <Grid item xs={12}>
+                            <DropDown
+                              isLabel
+                              label="Branch"
+                              isSearch
+                              data={branchList}
+                              value={filterState.branchFilter}
+                              onChange={handleSelectBranch}
+                            />
+                          </Grid>
+                        )}
+
+                        {[0, 1, 2].includes(selected) && (
+                          <Grid item xs={12}>
+                            <DateComponent
+                              isRangeFilter={true}
+                              startDate={dateRange.startDate}
+                              endDate={dateRange.endDate}
+                              onRangeChange={handleRangeChange}
+                              startDateLabel="From Date"
+                              endDateLabel="To Date"
+                            />
+                          </Grid>
+                        )}
+                      </Grid>
+
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                          gap: "10px",
+                          mt: 3,
+                        }}
+                      >
+                        <TouchButton
+                          error
+                          text={"Reset"}
+                          onClick={() => {
+                            handleReset();
+                            setFilterPopupOpen(false);
+                          }}
+                        />
+                      </Box>
+                    </Box>
+                  </Dialog>
                 </Grid>
                 <TableComponent
                   heading={
@@ -1287,6 +1471,7 @@ export default function Paid() {
                   getInstallment={installment?.installments}
                   getSingleApplicant={installment?.application?.[0]}
                   rocNo={rocNumber}
+                  bankingList={bankList}
                   setShowPreview={setShowPreview}
                   setPreviewPages={setPreviewPages}
                   previewPages={previewPages}
@@ -1300,9 +1485,23 @@ export default function Paid() {
           </Box>
         </Grid>
       </Card>
+      <Box>
+        <ModalComponent
+          selectedProp="collectionEditCretion"
+          title={"Collection Edit Modal"}
+          open={modelCreation}
+          onClose={() => setModelCreation(false)}
+          width={"650px"}
+          height={"280px"}
+          selectedData={selectedRowData}
+          setShowPreview={setShowPreview}
+          previewPages={previewPages}
+          dropDownData={[local.checkStatus]}
+        />
+      </Box>
       <ModalComponent
         open={modalOpen}
-        key={modalOpen ? "open" : "closed"}
+        key={`${modalType}-${modalOpen}`}
         selectedData={selectedRowData}
         onClose={closeModal}
         rocNum={rocNumber}
@@ -1316,18 +1515,72 @@ export default function Paid() {
                 : ""
         }
         title={
-          modalType === "payment_track"
-            ? "Payment Track"
-            : modalType === "paymentCharge"
-              ? "Administrative Charges"
-              : modalType === "BRSCharge"
-                ? "BRS Charges"
-                : ""
+          modalType === "payment_track" ? (
+            "Payment Track"
+          ) : modalType === "paymentCharge" ? (
+            <Box
+              display="flex"
+              alignItems="center"
+              justifyContent="space-between"
+              gap={1}
+            >
+              <span style={{ textAlign: "center", marginLeft: "170px" }}>
+                Administrative Charges
+              </span>
+              <TooltipHover
+                title={"Edit Screen"}
+                icon={
+                  <Edit
+                    sx={{
+                      cursor: "pointer",
+                      fontSize: "35px",
+                      border: "1px solid #f8aa19",
+                      color: "#f8aa19",
+                      padding: 0.8,
+                      borderRadius: "50%",
+                    }}
+                    onClick={handleModalOpen}
+                  />
+                }
+              />
+            </Box>
+          ) : modalType === "BRSCharge" ? (
+            <Box
+              display="flex"
+              alignItems="center"
+              justifyContent="space-between"
+              gap={1}
+            >
+              <span style={{ textAlign: "center", marginLeft: "210px" }}>
+                BRS Charges
+              </span>
+              <TooltipHover
+                title={"Edit Screen"}
+                icon={
+                  <Edit
+                    sx={{
+                      cursor: "pointer",
+                      fontSize: "35px",
+                      border: "1px solid #f8aa19",
+                      color: "#f8aa19",
+                      padding: 0.8,
+                      borderRadius: "50%",
+                    }}
+                    onClick={handleModalOpen}
+                  />
+                }
+              />
+            </Box>
+          ) : (
+            ""
+          )
         }
         width={"600px"}
         applications={application}
         onPrint={handleCollectReceipt}
         onPreview={handlePreview}
+        setShowPreview={setShowPreview}
+        previewPages={previewPages}
         dropDownData={[local.checkStatus]}
       />
       {showPreview && previewPages.length > 0 && (

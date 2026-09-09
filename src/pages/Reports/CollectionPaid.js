@@ -56,7 +56,6 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
   const fromDate1 = formatDate(formData?.from_date);
   const toDate1 = formatDate(formData?.to_date);
 
-
   let rowCounter = 0;
 
   const getSortDate = (row) => {
@@ -100,9 +99,13 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
           <td class="center">
             ${text(payment ? payment.receipt_no : row.receipt_no)}
           </td>
+
+           <td class="left">
+            ${text(row.ins_no || "-")}
+          </td>
  
           <td class="left">
-            ${text(row.branch || formData?.branch || "-")}
+            ${text(row.branch || "-")}
           </td>
  
           <td class="center">
@@ -244,7 +247,6 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
     }
     return sum + Number(row.amount || 0) + Number(row.excess_amount || 0);
   }, 0);
-
 
   return `<!DOCTYPE html>
 <html>
@@ -411,6 +413,7 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
       <tr>
         <th style="width:2.5%">S.No</th>
         <th style="width:6.5%">Receipt No</th>
+        <th style="width:6.5%">Ins No</th>
         <th style="width:6%">Branch</th>
         <th style="width:6.5%">Transaction Date</th>
         <th style="width:6.5%">Performed Date</th>

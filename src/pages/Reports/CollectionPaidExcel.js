@@ -69,6 +69,7 @@ const normalizeReceiptNo = (val) => {
 const COLUMNS = [
   { header: "#", key: "sno", width: 5 },
   { header: "Receipt No", key: "receipt_no", width: 22 },
+  { header: "Ins No", key: "ins_no", width: 22 },
   { header: "Branch", key: "branch", width: 18 },
   { header: "Transaction Date", key: "txn_date", width: 16 },
   { header: "Performed Date", key: "performed_date", width: 16 },
@@ -169,7 +170,8 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
         receipt_no: normalizeReceiptNo(
           isPartial ? payment.receipt_no : row.receipt_no,
         ),
-        branch: row.branch || formData.branch || "-",
+        ins_no: row.ins_no || "-",
+        branch: row.branch || "-",
         txn_date: formatDate(
           isPartial ? payment.transaction_date : row.transaction_date,
         ),

@@ -1,0 +1,344 @@
+import { useEffect, useState } from "react";
+import Helpers from "../../utills/Helpers";
+import {
+  updateDynamicResource,
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import Cookies from "universal-cookie";
+import moment from "moment";
+
+export function useCollectionEditForm({
+  onClose,
+  role,
+  selectedData,
+  bankingList = [],
+  dropDownData = [],
+  //   sortedChit = [],
+  getLotList = [],
+  handleScroll,
+  loading = false,
+  itemsToShow,
+}) {
+  const dispatch = useDispatch();
+  const Cookie = new Cookies();
+
+  const branch = Cookie.get("branch") || "";
+  const emp_id = Cookie.get("emp_id") || "";
+
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits"),
+  );
+  const getBrancheList = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
+  );
+
+  useEffect(() => {
+    if (!getAllChits) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+    }
+  }, [dispatch, getAllChits]);
+
+  useEffect(() => {
+    if (!getBrancheList) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, getBrancheList]);
+
+  const getInitialCollectionDetails = () => ({
+    ins_paid_date: "",
+    mode_of_payment: "",
+    chit_id: "",
+    lot_no: "",
+    payment_type: {
+      deposit_bank: "",
+      source_bank: "",
+      "cheque-trans_no": "",
+      "cheque-trans_date": "",
+      cheque_status: "",
+    },
+  });
+
+  const [collectionDetails, setCollectionDetails] = useState(
+    getInitialCollectionDetails(),
+  );
+
+  const [errorValidation, setErrorValidation] = useState({});
+
+  const editingId = selectedData?._id || selectedData?.id || null;
+
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
+
+  const allBankDetails = headOffice
+    ? [
+        ...new Map(
+          getBrancheList?.branches
+            ?.flatMap((b) => b.bank_details || [])
+            .map((item) => [item.bank_account, item]),
+        ).values(),
+      ]
+    : getBrancheList?.branches?.find((b) => b.branch === branch)
+        ?.bank_details || [];
+
+  const addDefaultDetails = getBrancheList?.branches
+    ?.find((item) => item.branch === "Mayiladuturai")
+    ?.bank_details?.find(
+      (item) => item.account_type?.trim().toUpperCase() === "DEFAULT",
+    );
+
+  const defaultMerge = [addDefaultDetails, ...allBankDetails];
+
+  const uniqueBanks = [
+    ...new Map(
+      (defaultMerge || [])
+        .filter(Boolean)
+        .filter((item) => item?.bank_account)
+        .map((item) => [item.bank_account, item]),
+    ).values(),
+  ];
+
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
+  const bankList = uniqueBanks?.map((item, i) => ({
+    id: `${i + 1}`,
+    name: item.bank_account,
+  }));
+
+  useEffect(() => {
+    if (!selectedData) {
+      setCollectionDetails(getInitialCollectionDetails());
+      setErrorValidation({});
+      return;
+    }
+
+    const paymentType = selectedData?.payment_type || {};
+
+    setCollectionDetails({
+      ins_paid_date:
+        selectedData?.ins_paid_date ||
+        selectedData?.installments?.[0]?.ins_paid_date ||
+        "",
+      mode_of_payment: selectedData?.mode_of_payment || "",
+      chit_id: selectedData?.chit_id || "",
+      lot_no: selectedData?.lot_no || "",
+      payment_type: {
+        deposit_bank: paymentType?.deposit_bank || "",
+        source_bank: paymentType?.source_bank || "",
+        "cheque-trans_no": paymentType?.["cheque-trans_no"] || "",
+        "cheque-trans_date": paymentType?.["cheque-trans_date"] || "",
+        cheque_status: paymentType?.cheque_status || "",
+      },
+    });
+
+    setErrorValidation({});
+  }, [selectedData]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setCollectionDetails((prev) => {
+      if (name.startsWith("payment_type.")) {
+        const childName = name.replace("payment_type.", "");
+
+        return {
+          ...prev,
+          payment_type: {
+            ...(prev.payment_type || {}),
+            [childName]: value,
+          },
+        };
+      }
+
+      return {
+        ...prev,
+        [name]: value,
+      };
+    });
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+
+      if (
+        value !== undefined &&
+        value !== null &&
+        String(value).trim() !== ""
+      ) {
+        delete updatedErrors[name];
+      }
+
+      return updatedErrors;
+    });
+  };
+
+  const buildPayload = () => {
+    const paymentType = collectionDetails?.payment_type || {};
+    const mode = collectionDetails?.mode_of_payment || "";
+
+    const insPaidDate =
+      collectionDetails?.ins_paid_date ||
+      selectedData?.ins_paid_date ||
+      selectedData?.installments?.[0]?.ins_paid_date ||
+      "";
+
+    const basePayload = {
+      receipt_no: selectedData?.receipt_no || selectedData?.receiptNo || "",
+      emp_id,
+      paid_date: insPaidDate ? moment(insPaidDate).format("YYYY-MM-DD") : "",
+      mode_of_payment: mode,
+      ins_no: JSON.stringify(
+        selectedData?.ins_no ??
+          selectedData?.installments
+            ?.map((item) => item?.ins_no)
+            .filter(Boolean) ??
+          [],
+      ),
+    };
+
+    if (["Cheque", "NEFT"].includes(mode)) {
+      basePayload.payment_type = {
+        deposit_bank: paymentType?.deposit_bank || "",
+        source_bank: paymentType?.source_bank || "",
+        "cheque-trans_no": paymentType?.["cheque-trans_no"] || "",
+        "cheque-trans_date": paymentType?.["cheque-trans_date"]
+          ? moment(paymentType["cheque-trans_date"]).format("YYYY-MM-DD")
+          : "",
+        cheque_status: paymentType?.cheque_status || "",
+      };
+    }
+
+    return basePayload;
+  };
+
+  const handleSubmit = async (e) => {
+    e?.preventDefault();
+
+    const mode = collectionDetails?.mode_of_payment;
+
+    const requiredData = {
+      ins_paid_date: collectionDetails?.ins_paid_date,
+      mode_of_payment: mode,
+    };
+
+    const { isValid, errorValidation: validationErrors } =
+      Helpers.validateAllFields(requiredData);
+
+    if (!isValid) {
+      setErrorValidation(validationErrors);
+      toast.error("Please fill all required fields");
+      return;
+    }
+
+    if (["Cheque", "NEFT", "Client Transfer"].includes(mode)) {
+      const paymentType = collectionDetails?.payment_type || {};
+
+      if (!paymentType?.deposit_bank) {
+        setErrorValidation((prev) => ({
+          ...prev,
+          "payment_type.deposit_bank": "Deposit Bank is required",
+        }));
+
+        toast.error("Please select Deposit Bank");
+        return;
+      }
+
+      if (!paymentType?.["cheque-trans_no"]) {
+        setErrorValidation((prev) => ({
+          ...prev,
+          "payment_type.cheque-trans_no": "Cheque/Transaction No is required",
+        }));
+
+        toast.error("Please enter Cheque/Transaction No");
+        return;
+      }
+
+      if (!paymentType?.["cheque-trans_date"]) {
+        setErrorValidation((prev) => ({
+          ...prev,
+          "payment_type.cheque-trans_date":
+            "Cheque/Transaction Date is required",
+        }));
+
+        toast.error("Please select Cheque/Transaction Date");
+        return;
+      }
+    }
+
+    const payload = buildPayload();
+
+    console.log("Collection Update Payload:", payload);
+
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "receiptUpdate",
+        //   params: {
+        //     id: editingId,
+        //   },
+          data: payload,
+        }),
+      );
+
+      const status =
+        response?.payload?.data?.status ?? response?.payload?.status;
+
+      if (status === 200 || status === 201) {
+        toast.success("Receipt updated successfully");
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllPaidInstallments",
+          }),
+        );
+
+        setCollectionDetails(getInitialCollectionDetails());
+        setErrorValidation({});
+        onClose?.();
+
+        return;
+      }
+
+      const errorMessage =
+        response?.payload?.data?.message ||
+        response?.payload?.message ||
+        response?.payload?.data?.error ||
+        "Something went wrong. Please try again.";
+
+      toast.error(errorMessage);
+
+      console.error("Receipt update API error:", response);
+    } catch (error) {
+      console.error("Receipt update error:", error);
+
+      toast.error(error?.message || "Error updating receipt");
+    }
+  };
+
+  const handleClearForm = () => {
+    setCollectionDetails(getInitialCollectionDetails());
+    setErrorValidation({});
+    onClose?.();
+  };
+
+  return {
+    collectionDetails,
+    selectedData,
+    handleChange,
+    handleSubmit,
+    handleClearForm,
+    errorValidation,
+    bankingList: bankList,
+    sortedChit,
+    getLotList,
+    handleScroll,
+    loading,
+    itemsToShow,
+  };
+}

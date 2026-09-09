@@ -202,7 +202,9 @@ const ApplicationForm = ({
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
-  const [selectedSeries, setSelectedSeries] = useState(null);
+  const [selectedEditData, setSelectedEditData] = useState(null);
+  console.log("selectedEditData",selectedEditData);
+  
   const [suretyApplicantOption, setSuretyApplicantOptions] = useState({});
   const [pendingDues, setPendingDues] = useState({});
   const [filteredChitUndertake, setFilteredChitUndertake] = useState([]);
@@ -212,6 +214,7 @@ const ApplicationForm = ({
   const [openDocs, setOpenDocs] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
   const [previewTrigger, setPreviewTrigger] = useState(0);
+  const [modelCreation, setModelCreation] = useState(false);
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
   });
@@ -284,6 +287,8 @@ const ApplicationForm = ({
     auction_message: "",
     auction_attachments: [],
   });
+
+  const [selectedSeries, setSelectedSeries] = useState(false);
 
   const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
   const isDynamicGroupPath = pathname.startsWith("/development/groups/");
@@ -1897,6 +1902,16 @@ const ApplicationForm = ({
     });
   };
 
+  useEffect(() => {
+    if (editApplication?.mode_of_payment) {
+      setCollectState((prev) => ({
+        ...prev,
+        selectedMode: editApplication.mode_of_payment,
+      }));
+    }
+  }, [editApplication?.mode_of_payment]);
+
+
   const chitunderTaking = JSON.parse(
     finalSuretyDetails.chit_undertaking_value || "{}",
   );
@@ -2746,6 +2761,7 @@ const ApplicationForm = ({
       console.error("Error in form handling:", error);
     }
   };
+
   const departmentType = getAllAttribute?.departments
     ?.filter((item) => item?.department !== null && item?.department !== "NULL")
     ?.map((depart) => ({
@@ -2852,7 +2868,6 @@ const ApplicationForm = ({
   };
 
   const handleSaveCollection = async () => {
-
     const insDue = selectBulk
       ? editApplication?.reduce((sum, item) => sum + Number(item?.ins_due), 0)
       : Number(editApplication?.ins_due) || 0;
@@ -6031,6 +6046,18 @@ const ApplicationForm = ({
         );
       },
     },
+     {
+      id: 10,
+      head: "Edit",
+       transform: (_, rowIndex) => {
+        return (
+          <TouchButton
+            text="Edit"
+            success
+          />
+        );
+      },
+    },
   ];
 
   const formattedInstallments = (() => {
@@ -7289,6 +7316,15 @@ const ApplicationForm = ({
   const isGroup =
     Array.isArray(editApplication?.rocDetails) &&
     editApplication.rocDetails.length > 0;
+
+
+  const handleModalOpen = (e) => {
+    setSelectedEditData(e);
+    setModelCreation(true);
+  };
+  const handleCloseModal = () => {
+    setModelCreation(false);
+  };
 
   return (
     <>
@@ -9264,7 +9300,7 @@ const ApplicationForm = ({
                   />
                 </Grid>
               )}
-              {selected === "collecting_details" && (
+             {selected === "collecting_details" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
@@ -9365,7 +9401,7 @@ const ApplicationForm = ({
                           </Grid>
                         </>
                       )}
-
+ 
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
@@ -9524,7 +9560,7 @@ const ApplicationForm = ({
                             ...editApplication,
                             ...receiptExtraDetails,
                           };
-
+ 
                           const options = {
                             amount_type: editApplication?.amount_type,
                             type: "installment",
@@ -9536,7 +9572,7 @@ const ApplicationForm = ({
                               editApplication?.installment_range?.min !==
                               editApplication?.installment_range?.max,
                           };
-
+ 
                           onPrint(applicantData, options);
                         }}
                       />
@@ -9547,7 +9583,7 @@ const ApplicationForm = ({
                             ...editApplication,
                             ...receiptExtraDetails,
                           };
-
+ 
                           const options = {
                             amount_type: editApplication?.amount_type,
                             type: "installment",
@@ -9559,7 +9595,7 @@ const ApplicationForm = ({
                               editApplication?.installment_range?.min !==
                               editApplication?.installment_range?.max,
                           };
-
+ 
                           onPreview(applicantData, options);
                         }}
                       />
@@ -9610,12 +9646,26 @@ const ApplicationForm = ({
                         getSingleApplicant,
                       )}
                       rows={formattedInstallments}
+                      openModal
+                      selectedData={(e) => handleModalOpen(e)}
                       loading={loadingRedux}
                       initialCurrentPage={1}
                       initialRowsPerPage={100}
                       selectedPagination
                     />
                   </Box>
+                  <ModalComponent
+                    selectedProp="collectionEditCretion"
+                    title={"Collection Edit Modal"}
+                    open={modelCreation}
+                    onClose={() => setModelCreation(false)}
+                    width={"650px"}
+                    height={"280px"}
+                    selectedData={selectedEditData}
+                    setShowPreview={setShowPreview}
+                    previewPages={previewPages}
+                    dropDownData={[local.checkStatus]}
+                  />
                 </Grid>
               )}
               {selected === "dues_latest_details" && (
@@ -10092,7 +10142,11 @@ const ApplicationForm = ({
                   </Grid>
                 </Grid>
               )}
-              {[...local.collection, ...local.individual, ...local.humanResource].includes(role) && (
+              {[
+                ...local.collection,
+                ...local.individual,
+                ...local.humanResource,
+              ].includes(role) && (
                 <Box
                   sx={{
                     width: "100%",
@@ -12032,7 +12086,7 @@ const ApplicationForm = ({
                                 value={
                                   SuretysetData[index]?.termination_date
                                     ? moment(
-                                        SuretysetData[index]?.termination_date
+                                        SuretysetData[index]?.termination_date,
                                       ).format("DD-MM-YYYY")
                                     : ""
                                 }
@@ -14925,7 +14979,7 @@ const ApplicationForm = ({
                                   finalSuretySetdata[index]?.termination_date
                                     ? moment(
                                         finalSuretySetdata[index]
-                                          ?.termination_date
+                                          ?.termination_date,
                                       ).format("DD-MM-YYYY")
                                     : ""
                                 }

@@ -153,7 +153,6 @@ export const generateAuctionMinutesExcel = async (
     : Number(winner?.net_dividend || 0) + validRoundOff;
 
   const displayRoundOff = `${isDownwards ? "-" : "+"} ${validRoundOff}`;
-  // winner's row is shown first & bold, same as the reference (Elango's row is bold)
   const sorted = [...participants].sort((a, b) => {
     const aIsWinner = a.lot_no === winner.lot_no;
     const bIsWinner = b.lot_no === winner.lot_no;
