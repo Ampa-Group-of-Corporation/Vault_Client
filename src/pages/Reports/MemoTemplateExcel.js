@@ -195,6 +195,8 @@ const renderSingleMemoSheet = async (
   const { icCharges, sgst, cgst, total } = Helpers.getIncidentalCharges(
     Number(applicant?.chit_value),
   );
+  const isSameAuctionDuration =
+    Number(applicant?.auction_no) === Number(applicant?.chit_duration);
   const spouseName = applicant.spouse_name;
   const isMarried = applicant.marital_status;
   const isGender = applicant.gender;
@@ -475,8 +477,12 @@ const renderSingleMemoSheet = async (
     17,
     1,
     9,
-    `${applicant.is_igst ? "IC + IGST" : "IC + CGST + SGST"}`,
-    `${applicant.is_igst ? `${formatINR(icCharges)} + ${formatINR(igst)} = ${formatINR(total)}` : `${formatINR(icCharges)} + ${formatINR(sgst)} + ${formatINR(cgst)} = ${formatINR(total)}`}`,
+    applicant.is_igst ? "IC + IGST" : "IC + CGST + SGST",
+    isSameAuctionDuration
+      ? "-"
+      : applicant.is_igst
+        ? `${formatINR(icCharges)} + ${formatINR(igst)} = ${formatINR(total)}`
+        : `${formatINR(icCharges)} + ${formatINR(cgst)} + ${formatINR(sgst)} = ${formatINR(total)}`,
   );
   writeLabelValueRow(ws, 18, 1, 9, "RT No and Date", "-");
   writeLabelValueRow(ws, 19, 1, 9, "Veri. Fees & Adv.", "-");

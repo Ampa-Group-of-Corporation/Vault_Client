@@ -203,8 +203,8 @@ const ApplicationForm = ({
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
   const [selectedEditData, setSelectedEditData] = useState(null);
-  console.log("selectedEditData",selectedEditData);
-  
+  console.log("selectedEditData", selectedEditData);
+
   const [suretyApplicantOption, setSuretyApplicantOptions] = useState({});
   const [pendingDues, setPendingDues] = useState({});
   const [filteredChitUndertake, setFilteredChitUndertake] = useState([]);
@@ -1910,7 +1910,6 @@ const ApplicationForm = ({
       }));
     }
   }, [editApplication?.mode_of_payment]);
-
 
   const chitunderTaking = JSON.parse(
     finalSuretyDetails.chit_undertaking_value || "{}",
@@ -6046,16 +6045,11 @@ const ApplicationForm = ({
         );
       },
     },
-     {
+    {
       id: 10,
       head: "Edit",
-       transform: (_, rowIndex) => {
-        return (
-          <TouchButton
-            text="Edit"
-            success
-          />
-        );
+      transform: (_, rowIndex) => {
+        return <TouchButton text="Edit" success />;
       },
     },
   ];
@@ -7316,7 +7310,6 @@ const ApplicationForm = ({
   const isGroup =
     Array.isArray(editApplication?.rocDetails) &&
     editApplication.rocDetails.length > 0;
-
 
   const handleModalOpen = (e) => {
     setSelectedEditData(e);
@@ -9300,7 +9293,7 @@ const ApplicationForm = ({
                   />
                 </Grid>
               )}
-             {selected === "collecting_details" && (
+              {selected === "collecting_details" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
@@ -9401,7 +9394,7 @@ const ApplicationForm = ({
                           </Grid>
                         </>
                       )}
- 
+
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
@@ -9560,7 +9553,7 @@ const ApplicationForm = ({
                             ...editApplication,
                             ...receiptExtraDetails,
                           };
- 
+
                           const options = {
                             amount_type: editApplication?.amount_type,
                             type: "installment",
@@ -9572,7 +9565,7 @@ const ApplicationForm = ({
                               editApplication?.installment_range?.min !==
                               editApplication?.installment_range?.max,
                           };
- 
+
                           onPrint(applicantData, options);
                         }}
                       />
@@ -9583,7 +9576,7 @@ const ApplicationForm = ({
                             ...editApplication,
                             ...receiptExtraDetails,
                           };
- 
+
                           const options = {
                             amount_type: editApplication?.amount_type,
                             type: "installment",
@@ -9595,7 +9588,7 @@ const ApplicationForm = ({
                               editApplication?.installment_range?.min !==
                               editApplication?.installment_range?.max,
                           };
- 
+
                           onPreview(applicantData, options);
                         }}
                       />

@@ -394,7 +394,7 @@ export const generateTenderReceiveBYLOTMinutesExcel = async (
   let tr = 16;
 
   const sortedRows = [...rows].sort((a, b) => {
-    const aLotNo = Number(String(a.lot_no).match(/\d+/)?.[0]) || 0;
+    const aLotNo = Number(String(a.bid_amount).match(/\d+/)?.[0]) || 0;
     const bLotNo = Number(String(b.lot_no).match(/\d+/)?.[0]) || 0;
 
     return aLotNo - bLotNo;

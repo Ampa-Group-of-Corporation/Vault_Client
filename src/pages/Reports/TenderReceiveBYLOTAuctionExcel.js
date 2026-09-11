@@ -22,6 +22,13 @@ async function getLogoBase64(src) {
   }
 }
 
+// Extracts the numeric part of a lot number string (e.g. "MFC-09" -> 9).
+// Missing/unparseable values sort to the end.
+const extractLotNum = (lotNo) => {
+  const match = String(lotNo ?? "").match(/\d+/);
+  return match ? parseInt(match[0], 10) : Number.MAX_SAFE_INTEGER;
+};
+
 export async function generateTenderReceiveBYLOTAuctionExcel(
   data,
   formData,
@@ -56,6 +63,10 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       return `${day}.${month}.${year}`;
     };
 
+    // ── Accepted participants: winner first, then descending discount
+    //    amount, then ascending lot number as a tie-breaker for equal
+    //    discount amounts (e.g. MFC-09 before MFC-21 when both bid the
+    //    same amount) ───────────────────────────────────────────────
     const sorted = [...participants].sort((a, b) => {
       const aIsWinner = a.lot_no === winnerDetails.lot_no;
       const bIsWinner = b.lot_no === winnerDetails.lot_no;
@@ -63,10 +74,11 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       if (aIsWinner) return -1;
       if (bIsWinner) return 1;
 
-      const aLotNo = Number(String(a.lot_no).match(/\d+/)?.[0]) || 0;
-      const bLotNo = Number(String(b.lot_no).match(/\d+/)?.[0]) || 0;
+      const bidDiff = (Number(b.bid_amount) || 0) - (Number(a.bid_amount) || 0);
+      if (bidDiff !== 0) return bidDiff;
 
-      return aLotNo - bLotNo;
+      // Same discount amount — order by lot number ascending
+      return extractLotNum(a.lot_no) - extractLotNum(b.lot_no);
     });
 
     const winner =
@@ -75,7 +87,11 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       ? groupDetails.auction_time.split(" - ")
       : [];
 
-    const rejectedParticipants = data?.rejected_participants || [];
+    // ── Rejected / invalidated participants — sorted by lot number
+    //    ascending as well, continuing the same S.No sequence ───────
+    const rejectedParticipants = [...(data?.rejected_participants || [])].sort(
+      (a, b) => extractLotNum(a.lot_no) - extractLotNum(b.lot_no),
+    );
     const hasRejected = rejectedParticipants.length > 0;
 
     const startTime = aucTimeParts[0] || "03:30";
@@ -431,7 +447,8 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
     ms(11, 12, 11, 13);
     setHdr(ws.getCell(11, 12), "Discount Rs.", "center");
 
-    // ── ROW 12+: Accepted participants (sorted — winner first) ────
+    // ── ROW 12+: Accepted participants (sorted — winner first, then
+    //    descending discount, then ascending lot number on ties) ──
     sorted.forEach((p, idx) => {
       const r = 12 + idx;
       const bld = p.lot_no === winnerDetails.lot_no;
@@ -472,8 +489,9 @@ export async function generateTenderReceiveBYLOTAuctionExcel(
       });
     });
 
-    // ── Rejected / invalidated participants — listed right below the
-    //    accepted ones, continuing the same S.No sequence ──────────
+    // ── Rejected / invalidated participants (already sorted by lot
+    //    number above) — listed right below the accepted ones,
+    //    continuing the same S.No sequence ──────────────────────────
     rejectedParticipants.forEach((p, idx) => {
       const r = 12 + sorted.length + idx;
       const sNo = sorted.length + idx + 1;

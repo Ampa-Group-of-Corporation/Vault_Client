@@ -138,23 +138,19 @@ const CollectionEditForm = ({
                       onChange={onChange}
                     />
                   </Grid>
-
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DropDown
                       isLabel
                       label={"Cheque Status"}
                       size={"small"}
-                      data={dropDownData?.[0] || []}
+                      data={[{ id: 1, name: "Realized" }] || []}
                       name={"payment_type.cheque_status"}
                       value={values?.payment_type?.cheque_status || ""}
                       onChange={onChange}
-                      //   disabled={["Bounced", "Cleared"].includes(
-                      //     values?.chequeStatus ||
-                      //       selectedData?.payment_type?.cheque_status,
-                      //   )}
+                      disabled={true}
                     />
                   </Grid>
-                  {["Bounced", "Cleared"].includes(
+                  {/* {["Bounced", "Cleared"].includes(
                     values?.payment_type?.cheque_status ||
                       selectedData?.payment_type?.cheque_status ||
                       selectedData?.cheque_status,
@@ -264,7 +260,7 @@ const CollectionEditForm = ({
                         )}
                       </Grid>
                     </>
-                  )}
+                  )} */}
                 </>
               )}
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -344,7 +340,7 @@ const CollectionEditForm = ({
           <TouchButton
             success
             variant="contained"
-            text="Submit"
+            text="Update"
             onClick={handleSubmit}
             size="small"
             touchStyle={{

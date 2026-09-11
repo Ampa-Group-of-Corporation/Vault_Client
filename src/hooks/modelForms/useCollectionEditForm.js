@@ -47,19 +47,38 @@ export function useCollectionEditForm({
     }
   }, [dispatch, getBrancheList]);
 
-  const getInitialCollectionDetails = () => ({
-    ins_paid_date: "",
-    mode_of_payment: "",
-    chit_id: "",
-    lot_no: "",
-    payment_type: {
-      deposit_bank: "",
-      source_bank: "",
-      "cheque-trans_no": "",
-      "cheque-trans_date": "",
-      cheque_status: "",
-    },
-  });
+  const getInitialCollectionDetails = () => {
+    const paymentType =
+      selectedData?.payment_type ||
+      selectedData?.property_advocate_charge_value?.payment_type ||
+      selectedData?.incidental_charge_value?.payment_type ||
+      {};
+
+    return {
+      ins_paid_date:
+        selectedData?.ins_paid_date ||
+        selectedData?.installments?.[0]?.ins_paid_date ||
+        selectedData?.property_advocate_charge_value?.charge_paid_date ||
+        selectedData?.incidental_charge_value?.charge_paid_date ||
+        "",
+      mode_of_payment:
+        selectedData?.mode_of_payment ||
+        selectedData?.property_advocate_charge_value?.mode_of_payment ||
+        selectedData?.incidental_charge_value?.mode_of_payment ||
+        "",
+
+      chit_id: "",
+      lot_no: "",
+
+      payment_type: {
+        deposit_bank: paymentType?.deposit_bank || "",
+        source_bank: paymentType?.source_bank || "",
+        "cheque-trans_no": paymentType?.["cheque-trans_no"] || "",
+        "cheque-trans_date": paymentType?.["cheque-trans_date"] || "",
+        cheque_status: paymentType?.cheque_status || "",
+      },
+    };
+  };
 
   const [collectionDetails, setCollectionDetails] = useState(
     getInitialCollectionDetails(),
@@ -119,15 +138,24 @@ export function useCollectionEditForm({
       setErrorValidation({});
       return;
     }
-
-    const paymentType = selectedData?.payment_type || {};
+    const paymentType =
+      selectedData?.payment_type ||
+      selectedData?.property_advocate_charge_value?.payment_type ||
+      selectedData?.incidental_charge_value?.payment_type ||
+      {};
 
     setCollectionDetails({
       ins_paid_date:
         selectedData?.ins_paid_date ||
         selectedData?.installments?.[0]?.ins_paid_date ||
+        selectedData?.property_advocate_charge_value?.charge_paid_date ||
+        selectedData?.incidental_charge_value?.charge_paid_date ||
         "",
-      mode_of_payment: selectedData?.mode_of_payment || "",
+      mode_of_payment:
+        selectedData?.mode_of_payment ||
+        selectedData?.property_advocate_charge_value?.mode_of_payment ||
+        selectedData?.incidental_charge_value?.mode_of_payment ||
+        "",
       chit_id: selectedData?.chit_id || "",
       lot_no: selectedData?.lot_no || "",
       payment_type: {
@@ -190,17 +218,10 @@ export function useCollectionEditForm({
       "";
 
     const basePayload = {
-      receipt_no: selectedData?.receipt_no || selectedData?.receiptNo || "",
+      receipt_no: selectedData?.receipt_no || "",
       emp_id,
       paid_date: insPaidDate ? moment(insPaidDate).format("YYYY-MM-DD") : "",
       mode_of_payment: mode,
-      ins_no: JSON.stringify(
-        selectedData?.ins_no ??
-          selectedData?.installments
-            ?.map((item) => item?.ins_no)
-            .filter(Boolean) ??
-          [],
-      ),
     };
 
     if (["Cheque", "NEFT"].includes(mode)) {
@@ -274,15 +295,16 @@ export function useCollectionEditForm({
 
     const payload = buildPayload();
 
-    console.log("Collection Update Payload:", payload);
-
+    const updateApi =
+      dropDownData?.[1] === "BRSCharge"
+        ? "editBrs"
+        : dropDownData?.[1] === "paymentCharge"
+          ? "editPayment"
+          : "editInstallment";
     try {
       const response = await dispatch(
         updateDynamicResource({
-          resourceType: "receiptUpdate",
-        //   params: {
-        //     id: editingId,
-        //   },
+          resourceType: updateApi,
           data: payload,
         }),
       );
@@ -291,7 +313,7 @@ export function useCollectionEditForm({
         response?.payload?.data?.status ?? response?.payload?.status;
 
       if (status === 200 || status === 201) {
-        toast.success("Receipt updated successfully");
+        // toast.success("Receipt updated successfully");
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllPaidInstallments",
@@ -304,20 +326,8 @@ export function useCollectionEditForm({
 
         return;
       }
-
-      const errorMessage =
-        response?.payload?.data?.message ||
-        response?.payload?.message ||
-        response?.payload?.data?.error ||
-        "Something went wrong. Please try again.";
-
-      toast.error(errorMessage);
-
-      console.error("Receipt update API error:", response);
     } catch (error) {
       console.error("Receipt update error:", error);
-
-      toast.error(error?.message || "Error updating receipt");
     }
   };
 

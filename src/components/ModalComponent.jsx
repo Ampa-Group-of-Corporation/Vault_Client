@@ -98,7 +98,7 @@ const ModalComponent = ({
     role,
     selectedData,
     bankingList,
-    // dropDownData,
+    dropDownData,
     // sortedChit,
     // getLotList,
   });

@@ -34,6 +34,7 @@ import InputComponent from "../../components/InputComponent";
 import moment from "moment";
 import DateComponent from "../../components/DateComponent";
 import { Edit } from "@mui/icons-material";
+import { IconButton } from "@mui/material";
 
 const tableHeading = [
   { id: 1, name: "All" },
@@ -108,6 +109,9 @@ export default function Paid() {
 
   const dispatch = useDispatch();
 
+  const RECEIPT_PREFIX = "MFC-RCPT-";
+  const onlyDigits = (v) => (v ?? "").toString().replace(/\D/g, "");
+
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -126,6 +130,10 @@ export default function Paid() {
       name: item.name,
     };
   });
+
+  const handleReceiptInputChange = (e) => {
+    setReceiptInput(onlyDigits(e.target.value));
+  };
 
   const handleAll = (e) => {
     const chitId = e.target.value;
@@ -146,9 +154,10 @@ export default function Paid() {
   };
 
   const handleEnter = () => {
+    const trimmed = receiptInput.trim();
     setFilterState((prev) => ({
       ...prev,
-      receiptFilter: receiptInput.trim(),
+      receiptFilter: trimmed ? `${RECEIPT_PREFIX}${trimmed}` : "",
     }));
   };
 
@@ -814,12 +823,10 @@ export default function Paid() {
           filterState.dropdownFilter.toLowerCase()
         : true;
 
-      // Receipt Number filter
       const receiptMatch = filterState.receiptFilter
-        ? e?.receipt_no
-            ?.toString()
-            .toLowerCase()
-            .includes(filterState.receiptFilter.toLowerCase())
+        ? onlyDigits(e?.receipt_no).includes(
+            onlyDigits(filterState.receiptFilter),
+          )
         : true;
 
       // Date filter
@@ -1266,7 +1273,12 @@ export default function Paid() {
                       size={"small"}
                       name="receiptFilter"
                       value={receiptInput}
-                      onChange={(e) => setReceiptInput(e.target.value)}
+                      onChange={handleReceiptInputChange}
+                      onKeyPress={(e) => {
+                        if (e.key === "Enter") {
+                          handleEnter();
+                        }
+                      }}
                     />
                   </Grid>
 
@@ -1301,7 +1313,7 @@ export default function Paid() {
                     fullWidth
                     maxWidth="sm"
                     PaperProps={{
-                      sx: { backgroundColor: "#000a49" },
+                      sx: { backgroundColor: "#2e3665" },
                     }}
                   >
                     <Box
@@ -1310,7 +1322,7 @@ export default function Paid() {
                         justifyContent: "space-between",
                         alignItems: "center",
                         padding: "10px 16px",
-                        background: "#1a2e5a",
+                        background: "#122d69",
                       }}
                     >
                       <span
@@ -1334,7 +1346,7 @@ export default function Paid() {
 
                     <Box sx={{ padding: "20px" }}>
                       <Grid container spacing={2}>
-                        {[0, 1, 2].includes(selected) && (
+                        {[0, 1, 2, 3, 4, 5].includes(selected) && (
                           <Grid item xs={12}>
                             <DropDown
                               isLabel
@@ -1361,7 +1373,7 @@ export default function Paid() {
                           </Grid>
                         )}
 
-                        {[0, 1, 2].includes(selected) && (
+                        {[0, 1, 2, 3, 4, 5].includes(selected) && (
                           <Grid item xs={12}>
                             <DateComponent
                               isRangeFilter={true}
@@ -1496,7 +1508,7 @@ export default function Paid() {
           selectedData={selectedRowData}
           setShowPreview={setShowPreview}
           previewPages={previewPages}
-          dropDownData={[local.checkStatus]}
+          dropDownData={[local.checkStatus, modalType]}
         />
       </Box>
       <ModalComponent
@@ -1527,22 +1539,24 @@ export default function Paid() {
               <span style={{ textAlign: "center", marginLeft: "170px" }}>
                 Administrative Charges
               </span>
-              <TooltipHover
-                title={"Edit Screen"}
-                icon={
-                  <Edit
-                    sx={{
-                      cursor: "pointer",
-                      fontSize: "35px",
-                      border: "1px solid #f8aa19",
-                      color: "#f8aa19",
-                      padding: 0.8,
-                      borderRadius: "50%",
-                    }}
-                    onClick={handleModalOpen}
-                  />
-                }
-              />
+              <IconButton
+                onClick={handleModalOpen}
+                size="small"
+                title={"Edit Payment Charges"}
+                sx={{
+                  color: "#e5e5e5",
+                  fontSize: 16,
+                  width: 30,
+                  height: 30,
+                  border: "1px solid rgba(255,255,255,0.25)",
+                  borderRadius: "6px",
+                  "&:hover": {
+                    background: "rgba(255,255,255,0.12)",
+                  },
+                }}
+              >
+                ✎
+              </IconButton>
             </Box>
           ) : modalType === "BRSCharge" ? (
             <Box
@@ -1554,22 +1568,24 @@ export default function Paid() {
               <span style={{ textAlign: "center", marginLeft: "210px" }}>
                 BRS Charges
               </span>
-              <TooltipHover
-                title={"Edit Screen"}
-                icon={
-                  <Edit
-                    sx={{
-                      cursor: "pointer",
-                      fontSize: "35px",
-                      border: "1px solid #f8aa19",
-                      color: "#f8aa19",
-                      padding: 0.8,
-                      borderRadius: "50%",
-                    }}
-                    onClick={handleModalOpen}
-                  />
-                }
-              />
+              <IconButton
+                onClick={handleModalOpen}
+                size="small"
+                title={"Edit BRS Charges"}
+                sx={{
+                  color: "#e5e5e5",
+                  fontSize: 16,
+                  width: 30,
+                  height: 30,
+                  border: "1px solid rgba(255,255,255,0.25)",
+                  borderRadius: "6px",
+                  "&:hover": {
+                    background: "rgba(255,255,255,0.12)",
+                  },
+                }}
+              >
+                ✎
+              </IconButton>
             </Box>
           ) : (
             ""

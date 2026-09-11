@@ -128,8 +128,6 @@ const renderSingleMemo = (applicant, formData = {}) => {
   const creditAmount = Number(applicant.total_paid_before_winning) || 0;
 
   const balance = chitValue - creditAmount;
-  
-
 
   const rows = {
     branch: applicant.branch || formData?.branch || "-",
@@ -218,7 +216,6 @@ const renderSingleMemo = (applicant, formData = {}) => {
     },
   };
 
-  
   const {
     branch,
     name,
@@ -264,7 +261,6 @@ const renderSingleMemo = (applicant, formData = {}) => {
     occupation,
     is_igst,
   } = rows;
-  
 
   return `
 <div class="memo-wrap">
@@ -289,7 +285,7 @@ const renderSingleMemo = (applicant, formData = {}) => {
     <div class="name-row">
       <span class="name-label">Name:</span>
       <span class="name-val">${name}</span>
-      <span class="father-val">${relation}&nbsp;${(marital_status === "married" && gender === "female") ? spouse_name : sio}</span>
+      <span class="father-val">${relation}&nbsp;${marital_status === "married" && gender === "female" ? spouse_name : sio}</span>
     </div>
     <div class="address-val">${address}<br/>
 ${(occupation || "").toUpperCase() ?? "-"}</div>
@@ -350,19 +346,23 @@ ${(occupation || "").toUpperCase() ?? "-"}</div>
 
       <div class="sec-title" style="margin-top:10px;">I.L.C Signature</div>
       <table style="width:100%;border-collapse:collapse;color:#000000;font-size:18px;">
-${row(
-  is_igst
-    ? '<span style="color:#000000;font-size:26px;">IC + IGST</span>'
-    : '<span style="color:#000000;font-size:26px;">IC + CGST + SGST</span>',
+      ${row(
+        is_igst
+          ? '<span style="color:#000000;font-size:26px;">IC + IGST</span>'
+          : '<span style="color:#000000;font-size:26px;">IC + CGST + SGST</span>',
 
-  is_igst
-    ? `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">
-        ${formatINR(icCharges)} + ${formatINR(igst)} = ${formatINR(total)}
+        Number(auc_no) === Number(chit_duration)
+          ? `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">
+        -
       </span>`
-    : `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">
-        ${formatINR(icCharges)} + ${formatINR(cgst)} + ${formatINR(sgst)} = ${formatINR(total)}
-      </span>`,
-)}
+          : is_igst
+            ? `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">
+          ${formatINR(icCharges)} + ${formatINR(igst)} = ${formatINR(total)}
+        </span>`
+            : `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">
+          ${formatINR(icCharges)} + ${formatINR(cgst)} + ${formatINR(sgst)} = ${formatINR(total)}
+        </span>`,
+      )}
         ${row(
           '<span style="color:#000000;font-size:26px;">RT No and Date</span>',
           `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${rt_no_date_1}</span>`,
@@ -437,17 +437,17 @@ ${row(
 
         ${row(
           '<span style="color:#000000;font-size:26px;">CGST 9%</span>',
-          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:25rem">${less_cgst_9}</span>`,
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:28.4rem;margin-bottom:-20px">${formatINR(less_cgst_9)}</span>`,
         )}
 
         ${row(
           '<span style="color:#000000;font-size:26px;">SGST 9%</span>',
-          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:25rem">${less_sgst_9}</span>`,
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:28.4rem;margin-bottom:-20px">${formatINR(less_sgst_9)}</span>`,
         )}
 
         ${row(
           '<span style="color:#000000;font-size:26px;">IGST 18%</span>',
-          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:25rem">${less_igst_18}</span>`,
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:28.4rem;">${formatINR(less_igst_18)}</span>`,
         )}
       </table>
       <div class="cheque-bar">
@@ -642,12 +642,18 @@ export const generateMemoTemplate = (data, formData = {}) => {
       letter-spacing: 1px;
       min-width: 50px;
     }
+    
     .name-block .name-val {
+      flex: 1 1 auto;
+      min-width: 0;          
       font-size: 26px;
       font-weight: 700;
       color: #1a2e5a;
-      margin-left: 5px;
+      margin-left: 15px;
       text-transform: uppercase;
+      white-space: nowrap;  
+      display: inline-block;
+      padding: 4px;
     }
     .name-block .father-val {
       font-size: 26px;
