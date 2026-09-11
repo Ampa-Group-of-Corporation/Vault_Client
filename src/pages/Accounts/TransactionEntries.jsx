@@ -14,7 +14,6 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
-import InputComponent from "../../components/InputComponent";
 import ModalComponent from "../../components/ModalComponent";
 import LocalDatabase from "../../utills/LocalDatabase";
 import Cookies from "universal-cookie";
@@ -26,9 +25,20 @@ const transactionType = [
   { id: 3, name: "Cash Deposit" },
   { id: 4, name: "Bank Payment" },
   { id: 5, name: "Bank Receipt" },
-  { id: 6, name: "Bank Deposit" },
-  { id: 7, name: "Bank to Bank" },
-  { id: 8, name: "Journal Voucher" },
+  { id: 6, name: "Bank to Bank" },
+  { id: 7, name: "Journal Voucher" },
+];
+
+const formLabel = [
+  { id: 1, name: "Subscriber" },
+  { id: 2, name: "Employee" },
+  { id: 3, name: "Vendor" },
+  { id: 4, name: "None" },
+];
+
+const entryType = [
+  { id: 1, name: "debit" },
+  { id: 2, name: "credit" },
 ];
 
 const entriesHeading = [
@@ -64,6 +74,9 @@ const initialHeadDetail = {
   journal_group_id: "",
   acc_code: "",
   amount: "",
+  entry_mode: "",
+  vendor_name: "",
+  employee_name: "",
   full_name: null,
   chit_id: null,
   lot_no: null,
@@ -96,8 +109,12 @@ export default function TransactionEntries() {
   const getAllApplications = useSelector((state) =>
     getResourceCode(state, "getAllApplicationDetails"),
   );
+  const getAllEmployees = useSelector((state) =>
+    getResourceCode(state, "getAllEmployees"),
+  );
   const [isOpen, setIsOpen] = useState(false);
   const [openAcc, setOpenAcc] = useState(false);
+  const [headTitle, setHeadTitle] = useState("");
   const [transactionModel, setTransactionModel] = useState(false);
   const loading = useSelector((state) => state.resource.loading);
   const getAllBranch = useSelector((state) =>
@@ -141,6 +158,16 @@ export default function TransactionEntries() {
   }, [dispatch, getAllApplications]);
 
   useEffect(() => {
+    if (!getAllEmployees) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllEmployees",
+        }),
+      );
+    }
+  }, [dispatch, getAllEmployees]);
+
+  useEffect(() => {
     if (!getAllTransactions) {
       dispatch(
         fetchDynamicResource({
@@ -182,9 +209,12 @@ export default function TransactionEntries() {
     };
   });
 
-  const headOffice = ["head office"].includes(
-    transactionDetail.branch?.toLowerCase(),
-  );
+  const employeeList = (getAllEmployees || [])?.map((item, idx) => {
+    return {
+      id: item.emp_id,
+      name: item.full_name,
+    };
+  });
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -373,6 +403,7 @@ export default function TransactionEntries() {
       debit_bank_name,
       cheque_date,
       cheque_no,
+      mode_of_payment,
       ...rest
     } = transactionDetail;
     const payload = {
@@ -380,18 +411,21 @@ export default function TransactionEntries() {
       transaction_date: moment(transactionDetail.transaction_date).format(
         "DD-MM-YYYY",
       ),
+      ...(transactionDetail.transaction_type !== "Bank to Bank" && {
+        mode_of_payment: transactionDetail.mode_of_payment,
+      }),
       amount: Number(transactionDetail.amount),
       ...bankFieldsPayload,
-      ...(transactionDetail.mode_of_payment !== "Cash" && {
-        cheque_date: transactionDetail.cheque_date,
-        cheque_no: transactionDetail.cheque_no,
-      }),
+      ...(transactionDetail.mode_of_payment !== "Cash" &&
+        transactionDetail.transaction_type !== "Bank to Bank" && {
+          cheque_date: transactionDetail.cheque_date,
+          cheque_no: transactionDetail.cheque_no,
+        }),
       emp_id: employee_id,
     };
     const { isValid, errorValidation } = Helpers.validateAllFields(payload);
     if (!isValid) {
       setErrorValidation(errorValidation);
-      console.log(errorValidation, "error validaion");
       return;
     }
     try {
@@ -407,12 +441,34 @@ export default function TransactionEntries() {
             resourceType: "getAllTransation",
           }),
         );
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAccounts",
+          }),
+        );
         handleClearTransaction();
         const createdTransaction = response.payload.data.data;
         setSelectedRowData(createdTransaction.data);
-        setOpenAcc(true);
+        setOpenAcc(
+          !["Bank to Bank", "Cash Deposit"].includes(
+            createdTransaction.data?.transaction_type,
+          ),
+        );
+        setHeadTitle(
+          ["Cash Receipt", "Bank Receipt"].includes(
+            createdTransaction.data?.transaction_type,
+          )
+            ? "Credit Head"
+            : ["Cash Payment", "Bank Payment"].includes(
+                  createdTransaction.data?.transaction_type,
+                )
+              ? "Debit Head"
+              : "Credit or Debit Head",
+        );
       }
-    } catch (e) {}
+    } catch (e) {
+      console.log(e, "Something went wrong");
+    }
   };
 
   const updateTransactionDetails = async () => {
@@ -422,7 +478,8 @@ export default function TransactionEntries() {
       entry_type,
       applicant_id,
       full_name,
-      amount,
+      vendor_name,
+      employee_name,
       journal_group_id,
       ...rest
     } = createHeadDetail;
@@ -431,10 +488,26 @@ export default function TransactionEntries() {
       (item) => item.chit_id === chit_id && item.lot_no === lot_no,
     )?.applicant_id;
 
+    const matchedEmpId = getAllEmployees?.filter(
+      (item) => item.emp_id === createHeadDetail.employee_name,
+    );
     const payload = {
-      ...createHeadDetail,
+      ...rest,
       amount: Number(createHeadDetail.amount),
-      entry_type: ["Cash Receipt", "Bank Receipt", "Journal Voucher"].includes(
+      ...(createHeadDetail.entry_mode === "Subscriber" && {
+        chit_id,
+        lot_no,
+        full_name,
+        applicant_id: matchedId ?? null,
+      }),
+      ...(createHeadDetail.entry_mode === "Vendor" && {
+        vendor_name,
+      }),
+      ...(createHeadDetail.entry_mode === "Employee" && {
+        emp_name: matchedEmpId?.[0]?.full_name,
+        emp_code: matchedEmpId?.[0]?.emp_id,
+      }),
+      entry_type: ["Cash Receipt", "Bank Receipt"].includes(
         selectedRowData?.transaction_type,
       )
         ? "credit"
@@ -442,15 +515,15 @@ export default function TransactionEntries() {
               selectedRowData?.transaction_type,
             )
           ? "debit"
-          : "credit & debit",
-      applicant_id: matchedId ?? null,
+          : selectedRowData?.transaction_type === "Journal Voucher"
+            ? createHeadDetail.entry_type
+            : "credit & debit",
       emp_id: employee_id,
       branch: selectedRowData?.branch,
       journal_group_id:
         Number(selectedRowData?.id) || Number(selectedRowData?.transaction_id),
     };
-
-    const { isValid, errorValidation } = Helpers.validateAllFields(rest);
+    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;
@@ -468,6 +541,11 @@ export default function TransactionEntries() {
             resourceType: "getAllTransation",
           }),
         );
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAccounts",
+          }),
+        );
         handleClearHead();
       }
     } catch (e) {
@@ -477,7 +555,7 @@ export default function TransactionEntries() {
 
   const openApplicationModel = async (row) => {
     setSelectedRowData(row);
-
+    console.log(row, "row");
     const journalData = await getTransactionDetails(Number(row.id));
     if (
       journalData?.length > 1 ||
@@ -502,6 +580,15 @@ export default function TransactionEntries() {
     } else {
       setTransactionModel(true);
       setOpenAcc(true);
+      setHeadTitle(
+        ["Cash Receipt", "Bank Receipt"].includes(row?.transaction_type)
+          ? "Credit Head"
+          : ["Cash Payment", "Bank Payment", "Bank to Bank"].includes(
+                row?.transaction_type,
+              )
+            ? "Debit Head"
+            : "Credit or Debit Head",
+      );
     }
   };
 
@@ -685,7 +772,7 @@ export default function TransactionEntries() {
       {openAcc && (
         <ModalComponent
           selectedProp="update_transaction_details"
-          title={"Credit Head"}
+          title={headTitle}
           open={openAcc}
           onClose={handleClearHead}
           width={"600px"}
@@ -693,7 +780,14 @@ export default function TransactionEntries() {
           onSubmit={updateTransactionDetails}
           onChange={handleHeadChange}
           error={errorValidation}
-          dropDownData={[options, groupList, applications]}
+          dropDownData={[
+            options,
+            groupList,
+            applications,
+            formLabel,
+            employeeList,
+            entryType,
+          ]}
           selectedData={selectedRowData}
         />
       )}

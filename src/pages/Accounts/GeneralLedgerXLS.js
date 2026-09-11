@@ -1,99 +1,33 @@
-// src/utills/templates/GeneralLedgerXLS.js
 import ExcelJS from "exceljs";
+import moment from "moment";
+import { toast } from "react-toastify";
 
-// ─────────────────────────────────────────────────────────────
-// DUMMY DATA — mirrors the shape of Cash.xlsx exactly
-// (Trans Id, Trans Date, From Or To Ledger, Comments, Debit, Credit, Balance)
-// ─────────────────────────────────────────────────────────────
-export const generateDummyLedgerData = () => {
-  const openingBalance = 50593;
+export const generateDummyLedgerData = (
+  data,
+  op_balance,
+  date,
+  filter_data,
+) => {
+  const openingBalance = Number(op_balance);
   let balance = openingBalance;
 
-  const sampleTxns = [
-    {
-      ledger: "Lighting Charges",
-      comment: "Cost of tube light for office use Vr No.8",
-      debit: 0,
-      credit: 55,
-    },
-    {
-      ledger: "God Account",
-      comment: "Cash received for God Account",
-      debit: 37,
-      credit: 0,
-    },
-    {
-      ledger: "Staff Food Expenses",
-      comment: "Cost of tender coconut v.no:7",
-      debit: 0,
-      credit: 100,
-    },
-    {
-      ledger: "Repair Expenses",
-      comment: "Cost of switch board repair v.no:3",
-      debit: 0,
-      credit: 150,
-    },
-    {
-      ledger: "Mc Collection",
-      comment: "MC2L/2024/0001/7/Subramanian.V",
-      debit: 7500,
-      credit: 0,
-    },
-    {
-      ledger: "Admission Fees,Gst",
-      comment: "MC1L/2025/0002/0/Kannan.N",
-      debit: 450,
-      credit: 0,
-    },
-    {
-      ledger: "Advance (Imprest)",
-      comment: "Advance (Imperest) paid to S.Manikandan Vr. No.1",
-      debit: 0,
-      credit: 3000,
-    },
-    {
-      ledger: "Chit Payment Processing Fees,Gst",
-      comment: "MC3L/2022/0004/10/Thiyagarajan.K",
-      debit: 500,
-      credit: 0,
-    },
-    {
-      ledger: "Travelling Expenses",
-      comment: "V.Kirubakaran PUD staff meeting MYD vr.no:709",
-      debit: 0,
-      credit: 972,
-    },
-    {
-      ledger: "Printing & Stationery Expenses",
-      comment: "cost of stamp paper Vr.no:701",
-      debit: 0,
-      credit: 660,
-    },
-  ];
-
-  let transId = 3936100;
-  let day = 1;
-
-  const transactions = sampleTxns.map((t) => {
-    balance = balance + t.debit - t.credit;
-    const date = new Date(2025, 3, day); // April 2025
-    day += 1;
+  const transactions = data?.map((t) => {
+    // balance = balance + t.credit_amt - t.debit_amt;
     return {
-      trans_id: transId++,
-      trans_date: date,
-      ledger: t.ledger,
-      comment: t.comment,
-      debit: t.debit,
-      credit: t.credit,
-      balance,
+      trans_id: t.journal_id,
+      trans_date: moment(t.transaction_date).isValid()
+        ? moment(t.transaction_date).format("DD-MM-YYYY")
+        : "",
+      ledger: t.acc_name,
+      comment: t.comment ?? "-",
+      debit: t.debit_amt,
+      credit: t.credit_amt,
+      balance: balance + t.credit_amt - t.debit_amt,
     };
   });
 
-  const totalDebit =
-    transactions.reduce((s, t) => s + t.debit, 0) + openingBalance;
+  const totalDebit = transactions.reduce((s, t) => s + t.debit, 0);
   const totalCredit = transactions.reduce((s, t) => s + t.credit, 0);
-  const closingBalance = transactions[transactions.length - 1].balance;
 
   return {
     company: {
@@ -101,21 +35,21 @@ export const generateDummyLedgerData = () => {
       address: "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu",
       phone: "Ph. 04364 - 223132, 223360",
     },
-    from_date: new Date(2025, 3, 1),
-    to_date: new Date(2026, 2, 31),
-    branch: "Mayiladuturai",
-    ledger_name: "Cash",
+    from_date: moment(date.startDate).isValid()
+      ? moment(date.startDate).format("DD-MM-YYYY")
+      : "",
+    to_date: moment(date.endDate).isValid()
+      ? moment(date.endDate).format("DD-MM-YYYY")
+      : "",
+    branch: filter_data?.branch,
+    ledger_name: filter_data?.acc_name ?? "-",
     opening_balance: openingBalance,
     transactions,
     total_debit: totalDebit,
     total_credit: totalCredit,
-    closing_balance: closingBalance,
   };
 };
 
-// ─────────────────────────────────────────────────────────────
-// Colors / constants copied straight from Cash.xlsx
-// ─────────────────────────────────────────────────────────────
 const BALANCE_FILL = "FFE2EFDA"; // Green, Accent 6, Lighter 60% (theme9 tint 0.6)
 const BLACK = "FF000000";
 const RED = "FFFF0000";
@@ -144,16 +78,22 @@ const COL = {
   NOTE: 16, // P
 };
 
-// ─────────────────────────────────────────────────────────────
-// XLSX — same layout, fonts, alignments, fills & borders as Cash.xlsx
-// ─────────────────────────────────────────────────────────────
 export const generateGeneralLedgerXLS = async (data, returnBlob = false) => {
+  if (data?.transactions?.length === 0) {
+    toast.info("No transactions found for the selected criteria.");
+    return;
+  }
+  const closingBalance =
+    data.total_credit + data.opening_balance - data.total_debit;
+
+  const debitClosingValue = closingBalance < 0 ? Math.abs(closingBalance) : 0;
+  const creditClosingValue = closingBalance > 0 ? closingBalance : 0;
+
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("Cash Ledger", {
     views: [{ showGridLines: false, zoomScale: 106 }],
   });
 
-  // Exact column widths copied from Cash.xlsx (cols A..P)
   ws.columns = [
     { width: 17.33 },
     { width: 4.66 },
@@ -173,10 +113,6 @@ export const generateGeneralLedgerXLS = async (data, returnBlob = false) => {
     { width: 36.83 },
   ];
 
-  /**
-   * Writes a value into row r, spanning columns c1..c2 (merged if c2 > c1),
-   * and applies font / alignment / fill / border to match Cash.xlsx.
-   */
   const setCell = (r, c1, c2, value, opts = {}) => {
     const {
       bold = false,
@@ -246,21 +182,21 @@ export const generateGeneralLedgerXLS = async (data, returnBlob = false) => {
   setCell(3, 4, 14, data.company.phone, { align: "center" });
 
   // ── From/To Date + Branch + Ledger row ──────────────────
-  setCell(4, 1, 2, "FROM DATE :", {
+  setCell(4, 1, 2, "FROM DATE ", {
     bold: true,
     fontName: "Arial",
     indent: 3,
   });
   setCell(4, 3, 5, data.from_date, { numFmt: DATE_FMT, shrink: true });
-  setCell(4, 6, 6, "TO DATE :", { bold: true, fontName: "Arial" });
+  setCell(4, 6, 6, "TO DATE ", { bold: true, fontName: "Arial" });
   setCell(4, 7, 8, data.to_date, { numFmt: DATE_FMT, shrink: true });
-  setCell(4, 9, 9, "Branch Name:", { bold: true, fontName: "Arial" });
+  setCell(4, 9, 9, "Branch Name", { bold: true, fontName: "Arial" });
   setCell(4, 10, 10, data.branch);
-  setCell(4, 11, 11, "Ledger :", { bold: true, fontName: "Arial" });
+  setCell(4, 11, 11, "Ledger ", { bold: true, fontName: "Arial" });
   setCell(4, 12, 14, data.ledger_name);
 
   // ── Opening balance ──────────────────────────────────────
-  setCell(5, 1, 12, "Opening Balance:", {
+  setCell(5, 1, 12, "Opening Balance", {
     bold: true,
     fontName: "Arial",
     align: "right",
@@ -335,10 +271,8 @@ export const generateGeneralLedgerXLS = async (data, returnBlob = false) => {
       shrink: true,
     });
 
-    // Balance column: live Excel formula (chained from previous row),
-    // green fill, Times New Roman font — exactly like Cash.xlsx
     const balanceFormula =
-      idx === 0 ? `M5+M${r}-N${r}` : `+O${r - 1}+M${r}-N${r}`;
+      idx === 0 ? `M5-M${r}+N${r}` : `+O${r - 1}-M${r}+N${r}`;
     setCell(
       r,
       COL.BALANCE,
@@ -355,7 +289,7 @@ export const generateGeneralLedgerXLS = async (data, returnBlob = false) => {
   });
 
   // ── Total row ────────────────────────────────────────────
-  setCell(r, 1, 12, "Total :", {
+  setCell(r, 1, 12, "Total", {
     bold: true,
     fontName: "Arial",
     align: "right",
@@ -372,16 +306,17 @@ export const generateGeneralLedgerXLS = async (data, returnBlob = false) => {
   r++;
 
   // ── Closing balance row ──────────────────────────────────
-  setCell(r, 1, 12, "Closing Balance:", {
+  setCell(r, 1, 12, "Closing Balance", {
     bold: true,
     fontName: "Arial",
     align: "right",
   });
-  setCell(r, COL.DEBIT, COL.DEBIT, data.closing_balance, {
+
+  setCell(r, COL.DEBIT, COL.DEBIT, debitClosingValue, {
     align: "right",
     numFmt: NUM_FMT,
   });
-  setCell(r, COL.CREDIT, COL.CREDIT, 0, {
+  setCell(r, COL.CREDIT, COL.CREDIT, creditClosingValue, {
     align: "right",
     numFmt: NUM_FMT,
   });

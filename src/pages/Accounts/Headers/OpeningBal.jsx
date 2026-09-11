@@ -94,13 +94,8 @@ export default function OpeningBal() {
     navigate(-1);
   };
 
-  const branch = getAllBranch?.branches?.map((item, index) => ({
-    id: item.branch_id,
-    name: item.branch,
-  }));
-
-  const allBranchList = (getAllBranch?.branches || []).map((item) => ({
-    id: item.branch_id,
+  const allBranchList = (getAllBranch?.branches || []).map((item, idx) => ({
+    id: idx + 1,
     name: item.branch,
   }));
 
@@ -167,7 +162,7 @@ export default function OpeningBal() {
         width={"550px"}
         height={"auto"}
         selectedProp="openingBalanceCreation"
-        dropDownData={[filteredBranchList, getAllAccHeaders?.data]}
+        dropDownData={[allBranchList, getAllAccHeaders?.data]}
         selectedData={selectedRowData}
       />
     </>

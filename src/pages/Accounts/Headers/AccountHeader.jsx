@@ -47,6 +47,22 @@ const accountsHead = [
       return e ? e : "-";
     },
   },
+  {
+    id: 8,
+    head: "opening_balances",
+    transform: (e) => {
+      return e?.[0]?.financial_year ?? "-";
+    },
+    change:() => "Financial Year"
+  },
+  {
+    id: 9,
+    head: "opening_balances",
+    transform: (e) => {
+      return e?.[0]?.opening_balance ?? "-";
+    },
+     change:() => "Opening Balance"
+  },
 ];
 
 const dummyAccountTypes = [

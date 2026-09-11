@@ -17,9 +17,9 @@ function OpeiningBalanceForm({
   customHeight,
 }) {
   const options = (dropDownData?.[1] || [])
-    ?.filter(
-      (item) => values?.branch === "All" || item.branch === values?.branch,
-    )
+    // ?.filter(
+    //   (item) => values?.branch === "All" || item.branch === values?.branch,
+    // )
     ?.map((item) => {
       return {
         id: item.acc_code,
@@ -113,34 +113,36 @@ function OpeiningBalanceForm({
           </Grid>
         </Grid>
       </Box>
-      <Grid item xl={12}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            padding: "0.3rem 0px",
-            marginTop: "2rem",
-          }}
-        >
-          <TouchButton
-            text={"Cancel"}
-            error
-            onClick={onCancel}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
-          />
-          <TouchButton
-            success
-            variant="contained"
-            text={"Save"}
-            onClick={onSubmit}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
-          />
-        </Box>
-      </Grid>
+      {!selectedData?.id && (
+        <Grid item xl={12}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              padding: "0.3rem 0px",
+              marginTop: "2rem",
+            }}
+          >
+            <TouchButton
+              text={"Cancel"}
+              error
+              onClick={onCancel}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+            <TouchButton
+              success
+              variant="contained"
+              text={"Save"}
+              onClick={onSubmit}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+          </Box>
+        </Grid>
+      )}
     </>
   );
 }

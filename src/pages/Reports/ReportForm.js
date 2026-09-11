@@ -2144,6 +2144,8 @@ const ReportForm = ({ modules }) => {
           "Pending Prize Amount Details",
           "Payment Dashboard",
           "Payment GST Report",
+          "Groupwise subscribers payments summary",
+          "Groupwise subscribers pending payments summary"
         ].includes(reportValue)
       ) {
         fields.push(

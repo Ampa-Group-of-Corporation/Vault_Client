@@ -25,7 +25,6 @@ function AccountHeaderForm({
     { id: 4, name: "None" },
   ];
 
-
   return (
     <>
       <Box
@@ -192,36 +191,38 @@ function AccountHeaderForm({
           )}
         </Grid>
       </Box>
-      <Grid item xl={12}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            padding: "0.3rem 0px",
-            marginTop: "2rem",
-          }}
-        >
-          <TouchButton
-            text={"Cancel"}
-            error
-            onClick={onCancel}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
-          />
-          {!selectedData?.BranchesModal?.branch && (
+      {!selectedData?.acc_id && (
+        <Grid item xl={12}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              padding: "0.3rem 0px",
+              marginTop: "2rem",
+            }}
+          >
             <TouchButton
-              success
-              variant="contained"
-              text={"Save"}
-              onClick={onSubmit}
+              text={"Cancel"}
+              error
+              onClick={onCancel}
               size="small"
               touchStyle={{ padding: "6px 16px" }}
             />
-          )}
-        </Box>
-      </Grid>
+            {!selectedData?.BranchesModal?.branch && (
+              <TouchButton
+                success
+                variant="contained"
+                text={"Save"}
+                onClick={onSubmit}
+                size="small"
+                touchStyle={{ padding: "6px 16px" }}
+              />
+            )}
+          </Box>
+        </Grid>
+      )}
     </>
   );
 }

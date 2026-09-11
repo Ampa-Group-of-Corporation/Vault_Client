@@ -19,7 +19,6 @@ function AccountTransactionForm({
   dropDownData,
   customHeight,
 }) {
-
   const BANK_FIELDS_BY_TRANSACTION_TYPE = {
     bank_to_bank: ["credit_bank_name", "debit_bank_name"],
     bank_payment: ["credit_bank_name"],
@@ -142,18 +141,20 @@ function AccountTransactionForm({
               />
             </Grid>
           ))}
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <DropDown
-              isLabel
-              isSearch
-              label={"Mode Of Payment"}
-              name="mode_of_payment"
-              data={dropDownData[2]}
-              value={values?.mode_of_payment}
-              onChange={onChange}
-              error={errors.mode_of_payment}
-            />
-          </Grid>
+          {values?.transaction_type !== "Bank to Bank" && (
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                isSearch
+                label={"Mode Of Payment"}
+                name="mode_of_payment"
+                data={dropDownData[2]}
+                value={values?.mode_of_payment}
+                onChange={onChange}
+                error={errors.mode_of_payment}
+              />
+            </Grid>
+          )}
           {["Cheque", "NEFT", "Client Transfer"].includes(
             values?.mode_of_payment,
           ) && (
@@ -175,12 +176,24 @@ function AccountTransactionForm({
                   name={"cheque_date"}
                   value={values.cheque_date || ""}
                   onChange={onChange}
-                  errorMessage={errors.cheque_date}
                 />
+                {errors.cheque_date && (
+                  <span
+                    style={{
+                      color: "#f3de05",
+                      fontSize: "10px",
+                      lineHeight: 1,
+                      letterSpacing: 1.5,
+                      fontWeight: 600,
+                      fontFamily:"Garet"
+                    }}
+                  >
+                    {errors.cheque_date}
+                  </span>
+                )}
               </Grid>
             </>
           )}
-
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TextAreaComponent
               textAreaLabel={"Remark"}

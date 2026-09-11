@@ -1,5 +1,5 @@
+import moment from "moment";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
-export { generateDummyLedgerData } from "./GeneralLedgerXLS";
 
 const BALANCE_FILL = "#E2EFDA";
 const BLACK = "#000000";
@@ -66,6 +66,12 @@ export const generateGeneralLedgerHTML = async (data) => {
       ? data.transactions
       : [];
 
+    const closingBalance =
+      data.total_credit + data.opening_balance - data.total_debit;
+
+    const debitClosingValue = closingBalance < 0 ? Math.abs(closingBalance) : 0;
+    const creditClosingValue = closingBalance > 0 ? closingBalance : 0;
+
     const rowsHtml = transactions
       .map(
         (t) => `
@@ -74,7 +80,7 @@ export const generateGeneralLedgerHTML = async (data) => {
               ${escapeHtml(t?.trans_id)}
             </td>
             <td class="text-left">
-              ${escapeHtml(fmtDate(t?.trans_date))}
+              ${escapeHtml(t?.trans_date)}
             </td>
             <td class="text-left">
               ${escapeHtml(t?.ledger)}
@@ -83,10 +89,10 @@ export const generateGeneralLedgerHTML = async (data) => {
               ${escapeHtml(t?.comment)}
             </td>
             <td class="text-right">
-              ${t?.debit ? escapeHtml(fmtNum(t.debit)) : ""}
+              ${t?.debit ? escapeHtml(fmtNum(t.debit)) : "0"}
             </td>
             <td class="text-right">
-              ${t?.credit ? escapeHtml(fmtNum(t.credit)) : ""}
+              ${t?.credit ? escapeHtml(fmtNum(t.credit)) : "0"}
             </td>
             <td class="text-right balance-cell">
               ${escapeHtml(fmtNum(t?.balance))}
@@ -123,10 +129,10 @@ export const generateGeneralLedgerHTML = async (data) => {
           Closing Balance:
         </td>
         <td class="text-right">
-          ${escapeHtml(fmtNum(data?.closing_balance))}
+          ${escapeHtml(debitClosingValue)}
         </td>
         <td class="text-right">
-          ${escapeHtml(fmtNum(0))}
+          ${escapeHtml(creditClosingValue)}
         </td>
         <td class="balance-cell"></td>
       </tr>
@@ -268,7 +274,6 @@ export const generateGeneralLedgerHTML = async (data) => {
 
     .opening-balance-value {
       min-width: 90px;
-      border: 1px solid ${BORDER_GRAY};
       padding: 5px 7px;
       text-align: right;
       font-size: 12px;
@@ -436,7 +441,7 @@ export const generateGeneralLedgerHTML = async (data) => {
     </span>
 
     <span class="details-value">
-      ${escapeHtml(fmtDate(data?.from_date))}
+      ${escapeHtml(data?.from_date)}
     </span>
   </div>
 
@@ -447,7 +452,7 @@ export const generateGeneralLedgerHTML = async (data) => {
     </span>
 
     <span class="details-value">
-      ${escapeHtml(fmtDate(data?.to_date))}
+      ${escapeHtml(data?.to_date)}
     </span>
   </div>
 
@@ -469,7 +474,7 @@ export const generateGeneralLedgerHTML = async (data) => {
     </span>
 
     <span class="details-value">
-      ${escapeHtml(data?.ledger_name)}
+      ${escapeHtml(data?.acc_code)}
     </span>
   </div>
 
@@ -529,6 +534,7 @@ export const generateGeneralLedgerHTML = async (data) => {
 };
 
 export const generateGeneralLedgerPDF = async (data, returnBlob = false) => {
+  console.log("transactions=-=-", data);
   try {
     const html = await generateGeneralLedgerHTML(data);
     if (returnBlob) {
@@ -576,30 +582,30 @@ export const generateGeneralLedgerPDF = async (data, returnBlob = false) => {
   }
 };
 
-export const downloadGeneralLedgerHTML = async (data) => {
-  try {
-    const html = await generateGeneralLedgerHTML(data);
-    const blob = new Blob([html], {
-      type: "text/html;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `general_ledger_${new Date().toLocaleDateString("en-IN").replace(/\//g, "-")}.html`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+// export const downloadGeneralLedgerHTML = async (data) => {
+//   try {
+//     const html = await generateGeneralLedgerHTML(data);
+//     const blob = new Blob([html], {
+//       type: "text/html;charset=utf-8",
+//     });
+//     const url = URL.createObjectURL(blob);
+//     const link = document.createElement("a");
+//     link.href = url;
+//     link.download = `general_ledger_${new Date().toLocaleDateString("en-IN").replace(/\//g, "-")}.html`;
+//     document.body.appendChild(link);
+//     link.click();
+//     document.body.removeChild(link);
+//     URL.revokeObjectURL(url);
 
-    return {
-      success: true,
-    };
-  } catch (error) {
-    console.error("Error downloading General Ledger HTML:", error);
-    return {
-      success: false,
-      error: error?.message || "Unable to download HTML",
-    };
-  }
-};
+//     return {
+//       success: true,
+//     };
+//   } catch (error) {
+//     console.error("Error downloading General Ledger HTML:", error);
+//     return {
+//       success: false,
+//       error: error?.message || "Unable to download HTML",
+//     };
+//   }
+// };
 export default generateGeneralLedgerPDF;

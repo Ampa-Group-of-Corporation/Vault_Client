@@ -6217,6 +6217,27 @@ const ApplicationForm = ({
     setTriggerRequestAlert(true);
   };
 
+  const handleWithdrawanDateChange = (index, value) => {
+    setEditApplication((prev) => {
+      const updated = [...prev];
+
+      updated[0] = {
+        ...updated[0],
+        trans_details: updated?.[0]?.trans_details?.map((item, i) =>
+          i === index ? { ...item, withdrawan_date: value } : item,
+        ),
+      };
+
+      return updated;
+    });
+
+    setErrorValidation((prev) => {
+      const updated = { ...prev };
+      delete updated[`withdrawan_date_${index}`];
+      return updated;
+    });
+  };
+
   const handleApplicationEdit = (e) => {
     // if (role === "Senior Manager-Development") return;
 
@@ -6318,6 +6339,19 @@ const ApplicationForm = ({
     if (name === "introducer_type") {
       setIntroducerType(value);
     }
+
+    if (name === "payment_status") {
+      setEditApplication((prevState) => {
+        const updated = [...prevState];
+        updated[0] = {
+          ...updated[0],
+          payment_status: parsedValue,
+        };
+        return updated;
+      });
+      return;
+    }
+
     setErrorValidation((prevErrors) => {
       const updatedErrors = { ...prevErrors };
       if (value && value.toString().trim() !== "") {
@@ -6451,29 +6485,8 @@ const ApplicationForm = ({
     }
   };
 
-  const handleWithdrawanDateChange = (index, value) => {
-    setEditApplication((prev) => {
-      const updated = [...prev];
-
-      updated[0] = {
-        ...updated[0],
-        trans_details: updated?.[0]?.trans_details?.map((item, i) =>
-          i === index ? { ...item, withdrawan_date: value } : item,
-        ),
-      };
-
-      return updated;
-    });
-
-    setErrorValidation((prev) => {
-      const updated = { ...prev };
-      delete updated[`withdrawan_date_${index}`];
-      return updated;
-    });
-  };
-
   const handleCompletePayment = async () => {
-    if (editApplication?.payment_status !== "Payment Completed") {
+    if (editApplication?.[0]?.payment_status !== "Payment Completed") {
       Helpers.notifyError(
         "Cannot update payment. Please set Payment Status → Payment Completed.",
       );
@@ -6481,7 +6494,7 @@ const ApplicationForm = ({
     }
 
     const payload = {
-      payment_status: editApplication?.payment_status,
+      payment_status: editApplication?.[0]?.payment_status,
       trans_details: editApplication?.[0]?.trans_details,
     };
     const { isValid, errorValidation } = Helpers.validateAllFields(payload);
@@ -10404,14 +10417,13 @@ const ApplicationForm = ({
                       data={local.paymentStatus}
                       name={"payment_status"}
                       value={
-                        editApplication?.payment_status ||
-                        editApplication[0]?.payment_status
+                        editApplication?.[0]?.payment_status ||
+                        editApplication?.payment_status
                       }
                       onChange={handleApplicationEdit}
                     />
                   </Grid>
-                  {editApplication[0]?.payment_status ===
-                    "Final Level Approved" &&
+                  {!editApplication?.[0]?.is_payment_complete &&
                     [
                       "General Manager-Banking",
                       "Senior Manager-Banking",

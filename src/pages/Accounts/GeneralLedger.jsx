@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Box, Grid, Card } from "@mui/material";
 import DropDown from "../../components/DropDown";
 import TouchButton from "../../components/Buttons/TouchButton";
@@ -19,6 +19,8 @@ import {
   generateGeneralLedgerXLS,
 } from "./GeneralLedgerXLS";
 import generateGeneralLedgerPDF from "./GeneralLedgerPDF";
+import Helpers from "../../utills/Helpers";
+import DateComponent from "../../components/DateComponent";
 
 const heading = [
   { id: 1, head: "branch" },
@@ -31,8 +33,8 @@ const heading = [
     },
   },
   { id: 4, head: "acc_name" },
-  { id: 5, head: "credit_amt" },
   { id: 5, head: "debit_amt" },
+  { id: 6, head: "credit_amt" },
 ];
 
 const GeneralLedger = () => {
@@ -50,12 +52,13 @@ const GeneralLedger = () => {
     getResourceCode(state, "getAccounts"),
   );
   const [ledgerDetail, setLedgerDetail] = useState([]);
+  const [openingBal, setOpeningBal] = useState({});
   const [isGenerating, setIsGenerating] = useState(false);
-  //   const [selectedRowData, setSelectedRowData] = useState({});
-  //   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
+  const [dateRange, setDateRange] = useState({
+    startDate: null,
+    endDate: null,
+  });
   const gridRef = React.useRef();
-
-  //   const navigate = useNavigate();
 
   useEffect(() => {
     if (!getAllBranch) {
@@ -110,10 +113,17 @@ const GeneralLedger = () => {
           params: {
             branch: filteredData.branch,
             acc_code: filteredData.acc_code,
+            from_date: moment(dateRange.startDate).isValid()
+              ? moment(dateRange.startDate).format("YYYY-MM-DD")
+              : "",
+            to_date: moment(dateRange.endDate).isValid()
+              ? moment(dateRange.endDate).format("YYYY-MM-DD")
+              : "",
           },
         }),
       );
       const payload = response.payload.data.data || [];
+      setOpeningBal(response.payload.data.opening_balance);
       if (payload.length > 0) {
         setLedgerDetail(response.payload.data.data);
       }
@@ -123,67 +133,60 @@ const GeneralLedger = () => {
     }
   };
 
-  // Shared helper: normalizes the payload into a real Blob and triggers download
-  const downloadFile = (rawData, mimeType, filename) => {
-    let blob;
+  const updatedData = (ledgerDetail || []).map((item) => ({
+    ...item,
+    credit_amt: item.is_credit ? item.amount : 0,
+    debit_amt: item.is_debit ? item.amount : 0,
+  }));
 
-    if (rawData instanceof Blob) {
-      blob = rawData;
-    } else if (rawData instanceof ArrayBuffer) {
-      blob = new Blob([rawData], { type: mimeType });
-    } else {
-      // Fallback: some axios configs wrap it in { data: ArrayBuffer/Blob }
-      const inner = rawData?.data ?? rawData;
-      blob =
-        inner instanceof Blob ? inner : new Blob([inner], { type: mimeType });
+  const filteredEntries = useMemo(() => {
+    const journal = updatedData ?? [];
+    let filtered = [...journal];
+
+    if (dateRange.startDate || dateRange.endDate) {
+      filtered = filtered.filter((entry) => {
+        const entryDate = moment(entry.transaction_date);
+
+        if (dateRange.startDate && !dateRange.endDate) {
+          return entryDate.isSameOrAfter(moment(dateRange.startDate), "day");
+        }
+        if (!dateRange.startDate && dateRange.endDate) {
+          return entryDate.isSameOrBefore(moment(dateRange.endDate), "day");
+        }
+        if (dateRange.startDate && dateRange.endDate) {
+          return (
+            entryDate.isSameOrAfter(moment(dateRange.startDate), "day") &&
+            entryDate.isSameOrBefore(moment(dateRange.endDate), "day")
+          );
+        }
+
+        return true;
+      });
     }
 
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    URL.revokeObjectURL(url);
-  };
+    return filtered;
+  }, [updatedData, dateRange.startDate, dateRange.endDate]);
 
-  const buildLedgerFilename = (ext) => {
-    const branch = (filteredData.branch || "branch").replace(/\s+/g, "_");
-    const acc = (filteredData.acc_code || "ledger").replace(/\s+/g, "_");
-    const dateStr = new Date().toLocaleDateString("en-IN").replace(/\//g, "-");
-    return `${branch}_${acc}_Ledger_${dateStr}.${ext}`;
+  const handleRangeChange = ({ startDate, endDate }) => {
+    setDateRange({ startDate, endDate });
   };
 
   const handleLedgerPDF = async () => {
     setIsGenerating(true);
-
     try {
-      const response = await dispatch(
-        fetchDynamicResource({
-          resourceType: "getGeneralLedgerPDF",
-          params: {
-            branch: filteredData.branch,
-            acc_code: filteredData.acc_code,
-          },
-        }),
+      const data = generateDummyLedgerData(
+        filteredEntries,
+        openingBal?.opening_balance,
+        dateRange,
+        filteredData,
       );
-
-      const rawData = response?.payload?.data;
-
-      if (!rawData) {
-        // Fallback: API returned nothing, generate a dummy XLS so the
-        // download flow can still be tested/demoed.
-        const dummyData = generateDummyLedgerData();
-        await generateGeneralLedgerPDF(dummyData);
+      if (data?.transactions?.length === 0) {
+        toast.info("No transactions found for the selected criteria.");
         return;
       }
-
-      downloadFile(rawData, "application/pdf");
-      toast.success("Ledger PDF downloaded successfully");
+      await generateGeneralLedgerPDF(data);
     } catch (e) {
       console.log(e);
-      toast.error("Error generating Ledger PDF");
     } finally {
       setIsGenerating(false);
     }
@@ -191,95 +194,20 @@ const GeneralLedger = () => {
 
   const handleLedgerXLS = async () => {
     setIsGenerating(true);
-
     try {
-      const response = await dispatch(
-        fetchDynamicResource({
-          resourceType: "getGeneralLedgerXLS",
-          params: {
-            branch: filteredData.branch,
-            acc_code: filteredData.acc_code,
-          },
-        }),
+      const data = generateDummyLedgerData(
+        filteredEntries,
+        openingBal?.opening_balance,
+        dateRange,
+        filteredData,
       );
-
-      const rawData = response?.payload?.data;
-
-      if (!rawData) {
-        // Fallback: API returned nothing, generate a dummy XLS so the
-        // download flow can still be tested/demoed.
-        const dummyData = generateDummyLedgerData();
-        await generateGeneralLedgerXLS(dummyData);
-        return;
-      }
-
-      downloadFile(
-        rawData,
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        buildLedgerFilename("xlsx"),
-      );
-      toast.success("Ledger Excel downloaded successfully");
-    } catch (e) {
-      console.log(e);
-      // Fallback: API call itself failed, still give the user a sample Excel.
-      try {
-        const dummyData = generateDummyLedgerData();
-        await generateGeneralLedgerXLS(dummyData);
-        toast.info("Error contacting server — downloaded sample Excel instead");
-      } catch (fallbackError) {
-        console.log(fallbackError);
-        toast.error("Error generating Ledger Excel");
-      }
+      await generateGeneralLedgerXLS(data);
+    } catch (fallbackError) {
+      console.log(fallbackError);
     } finally {
       setIsGenerating(false);
     }
   };
-
-  // const handleLedgerPDF = async () => {
-  //   if (!filteredData.branch || !filteredData.acc_code) {
-  //     toast.error("Please Select the Branch and Header Name...");
-  //     return;
-  //   }
-  //   try {
-  //     const response = await dispatch(
-  //       fetchDynamicResource({
-  //         resourceType: "getGeneralLedgerPDF",
-  //         params: {
-  //           branch: filteredData.branch,
-  //           acc_code: filteredData.acc_code,
-  //         },
-  //       }),
-  //     );
-  //   } catch (e) {
-  //     console.log(e);
-  //   }
-  // };
-
-  // const handleLedgerXLS = async () => {
-  //   if (!filteredData.branch || !filteredData.acc_code) {
-  //     toast.error("Please Select the Branch and Header Name...");
-  //     return;
-  //   }
-  //   try {
-  //     const response = await dispatch(
-  //       fetchDynamicResource({
-  //         resourceType: "getGeneralLedgerXLS",
-  //         params: {
-  //           branch: filteredData.branch,
-  //           acc_code: filteredData.acc_code,
-  //         },
-  //       }),
-  //     );
-  //   } catch (e) {
-  //     console.log(e);
-  //   }
-  // };
-
-  const updatedData = (ledgerDetail || []).map((item) => ({
-    ...item,
-    credit_amt: item.is_credit ? item.amount : 0,
-    debit_amt: item.is_debit ? item.amount : 0,
-  }));
 
   const handleReset = () => {
     setFilteredData({
@@ -287,23 +215,20 @@ const GeneralLedger = () => {
       acc_code: "",
     });
     setLedgerDetail([]);
+    setOpeningBal({});
+    setDateRange({ startDate: null, endDate: null });
   };
 
-  //   const handleModalOpen = (e) => {
-  //     setModelCreation(true);
-  //     setSelectedRowData(e);
-  //   };
+  const credit_amt = filteredEntries
+    ?.filter((item) => item.is_credit)
+    ?.reduce((acc, item) => acc + item.amount, 0);
 
-  //   const handleonCloseModal = () => {
-  //     setModelCreation(false);
-  //   };
+  const debit_amt = filteredEntries
+    ?.filter((item) => item.is_debit)
+    ?.reduce((acc, item) => acc + item.amount, 0);
 
-  //   const sortedChit = getallChits?.map((item, idx) => {
-  //     return {
-  //       id: idx + 1,
-  //       name: item.name,
-  //     };
-  //   });
+  const closing_amt =
+    Number(openingBal.opening_balance) + credit_amt - debit_amt;
 
   return (
     <div className="scroll-to-top" ref={gridRef}>
@@ -344,32 +269,47 @@ const GeneralLedger = () => {
                 valueKey="id"
               />
             </Grid>
-
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <Box sx={{ display: "flex", marginTop: 3.3, gap: "1em" }}>
-                <TouchButton success text={"GET"} onClick={handleGet} />
-                <TouchButton error text={"Reset"} onClick={handleReset} />
-              </Box>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={12}>
+              <DateComponent
+                isRangeFilter={true}
+                startDate={dateRange.startDate}
+                endDate={dateRange.endDate}
+                onRangeChange={handleRangeChange}
+                startDateLabel="From Date"
+                endDateLabel="To Date"
+              />
             </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <Grid item xs={12}>
               <Box
                 sx={{
                   display: "flex",
                   alignItems: "center",
-                  marginTop: 3.3,
-                  gap: "1em",
+                  justifyContent: "space-between",
                   width: "100%",
+                  mt: 1,
+                  flexWrap: "wrap",
+                  gap: 2,
                 }}
               >
-                <TouchButton success text="PDF" onClick={handleLedgerPDF} />
-
-                <TouchButton success text="XLS" onClick={handleLedgerXLS} />
                 <Box
                   sx={{
-                    marginLeft: "auto",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "1em",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <TouchButton success text="GET" onClick={handleGet} />
+                  <TouchButton error text="Reset" onClick={handleReset} />
+                  <TouchButton success text="PDF" onClick={handleLedgerPDF} />
+                  <TouchButton success text="XLS" onClick={handleLedgerXLS} />
+                </Box>
+                <Box
+                  sx={{
                     display: "flex",
                     alignItems: "center",
                     gap: "8px",
+                    marginLeft: "auto",
                   }}
                 >
                   <h2
@@ -381,7 +321,6 @@ const GeneralLedger = () => {
                   >
                     Opening Balance:
                   </h2>
-
                   <h2
                     style={{
                       color: "#fff",
@@ -389,7 +328,9 @@ const GeneralLedger = () => {
                       margin: 0,
                     }}
                   >
-                    0
+                    {openingBal?.opening_balance
+                      ? Helpers.priceFormate(openingBal.opening_balance)
+                      : "0"}
                   </h2>
                 </Box>
               </Box>
@@ -398,12 +339,43 @@ const GeneralLedger = () => {
           <Box p={1}>
             <TableComponent
               heading={heading}
-              rows={updatedData}
+              rows={filteredEntries}
               loading={loadingRedux}
               //   selectedData={(e) => handleModalOpen(e)}
               selectedData={() => {}}
               openModal
             />
+          </Box>
+          <Box
+            sx={{
+              marginRight: "auto",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              paddingBottom: "1rem",
+              paddingRight: "0.5rem",
+              float: "right",
+            }}
+          >
+            <h2
+              style={{
+                color: font_color,
+                fontWeight: "bold",
+                margin: 0,
+              }}
+            >
+              Closing Balance:
+            </h2>
+
+            <h2
+              style={{
+                color: "#fff",
+                fontWeight: "bold",
+                margin: 0,
+              }}
+            >
+              {Helpers.priceFormate(closing_amt) ?? "0"}
+            </h2>
           </Box>
           {/* <ModalComponent
             title={"Revoked Dividend Creation"}

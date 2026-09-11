@@ -27,15 +27,15 @@ const columns = [
     width: "200px",
   },
   {
-    field: "credit",
-    label: "Credit Amount",
+    field: "debit",
+    label: "Debit Amount",
     type: "number",
     placeholder: "0",
     showTotal: true,
   },
-  {
-    field: "debit",
-    label: "Debit Amount",
+   {
+    field: "credit",
+    label: "Credit Amount",
     type: "number",
     placeholder: "0",
     showTotal: true,
@@ -276,6 +276,9 @@ export default function JournalEntries() {
       applicant_id: data?.entry_details?.[0]?.applicant_id ?? null,
       command: newRow.description ?? "",
       emp_id: employee_id,
+      // entry_mode:data?.entry_details?.[0]?.entry_mode ?? null,
+      // emp_code:data?.entry_details?.[0]?.emp_code ?? null,
+      // vendor_name:data?.entry_details?.[0]?.vendor_name ?? null,
       entry_type: newRow.entry_type?.toLowerCase() ?? "",
       branch: data?.branch ?? "",
     };

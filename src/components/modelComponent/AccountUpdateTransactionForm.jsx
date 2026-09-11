@@ -18,20 +18,6 @@ function AccountUpdateTransactionForm({
   customHeight,
   selectedData,
 }) {
-  const BANK_FIELDS_BY_TRANSACTION_TYPE = {
-    bank_to_bank: ["credit_bank", "debit_bank"],
-    bank_payment: ["credit_bank"],
-    bank_receipt: ["debit_bank"],
-  };
-
-  const BANK_FIELD_LABELS = {
-    credit_bank: "Credit Bank Name",
-    debit_bank: "Debit Bank Name",
-  };
-
-  const activeBankFields =
-    BANK_FIELDS_BY_TRANSACTION_TYPE[values?.transaction_type] || [];
-
   return (
     <>
       <Box
@@ -67,47 +53,106 @@ function AccountUpdateTransactionForm({
               label={"Amount"}
               name="amount"
               size={"small"}
-              value={values?.amount }
+              value={Number(values?.amount)}
               onChange={onChange}
               errorMessage={errors.amount}
               number
             />
           </Grid>
+          {selectedData?.transaction_type === "Journal Voucher" && (
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                isSearch
+                label={"Entry Type"}
+                name="entry_type"
+                data={dropDownData[5]}
+                value={Helpers.toCapitalize(values?.entry_type)}
+                onChange={onChange}
+                error={errors.entry_type}
+              />
+            </Grid>
+          )}
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
               isSearch
-              label={"Chit ID"}
-              name="chit_id"
-              data={dropDownData[1]}
-              value={values?.chit_id}
+              label={"Sub Ledger"}
+              name="entry_mode"
+              data={dropDownData[3]}
+              value={values?.entry_mode}
               onChange={onChange}
-              error={errors.chit_id}
+              error={errors.entry_mode}
             />
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <DropDown
-              isLabel
-              isSearch
-              label={"Lot No"}
-              name="lot_no"
-              data={dropDownData[2]}
-              value={values?.lot_no}
-              onChange={onChange}
-              error={errors.lot_no}
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent
-              isLabel
-              isSearch
-              label={"Entity Name"}
-              name="full_name"
-              size={"small"}
-              value={values?.full_name || "-"}
-              disabled
-            />
-          </Grid>
+          {values?.entry_mode === "Subscriber" && (
+            <>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <DropDown
+                  isLabel
+                  isSearch
+                  label={"Chit ID"}
+                  name="chit_id"
+                  data={dropDownData[1]}
+                  value={values?.chit_id}
+                  onChange={onChange}
+                  error={errors.chit_id}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <DropDown
+                  isLabel
+                  isSearch
+                  label={"Lot No"}
+                  name="lot_no"
+                  data={dropDownData[2]}
+                  value={values?.lot_no}
+                  onChange={onChange}
+                  error={errors.lot_no}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  isLabel
+                  isSearch
+                  label={"Entity Name"}
+                  name="full_name"
+                  size={"small"}
+                  value={values?.full_name || "-"}
+                  disabled
+                />
+              </Grid>
+            </>
+          )}
+          {values?.entry_mode === "Employee" && (
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                isSearch
+                label={"Employee Name"}
+                name="employee_name"
+                data={dropDownData[4]}
+                value={values?.employee_name}
+                onChange={onChange}
+                error={errors.employee_name}
+                valueKey="id"
+              />
+            </Grid>
+          )}
+          {values?.entry_mode === "Vendor" && (
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                isSearch
+                label={"Vendor Name"}
+                name="vendor_name"
+                size={"small"}
+                value={values?.vendor_name}
+                onChange={onChange}
+                errorMessage={errors.vendor_name}
+              />
+            </Grid>
+          )}
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TextAreaComponent
               textAreaLabel={"Remark"}

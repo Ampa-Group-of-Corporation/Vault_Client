@@ -24,10 +24,10 @@ export function useOpeningBalForm({
     const month = today.getMonth() + 1;
 
     if (month >= 4) {
-      return `${year} - ${year + 1}`;
+      return `${year}-${year + 1}`;
     }
 
-    return `${year - 1} - ${year}`;
+    return `${year - 1}-${year}`;
   };
 
   const currentFinancialYear = getCurrentFinancialYear();
@@ -100,7 +100,6 @@ export function useOpeningBalForm({
     }
     */
 
-    /*
     const { isValid, errorValidation } =
       Helpers.validateAllFields(balanceValues);
 
@@ -108,7 +107,6 @@ export function useOpeningBalForm({
       setErrorValidation(errorValidation);
       return;
     }
-    */
 
     const payload = {
       acc_code: balanceValues.acc_code,
@@ -132,7 +130,11 @@ export function useOpeningBalForm({
             resourceType: "getAllOpeningBalance",
           }),
         );
-
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAccounts",
+          }),
+        );
         onClose();
         setShowForm(false);
         setBalanceValues(initialOpeningBalDetails);
