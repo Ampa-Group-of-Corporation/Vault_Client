@@ -6049,6 +6049,10 @@ const ApplicationForm = ({
       id: 10,
       head: "Edit",
       transform: (_, rowIndex) => {
+        const row = formattedInstallments[rowIndex];
+        // if (!row.is_ins_paid) {
+        //   return "-";
+        // }
         return <TouchButton text="Edit" success />;
       },
     },
@@ -9647,18 +9651,6 @@ const ApplicationForm = ({
                       selectedPagination
                     />
                   </Box>
-                  <ModalComponent
-                    selectedProp="collectionEditCretion"
-                    title={"Collection Edit Modal"}
-                    open={modelCreation}
-                    onClose={() => setModelCreation(false)}
-                    width={"650px"}
-                    height={"280px"}
-                    selectedData={selectedEditData}
-                    setShowPreview={setShowPreview}
-                    previewPages={previewPages}
-                    dropDownData={[local.checkStatus]}
-                  />
                 </Grid>
               )}
               {selected === "dues_latest_details" && (
@@ -10186,9 +10178,11 @@ const ApplicationForm = ({
                       )}
                       rows={formattedInstallments}
                       loading={loadingRedux}
+                      selectedData={(e) => handleModalOpen(e)}
                       initialCurrentPage={1}
                       initialRowsPerPage={100}
                       selectedPagination
+                      openModal
                     />
                   </Box>
                 </Grid>
@@ -19884,6 +19878,20 @@ const ApplicationForm = ({
             />
           </DialogContent>
         </Dialog>
+      )}
+      {modelCreation && (
+        <ModalComponent
+          selectedProp="collectionEditCretion"
+          title={"Collection Edit Modal"}
+          open={modelCreation}
+          onClose={() => setModelCreation(false)}
+          width={"650px"}
+          height={"280px"}
+          selectedData={selectedEditData}
+          setShowPreview={back}
+          previewPages={previewPages}
+          dropDownData={[local.checkStatus]}
+        />
       )}
       {isOpen && (
         <Dialog

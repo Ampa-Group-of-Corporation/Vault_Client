@@ -5,6 +5,7 @@ import local from "../../utills/LocalDatabase";
 import TouchButton from "../Buttons/TouchButton";
 import DateComponent from "../DateComponent";
 import { useRef } from "react";
+import LocalDatabase from "../../utills/LocalDatabase";
 
 const CollectionEditForm = ({
   values,
@@ -139,15 +140,15 @@ const CollectionEditForm = ({
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DropDown
+                    <InputComponent
                       isLabel
                       label={"Cheque Status"}
                       size={"small"}
-                      data={[{ id: 1, name: "Realized" }] || []}
+                    //   data={LocalDatabase.checkStatus.slice(0, 1)}
                       name={"payment_type.cheque_status"}
-                      value={values?.payment_type?.cheque_status || ""}
+                      value={"Realized"}
                       onChange={onChange}
-                      disabled={true}
+                      disabled
                     />
                   </Grid>
                   {/* {["Bounced", "Cleared"].includes(

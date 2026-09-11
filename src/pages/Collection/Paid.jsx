@@ -1506,7 +1506,7 @@ export default function Paid() {
           width={"650px"}
           height={"280px"}
           selectedData={selectedRowData}
-          setShowPreview={setShowPreview}
+          setShowPreview={backwardModal}
           previewPages={previewPages}
           dropDownData={[local.checkStatus, modalType]}
         />

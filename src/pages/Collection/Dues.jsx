@@ -1190,6 +1190,7 @@ export default function Dues() {
                   modalForm
                   selectBulk={selectBulk}
                   // openTransferModal={openTransferModal}
+                  back={() => setDueShowForm(false)}
                   getInstallment={installment?.installments}
                   getSingleApplicant={installment?.application?.[0]}
                   isWinner={isWinnered ? "Winner" : "Not Winner"}

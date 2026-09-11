@@ -99,6 +99,7 @@ const ModalComponent = ({
     selectedData,
     bankingList,
     dropDownData,
+    setShowPreview
     // sortedChit,
     // getLotList,
   });
@@ -288,6 +289,7 @@ const ModalComponent = ({
         bankingList={collectionEditForm.bankingList}
         sortedChit={collectionEditForm.sortedChit}
         getLotList={collectionEditForm.getLotList}
+        
       />
     );
   } else if (selectedProp === "transferCreation") {
