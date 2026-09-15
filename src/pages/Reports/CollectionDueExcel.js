@@ -38,17 +38,23 @@ const applyBorder = (cell) => {
 const COLUMNS = [
   { header: "S.No", key: "sno", width: 5 },
   { header: "Branch", key: "branch", width: 16 },
+  { header: "Monthly Subscription", key: "monthly_due", width: 18 },
   { header: "Chit ID", key: "chit_id", width: 18 },
   { header: "Lot No", key: "lot_no", width: 12 },
+  { header: "Chit Value", key: "chit_value", width: 12 },
   { header: "Full Name", key: "full_name", width: 22 },
+  { header: "Auction Date", key: "auction_date", width: 12 },
+  { header: "Auction No", key: "auction_no", width: 12 },
+  { header: "Surety", key: "surety", width: 18 },
   { header: "No of Ins.Due", key: "due_count", width: 14 },
   { header: "Net Due", key: "ins_due", width: 14 },
   { header: "Due Date", key: "ins_due_date", width: 12 },
   { header: "Executive", key: "executive", width: 18 },
   { header: "Group Status", key: "group_status", width: 12 },
   { header: "Winner", key: "winner_status", width: 12 },
-  { header: "Phone Number", key: "phone_no", width: 12 },
+  { header: "Phone Number", key: "mobile_no", width: 12 },
   { header: "Email", key: "email", width: 12 },
+  { header: "Address", key: "address", width: 16 },
 ];
 const COL_COUNT = COLUMNS.length;
 
@@ -85,18 +91,24 @@ export const generateCollectionDueExcel = async (rows, formData) => {
   try {
     const dataRows = soretedRows.map((row, i) => ({
       sno: i + 1,
-      branch: row.branch || formData?.branch || "-",
+      branch: row.branch || "-",
+      monthly_due: row.monthly_due || "-",
       chit_id: row.chit_id || "-",
       lot_no: row.lot_no || "-",
+      chit_value: row.chit_value || "-",
       full_name: row.full_name || "-",
+      auction_date: formatDate(row.auction_date) || "-",
+      auction_no: row.auction_no || "-",
+      surety: row.surety || "-",
       due_count: row.total_ins || 0,
       ins_due: Number(row.total_due || 0),
       ins_due_date: formatDate(row.due_date),
       executive: row.excutive_name || "-",
       group_status: row.group_status,
       winner_status: row.is_auction_winner === true ? "Prized" : "Non Prized",
-      phone_no: row.phone_no,
+      mobile_no: row.mobile_no,
       email: row.email,
+      address: row.address,
     }));
 
     const totalInsDue = rows.reduce((sum, r) => sum + Number(r.total_due), 0);

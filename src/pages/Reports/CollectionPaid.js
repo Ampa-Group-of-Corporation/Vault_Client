@@ -100,10 +100,6 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
             ${text(payment ? payment.receipt_no : row.receipt_no)}
           </td>
 
-           <td class="left">
-            ${text(row.ins_no || "-")}
-          </td>
- 
           <td class="left">
             ${text(row.branch || "-")}
           </td>
@@ -139,7 +135,11 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
           <td class="left">
             ${text(formatText(payment ? payment.amount_type : row.amount_type))}
           </td>
- 
+            
+          <td class="left">
+            ${text(row.ins_no || "-")}
+          </td>
+          
           <td class="right">
             ${money(
               payment
@@ -413,7 +413,6 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
       <tr>
         <th style="width:2.5%">S.No</th>
         <th style="width:6.5%">Receipt No</th>
-        <th style="width:6.5%">Ins No</th>
         <th style="width:6%">Branch</th>
         <th style="width:6.5%">Transaction Date</th>
         <th style="width:6.5%">Performed Date</th>
@@ -422,6 +421,7 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
         <th style="width:9%">Full Name</th>
         <th style="width:6%">Mode</th>
         <th style="width:8%">Paid For</th>
+        <th style="width:6.5%">Ins No</th>
         <th style="width:6%">Amount</th>
         <th style="width:7%">Status</th>
         <th style="width:6%">Cheque No</th>

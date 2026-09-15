@@ -6048,6 +6048,17 @@ const ApplicationForm = ({
       id: 10,
       head: "Edit",
       transform: (_, rowIndex) => {
+        const row = formattedInstallments[rowIndex];
+        if (
+          ![
+            "partial_collected",
+            "final_level_approved",
+            "first_level_approved",
+            "installment_collected",
+          ].includes(row.ins_approval_status)
+        ) {
+          return "-";
+        }
         return <TouchButton text="Edit" success />;
       },
     },

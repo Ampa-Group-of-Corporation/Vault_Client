@@ -18,6 +18,9 @@ function OpeiningBalanceForm({
 }) {
   const options = (dropDownData?.[1] || [])
     ?.filter((item) => item.branch === values?.branch)
+    // ?.filter(
+    //   (item) => values?.branch === "All" || item.branch === values?.branch,
+    // )
     ?.map((item) => {
       return {
         id: item.acc_code,

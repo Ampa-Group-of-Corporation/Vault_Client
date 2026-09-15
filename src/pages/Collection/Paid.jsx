@@ -107,6 +107,10 @@ export default function Paid() {
     getResourceCode(state, "getAllBranches"),
   );
 
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
+
   const dispatch = useDispatch();
 
   const RECEIPT_PREFIX = "MFC-RCPT-";
@@ -118,6 +122,14 @@ export default function Paid() {
     dropdownFilter: "",
     branchFilter: "",
     receiptFilter: "",
+  });
+  const [draftFilters, setDraftFilters] = useState({
+    dropdownFilter: "",
+    branchFilter: headOffice ? "" : branch,
+  });
+  const [draftDateRange, setDraftDateRange] = useState({
+    startDate: null,
+    endDate: null,
   });
   const [receiptInput, setReceiptInput] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
@@ -133,6 +145,38 @@ export default function Paid() {
 
   const handleReceiptInputChange = (e) => {
     setReceiptInput(onlyDigits(e.target.value));
+  };
+
+  useEffect(() => {
+    if (filterPopupOpen) {
+      setDraftFilters({
+        dropdownFilter: filterState.dropdownFilter,
+        branchFilter: filterState.branchFilter,
+      });
+      setDraftDateRange({
+        startDate: dateRange.startDate,
+        endDate: dateRange.endDate,
+      });
+    }
+  }, [filterPopupOpen]);
+
+  const handleDraftDropdown = (e) => {
+    const value = e.target.value;
+    setDraftFilters((prev) => ({
+      ...prev,
+      dropdownFilter: value.toLowerCase(),
+    }));
+  };
+
+  const handleDraftBranch = (e) => {
+    setDraftFilters((prev) => ({
+      ...prev,
+      branchFilter: e.target.value,
+    }));
+  };
+
+  const handleDraftRangeChange = ({ startDate, endDate }) => {
+    setDraftDateRange({ startDate, endDate });
   };
 
   const handleAll = (e) => {
@@ -184,10 +228,6 @@ export default function Paid() {
       branchFilter: headOffice ? "" : branch,
     }));
   };
-
-  const headOffice = ["mayiladuturai", "head office"].includes(
-    branch?.toLowerCase(),
-  );
 
   useEffect(() => {
     setFilterState((prev) => ({
@@ -457,6 +497,31 @@ export default function Paid() {
     { id: 5, head: "charge_type" },
     { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
   ];
+
+  const handleCollectionUpdated = async () => {
+    await dispatch(
+      fetchDynamicResource({
+        resourceType: "getAllPaidInstallments",
+      }),
+    );
+  };
+
+  const handleSubmit = () => {
+    setFilterState((prev) => ({
+      ...prev,
+      dropdownFilter: draftFilters.dropdownFilter,
+      branchFilter: draftFilters.branchFilter,
+    }));
+
+    setDateRange({
+      startDate: draftDateRange.startDate,
+      endDate: draftDateRange.endDate,
+    });
+
+    setCurrentPage(1);
+
+    // setFilterPopupOpen(false);
+  };
 
   const fetchData = async (page, limit, selected) => {
     try {
@@ -1212,6 +1277,24 @@ export default function Paid() {
     return numA - numB;
   });
 
+  const handleResets = () => {
+    setFilterState({
+      filteredall: "",
+      searchFilter: "",
+      branchFilter: headOffice ? "" : branch,
+      dropdownFilter: "",
+      receiptFilter: "", // was missing
+    });
+    setReceiptInput("");
+    setDateRange({ startDate: null, endDate: null });
+    setDraftFilters({
+      dropdownFilter: "",
+      branchFilter: headOffice ? "" : branch,
+    });
+    setDraftDateRange({ startDate: null, endDate: null });
+    setCurrentPage(1);
+  };
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       {isGenerating && <Loader />}
@@ -1346,16 +1429,16 @@ export default function Paid() {
 
                     <Box sx={{ padding: "20px" }}>
                       <Grid container spacing={2}>
-                        {[0, 1, 2, 3, 4, 5].includes(selected) && (
+                        {[0, 1, 2].includes(selected) && (
                           <Grid item xs={12}>
                             <DropDown
                               isLabel
                               label={"Status"}
                               data={statusList}
                               value={Helpers.transformString(
-                                filterState.dropdownFilter,
+                                draftFilters.dropdownFilter,
                               )}
-                              onChange={handleDropdown}
+                              onChange={handleDraftDropdown}
                             />
                           </Grid>
                         )}
@@ -1367,19 +1450,19 @@ export default function Paid() {
                               label="Branch"
                               isSearch
                               data={branchList}
-                              value={filterState.branchFilter}
-                              onChange={handleSelectBranch}
+                              value={draftFilters.branchFilter}
+                              onChange={handleDraftBranch}
                             />
                           </Grid>
                         )}
 
-                        {[0, 1, 2, 3, 4, 5].includes(selected) && (
+                        {[0, 1, 2].includes(selected) && (
                           <Grid item xs={12}>
                             <DateComponent
                               isRangeFilter={true}
-                              startDate={dateRange.startDate}
-                              endDate={dateRange.endDate}
-                              onRangeChange={handleRangeChange}
+                              startDate={draftDateRange.startDate}
+                              endDate={draftDateRange.endDate}
+                              onRangeChange={handleDraftRangeChange}
                               startDateLabel="From Date"
                               endDateLabel="To Date"
                             />
@@ -1390,8 +1473,7 @@ export default function Paid() {
                       <Box
                         sx={{
                           display: "flex",
-                          justifyContent: "flex-end",
-                          gap: "10px",
+                          justifyContent: "space-between",
                           mt: 3,
                         }}
                       >
@@ -1399,8 +1481,16 @@ export default function Paid() {
                           error
                           text={"Reset"}
                           onClick={() => {
-                            handleReset();
-                            setFilterPopupOpen(false);
+                            handleResets();
+                            // setFilterPopupOpen(false);
+                          }}
+                        />
+                        <TouchButton
+                          success
+                          text={"Submit"}
+                          onClick={() => {
+                            handleSubmit();
+                            // setFilterPopupOpen(false);
                           }}
                         />
                       </Box>
@@ -1509,6 +1599,7 @@ export default function Paid() {
           setShowPreview={setShowPreview}
           previewPages={previewPages}
           dropDownData={[local.checkStatus, modalType]}
+          onUpdated={handleCollectionUpdated}
         />
       </Box>
       <ModalComponent

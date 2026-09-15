@@ -68,9 +68,14 @@ export const generateCollectionDueTemplate = (rows, formData) => {
       <tr>
         <td class="center">${i + 1}</td>
         <td class="left">${row.branch || "-"}</td>
+        <td class="center">${row.monthly_due || "-"}</td>
         <td class="left">${row.chit_id || "-"}</td>
         <td class="center">${row.lot_no || "-"}</td>
+        <td class="left">${row.chit_value || "-"}</td>
         <td class="left">${row.full_name || "-"}</td>
+        <td class="left">${formatDate(row.auction_date) || "-"}</td>
+        <td class="left">${row.auction_no || "-"}</td>
+        <td class="left">${row.surety || "-"}</td>
         <td class="center">${row.total_ins || "-"}</td>
         <td class="right">${row.total_due ? fmt(row.total_due) : "0"}</td>
         <td class="center">${formatDate(row.due_date) || "-"}</td>
@@ -79,8 +84,9 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <td class="center">
           ${row.is_auction_winner ? "Prized" : "Non Prized"}
         </td>
-        <td class="left">${row.phone_no || "-"}</td>
+        <td class="left">${row.mobile_no || "-"}</td>
         <td class="left">${row.email || "-"}</td>
+        <td class="left">${row.address || "-"}</td>
       </tr>`,
     )
     .join("");
@@ -245,9 +251,14 @@ export const generateCollectionDueTemplate = (rows, formData) => {
       <tr>
         <th style="width:6%">#</th>
         <th style="width:13%">Branch</th>
+        <th style="width:17%">Monthly Subscription</th>
         <th style="width:15%">Chit ID</th>
         <th style="width:10%">Lot No</th>
+        <th style="width:13%">Chit Value</th>
         <th style="width:17%">Full Name</th>
+        <th style="width:15%">Auction Date</th>
+        <th style="width:15%">Auction No</th>
+        <th style="width:15%">Surety</th>
         <th style="width:10%">No of Ins.Due</th>
         <th style="width:12%">Net Due</th>
         <th style="width:10%">Due Date</th>
@@ -256,6 +267,7 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <th style="width:9%">Winner</th>
         <th style="width:10%">Phone Number</th>
         <th style="width:10%">Email</th>
+        <th style="width:15%">Address</th>
       </tr>
     </thead>
    <tbody>

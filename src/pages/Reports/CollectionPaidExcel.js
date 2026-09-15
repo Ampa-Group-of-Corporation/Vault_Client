@@ -69,7 +69,6 @@ const normalizeReceiptNo = (val) => {
 const COLUMNS = [
   { header: "#", key: "sno", width: 5 },
   { header: "Receipt No", key: "receipt_no", width: 22 },
-  { header: "Ins No", key: "ins_no", width: 22 },
   { header: "Branch", key: "branch", width: 18 },
   { header: "Transaction Date", key: "txn_date", width: 16 },
   { header: "Performed Date", key: "performed_date", width: 16 },
@@ -78,6 +77,7 @@ const COLUMNS = [
   { header: "Full Name", key: "full_name", width: 20 },
   { header: "Mode of Pay", key: "mode", width: 12 },
   { header: "Amount Paid For", key: "amount_type", width: 20 },
+  { header: "Ins No", key: "ins_no", width: 22 },
   { header: "Amount", key: "amount", width: 14 },
   { header: "Ins. Paid Status", key: "ins_status", width: 18 },
   { header: "Cheque No", key: "cheque_no", width: 14 },
@@ -170,7 +170,6 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
         receipt_no: normalizeReceiptNo(
           isPartial ? payment.receipt_no : row.receipt_no,
         ),
-        ins_no: row.ins_no || "-",
         branch: row.branch || "-",
         txn_date: formatDate(
           isPartial ? payment.transaction_date : row.transaction_date,
@@ -185,6 +184,7 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
         amount_type: formatText(
           isPartial ? payment.amount_type : row.amount_type,
         ),
+        ins_no: row.ins_no || "-",
         amount: amount,
         ins_status: formatText(row.ins_status),
         cheque_no: isPartial

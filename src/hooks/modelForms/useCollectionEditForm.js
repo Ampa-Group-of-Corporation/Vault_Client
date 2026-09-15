@@ -16,6 +16,7 @@ export function useCollectionEditForm({
   selectedData,
   bankingList = [],
   dropDownData = [],
+  onUpdated,
   //   sortedChit = [],
   getLotList = [],
   handleScroll,
@@ -86,6 +87,7 @@ export function useCollectionEditForm({
   const [collectionDetails, setCollectionDetails] = useState(
     getInitialCollectionDetails(),
   );
+  const [changedFields, setChangedFields] = useState({});
 
   const [errorValidation, setErrorValidation] = useState({});
 
@@ -175,6 +177,43 @@ export function useCollectionEditForm({
     setErrorValidation({});
   }, [selectedData]);
 
+  //   const handleChange = (e) => {
+  //     const { name, value } = e.target;
+
+  //     setCollectionDetails((prev) => {
+  //       if (name.startsWith("payment_type.")) {
+  //         const childName = name.replace("payment_type.", "");
+
+  //         return {
+  //           ...prev,
+  //           payment_type: {
+  //             ...(prev.payment_type || {}),
+  //             [childName]: value,
+  //           },
+  //         };
+  //       }
+
+  //       return {
+  //         ...prev,
+  //         [name]: value,
+  //       };
+  //     });
+
+  //     setErrorValidation((prevErrors) => {
+  //       const updatedErrors = { ...prevErrors };
+
+  //       if (
+  //         value !== undefined &&
+  //         value !== null &&
+  //         String(value).trim() !== ""
+  //       ) {
+  //         delete updatedErrors[name];
+  //       }
+
+  //       return updatedErrors;
+  //     });
+  //   };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -197,6 +236,27 @@ export function useCollectionEditForm({
       };
     });
 
+    // Track only changed fields
+    setChangedFields((prev) => {
+      if (name.startsWith("payment_type.")) {
+        const childName = name.replace("payment_type.", "");
+
+        return {
+          ...prev,
+          payment_type: {
+            ...(prev.payment_type || {}),
+            [childName]: value,
+          },
+        };
+      }
+
+      return {
+        ...prev,
+        [name]: value,
+      };
+    });
+
+    // Error handling
     setErrorValidation((prevErrors) => {
       const updatedErrors = { ...prevErrors };
 
@@ -212,36 +272,73 @@ export function useCollectionEditForm({
     });
   };
 
+  //   const buildPayload = () => {
+  //     const paymentType = collectionDetails?.payment_type || {};
+  //     const mode = collectionDetails?.mode_of_payment || "";
+
+  //     const insPaidDate =
+  //       collectionDetails?.ins_paid_date ||
+  //       selectedData?.ins_paid_date ||
+  //       selectedData?.installments?.[0]?.ins_paid_date ||
+  //       "";
+
+  //     const basePayload = {
+  //       receipt_no: Array.isArray(selectedData?.receipt_no)
+  //         ? selectedData.receipt_no[0] || ""
+  //         : selectedData?.receipt_no || "",
+  //       emp_id,
+  //       paid_date: insPaidDate ? moment(insPaidDate).format("YYYY-MM-DD") : "",
+  //       mode_of_payment: mode,
+  //     };
+
+  //     if (["Cheque", "NEFT"].includes(mode)) {
+  //       basePayload.payment_type = {
+  //         deposit_bank: paymentType?.deposit_bank || "",
+  //         source_bank: paymentType?.source_bank || "",
+  //         "cheque-trans_no": paymentType?.["cheque-trans_no"] || "",
+  //         "cheque-trans_date": paymentType?.["cheque-trans_date"]
+  //           ? moment(paymentType["cheque-trans_date"]).format("YYYY-MM-DD")
+  //           : "",
+  //         cheque_status: "Realized",
+  //       };
+  //     }
+
+  //     return basePayload;
+  //   };
+
   const buildPayload = () => {
-    const paymentType = collectionDetails?.payment_type || {};
-    const mode = collectionDetails?.mode_of_payment || "";
-
-    const insPaidDate =
-      collectionDetails?.ins_paid_date ||
-      selectedData?.ins_paid_date ||
-      selectedData?.installments?.[0]?.ins_paid_date ||
-      "";
-
-    const basePayload = {
-      receipt_no: selectedData?.receipt_no || "",
+    const payload = {
+      receipt_no: Array.isArray(selectedData?.receipt_no)
+        ? selectedData.receipt_no[0] || ""
+        : selectedData?.receipt_no || "",
       emp_id,
-      paid_date: insPaidDate ? moment(insPaidDate).format("YYYY-MM-DD") : "",
-      mode_of_payment: mode,
     };
 
-    if (["Cheque", "NEFT"].includes(mode)) {
-      basePayload.payment_type = {
-        deposit_bank: paymentType?.deposit_bank || "",
-        source_bank: paymentType?.source_bank || "",
-        "cheque-trans_no": paymentType?.["cheque-trans_no"] || "",
-        "cheque-trans_date": paymentType?.["cheque-trans_date"]
-          ? moment(paymentType["cheque-trans_date"]).format("YYYY-MM-DD")
-          : "",
-        cheque_status: "Realized",
-      };
+    if (changedFields?.ins_paid_date !== undefined) {
+      payload.paid_date = changedFields.ins_paid_date
+        ? moment(changedFields.ins_paid_date).format("YYYY-MM-DD")
+        : "";
     }
 
-    return basePayload;
+    if (changedFields?.mode_of_payment !== undefined) {
+      payload.mode_of_payment = changedFields.mode_of_payment;
+    }
+    if (changedFields?.payment_type) {
+      const paymentType = {};
+
+      Object.entries(changedFields.payment_type).forEach(([key, value]) => {
+        paymentType[key] =
+          key === "cheque-trans_date" && value
+            ? moment(value).format("YYYY-MM-DD")
+            : value;
+      });
+
+      if (Object.keys(paymentType).length > 0) {
+        payload.payment_type = paymentType;
+      }
+    }
+
+    return payload;
   };
 
   const handleSubmit = async (e) => {
@@ -323,6 +420,7 @@ export function useCollectionEditForm({
             resourceType: "getAllPaidInstallments",
           }),
         );
+        onUpdated?.();
 
         setCollectionDetails(getInitialCollectionDetails());
         setErrorValidation({});

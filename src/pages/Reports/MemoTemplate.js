@@ -336,7 +336,7 @@ ${(occupation || "").toUpperCase() ?? "-"}</div>
       )}
       ${row(
         `<span style="color:#000000;font-size:26px;">Credit as on ${auc_date}</span>`,
-        `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${formatINR(credit_amount)}</span>`,
+        `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:1.4rem;">${formatINR(credit_amount)}</span>`,
       )}
       ${row(
         '<span style="color:#000000;font-size:26px;">Balance</span>',
@@ -437,17 +437,17 @@ ${(occupation || "").toUpperCase() ?? "-"}</div>
 
         ${row(
           '<span style="color:#000000;font-size:26px;">CGST 9%</span>',
-          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:28.4rem;margin-bottom:-20px">${formatINR(less_cgst_9)}</span>`,
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:27.3rem;margin-bottom:-20px">${formatINR(less_cgst_9)}</span>`,
         )}
 
         ${row(
           '<span style="color:#000000;font-size:26px;">SGST 9%</span>',
-          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:28.4rem;margin-bottom:-20px">${formatINR(less_sgst_9)}</span>`,
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:27.3rem;margin-bottom:-20px">${formatINR(less_sgst_9)}</span>`,
         )}
 
         ${row(
           '<span style="color:#000000;font-size:26px;">IGST 18%</span>',
-          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:28.4rem;">${formatINR(less_igst_18)}</span>`,
+          `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:27.3rem;">${formatINR(less_igst_18)}</span>`,
         )}
       </table>
       <div class="cheque-bar">
