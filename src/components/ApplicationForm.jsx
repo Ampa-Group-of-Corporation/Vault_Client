@@ -203,7 +203,6 @@ const ApplicationForm = ({
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
   const [selectedEditData, setSelectedEditData] = useState(null);
-  console.log("selectedEditData", selectedEditData);
 
   const [suretyApplicantOption, setSuretyApplicantOptions] = useState({});
   const [pendingDues, setPendingDues] = useState({});
@@ -2779,7 +2778,7 @@ const ApplicationForm = ({
   const employeeRole = getAllAttribute?.emp_roles
     ?.filter((item) => item?.emp_role !== null && item?.emp_role !== "NULL")
     ?.map((desc) => ({
-      item: desc?.id,
+      id: desc?.id,
       name: desc?.emp_role,
     }));
 
@@ -9660,18 +9659,6 @@ const ApplicationForm = ({
                       selectedPagination
                     />
                   </Box>
-                  <ModalComponent
-                    selectedProp="collectionEditCretion"
-                    title={"Collection Edit Modal"}
-                    open={modelCreation}
-                    onClose={() => setModelCreation(false)}
-                    width={"650px"}
-                    height={"280px"}
-                    selectedData={selectedEditData}
-                    setShowPreview={setShowPreview}
-                    previewPages={previewPages}
-                    dropDownData={[local.checkStatus]}
-                  />
                 </Grid>
               )}
               {selected === "dues_latest_details" && (
@@ -10199,9 +10186,11 @@ const ApplicationForm = ({
                       )}
                       rows={formattedInstallments}
                       loading={loadingRedux}
+                      selectedData={(e) => handleModalOpen(e)}
                       initialCurrentPage={1}
                       initialRowsPerPage={100}
                       selectedPagination
+                      openModal
                     />
                   </Box>
                 </Grid>
@@ -19896,6 +19885,20 @@ const ApplicationForm = ({
             />
           </DialogContent>
         </Dialog>
+      )}
+      {modelCreation && (
+        <ModalComponent
+          selectedProp="collectionEditCretion"
+          title={"Collection Edit Modal"}
+          open={modelCreation}
+          onClose={() => setModelCreation(false)}
+          width={"650px"}
+          height={"280px"}
+          selectedData={selectedEditData}
+          setShowPreview={back}
+          previewPages={previewPages}
+          dropDownData={[local.checkStatus]}
+        />
       )}
       {isOpen && (
         <Dialog

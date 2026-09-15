@@ -21,6 +21,7 @@ export function useCollectionEditForm({
   handleScroll,
   loading = false,
   itemsToShow,
+  setShowPreview,
 }) {
   const dispatch = useDispatch();
   const Cookie = new Cookies();
@@ -52,6 +53,7 @@ export function useCollectionEditForm({
       selectedData?.payment_type ||
       selectedData?.property_advocate_charge_value?.payment_type ||
       selectedData?.incidental_charge_value?.payment_type ||
+      selectedData?.partial_payment?.[0]?.payment_type ||
       {};
 
     return {
@@ -65,6 +67,7 @@ export function useCollectionEditForm({
         selectedData?.mode_of_payment ||
         selectedData?.property_advocate_charge_value?.mode_of_payment ||
         selectedData?.incidental_charge_value?.mode_of_payment ||
+        selectedData?.partial_payment?.[0]?.mode_of_payment ||
         "",
 
       chit_id: "",
@@ -75,7 +78,7 @@ export function useCollectionEditForm({
         source_bank: paymentType?.source_bank || "",
         "cheque-trans_no": paymentType?.["cheque-trans_no"] || "",
         "cheque-trans_date": paymentType?.["cheque-trans_date"] || "",
-        cheque_status: paymentType?.cheque_status || "",
+        cheque_status: "Realized",
       },
     };
   };
@@ -142,6 +145,7 @@ export function useCollectionEditForm({
       selectedData?.payment_type ||
       selectedData?.property_advocate_charge_value?.payment_type ||
       selectedData?.incidental_charge_value?.payment_type ||
+      selectedData?.partial_payment?.[0]?.payment_type ||
       {};
 
     setCollectionDetails({
@@ -155,6 +159,7 @@ export function useCollectionEditForm({
         selectedData?.mode_of_payment ||
         selectedData?.property_advocate_charge_value?.mode_of_payment ||
         selectedData?.incidental_charge_value?.mode_of_payment ||
+        selectedData?.partial_payment?.[0]?.mode_of_payment ||
         "",
       chit_id: selectedData?.chit_id || "",
       lot_no: selectedData?.lot_no || "",
@@ -163,7 +168,7 @@ export function useCollectionEditForm({
         source_bank: paymentType?.source_bank || "",
         "cheque-trans_no": paymentType?.["cheque-trans_no"] || "",
         "cheque-trans_date": paymentType?.["cheque-trans_date"] || "",
-        cheque_status: paymentType?.cheque_status || "",
+        cheque_status: "Realized",
       },
     });
 
@@ -232,7 +237,7 @@ export function useCollectionEditForm({
         "cheque-trans_date": paymentType?.["cheque-trans_date"]
           ? moment(paymentType["cheque-trans_date"]).format("YYYY-MM-DD")
           : "",
-        cheque_status: paymentType?.cheque_status || "",
+        cheque_status: "Realized",
       };
     }
 
@@ -308,7 +313,6 @@ export function useCollectionEditForm({
           data: payload,
         }),
       );
-
       const status =
         response?.payload?.data?.status ?? response?.payload?.status;
 
@@ -328,6 +332,8 @@ export function useCollectionEditForm({
       }
     } catch (error) {
       console.error("Receipt update error:", error);
+    } finally {
+      setShowPreview(false);
     }
   };
 

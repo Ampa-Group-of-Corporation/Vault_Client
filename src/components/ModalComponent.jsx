@@ -99,6 +99,7 @@ const ModalComponent = ({
     selectedData,
     bankingList,
     dropDownData,
+    setShowPreview
     // sortedChit,
     // getLotList,
   });

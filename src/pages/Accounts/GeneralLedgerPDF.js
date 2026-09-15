@@ -534,7 +534,6 @@ export const generateGeneralLedgerHTML = async (data) => {
 };
 
 export const generateGeneralLedgerPDF = async (data, returnBlob = false) => {
-  console.log("transactions=-=-", data);
   try {
     const html = await generateGeneralLedgerHTML(data);
     if (returnBlob) {

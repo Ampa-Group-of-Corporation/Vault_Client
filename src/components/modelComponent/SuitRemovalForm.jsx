@@ -6,10 +6,8 @@ import TextAreaComponent from "../TextAreaComponent";
 import FileUpload from "../FileUpload";
 import { useRef, useState } from "react";
 import { FilePreview } from "../FilePreviewService";
-import DateComponent from "../DateComponent";
 import LocalDatabase from "../../utills/LocalDatabase";
 import ModalComponent from "../ModalComponent";
-import { background_color } from "../../utills/style";
 
 const SuitRemovalForm = ({
   values,

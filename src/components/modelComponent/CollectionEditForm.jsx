@@ -139,15 +139,14 @@ const CollectionEditForm = ({
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DropDown
+                    <InputComponent
                       isLabel
                       label={"Cheque Status"}
                       size={"small"}
-                      data={[{ id: 1, name: "Realized" }] || []}
                       name={"payment_type.cheque_status"}
-                      value={values?.payment_type?.cheque_status || ""}
+                      value={"Realized"}
                       onChange={onChange}
-                      disabled={true}
+                      disabled
                     />
                   </Grid>
                   {/* {["Bounced", "Cleared"].includes(

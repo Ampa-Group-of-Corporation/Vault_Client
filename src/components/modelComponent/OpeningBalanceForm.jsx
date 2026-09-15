@@ -17,9 +17,7 @@ function OpeiningBalanceForm({
   customHeight,
 }) {
   const options = (dropDownData?.[1] || [])
-    // ?.filter(
-    //   (item) => values?.branch === "All" || item.branch === values?.branch,
-    // )
+    ?.filter((item) => item.branch === values?.branch)
     ?.map((item) => {
       return {
         id: item.acc_code,

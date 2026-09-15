@@ -162,7 +162,7 @@ export default function OpeningBal() {
         width={"550px"}
         height={"auto"}
         selectedProp="openingBalanceCreation"
-        dropDownData={[allBranchList, getAllAccHeaders?.data]}
+        dropDownData={[filteredBranchList, getAllAccHeaders?.data]}
         selectedData={selectedRowData}
       />
     </>

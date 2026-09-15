@@ -164,6 +164,7 @@ const Router = () => {
           ...local.adminResource,
           ...local.suitRecovery,
           ...local.humanResource,
+          ...local.accounts
         ]),
         buildPrivateRoute("/collection/paid", <Paid />, [
           ...local.individual,
@@ -174,6 +175,7 @@ const Router = () => {
           ...local.adminResource,
           ...local.suitRecovery,
           ...local.humanResource,
+          ...local.accounts
         ]),
         buildPrivateRoute("/collection/migrate", <CollectionInstallment />, [
           ...local.individual,
