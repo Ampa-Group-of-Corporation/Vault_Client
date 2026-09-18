@@ -85,6 +85,7 @@ const ModalComponent = ({
   error,
   getAllCheques,
   closeOnOutsideClick = true,
+  onEdit
 }) => {  
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -451,6 +452,8 @@ const ModalComponent = ({
         bankDetails={bankingList}
         getAllCheques={getAllCheques}
         rocNum={rocNum}
+        onEdit={onEdit}
+        isDues={brsForm.isDues}
       />
     );
   } else if (selectedProp === "GroupedChitCreation") {
@@ -484,6 +487,8 @@ const ModalComponent = ({
         errors={chargeColForm.errorValidation}
         bankDetails={bankingList}
         rocNum={rocNum}
+        isDues={chargeColForm.isDues}
+        onEdit={onEdit}
       />
     );
   } else if (selectedProp === "userCreation") {

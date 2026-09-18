@@ -15,6 +15,98 @@ const formatDate = (date) => {
   return `${day}-${month}-${d.getFullYear()}`;
 };
 
+const getFinalSuretyComment = (row) => {
+  const suretyValue = row?.suretyDetails?.surety_value;
+
+  if (!suretyValue) return "-";
+
+  const valueKeys = [
+    "property_security_value",
+    "undertaking_values",
+    "personal_surety_value",
+    "gold_guarantee_value",
+    "sip_guarantee_value",
+    "lic_policy_value",
+    "bank_guarantee_value",
+    "chit_undertaking_value",
+    "full_settlement_value",
+    "continuous_property_value",
+    "final_settlement_value",
+  ];
+
+  for (const key of valueKeys) {
+    if (!suretyValue[key]) continue;
+
+    let data = suretyValue[key];
+
+    // Some surety values are stored as JSON strings
+    if (typeof data === "string") {
+      try {
+        data = JSON.parse(data);
+      } catch {
+        continue;
+      }
+    }
+
+    if (data?.final_surety_comment) {
+      return data.final_surety_comment;
+    }
+  }
+
+  return "-";
+};
+
+const getSuretyType = (row) => {
+  return row?.suretyDetails?.final_surety_type || "";
+};
+
+const getPersonalSureties = (row) => {
+  try {
+    const suretyValue = row?.suretyDetails?.surety_value;
+
+    if (!suretyValue) {
+      return {
+        surety1: "-",
+        surety2: "-",
+      };
+    }
+
+    let personalSuretyValue = suretyValue?.personal_surety_value;
+
+    if (!personalSuretyValue) {
+      return {
+        surety1: "-",
+        surety2: "-",
+      };
+    }
+
+    // personal_surety_value is stored as JSON string
+    if (typeof personalSuretyValue === "string") {
+      personalSuretyValue = JSON.parse(personalSuretyValue);
+    }
+
+    const guaranteeValues = personalSuretyValue?.guarantee_values || [];
+
+    const formatSurety = (surety) => {
+      if (!surety) return "-";
+
+      return [surety.name || "-", surety.phone_no || "-"].join(" | ");
+    };
+
+    return {
+      surety1: formatSurety(guaranteeValues[0]),
+      surety2: formatSurety(guaranteeValues[1]),
+    };
+  } catch (error) {
+    console.error("Error parsing personal surety:", error);
+
+    return {
+      surety1: "-",
+      surety2: "-",
+    };
+  }
+};
+
 // ── colour constants (match the PDF template's CSS) ─────────────────────────
 const GREY = "f0f2f5"; // .report-title-row background
 const THEAD = "eef1f6"; // thead th background
@@ -45,7 +137,6 @@ const COLUMNS = [
   { header: "Full Name", key: "full_name", width: 22 },
   { header: "Auction Date", key: "auction_date", width: 12 },
   { header: "Auction No", key: "auction_no", width: 12 },
-  { header: "Surety", key: "surety", width: 18 },
   { header: "No of Ins.Due", key: "due_count", width: 14 },
   { header: "Net Due", key: "ins_due", width: 14 },
   { header: "Due Date", key: "ins_due_date", width: 12 },
@@ -55,6 +146,9 @@ const COLUMNS = [
   { header: "Phone Number", key: "mobile_no", width: 12 },
   { header: "Email", key: "email", width: 12 },
   { header: "Address", key: "address", width: 16 },
+  { header: "Surety", key: "surety", width: 35 },
+  { header: "Surety 1", key: "surety1", width: 30 },
+  { header: "Surety 2", key: "surety2", width: 30 },
 ];
 const COL_COUNT = COLUMNS.length;
 
@@ -89,28 +183,41 @@ export const generateCollectionDueExcel = async (rows, formData) => {
   );
 
   try {
-    const dataRows = soretedRows.map((row, i) => ({
-      sno: i + 1,
-      branch: row.branch || "-",
-      monthly_due: row.monthly_due || "-",
-      chit_id: row.chit_id || "-",
-      lot_no: row.lot_no || "-",
-      chit_value: row.chit_value || "-",
-      full_name: row.full_name || "-",
-      auction_date: formatDate(row.auction_date) || "-",
-      auction_no: row.auction_no || "-",
-      surety: row.surety || "-",
-      due_count: row.total_ins || 0,
-      ins_due: Number(row.total_due || 0),
-      ins_due_date: formatDate(row.due_date),
-      executive: row.excutive_name || "-",
-      group_status: row.group_status,
-      winner_status: row.is_auction_winner === true ? "Prized" : "Non Prized",
-      mobile_no: row.mobile_no,
-      email: row.email,
-      address: row.address,
-    }));
+    const dataRows = soretedRows.map((row, i) => {
+      const suretyType = getSuretyType(row);
+      const { surety1, surety2 } = getPersonalSureties(row);
+      const formattedSuretyType = suretyType
+        ? suretyType
+            .replaceAll("_", " ")
+            .replace(/\b\w/g, (char) => char.toUpperCase())
+        : "-";
+      return {
+        sno: i + 1,
+        branch: row.branch || "-",
+        monthly_due: row.monthly_due || "-",
+        chit_id: row.chit_id || "-",
+        lot_no: row.lot_no || "-",
+        chit_value: row.chit_value || "-",
+        full_name: row.full_name || "-",
+        auction_date: formatDate(row.auction_date) || "-",
+        auction_no: row.auction_no || "-",
+        due_count: row.total_ins || 0,
+        ins_due: Number(row.total_due || 0),
+        ins_due_date: formatDate(row.due_date),
+        executive: row.excutive_name || "-",
+        group_status: row.group_status || "-",
+        winner_status: row.is_auction_winner === true ? "Prized" : "Non Prized",
+        mobile_no: row.mobile_no || "-",
+        email: row.email || "-",
+        address: row.address || "-",
+        surety: formattedSuretyType,
 
+        // Only show personal surety details for personal_surety
+        surety1: suretyType === "personal_surety" ? surety1 : "-",
+
+        surety2: suretyType === "personal_surety" ? surety2 : "-",
+      };
+    });
     const totalInsDue = rows.reduce((sum, r) => sum + Number(r.total_due), 0);
 
     // ── create workbook ─────────────────────────────────────────────────

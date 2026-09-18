@@ -27,7 +27,9 @@ function BRSForm({
   print,
   preview,
   bankDetails,
-  rocNum
+  rocNum,
+  onEdit,
+  isDues,
 }) {
   const branchName = selectedBranch?.find(
     (item) =>
@@ -489,6 +491,7 @@ function BRSForm({
                 gap: "0.5rem",
               }}
             >
+              {!isDues && <TouchButton text={"Edit"} fullWidth onClick={onEdit} />}
               {print && label === "Approve" && (
                 <TouchButton
                   success

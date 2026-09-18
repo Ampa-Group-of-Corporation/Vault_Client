@@ -5,6 +5,7 @@ import DropDown from "../DropDown";
 import TouchButton from "../Buttons/TouchButton";
 import local from "../../utills/LocalDatabase";
 import moment from "moment";
+import Cookies from "universal-cookie";
 
 const ChargeColForm = ({
   values,
@@ -20,7 +21,12 @@ const ChargeColForm = ({
   errors,
   bankDetails,
   rocNum,
+  isDues,
+  onEdit,
 }) => {
+  const cookies = new Cookies();
+  const roles = cookies.get("emp_role");
+
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const isIncidental =
     selectedData?.charge_type === "Incidental Charges"
@@ -55,6 +61,13 @@ const ChargeColForm = ({
 
     return moment(date, "YYYY-MM-DD").toISOString();
   };
+
+  const canEdit = [
+    "Senior Manager-Individual",
+    "General Manager-Individual",
+    "Assistant Manager-Individual",
+    "Associates-Individual",
+  ].includes(roles);
 
   return (
     <>
@@ -127,6 +140,7 @@ const ChargeColForm = ({
                     : null
               }
               onChange={onChange}
+              disabled={!isDues}
             />
             {errors.charge_paid_date && (
               <span
@@ -187,6 +201,7 @@ const ChargeColForm = ({
               onChange={onChange}
               error={errors.mode_of_payment}
               validationMessage={"Mode Of Payment is Required *"}
+              disabled={!isDues}
             />
           </Grid>
           {["Cheque", "NEFT", "Client Transfer"].includes(
@@ -213,6 +228,7 @@ const ChargeColForm = ({
                     errors?.["payment_type.deposit_bank"] &&
                     "Deposit Bank is Required *"
                   }
+                  disabled={!isDues}
                 />
               </Grid>
               {["Cheque"].includes(
@@ -238,6 +254,7 @@ const ChargeColForm = ({
                         errors?.["payment_type.source_bank"] &&
                         "Source Bank is Required *"
                       }
+                      disabled={!isDues}
                     />
                   </Grid>
                 </>
@@ -259,6 +276,7 @@ const ChargeColForm = ({
                     errors?.["payment_type.cheque-trans_no"] &&
                     "Transaction No is Required *"
                   }
+                  disabled={!isDues}
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -276,6 +294,7 @@ const ChargeColForm = ({
                     ""
                   }
                   onChange={onChange}
+                  disabled={!isDues}
                 />
                 {errors?.["payment_type.cheque-trans_date"] && (
                   <span
@@ -322,6 +341,7 @@ const ChargeColForm = ({
               errorMessage={
                 errors.cashier_comment && "Cashier Comment is Required *"
               }
+              disabled={!isDues}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -335,6 +355,7 @@ const ChargeColForm = ({
                 selectedData?.cashier_executive ||
                 role
               }
+              disabled={!isDues}
             />
           </Grid>
         </Grid>
@@ -365,6 +386,9 @@ const ChargeColForm = ({
                 gap: "0.5rem",
               }}
             >
+              {!isDues && canEdit && (
+                <TouchButton text={"Edit"} fullWidth onClick={onEdit} />
+              )}
               {print && label === "Approve" && (
                 <TouchButton
                   success

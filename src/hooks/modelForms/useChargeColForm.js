@@ -44,6 +44,7 @@ export function useChargeColForm({
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
   const { pathname } = useLocation();
+  const isDues = pathname === "/collection/dues";
 
   const handleChargeColChange = (e) => {
     const { name, value } = e.target;
@@ -345,5 +346,6 @@ export function useChargeColForm({
     handleSubmit,
     actionLabel,
     errorValidation,
+    isDues,
   };
 }

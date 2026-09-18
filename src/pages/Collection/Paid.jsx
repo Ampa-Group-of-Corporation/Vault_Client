@@ -131,6 +131,7 @@ export default function Paid() {
     startDate: null,
     endDate: null,
   });
+  const [dateRangeError, setDateRangeError] = useState("");
   const [receiptInput, setReceiptInput] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [filterPopupOpen, setFilterPopupOpen] = useState(false);
@@ -177,6 +178,16 @@ export default function Paid() {
 
   const handleDraftRangeChange = ({ startDate, endDate }) => {
     setDraftDateRange({ startDate, endDate });
+
+    // Clear error once both dates are selected
+    if (startDate && endDate) {
+      setDateRangeError("");
+    }
+
+    // If both are cleared, also clear error
+    if (!startDate && !endDate) {
+      setDateRangeError("");
+    }
   };
 
   const handleAll = (e) => {
@@ -499,14 +510,29 @@ export default function Paid() {
   ];
 
   const handleCollectionUpdated = async () => {
-    await dispatch(
-      fetchDynamicResource({
-        resourceType: "getAllPaidInstallments",
-      }),
-    );
+    await fetchData(currentPage, rowsPerPage, selected);
   };
 
   const handleSubmit = () => {
+    const { startDate, endDate } = draftDateRange;
+
+    const hasFromDate = moment(startDate).isValid();
+    const hasToDate = moment(endDate).isValid();
+
+    // One date selected without the other
+    if (hasFromDate && !hasToDate) {
+      setDateRangeError("To Date is required");
+      return;
+    }
+
+    if (!hasFromDate && hasToDate) {
+      setDateRangeError("From Date is required");
+      return;
+    }
+
+    // Both dates are valid OR both are empty
+    setDateRangeError("");
+
     setFilterState((prev) => ({
       ...prev,
       dropdownFilter: draftFilters.dropdownFilter,
@@ -514,13 +540,13 @@ export default function Paid() {
     }));
 
     setDateRange({
-      startDate: draftDateRange.startDate,
-      endDate: draftDateRange.endDate,
+      startDate: startDate,
+      endDate: endDate,
     });
 
     setCurrentPage(1);
 
-    // setFilterPopupOpen(false);
+    setFilterPopupOpen(false);
   };
 
   const fetchData = async (page, limit, selected) => {
@@ -1466,6 +1492,18 @@ export default function Paid() {
                               startDateLabel="From Date"
                               endDateLabel="To Date"
                             />
+                            {dateRangeError && (
+                              <span
+                                style={{
+                                  color: "#f44336",
+                                  fontSize: "13px",
+                                  fontWeight: 600,
+                                  marginLeft: 10,
+                                }}
+                              >
+                                {dateRangeError}
+                              </span>
+                            )}
                           </Grid>
                         )}
                       </Grid>
@@ -1602,7 +1640,7 @@ export default function Paid() {
           onUpdated={handleCollectionUpdated}
         />
       </Box>
-      <ModalComponent
+      {/* <ModalComponent
         open={modalOpen}
         key={`${modalType}-${modalOpen}`}
         selectedData={selectedRowData}
@@ -1689,6 +1727,39 @@ export default function Paid() {
         setShowPreview={setShowPreview}
         previewPages={previewPages}
         dropDownData={[local.checkStatus]}
+      /> */}
+      <ModalComponent
+        open={modalOpen}
+        key={`${modalType}-${modalOpen}`}
+        selectedData={selectedRowData}
+        onClose={closeModal}
+        rocNum={rocNumber}
+        selectedProp={
+          modalType === "payment_track"
+            ? "paymentTrack"
+            : modalType === "paymentCharge"
+              ? "paymentChargeCreation"
+              : modalType === "BRSCharge"
+                ? "BRSChargeCreation"
+                : ""
+        }
+        title={
+          modalType === "payment_track"
+            ? "Payment Track"
+            : modalType === "paymentCharge"
+              ? "Administrative Charges"
+              : modalType === "BRSCharge"
+                ? "BRS Charges"
+                : ""
+        }
+        width={"600px"}
+        applications={application}
+        onPrint={handleCollectReceipt}
+        onPreview={handlePreview}
+        setShowPreview={setShowPreview}
+        previewPages={previewPages}
+        dropDownData={[local.checkStatus]}
+        onEdit={handleModalOpen} // 👈 add
       />
       {showPreview && previewPages.length > 0 && (
         <Dialog

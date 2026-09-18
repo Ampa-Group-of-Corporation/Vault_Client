@@ -22,6 +22,100 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     return `${day}-${month}-${year}`;
   };
 
+  const getFinalSuretyComment = (row) => {
+    const finalSuretyType = row?.final_surety_type;
+    const suretyValue = row?.suretyDetails?.surety_value;
+
+    if (!finalSuretyType || !suretyValue) return "-";
+
+    // final_surety_type -> surety_value key
+    const typeToKey = {
+      property_security: "property_security_value",
+      undertaking: "undertaking_values",
+      personal_surety: "personal_surety_value",
+      gold_guarantee: "gold_guarantee_value",
+      sip_guarantee: "sip_guarantee_value",
+      lic_policy: "lic_policy_value",
+      bank_guarantee: "bank_guarantee_value",
+      chit_undertaking: "chit_undertaking_value",
+      full_settlement: "full_settlement_value",
+      continuous_property: "continuous_property_value",
+      final_settlement: "final_settlement_value",
+    };
+
+    const valueKey = typeToKey[finalSuretyType];
+
+    if (!valueKey || !suretyValue[valueKey]) return "-";
+
+    let data = suretyValue[valueKey];
+
+    // JSON string -> object
+    if (typeof data === "string") {
+      try {
+        data = JSON.parse(data);
+      } catch {
+        return "-";
+      }
+    }
+
+    return data?.final_surety_comment || "-";
+  };
+
+  const getSuretyType = (row) => {
+    return row?.suretyDetails?.final_surety_type || "";
+  };
+
+  const getPersonalSureties = (row) => {
+    try {
+      const suretyValue = row?.suretyDetails?.surety_value;
+
+      if (!suretyValue) {
+        return {
+          surety1: "-",
+          surety2: "-",
+        };
+      }
+
+      let personalSuretyValue = suretyValue?.personal_surety_value;
+
+      if (!personalSuretyValue) {
+        return {
+          surety1: "-",
+          surety2: "-",
+        };
+      }
+
+      // Convert JSON string to object
+      if (typeof personalSuretyValue === "string") {
+        personalSuretyValue = JSON.parse(personalSuretyValue);
+      }
+
+      const guaranteeValues = personalSuretyValue?.guarantee_values || [];
+
+      const formatSurety = (surety) => {
+        if (!surety) return "-";
+
+        return `
+        <div>
+           ${surety.name || "-"}
+           ${surety.phone_no || "-"}
+        </div>
+      `;
+      };
+
+      return {
+        surety1: formatSurety(guaranteeValues[0]),
+        surety2: formatSurety(guaranteeValues[1]),
+      };
+    } catch (error) {
+      console.error("Error parsing personal surety:", error);
+
+      return {
+        surety1: "-",
+        surety2: "-",
+      };
+    }
+  };
   const getRowAmount = (row) => {
     if (Array.isArray(row.partial_payment) && row.partial_payment.length > 0) {
       return row.partial_payment.reduce(
@@ -57,14 +151,22 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     0,
   );
 
-
   const soretedRows = rows?.sort(
     (a, b) => moment(a.due_date).valueOf() - moment(b.due_date).valueOf(),
   );
 
   const tableRows = soretedRows
-    .map(
-      (row, i) => `
+    .map((row, i) => {
+      const suretyType = getSuretyType(row);
+      const { surety1, surety2 } = getPersonalSureties(row);
+
+      const formattedSuretyType = suretyType
+        ? suretyType
+            .replaceAll("_", " ")
+            .replace(/\b\w/g, (char) => char.toUpperCase())
+        : "-";
+
+      return `
       <tr>
         <td class="center">${i + 1}</td>
         <td class="left">${row.branch || "-"}</td>
@@ -75,20 +177,33 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <td class="left">${row.full_name || "-"}</td>
         <td class="left">${formatDate(row.auction_date) || "-"}</td>
         <td class="left">${row.auction_no || "-"}</td>
-        <td class="left">${row.surety || "-"}</td>
         <td class="center">${row.total_ins || "-"}</td>
         <td class="right">${row.total_due ? fmt(row.total_due) : "0"}</td>
         <td class="center">${formatDate(row.due_date) || "-"}</td>
         <td class="left">${row.excutive_name || "-"}</td>
         <td class="left">${row.group_status || "-"}</td>
+
         <td class="center">
           ${row.is_auction_winner ? "Prized" : "Non Prized"}
         </td>
+
         <td class="left">${row.mobile_no || "-"}</td>
         <td class="left">${row.email || "-"}</td>
         <td class="left">${row.address || "-"}</td>
-      </tr>`,
-    )
+
+        <td class="left">${text(formattedSuretyType)}</td>
+
+        ${
+          suretyType === "personal_surety"
+            ? `
+            <td class="left">${surety1}</td>
+            <td class="left">${surety2}</td>
+          `
+            : ""
+        }
+      </tr>
+    `;
+    })
     .join("");
 
   return `<!DOCTYPE html>
@@ -258,7 +373,6 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <th style="width:17%">Full Name</th>
         <th style="width:15%">Auction Date</th>
         <th style="width:15%">Auction No</th>
-        <th style="width:15%">Surety</th>
         <th style="width:10%">No of Ins.Due</th>
         <th style="width:12%">Net Due</th>
         <th style="width:10%">Due Date</th>
@@ -268,6 +382,19 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <th style="width:10%">Phone Number</th>
         <th style="width:10%">Email</th>
         <th style="width:15%">Address</th>
+        <th style="width:15%">Surety</th>
+
+        ${
+          soretedRows.some(
+            (row) =>
+              row?.suretyDetails?.final_surety_type === "personal_surety",
+          )
+            ? `
+              <th style="width:18%">Surety 1</th>
+              <th style="width:18%">Surety 2</th>
+            `
+            : ""
+        }
       </tr>
     </thead>
    <tbody>

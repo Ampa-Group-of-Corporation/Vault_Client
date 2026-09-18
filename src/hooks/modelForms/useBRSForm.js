@@ -7,6 +7,7 @@ import {
 } from "../../redux/resourceSlice";
 import Helpers from "../../utills/Helpers";
 import { toast } from "react-toastify";
+import { useLocation } from "react-router-dom";
 
 export function useBRSForm({
   onClose,
@@ -56,6 +57,8 @@ export function useBRSForm({
   const [chequeValues, setChequeValues] = useState(initialChequeDetails);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
+    const { pathname } = useLocation();
+    const isDues = pathname === "/collection/dues";
 
   const handleChangeCheque = (e) => {
     const { name, value } = e.target;
@@ -319,5 +322,6 @@ export function useBRSForm({
     handleSubmit,
     handleCancel,
     errorValidation,
+    isDues,
   };
 }

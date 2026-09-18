@@ -5825,12 +5825,20 @@ const ApplicationForm = ({
     }
   };
 
+  const canEdit = [
+    "Senior Manager-Individual",
+    "General Manager-Individual",
+    "Assistant Manager-Individual",
+    "Associates-Individual",
+  ].includes(role);
+
   const installmentDuesHeading = (
     onPreview,
     onPrint,
     rocNo,
     applicantInfo,
     getSingleApplicant,
+    handleModalOpen,
   ) => [
     { id: 1, head: "ins_no" },
     { id: 2, head: "ins_dividend", change: () => "Dividend" },
@@ -6050,6 +6058,7 @@ const ApplicationForm = ({
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
         if (
+          !canEdit ||
           ![
             "partial_collected",
             "final_level_approved",
@@ -6059,7 +6068,16 @@ const ApplicationForm = ({
         ) {
           return "-";
         }
-        return <TouchButton text="Edit" success />;
+        return (
+          <TouchButton
+            text="Edit"
+            success
+            onClick={(e) => {
+              e.stopPropagation();
+              handleModalOpen(row);
+            }}
+          />
+        );
       },
     },
   ];
@@ -7327,6 +7345,10 @@ const ApplicationForm = ({
     "Associates-Human Resource",
     "Cashier-Collection",
     "Branch Manager-Collection",
+    "Senior Manager-Auction",
+    "General Manager-Auction",
+    "Assistant Manager-Auction",
+    "Associates-Auction",
   ].includes(role);
 
   const isEditMode = Object.keys(editApplication ?? {}).length > 0;
@@ -9660,10 +9682,9 @@ const ApplicationForm = ({
                         rocNo,
                         editApplication,
                         getSingleApplicant,
+                        handleModalOpen,
                       )}
                       rows={formattedInstallments}
-                      openModal
-                      selectedData={(e) => handleModalOpen(e)}
                       loading={loadingRedux}
                       initialCurrentPage={1}
                       initialRowsPerPage={100}
@@ -10194,14 +10215,13 @@ const ApplicationForm = ({
                         rocNo,
                         editApplication,
                         getSingleApplicant,
+                        handleModalOpen,
                       )}
                       rows={formattedInstallments}
                       loading={loadingRedux}
-                      selectedData={(e) => handleModalOpen(e)}
                       initialCurrentPage={1}
                       initialRowsPerPage={100}
                       selectedPagination
-                      openModal
                     />
                   </Box>
                 </Grid>

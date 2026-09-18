@@ -558,6 +558,21 @@ export default function Dues() {
     },
   ];
 
+  const handleDuesUpdated = async () => {
+  // Refresh the outer unpaid-dues table
+  await fetchData(currentPage, rowsPerPage, selected);
+
+  // Refresh this applicant's installment rows (what the Edit
+  // modal's table — formattedInstallments — is built from)
+  const applicantId =
+    selectedRowData?.applicant_id ||
+    installment?.application?.[0]?.applicant_id;
+
+  if (applicantId) {
+    await getInstaments(applicantId);
+  }
+};
+
   const fetchData = async (page, limit, selected) => {
     try {
       const chitNo = filterState.filteredall;
@@ -1190,6 +1205,7 @@ export default function Dues() {
                   modalForm
                   selectBulk={selectBulk}
                   // openTransferModal={openTransferModal}
+                  back={() => setDueShowForm(false)}
                   getInstallment={installment?.installments}
                   getSingleApplicant={installment?.application?.[0]}
                   isWinner={isWinnered ? "Winner" : "Not Winner"}
@@ -1203,6 +1219,7 @@ export default function Dues() {
                   onSaveSuccess={() =>
                     fetchData(currentPage, rowsPerPage, selected)
                   }
+                  onEditUpdated={handleDuesUpdated}
                 />
               </Box>
             )}

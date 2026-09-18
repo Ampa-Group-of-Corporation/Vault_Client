@@ -217,6 +217,49 @@ export function useCollectionEditForm({
   const handleChange = (e) => {
     const { name, value } = e.target;
 
+    // When payment mode changes, clear all previous payment details
+    if (name === "mode_of_payment") {
+      setCollectionDetails((prev) => ({
+        ...prev,
+        mode_of_payment: value,
+        payment_type: {
+          deposit_bank: "",
+          source_bank: "",
+          "cheque-trans_no": "",
+          "cheque-trans_date": "",
+          cheque_status: "Realized",
+        },
+      }));
+
+      // Clear changed payment fields also
+      setChangedFields((prev) => ({
+        ...prev,
+        mode_of_payment: value,
+        payment_type: {
+          deposit_bank: "",
+          source_bank: "",
+          "cheque-trans_no": "",
+          "cheque-trans_date": "",
+          cheque_status: "Realized",
+        },
+      }));
+
+      // Clear payment-related validation errors
+      setErrorValidation((prevErrors) => {
+        const updatedErrors = { ...prevErrors };
+
+        delete updatedErrors["payment_type.deposit_bank"];
+        delete updatedErrors["payment_type.source_bank"];
+        delete updatedErrors["payment_type.cheque-trans_no"];
+        delete updatedErrors["payment_type.cheque-trans_date"];
+
+        return updatedErrors;
+      });
+
+      return;
+    }
+
+    // Normal payment_type fields
     setCollectionDetails((prev) => {
       if (name.startsWith("payment_type.")) {
         const childName = name.replace("payment_type.", "");
@@ -236,7 +279,7 @@ export function useCollectionEditForm({
       };
     });
 
-    // Track only changed fields
+    // Track changed fields
     setChangedFields((prev) => {
       if (name.startsWith("payment_type.")) {
         const childName = name.replace("payment_type.", "");
@@ -414,15 +457,15 @@ export function useCollectionEditForm({
         response?.payload?.data?.status ?? response?.payload?.status;
 
       if (status === 200 || status === 201) {
-        // toast.success("Receipt updated successfully");
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllPaidInstallments",
           }),
         );
-        onUpdated?.();
+        await onUpdated?.();
 
         setCollectionDetails(getInitialCollectionDetails());
+        setChangedFields({});
         setErrorValidation({});
         onClose?.();
 
@@ -431,13 +474,14 @@ export function useCollectionEditForm({
     } catch (error) {
       console.error("Receipt update error:", error);
     } finally {
-      setShowPreview(false);
+      setShowPreview?.(false);
     }
   };
 
   const handleClearForm = () => {
     setCollectionDetails(getInitialCollectionDetails());
     setErrorValidation({});
+    setShowPreview?.(false);
     onClose?.();
   };
 
