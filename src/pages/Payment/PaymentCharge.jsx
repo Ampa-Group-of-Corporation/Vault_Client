@@ -30,7 +30,7 @@ export default function PaymentCharge() {
   );
 
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications"),
+    getResourceCode(state, "getAllApplicationDetails"),
   );
 
   const winnerList = useSelector((state) =>
@@ -99,7 +99,7 @@ export default function PaymentCharge() {
 
   useEffect(() => {
     if (!application) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+      dispatch(fetchDynamicResource({ resourceType: "getAllApplicationDetails" }));
     }
   }, [dispatch, application]);
 
@@ -319,7 +319,7 @@ export default function PaymentCharge() {
             onClose={handleCloseModal}
             selectedProp="ChargeFormCreation"
             width={"650px"}
-            applications={application}
+            applications={application?.data || []}
             selectedData={[winnerChitsList, winnerList, selectedRowData]}
           />
         </Grid>

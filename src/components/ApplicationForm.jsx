@@ -232,7 +232,7 @@ const ApplicationForm = ({
   ]);
 
   const getAllApplications = useSelector((state) =>
-    getResourceCode(state, "getAllApplications"),
+    getResourceCode(state, "getAllApplicationDetails"),
   );
   const loadingRedux = useSelector((state) => state.resource.loading);
   const getAllBranch = useSelector((state) =>
@@ -275,6 +275,9 @@ const ApplicationForm = ({
   const [finalSuretySetdata, setfinalSuretySetdata] = useState([]);
   const [futuredDues, setFuturedDues] = useState(0);
   const [finalSuretyDetails, setFinalSuretyDetails] = useState({});
+  // const [paidAttachments, setPaidAttachments] = useState({});
+  // const [finalPaidDoc, setFinalPaidDoc] = useState([]);
+  // const [isPaidOpen, setIsPaidOpen] = useState(false);
   const [showWinnerDetails, setShowWinnerDetails] = useState([]);
   const [isFinalSuretyAvailable, setIsFinalSuretyAvailable] = useState(false);
   const [filteredData, setFilteredData] = useState({
@@ -1247,7 +1250,8 @@ const ApplicationForm = ({
   }, [numberOfGuaranty]);
 
   useEffect(() => {
-    if (!getAllApplications?.length || !finalSuretySetdata?.length) return;
+    if (!getAllApplications?.data?.length || !finalSuretySetdata?.length)
+      return;
 
     const preFiltered = {};
     const preOptions = {};
@@ -1260,7 +1264,7 @@ const ApplicationForm = ({
 
       // Filter for this chit_id
       const filtered =
-        getAllApplications.filter(
+        getAllApplications?.data?.filter(
           (app) => app.chit_id?.toLowerCase() === selectedChitId,
         ) || [];
 
@@ -1294,7 +1298,7 @@ const ApplicationForm = ({
     // Set both once
     setFilteredApps(preFiltered);
     setSuretyApplicantOptions(preOptions);
-  }, [getAllApplications, finalSuretySetdata]);
+  }, [getAllApplications?.data, finalSuretySetdata]);
 
   useEffect(() => {
     if (numberoffinalSurety > 0) {
@@ -1314,9 +1318,11 @@ const ApplicationForm = ({
   const handleChitApplications = (selectedValue) => {
     const selectedChitId = selectedValue?.toLowerCase();
 
-    const filteredApplications = getAllApplications?.filter((application) => {
-      return application.chit_id?.toLowerCase() === selectedChitId;
-    });
+    const filteredApplications = getAllApplications?.data?.filter(
+      (application) => {
+        return application.chit_id?.toLowerCase() === selectedChitId;
+      },
+    );
 
     const applicantOptions = filteredApplications
       ?.filter(
@@ -1466,7 +1472,7 @@ const ApplicationForm = ({
       //   const current = JSON.parse(prev.chit_undertaking_value || "{}");
       //    const selectedChitId = value?.toLowerCase();
 
-      // const filteredApplications = getAllApplications?.filter((application) => {
+      // const filteredApplications = getAllApplications?.data?.filter((application) => {
       //   const appChitId = application.chit_id?.toLowerCase();
       //   return (
       //     appChitId === selectedChitId
@@ -1684,7 +1690,7 @@ const ApplicationForm = ({
         } else if (name === "lot_no") {
           const lotNo = String(removeName(value));
 
-          const selectedItem = getAllApplications?.find(
+          const selectedItem = getAllApplications?.data?.find(
             (item) => String(item.lot_no) === lotNo,
           );
 
@@ -1921,7 +1927,7 @@ const ApplicationForm = ({
     if (chitId) {
       handleChitApplications(chitId);
     }
-  }, [finalSuretyDetails, getAllApplications]);
+  }, [finalSuretyDetails, getAllApplications?.data]);
 
   const personalSurety = JSON.parse(
     finalSuretyDetails?.personal_surety_value || "{}",
@@ -2003,6 +2009,45 @@ const ApplicationForm = ({
     (newApplicationForm.salutation || editApplication?.salutation) === "m/s"
       ? "Company Name"
       : "Full Name";
+
+  // const handleTransactionFileChange = (formType, key, file) => {
+  //   if (formType !== "transaction_files") return;
+
+  //   setPaidAttachments((prev) => ({
+  //     ...prev,
+  //     [key]: file || null,
+  //   }));
+  // };
+
+  // const handlePaidMultipleDoc = async () => {
+  //   if (!paidAttachments || Object.keys(paidAttachments).length === 0) {
+  //     toast.info("At least one document must be uploaded.");
+  //     return;
+  //   }
+  //   if (Object.keys(paidAttachments || {}).length > 10) {
+  //     toast.info("You can upload a maximum of 10 documents.");
+  //     return;
+  //   }
+  //   const payload = Helpers.createFormData(paidAttachments);
+  //   const headers = {
+  //     "Content-Type": "multipart/form-data",
+  //   };
+  //   try {
+  //     const response = await dispatch(
+  //       updateDynamicResource({
+  //         resourceType: `updateTransationFile/${id}`,
+  //         data: payload,
+  //         headers: headers,
+  //       }),
+  //     );
+  //     if (response?.payload.data.status === 200) {
+  //       // await getJournelEntrie();
+  //       setPaidAttachments({});
+  //     }
+  //   } catch (e) {
+  //     console.log(e, "error from upload multiple doc");
+  //   }
+  // };
 
   const handleSpecialPermissonChange = (e) => {
     const { name, value } = e.target;
@@ -2106,7 +2151,7 @@ const ApplicationForm = ({
         setShowForm(false);
         dispatch(
           fetchDynamicResource({
-            resourceType: "getAllApplications",
+            resourceType: "getAllApplicationDetails",
           }),
         );
       }
@@ -2222,7 +2267,7 @@ const ApplicationForm = ({
       return;
     }
     if (name === "lot_no") {
-      const selectedItem = getAllApplications?.find(
+      const selectedItem = getAllApplications?.data?.find(
         (item) => item.lot_no === removeName(value),
       );
       const futureDues = selectedItem?.future_dues || 0;
@@ -2574,7 +2619,7 @@ const ApplicationForm = ({
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({
-            resourceType: "getAllApplications",
+            resourceType: "getAllApplicationDetails",
           }),
         );
       }
@@ -2608,7 +2653,7 @@ const ApplicationForm = ({
       if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
-            resourceType: "getAllApplications",
+            resourceType: "getAllApplicationDetails",
           }),
         );
         setShowForm(false);
@@ -2720,7 +2765,7 @@ const ApplicationForm = ({
       }
 
       if (name === "chit_id") {
-        const filteredApplications = getAllApplications?.filter(
+        const filteredApplications = getAllApplications?.data?.filter(
           (app) => app.chit_id === value && app.lot_no !== "MFC-00",
         );
         setGetLotList(
@@ -2887,7 +2932,7 @@ const ApplicationForm = ({
 
     const minSelected = Math.min(...selectedInsNums);
     const lastIns = Number(
-      getAllApplications?.find(
+      getAllApplications?.data?.find(
         (item) => item.applicant_id === editApplication?.applicant_id,
       )?.last_ins || 0,
     );
@@ -3461,7 +3506,7 @@ const ApplicationForm = ({
     }
 
     // if (name === "surety_lot_no") {
-    //   const futureDues = getAllApplications?.find(
+    //   const futureDues = getAllApplications?.data?.find(
     //     (item) =>
     //       item.chit_id.toLowerCase() ===
     //         editApplication?.surety_chit_id.toLowerCase() &&
@@ -3534,7 +3579,7 @@ const ApplicationForm = ({
 
   const cachedData = useMemo(() => getAllChits, []);
 
-  const approvedApps = getAllApplications?.filter(
+  const approvedApps = getAllApplications?.data?.filter(
     (item) => item.app_status === "Final Level Approved",
   );
   const chitCountMap = approvedApps?.reduce((acc, item) => {
@@ -3584,20 +3629,22 @@ const ApplicationForm = ({
   const chargesFinalsets = parsedFinal?.other_chit_id?.toLowerCase();
   const chargesFinalsetschit = parsedFinal?.chit_id?.toLowerCase();
 
-  const filteredApplications = getAllApplications?.filter((application) => {
-    const appChitId = application.chit_id?.toLowerCase();
-    return (
-      // appChitId === selectedLot?.toLowerCase() ||
-      appChitId === editApplication?.surety_chit_id?.toLowerCase() ||
-      appChitId === finalPaymentSurety?.other_chit_id?.toLowerCase() ||
-      appChitId === finalPaymentSurety?.chit_id?.toLowerCase() ||
-      pledgedChitIds.includes(appChitId) ||
-      chargesChitIds.includes(appChitId) ||
-      chargesFullsets.includes(appChitId) ||
-      appChitId === chargesFinalsets ||
-      appChitId === chargesFinalsetschit
-    );
-  });
+  const filteredApplications = getAllApplications?.data?.filter(
+    (application) => {
+      const appChitId = application.chit_id?.toLowerCase();
+      return (
+        // appChitId === selectedLot?.toLowerCase() ||
+        appChitId === editApplication?.surety_chit_id?.toLowerCase() ||
+        appChitId === finalPaymentSurety?.other_chit_id?.toLowerCase() ||
+        appChitId === finalPaymentSurety?.chit_id?.toLowerCase() ||
+        pledgedChitIds.includes(appChitId) ||
+        chargesChitIds.includes(appChitId) ||
+        chargesFullsets.includes(appChitId) ||
+        appChitId === chargesFinalsets ||
+        appChitId === chargesFinalsetschit
+      );
+    },
+  );
 
   function removeId(str) {
     return str.match(/\(([^)]+)\)/)?.[1];
@@ -3651,7 +3698,7 @@ const ApplicationForm = ({
 
   //       const selectedChitId = value?.toLowerCase();
 
-  //       const filteredApplications = getAllApplications?.filter((application) => {
+  //       const filteredApplications = getAllApplications?.data?.filter((application) => {
   //         const appChitId = application.chit_id?.toLowerCase();
   //         return (
   //           appChitId === selectedChitId ||
@@ -3900,19 +3947,21 @@ const ApplicationForm = ({
 
       const selectedChitId = value?.toLowerCase();
 
-      const filteredApplications = getAllApplications?.filter((application) => {
-        const appChitId = application.chit_id?.toLowerCase();
-        return (
-          appChitId === selectedChitId ||
-          appChitId === editApplication?.surety_chit_id?.toLowerCase() ||
-          appChitId === finalPaymentSurety?.other_chit_id?.toLowerCase() ||
-          appChitId === finalPaymentSurety?.chit_id?.toLowerCase() ||
-          pledgedChitIds.includes(appChitId) ||
-          chargesChitIds.includes(appChitId) ||
-          chargesFullsets.includes(appChitId) ||
-          appChitId === chargesFinalsets
-        );
-      });
+      const filteredApplications = getAllApplications?.data?.filter(
+        (application) => {
+          const appChitId = application.chit_id?.toLowerCase();
+          return (
+            appChitId === selectedChitId ||
+            appChitId === editApplication?.surety_chit_id?.toLowerCase() ||
+            appChitId === finalPaymentSurety?.other_chit_id?.toLowerCase() ||
+            appChitId === finalPaymentSurety?.chit_id?.toLowerCase() ||
+            pledgedChitIds.includes(appChitId) ||
+            chargesChitIds.includes(appChitId) ||
+            chargesFullsets.includes(appChitId) ||
+            appChitId === chargesFinalsets
+          );
+        },
+      );
 
       const applicantOptions = filteredApplications
         ?.filter((app) => !app.lot_no?.startsWith("MFC-00"))
@@ -4262,7 +4311,7 @@ const ApplicationForm = ({
         if (field === "pledged_chit_id" || field === "chit_id") {
           const selectedChitId = value?.toLowerCase();
           const filtered =
-            getAllApplications?.filter(
+            getAllApplications?.data?.filter(
               (app) => app.chit_id?.toLowerCase() === selectedChitId,
             ) || [];
 
@@ -4616,7 +4665,7 @@ const ApplicationForm = ({
         other_surety_type: editApplication.other_surety_type,
       }),
     };
-    const getapplicant = getAllApplications?.find(
+    const getapplicant = getAllApplications?.data?.find(
       (item) =>
         item.chit_id === editApplication?.chit_id &&
         item.lot_no === removeId(editApplication?.lot_no),
@@ -4661,7 +4710,7 @@ const ApplicationForm = ({
       if (response?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
+          fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
         );
       }
     } catch (error) {
@@ -4694,7 +4743,7 @@ const ApplicationForm = ({
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
+          fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
         );
       }
     } catch (e) {
@@ -4729,7 +4778,7 @@ const ApplicationForm = ({
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
+          fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
         );
       }
     } catch (e) {
@@ -4801,7 +4850,7 @@ const ApplicationForm = ({
   //       });
   //       setShowForm(false);
   //       await dispatch(
-  //         fetchDynamicResource({ resourceType: "getAllApplications" }),
+  //         fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
   //       );
   //       const preAppResponse = await dispatch(
   //         fetchDynamicResource({
@@ -4894,7 +4943,7 @@ const ApplicationForm = ({
           }),
         );
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
+          fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
         );
       }
     } catch (error) {
@@ -4947,7 +4996,7 @@ const ApplicationForm = ({
   //     if (response?.payload?.data?.status === 200) {
   //       setShowForm(false);
   //       await dispatch(
-  //         fetchDynamicResource({ resourceType: "getAllApplications" }),
+  //         fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
   //       );
   //       await onSaveSuccess?.();
   //     }
@@ -5070,7 +5119,7 @@ const ApplicationForm = ({
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
+          fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
         );
       }
     } catch (e) {
@@ -5570,9 +5619,9 @@ const ApplicationForm = ({
   const { validateAndSanitizeData, showValidationErrors } = useValidation();
 
   useEffect(() => {
-    if (getAllApplications) {
+    if (getAllApplications?.data) {
       const chitId = editApplication?.chit_id || lotList;
-      const filteredApplications = getAllApplications?.filter(
+      const filteredApplications = getAllApplications?.data?.filter(
         (app) => app.chit_id === chitId && app.transfered_member === true,
       );
       setGetLotList(
@@ -5594,7 +5643,7 @@ const ApplicationForm = ({
     }
   }, [
     editApplication,
-    getAllApplications,
+    getAllApplications?.data,
     lotList,
     newApplicationForm?.lot_no,
   ]);
@@ -5775,7 +5824,7 @@ const ApplicationForm = ({
       );
       if (response?.payload?.data?.status === 200) {
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
+          fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
         );
         resetForm();
       }
@@ -6501,7 +6550,7 @@ const ApplicationForm = ({
         setShowForm(false);
         if (!isHRPath) {
           await dispatch(
-            fetchDynamicResource({ resourceType: "getAllApplications" }),
+            fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
           );
         } else {
           await dispatch(
@@ -6691,7 +6740,7 @@ const ApplicationForm = ({
 
   const ref = useRef({ ...taxData });
 
-  const pricedMemberLocate = getAllApplications?.find(
+  const pricedMemberLocate = getAllApplications?.data?.find(
     (app) => app.applicant_id === isWinner?.[0]?.applicant_id,
   )?.is_igst;
 
@@ -7006,7 +7055,7 @@ const ApplicationForm = ({
     const { name, value } = e.target;
 
     if (name === "chitId") {
-      const filteredApplications = getAllApplications?.filter(
+      const filteredApplications = getAllApplications?.data?.filter(
         (app) => app.chit_id?.toLowerCase() === value.toLowerCase(),
       );
       const applicantOptions = filteredApplications?.map((app, index) => ({
@@ -7074,7 +7123,7 @@ const ApplicationForm = ({
         const selectedApplicantName = value;
 
         if (selectedChitId) {
-          const filteredApplication = getAllApplications.find(
+          const filteredApplication = getAllApplications?.data?.find(
             (app) =>
               app.chit_id?.toLowerCase() === selectedChitId.toLowerCase() &&
               app.full_name?.toLowerCase() ===
@@ -9575,6 +9624,60 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
+                  {/* <Grid
+                    container
+                    spacing={2}
+                    p={2}
+                    sx={{
+                      border: "2px solid #31396c",
+                      padding: "10px",
+                      borderRadius: "10px",
+                      margin: " 12px 0px 0px 12px",
+                      // width: "97.5%",
+                    }}
+                  >
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <FileUpload
+                        labels={["Paid Attachments"]}
+                        data={paidAttachments}
+                        formType={"transaction_files"}
+                        onFileChange={handleTransactionFileChange}
+                      />
+                    </Grid>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <TextAreaComponent
+                        isLabel
+                        textAreaLabel={"Previous Document Url's"}
+                        name={"document_name"}
+                        value={documentList}
+                        size={"small"}
+                        style={{
+                          minHeight: "100px",
+                          height: "auto",
+                        }}
+                      />
+                    </Grid>
+                    <Box
+                      sx={{
+                        width: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        padding: "1rem",
+                      }}
+                    >
+                      <SubmitButton
+                        onClick={handlePaidMultipleDoc}
+                        text={"Submit"}
+                      />
+                      <SubmitButton
+                        onClick={() => {
+                          handlePreview(finalPaidDoc);
+                        }}
+                        text={"Preview"}
+                      />
+                    </Box>
+                  </Grid> */}
                   <Box
                     sx={{
                       width: "100%",
@@ -19697,7 +19800,7 @@ const ApplicationForm = ({
                           : editApplication
                   }
                   label={modalConfig.type === "md" ? "Payment" : "Application"}
-                  dropDownData={[sortedChit, getAllApplications]}
+                  dropDownData={[sortedChit, getAllApplications?.data]}
                 />
               )}
               {isOpened && (
@@ -19957,6 +20060,30 @@ const ApplicationForm = ({
           </DialogContent>
         </Dialog>
       )}
+      {/* {isPaidOpen && (
+        <Dialog
+          open={isPaidOpen}
+          onClose={closePreviewModel}
+          maxWidth="xl"
+          fullWidth
+          PaperProps={{
+            sx: {
+              height: "95vh",
+              width: "70vw",
+              maxHeight: "95vh",
+              overflow: "hidden",
+            },
+          }}
+        >
+          <DialogContent sx={{ p: 0, height: "100%" }}>
+            <FilePreview
+              fileUrl={finalPaidDoc}
+              title="Preview"
+              onClose={closePreviewModel}
+            />
+          </DialogContent>
+        </Dialog>
+      )} */}
     </>
   );
 };

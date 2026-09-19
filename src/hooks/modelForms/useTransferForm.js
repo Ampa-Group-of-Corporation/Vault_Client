@@ -52,12 +52,11 @@ export function useTransferForm({
     if (name === "chit_id") {
       const selectedChitId = value;
 
-      const filteredApplications = applications.filter(
+      const filteredApplications = applications?.filter(
         (application) =>
           application.chit_id?.toLowerCase() ===
             selectedChitId?.toLowerCase() &&
-          application.app_first_approval === true &&
-          application.app_final_approval === true,
+          application.app_status === "Final Level Approved",
       );
       const applicantOptions = filteredApplications.map(
         (application, index) => ({
@@ -65,11 +64,19 @@ export function useTransferForm({
           name: `${application.full_name} (${application?.lot_no})`,
         }),
       );
+
+      const sortedData = applicantOptions?.sort((a, b) => {
+        const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+        const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+        return numA - numB;
+      });
+
       const winnerKeys = new Set(
         winnerList?.map((w) => `${w.lot_no}::${w.chit_id}`) ?? [],
       );
 
-      const filteredApplicants = applicantOptions.filter((item) => {
+      const filteredApplicants = sortedData.filter((item) => {
         const lot = removeId(item.name);
         const key = `${lot}::${value}`;
         return !winnerKeys.has(key);
@@ -99,13 +106,12 @@ export function useTransferForm({
         return;
       }
 
-      const filteredApplication = applications.find(
+      const filteredApplication = applications?.find(
         (application) =>
           application.chit_id?.toLowerCase() ===
             selectedChitId?.toLowerCase() &&
           application.lot_no?.toLowerCase() === code?.toLowerCase() &&
-          application.app_first_approval === true &&
-          application.app_final_approval === true,
+          application.app_status === "Final Level Approved",
       );
 
       if (filteredApplication) {
@@ -313,7 +319,7 @@ export function useTransferForm({
         );
         await dispatch(
           fetchDynamicResource({
-            resourceType: "getAllApplications",
+            resourceType: "getAllApplicationDetails",
           }),
         );
         onClose();

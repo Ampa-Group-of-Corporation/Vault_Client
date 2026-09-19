@@ -28,7 +28,7 @@ const InstallmentDividend = () => {
     getResourceCode(state, "getAllChits"),
   );
   const getAllApplications = useSelector((state) =>
-    getResourceCode(state, "getAllApplications"),
+    getResourceCode(state, "getAllApplicationDetails"),
   );
   const getAllDividends = useSelector((state) =>
     getResourceCode(state, "getAllDividends"),
@@ -71,7 +71,7 @@ const InstallmentDividend = () => {
   });
 
   useEffect(() => {
-    const filteredApplications = getAllApplications?.filter(
+    const filteredApplications = getAllApplications?.data?.filter(
       (app) => app.chit_id === filteredChitIds && app.lot_no !== "MFC-00",
     );
     const applicationList = filteredApplications?.map((app, index) => ({
@@ -127,7 +127,7 @@ const InstallmentDividend = () => {
     if (!getAllApplications) {
       dispatch(
         fetchDynamicResource({
-          resourceType: "getAllApplications",
+          resourceType: "getAllApplicationDetails",
         }),
       );
     }

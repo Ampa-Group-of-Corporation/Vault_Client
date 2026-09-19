@@ -84,7 +84,7 @@ export default function Paid() {
   const [totalPages, setTotalPages] = useState(1);
 
   const application = useSelector(
-    (state) => state.resource.globalStore.getAllApplications,
+    (state) => state.resource.globalStore.getAllApplicationDetails,
   );
   const cookies = new Cookies();
   const branch = cookies.get("branch");
@@ -249,7 +249,9 @@ export default function Paid() {
 
   useEffect(() => {
     if (!application) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+      );
     }
   }, [dispatch, application]);
 
@@ -675,7 +677,9 @@ export default function Paid() {
 
   const basePaidinstallments = getallPaids || [];
 
-  const appMap = new Map(application?.map((a) => [a.applicant_id, a.last_ins]));
+  const appMap = new Map(
+    application?.data?.map((a) => [a.applicant_id, a.last_ins]),
+  );
 
   const result = basePaidinstallments.filter((item) => {
     const lastIns = appMap?.get(item.applicant_id);
@@ -1098,7 +1102,7 @@ export default function Paid() {
       ...prev,
       roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
         ?.rocDetails?.[0]?.registration_no,
-      branch: application?.find(
+      branch: application?.data?.find(
         (item) =>
           item.chit_id === rowData?.chit_id && item.lot_no === rowData.lot_no,
       )?.branch,
@@ -1113,7 +1117,7 @@ export default function Paid() {
       ...prev,
       roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
         ?.rocDetails?.[0]?.registration_no,
-      branch: application?.find(
+      branch: application?.data?.find(
         (item) =>
           item.chit_id === rowData?.chit_id && item.lot_no === rowData.lot_no,
       )?.branch,
@@ -1130,7 +1134,7 @@ export default function Paid() {
       ...prev,
       roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
         ?.rocDetails?.[0]?.registration_no,
-      branch: application?.find(
+      branch: application?.data?.find(
         (item) =>
           item.chit_id === rowData?.chit_id && item.lot_no === rowData.lot_no,
       )?.branch,
@@ -1307,17 +1311,11 @@ export default function Paid() {
     }
   };
 
-  const lotList = application
+  const lotList = application?.data
     ?.filter((item) => {
       return (
         item.chit_id === filterState.filteredall &&
-        ![
-          "Application Removed",
-          "Application Transfered",
-          "Application Rejected",
-          "Application Reconsider",
-          "Application Created",
-        ].includes(item.app_status) &&
+        item.app_status === "Final Level Approved" &&
         item.lot_no !== "MFC-00" &&
         (headOffice || item.branch === branch)
       );
@@ -1381,7 +1379,7 @@ export default function Paid() {
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={2.5} lg={2.5} md={3} sm={6} xs={12}>
+                  <Grid item xl={3} lg={3} md={3} sm={5.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
@@ -1392,7 +1390,7 @@ export default function Paid() {
                     />
                   </Grid>
 
-                  <Grid item xl={2.5} lg={2.5} md={3} sm={6} xs={12}>
+                  <Grid item xl={3} lg={3} md={3} sm={5.5} xs={12}>
                     <DropDown
                       isLabel
                       isSearch
@@ -1404,7 +1402,7 @@ export default function Paid() {
                     />
                   </Grid>
 
-                  <Grid item xl={2.5} lg={2.5} md={3} sm={6} xs={12}>
+                  <Grid item xl={3} lg={3} md={3} sm={5.5} xs={12}>
                     <InputComponent
                       prefix={"MFC-RCPT-"}
                       placeholder="Enter Receipt No"
@@ -1421,24 +1419,23 @@ export default function Paid() {
                       }}
                     />
                   </Grid>
-
-                  <Grid item xl={1.3} lg={1.2} md={3} sm={6} xs={6}>
+                  <Grid
+                    item
+                    xl={2}
+                    lg={2}
+                    md={2}
+                    sm={4}
+                    xs={6}
+                    sx={{
+                      display: "flex",
+                      gap: "1rem",
+                    }}
+                  >
                     <TouchButton
                       text={"Enter"}
                       onClick={handleEnter}
                       fullWidth
                     />
-                  </Grid>
-
-                  <Grid item xl={1.6} lg={1.8} md={3} sm={6} xs={6}>
-                    <TouchButton
-                      text={"Advance Filters"}
-                      onClick={() => setFilterPopupOpen(true)}
-                      fullWidth
-                    />
-                  </Grid>
-
-                  <Grid item xl={1.6} lg={1.8} md={3} sm={6} xs={6}>
                     <TouchButton
                       error
                       text={"Reset"}
@@ -1446,14 +1443,31 @@ export default function Paid() {
                       fullWidth
                     />
                   </Grid>
-
+                  {headOffice && (
+                    <Grid item xl={1.6} lg={1.8} md={3} sm={6} xs={6}>
+                      <TouchButton
+                        text={"Advance Filters"}
+                        onClick={() => setFilterPopupOpen(true)}
+                        fullWidth
+                      />
+                    </Grid>
+                  )}
                   <Dialog
                     open={filterPopupOpen}
                     onClose={() => setFilterPopupOpen(false)}
                     fullWidth
                     maxWidth="sm"
                     PaperProps={{
-                      sx: { backgroundColor: "#2e3665" },
+                      sx: {
+                        backgroundColor: "rgba(255, 255, 255, 0.13)",
+                      },
+                    }}
+                    slotProps={{
+                      backdrop: {
+                        sx: {
+                          backgroundColor: "rgba(0, 10, 73, 0.70)",
+                        },
+                      },
                     }}
                   >
                     <Box
@@ -1483,8 +1497,19 @@ export default function Paid() {
                         Close
                       </Button>
                     </Box>
-
-                    <Box sx={{ padding: "20px" }}>
+                    <Card
+                      sx={{
+                        background: background_color,
+                        backdropFilter: "blur(10px)",
+                        padding: "10px",
+                        overflowY: "scroll",
+                        scrollbarWidth: "none",
+                        msOverflowStyle: "none",
+                        "&::-webkit-scrollbar": {
+                          width: "0",
+                        },
+                      }}
+                    >
                       <Grid container spacing={2}>
                         {[0, 1, 2].includes(selected) && (
                           <Grid item xs={12}>
@@ -1563,7 +1588,7 @@ export default function Paid() {
                           }}
                         />
                       </Box>
-                    </Box>
+                    </Card>
                   </Dialog>
                 </Grid>
                 <TableComponent
@@ -1665,7 +1690,7 @@ export default function Paid() {
           width={"650px"}
           height={"280px"}
           selectedData={selectedRowData}
-          setShowPreview={setShowPreview}
+          setShowPreview={backwardModal}
           previewPages={previewPages}
           dropDownData={[local.checkStatus, modalType]}
           onUpdated={handleCollectionUpdated}
@@ -1752,7 +1777,7 @@ export default function Paid() {
           )
         }
         width={"600px"}
-        applications={application}
+        applications={application?.data}
         onPrint={handleCollectReceipt}
         onPreview={handlePreview}
         setShowPreview={setShowPreview}
@@ -1784,7 +1809,7 @@ export default function Paid() {
                 : ""
         }
         width={"600px"}
-        applications={application}
+        applications={application?.data}
         onPrint={handleCollectReceipt}
         onPreview={handlePreview}
         setShowPreview={setShowPreview}

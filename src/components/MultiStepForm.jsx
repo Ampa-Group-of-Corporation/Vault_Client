@@ -96,7 +96,7 @@ const secondaryButtonStyle = {
 
 export default function MultiStepForm({ data, onCancel }) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [formData, setFormData] = useState(data[0]); // Pre-filled with dummy data
+  const [formData, setFormData] = useState(data); // Pre-filled with dummy data
   const [open, setOpen] = useState(false);
   const [selectedData, setSelectedDate] = useState(null);
 

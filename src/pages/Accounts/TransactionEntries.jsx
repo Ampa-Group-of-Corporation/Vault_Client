@@ -252,16 +252,34 @@ export default function TransactionEntries() {
 
     setErrorValidation((prevErrors) => {
       const updatedErrors = { ...prevErrors };
-      if (value && value.toString().trim() !== "") {
+
+      if (value?.toString().trim()) {
         delete updatedErrors[name];
       }
+
       return updatedErrors;
     });
 
-    setTransactionDetail((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setTransactionDetail((prev) => {
+      if (name === "transaction_type") {
+        const isCashTransaction = [
+          "Cash Payment",
+          "Cash Deposit",
+          "Cash Receipt",
+        ].includes(value);
+
+        return {
+          ...prev,
+          transaction_type: value,
+          mode_of_payment: isCashTransaction ? "Cash" : "",
+        };
+      }
+
+      return {
+        ...prev,
+        [name]: value,
+      };
+    });
   };
 
   const splitText = (text) => {
@@ -484,6 +502,12 @@ export default function TransactionEntries() {
       ...rest
     } = createHeadDetail;
 
+    const accountId = (getAllAccHeaders?.data || [])?.find(
+      (item) =>
+        item.acc_code === createHeadDetail.acc_code &&
+        item.branch === selectedRowData.branch,
+    )?.acc_id;
+
     const matchedId = getAllApplications?.data?.find(
       (item) => item.chit_id === chit_id && item.lot_no === lot_no,
     )?.applicant_id;
@@ -520,6 +544,7 @@ export default function TransactionEntries() {
             : "credit & debit",
       emp_id: employee_id,
       branch: selectedRowData?.branch,
+      acc_id: accountId,
       journal_group_id:
         Number(selectedRowData?.id) || Number(selectedRowData?.transaction_id),
     };
@@ -555,7 +580,6 @@ export default function TransactionEntries() {
 
   const openApplicationModel = async (row) => {
     setSelectedRowData(row);
-    console.log(row, "row");
     const journalData = await getTransactionDetails(Number(row.id));
     if (
       journalData?.length > 1 ||
@@ -702,7 +726,7 @@ export default function TransactionEntries() {
                   isLabel
                   label={"Branch"}
                   isSearch
-                  data={filteredBranchList}
+                  data={allBranchList}
                   value={filterState.accountFilter}
                   onChange={handleAccountTypeChange}
                 />
@@ -762,7 +786,7 @@ export default function TransactionEntries() {
           onChange={handleTransactionChange}
           error={errorValidation}
           dropDownData={[
-            filteredBranchList,
+            allBranchList,
             transactionType,
             LocalDatabase.modeOfPayment.slice(0, 4),
             bankList,

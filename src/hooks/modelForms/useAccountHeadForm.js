@@ -6,6 +6,7 @@ import {
 } from "../../redux/resourceSlice";
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
+import Cookies from "universal-cookie";
 
 export function useAccountHeadForm({
   onClose,
@@ -26,6 +27,9 @@ export function useAccountHeadForm({
   const [selectedDocuments, setSelectedDocuments] = useState([]);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const employee_id = cookies.get("emp_id");
+  
   const handleFormChange = (e) => {
     const { name, value } = e.target;
 
@@ -56,6 +60,7 @@ export function useAccountHeadForm({
 
     const payload = {
       ...accountingValues,
+      emp_id: employee_id,
     };
     try {
       const response = await dispatch(

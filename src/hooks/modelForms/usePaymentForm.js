@@ -238,9 +238,9 @@ export function usePaymentForm({
         }),
       );
       if (response.payload.data.status === 200) {
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
-        );
+        // await dispatch(
+        //   fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+        // );
         await dispatch(fetchDynamicResource({ resourceType: getApiName }));
         onClose();
         setPaymentValue(initialPaymentDetails);

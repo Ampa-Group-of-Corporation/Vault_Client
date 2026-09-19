@@ -14,6 +14,7 @@ import {
 export default function PendingList({ selectedData }) {
   const [selected, setSelected] = useState("Application");
   const [selectedSeries, setSelectedSeries] = useState(null);
+  const [selectedRowData, setSelectedRowData] = useState({});
   const loading = useSelector((state) => state.resource.loading);
   const [open, setOpen] = useState(false);
   const theme = useTheme();
@@ -26,12 +27,14 @@ export default function PendingList({ selectedData }) {
     getResourceCode(state, "getAllPaymentConsent"),
   );
   const applications = useSelector((state) =>
-    getResourceCode(state, "getAllApplications"),
+    getResourceCode(state, "getAllApplicationDetails"),
   );
 
   useEffect(() => {
     if (!applications) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+      );
     }
   }, [dispatch, applications]);
 
@@ -72,6 +75,23 @@ export default function PendingList({ selectedData }) {
       );
     }
   }, [dispatch, getPaymentForm]);
+
+  const singleApplication = async (e) => {
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `/getApplication/${e?.applicant_id}`,
+        }),
+      );
+      const data = response.payload.data;
+      if (data && Object.keys(data).length > 0) {
+        setSelectedRowData(data?.data);
+        setOpen(true);
+      }
+    } catch (e) {
+      console.log(e, "Something went wrong!");
+    }
+  };
 
   const getPaymentFormData = getPaymentForm?.data?.map((e, index) => ({
     ...e?.application,
@@ -194,9 +214,13 @@ export default function PendingList({ selectedData }) {
                     : getPaymentFormData
                 }
                 openModal
+                // selectedData={(e) => {
+                //   setSelectedSeries(e);
+                //   setOpen(true);
+                // }}
                 selectedData={(e) => {
+                  singleApplication(e);
                   setSelectedSeries(e);
-                  setOpen(true);
                 }}
                 loading={loading}
               />
@@ -211,7 +235,7 @@ export default function PendingList({ selectedData }) {
             key={open ? "open" : "closed"}
             onClose={handleClose}
             width={"650px"}
-            selectedData={[selectedSeries, selected, applications]}
+            selectedData={[selectedSeries, selected, selectedRowData]}
           />
         )}
       </Grid>

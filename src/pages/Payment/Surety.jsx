@@ -53,7 +53,7 @@ export default function Surety() {
     getResourceCode(state, "getAllBranches"),
   );
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications"),
+    getResourceCode(state, "getAllApplicationDetails"),
   );
 
   const winnerList = useSelector((state) =>
@@ -153,14 +153,33 @@ export default function Surety() {
     }
   };
 
-  const openApplicationModel = (rowData) => {
-    setSelectedRowData(rowData);
-    setShowForm(true);
+  // const openApplicationModel = (rowData) => {
+  //   setSelectedRowData(rowData);
+  //   setShowForm(true);
+  // };
+
+  const singleApplication = async (e) => {
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `/getApplication/${e?.applicant_id}`,
+        }),
+      );
+      const data = response.payload.data;
+      if (data && Object.keys(data).length > 0) {
+        setSelectedRowData(data?.data);
+        setShowForm(true);
+      }
+    } catch (e) {
+      console.log(e, "Something went wrong!");
+    }
   };
 
   useEffect(() => {
     if (!application) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+      );
     }
   }, [dispatch, application]);
 
@@ -251,7 +270,7 @@ export default function Surety() {
     };
   });
 
-  const filteredWinner = application?.filter(
+  const filteredWinner = application?.data?.filter(
     (e) =>
       e?.is_auction_winner === true &&
       winnerList?.some((winner) => {
@@ -470,7 +489,10 @@ export default function Surety() {
                   rows={applicationChitMatch}
                   openModal={true}
                   loading={loading}
-                  selectedData={openApplicationModel}
+                  // selectedData={openApplicationModel}
+                  selectedData={(e) => {
+                    singleApplication(e);
+                  }}
                   getTotalPage={handleCurrentPage}
                   getTotalRowPage={handleCurrentRowPage}
                   onPageChange={handlePageChange}

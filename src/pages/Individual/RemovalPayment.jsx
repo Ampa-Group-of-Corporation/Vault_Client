@@ -37,9 +37,10 @@ const RemovalPayment = () => {
     getResourceCode(state, "getAllBranches"),
   );
 
-  const applications = useSelector(
-    (state) => state.resource.globalStore.getAllApplications,
-  );
+  // const applications = useSelector(
+  //   (state) => state.resource.globalStore.getAllApplications,
+  // );
+  
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -138,15 +139,15 @@ const RemovalPayment = () => {
     setCurrentPage(1);
   };
 
-  useEffect(() => {
-    if (!applications) {
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllApplications",
-        }),
-      );
-    }
-  }, [dispatch, applications]);
+  // useEffect(() => {
+  //   if (!applications) {
+  //     dispatch(
+  //       fetchDynamicResource({
+  //         resourceType: "getAllApplications",
+  //       }),
+  //     );
+  //   }
+  // }, [dispatch, applications]);
 
   useEffect(() => {
     if (getRemoval?.data?.length === 0) {

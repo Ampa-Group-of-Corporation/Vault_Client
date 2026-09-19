@@ -29,16 +29,10 @@ export default function MDApprovalForm({
 
   const [loading, setLoading] = useState(false);
   const pathname = useLocation();
-  const [userDetails, setUserDetails] = useState({});
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleOpenApplicant = (value) => {
+  const handleOpenApplicant = () => {
     setIsOpen(true);
-    let getApplicant;
-    getApplicant = selectedData[2]?.filter(
-      (item) => item.applicant_id === value,
-    );
-    return setUserDetails(getApplicant);
   };
 
   const handleCloseApplicant = () => {
@@ -200,9 +194,7 @@ export default function MDApprovalForm({
                 style={{ height: "150px" }}
                 onChange={onChange}
                 disabled={role === "Admin" ? true : false}
-                 error={
-                  errors?.consent_letter && "Comments is required *"
-                }
+                error={errors?.consent_letter && "Comments is required *"}
               />
             </Grid>
           )}
@@ -313,7 +305,7 @@ export default function MDApprovalForm({
             },
           }}
         >
-          <MultiStepForm data={userDetails} onCancel={handleCloseApplicant} />
+          <MultiStepForm data={selectedData?.[2]} onCancel={handleCloseApplicant} />
         </Modal>
       </Box>
       <Grid item xl={12}>

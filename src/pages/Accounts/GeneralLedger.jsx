@@ -81,11 +81,15 @@ const GeneralLedger = () => {
   }, [dispatch, getAllAccHeaders]);
 
   const options = (getAllAccHeaders?.data || [])
-    ?.filter((head) => head.branch === filteredData.branch)
+    // ?.filter((head) => head.branch === filteredData.branch)
+    ?.filter(
+      (head) =>
+        filteredData?.branch === "All" || head.branch === filteredData?.branch,
+    )
     ?.map((item, idx) => {
       return {
         id: item.acc_code,
-        name: item.acc_name,
+        name: `${item.acc_name} - (${item.branch})`,
       };
     });
 
@@ -111,7 +115,9 @@ const GeneralLedger = () => {
         fetchDynamicResource({
           resourceType: "getGeneralLedger",
           params: {
-            branch: filteredData.branch,
+            ...(filteredData.branch !== "All" && {
+              branch: filteredData.branch,
+            }),
             acc_code: filteredData.acc_code,
             from_date: moment(dateRange.startDate).isValid()
               ? moment(dateRange.startDate).format("YYYY-MM-DD")

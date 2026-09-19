@@ -66,7 +66,7 @@ function OpeiningBalanceForm({
               label={"Branch *"}
               name="branch"
               data={dropDownData[0]}
-              value={values?.branch || selectedData?.account_head?.branch}
+              value={values?.branch || selectedData?.branch}
               onChange={onChange}
               validationMessage={errors.branch}
               error={errors.branch}
@@ -80,7 +80,7 @@ function OpeiningBalanceForm({
               label={"Header Name"}
               name="acc_code"
               data={options}
-              value={values?.acc_code || selectedData?.account_head?.acc_name}
+              value={values?.acc_code || selectedData?.acc_name}
               onChange={onChange}
               error={errors.acc_code}
               valueKey="id"

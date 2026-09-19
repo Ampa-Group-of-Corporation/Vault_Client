@@ -42,7 +42,7 @@ const SuitRemoval = () => {
   );
 
   const applications = useSelector(
-    (state) => state.resource.globalStore.getAllApplications,
+    (state) => state.resource.globalStore.getAllApplicationDetails,
   );
   const [filterState, setFilterState] = useState({
     filteredall: "",
@@ -167,7 +167,7 @@ const SuitRemoval = () => {
     if (!applications) {
       dispatch(
         fetchDynamicResource({
-          resourceType: "getAllApplications",
+          resourceType: "getAllApplicationDetails",
         }),
       );
     }
@@ -271,7 +271,7 @@ const SuitRemoval = () => {
           fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
         );
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
+          fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
         );
       }
     } catch (e) {
@@ -363,7 +363,7 @@ const SuitRemoval = () => {
         title={"Removal Details"}
         open={modelCreation}
         key={modelCreation ? "open" : "closed"}
-        applications={applications}
+        applications={applications?.data}
         onClose={handleCloseModal}
         selectedProp="suitRemovalCreation"
         width={"650px"}

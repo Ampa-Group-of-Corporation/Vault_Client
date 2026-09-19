@@ -80,12 +80,8 @@ export default function Dues() {
   const [getUnPaids, setGetUnpaids] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
 
-  // const application = useSelector(
-  //   (state) => state.resource.globalStore.getAllApplications,
-  // );
-
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications"),
+    getResourceCode(state, "getAllApplicationDetails"),
   );
 
   const paymentCharges = useSelector((state) =>
@@ -268,24 +264,24 @@ export default function Dues() {
       ...prev,
       roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
         ?.rocDetails?.[0]?.registration_no,
-      branch: application?.find(
+      branch: application?.data?.find(
         (item) =>
           item.chit_id === rowData?.chit_id &&
           item.applicant_id === rowData.applicant_id,
       )?.branch,
     }));
-    const isWinner = application?.find(
+    const isWinner = application?.data?.find(
       (app) => app.applicant_id === rowData?.applicant_id,
     )?.is_auction_winner;
     setIsWinner(isWinner);
-    const filteredSubsuite = application.filter(
+    const filteredSubsuite = application?.data?.filter(
       (item) =>
         item.chit_id === rowData.chit_id &&
         item.applicant_id === rowData.applicant_id &&
         item.substitute_application,
     );
     const dues = filteredSubsuite?.[0]?.installment_dues || [];
-
+    
     const selectedDue =
       dues
         .filter((d) => Number(d.ins_no) !== 0)
@@ -296,11 +292,12 @@ export default function Dues() {
     setIsDivident(isMatched);
     setSelectedBulk(false);
   };
+
   useEffect(() => {
     if (!selectedRowData && !installment?.installments?.length) return;
 
     const lastIns = Number(
-      application?.find(
+      application?.data?.find(
         (item) => item.applicant_id === selectedRowData?.applicant_id,
       )?.last_ins || 0,
     );
@@ -341,7 +338,9 @@ export default function Dues() {
 
   useEffect(() => {
     if (!application) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+      );
     }
   }, [dispatch, application]);
 
@@ -643,18 +642,18 @@ export default function Dues() {
 
   const basePaidinstallments = getUnPaids || [];
 
-  const result = application?.flatMap((app) => {
-    if (app.last_ins === null || app.last_ins === undefined) {
-      return basePaidinstallments?.filter(
-        (item) => item.applicant_id === app.applicant_id,
-      );
-    }
-    return basePaidinstallments?.filter(
-      (item) =>
-        item.applicant_id === app.applicant_id &&
-        Number(item.ins_no) > Number(app.last_ins),
-    );
-  });
+  // const result = application?.flatMap((app) => {
+  //   if (app.last_ins === null || app.last_ins === undefined) {
+  //     return basePaidinstallments?.filter(
+  //       (item) => item.applicant_id === app.applicant_id,
+  //     );
+  //   }
+  //   return basePaidinstallments?.filter(
+  //     (item) =>
+  //       item.applicant_id === app.applicant_id &&
+  //       Number(item.ins_no) > Number(app.last_ins),
+  //   );
+  // });
 
   const filterBySearch = (data) =>
     data?.filter((e) => {
@@ -954,17 +953,11 @@ export default function Dues() {
     },
   ];
 
-  const lotList = (application || [])
+  const lotList = (application?.data || [])
     ?.filter((item) => {
       return (
         item.chit_id === filterState.filteredall &&
-        ![
-          "Application Removed",
-          "Application Transfered",
-          "Application Rejected",
-          "Application Reconsider",
-          "Application Created",
-        ].includes(item.app_status) &&
+        item.app_status === "Final Level Approved" &&
         item.lot_no !== "MFC-00" &&
         (headOffice || item.branch === branch)
       );
@@ -1306,7 +1299,7 @@ export default function Dues() {
         }
         width={"600px"}
         height={modalType === "GroupedChits" && "auto"}
-        applications={application}
+        applications={application?.data}
         dropDownData={[local.checkStatus, getAllBranch]}
         bankingList={bankList}
       />

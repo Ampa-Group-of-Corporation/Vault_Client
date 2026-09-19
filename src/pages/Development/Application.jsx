@@ -141,12 +141,11 @@ const Application = () => {
   );
   const employeeList = useSelector(
     (state) => getResourceCode(state, "getAllEmployees"),
-    // state.resource.globalStore.getAllEmployees
   );
 
   const resourceApplicantion = headOffice
-    ? "getAllApplications"
-    : `getAllApplications?branch=${branch}`;
+    ? "getAllApplicationDetails"
+    : `getAllApplicationDetails?branch=${branch}`;
 
   const applications = useSelector((state) =>
     getResourceCode(state, resourceApplicantion),
@@ -165,10 +164,12 @@ const Application = () => {
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches"),
   );
+
   const gridRef = useRef(null);
   const resourceRemovalApp = headOffice
     ? "getAllRemovedApplication"
     : `getAllRemovedApplication?branch=${branch}`;
+    
   const getAllRemovedApplication =
     useSelector((state) => getResourceCode(state, resourceRemovalApp)) || [];
 
@@ -263,7 +264,7 @@ const Application = () => {
     if (!applications) {
       dispatch(
         fetchDynamicResource({
-          resourceType: "getAllApplications",
+          resourceType: "getAllApplicationDetails",
         }),
       );
     }
@@ -314,7 +315,7 @@ const Application = () => {
     return winners;
   });
   const handleTerminateReason = async (app_id) => {
-    const isDeleted = applications?.find(
+    const isDeleted = applications?.data?.find(
       (item) => item.applicant_id === app_id,
     )?.is_deleted;
     if (isDeleted) return;
@@ -376,32 +377,10 @@ const Application = () => {
         setShowForm(false);
         dispatch(
           fetchDynamicResource({
-            resourceType: "getAllApplications",
+            resourceType: "getAllApplicationDetails",
           }),
         );
       }
-
-      // const application = applications.find(
-      //   (item) => item?.applicant_id === app_id,
-      // );
-
-      // const installmentCount = application?.installment_dues?.length ?? 0;
-
-      // if (installmentCount > 0) {
-      //   await Swal.fire({
-      //     icon: "error",
-      //     title: "Delete Failed",
-      //     text: "Cannot terminate application with paid installments.",
-      //     confirmButtonColor: "#dd2a2a",
-      //   });
-      // } else {
-      //   await Swal.fire({
-      //     icon: "success",
-      //     title: "Deleted",
-      //     text: "Application deleted successfully.",
-      //     confirmButtonColor: "#3085d6",
-      //   });
-      // }
     } catch (error) {
       console.error("Delete application error:", error);
 
@@ -611,7 +590,7 @@ const Application = () => {
             ? suretyState.filteredall
             : "";
 
-  const lotList = applications
+  const lotList = applications?.data
     ?.filter((item) => {
       if (item.chit_id !== selectedChitId) return false;
 
@@ -686,7 +665,7 @@ const Application = () => {
     }
   };
 
-  const fillteredApp = applications?.filter(
+  const fillteredApp = applications?.data?.filter(
     (app) =>
       app?.app_status !== "Application Transfered" &&
       app?.app_status !== "Application Reconsider" &&
@@ -765,7 +744,9 @@ const Application = () => {
     return chitIdMatch && filteredName && fileredStatus && branchMatch;
   });
 
-  const rejectedApp = applications?.filter((item) => item.reject_app === true);
+  const rejectedApp = applications?.data?.filter(
+    (item) => item?.app_status === "Application Rejected",
+  );
 
   const rejectdFilter = rejectedApp?.filter((e) => {
     const chitIdMatch = rejectState.filteredall
@@ -817,7 +798,7 @@ const Application = () => {
     ?.filter((item) => selectedIds?.includes(item.id))
     .map((filteredItem) => filteredItem.applicant_id);
 
-  const getMemberNamesMap = applications?.map((item) => ({
+  const getMemberNamesMap = applications?.data?.map((item) => ({
     id: item.applicant_id,
     name: item.full_name,
   }));
@@ -1059,17 +1040,9 @@ const Application = () => {
     },
   ];
 
-  const ReconsiderApp = applications?.filter(
-    (app) => app?.reconsider_app == true,
+  const ReconsiderApp = applications?.data?.filter(
+    (app) => app?.app_status === "Application Reconsider",
   );
-
-  // const filterData = insNoOneApplications?.filter((e) => {
-  //   const chitIdMatch = filteredChitIds
-  //     ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
-  //     : true;
-
-  //   return chitIdMatch;
-  // });
 
   const filterData = ReconsiderApp?.filter((e) => {
     const filterdName = suretyState.searchFilter
@@ -1094,22 +1067,18 @@ const Application = () => {
     );
   };
 
-  const separatedData = applications?.map(({ id, full_name, lot_no }) => {
+  const separatedData = applications?.data?.map(({ id, full_name, lot_no }) => {
     return {
       id,
       name: `${full_name} (${lot_no})`,
     };
   });
 
-  const applicantData = applications?.map((item, index) => ({
-    id: index,
-    name: `${item.applicant_id}`,
-  }));
-
   const [selectedQuery, setSelectedQuery] = useState({
     transfer_on: "",
     chit_id: "",
   });
+
   const handleselectedQuery = (e) => {
     const { name, value } = e.target;
     setSelectedQuery({ ...selectedQuery, [name]: value });
@@ -1148,7 +1117,7 @@ const Application = () => {
       );
       const data = response.payload.data;
       if (data && Object.keys(data).length > 0) {
-        setSelectedRowData(data);
+        setSelectedRowData(data?.data);
         setShowForm(true);
         setIsTransfer(false);
       }
@@ -1192,7 +1161,7 @@ const Application = () => {
           "";
 
   const transferredApplications =
-    applications?.filter(
+    applications?.data?.filter(
       (item) => item.app_status === "Application Transfered",
     ) || [];
 
@@ -1218,6 +1187,7 @@ const Application = () => {
 
   return (
     <div className="scroll-to-top" ref={gridRef}>
+      {loadingRedux && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -1331,10 +1301,7 @@ const Application = () => {
                       loading={loadingRedux}
                       openModal
                       selectedData={(e) => {
-                        // singleApplication(e);
-                        setSelectedRowData(e);
-                        setShowForm(true);
-                        setIsTransfer(false);
+                        singleApplication(e);
                       }}
                       getTotalPage={handleCurrentPage}
                       getTotalRowPage={handleCurrentRowPage}
@@ -1598,12 +1565,13 @@ const Application = () => {
                   />
                   <Box>
                     <ModalComponent
-                      title={"Application Removal"}
+                      title={"Application Removal Details"}
                       open={selectedRemoval}
                       key={selectedRemoval ? "open" : "closed"}
                       onClose={() => setSelectedRemoval(false)}
                       selectedProp="suitRemovalCreation"
                       selectedData={selectedRemoval}
+                      applications={applications?.data}
                       width={"650px"}
                     />
                   </Box>
@@ -1767,7 +1735,7 @@ const Application = () => {
       <ModalComponent
         transferedByName={separatedData}
         dropDownData={sortedChit}
-        applications={applications}
+        applications={applications?.data}
         open={modalOpen}
         selectedData={selectedRowData}
         winnerList={finalizedWinners}

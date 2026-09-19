@@ -127,9 +127,10 @@ export default function Banking() {
     (state) => state.resource.globalStore.getAllBranches,
   );
 
-  const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications"),
-  );
+  // const application = useSelector((state) =>
+  //   getResourceCode(state, "getAllApplications"),
+  // );
+
   const gridRef = useRef();
   const groups = useSelector((state) => getResourceCode(state, "getGroups"));
 
@@ -197,11 +198,11 @@ export default function Banking() {
     setShowForm(true);
   };
 
-  useEffect(() => {
-    if (!application) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
-    }
-  }, [dispatch, application]);
+  // useEffect(() => {
+  //   if (!application) {
+  //     dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+  //   }
+  // }, [dispatch, application]);
 
   useEffect(() => {
     if (!getAllBranch) {

@@ -92,8 +92,7 @@ export function useChargeForm({
         (application) =>
           application.chit_id?.toLowerCase() ===
             selectedChitId?.toLowerCase() &&
-          application.app_first_approval === true &&
-          application.app_final_approval === true,
+          application.app_status === "Final Level Approved",
       );
 
       const applicantOptions = filteredApplications?.map(
@@ -134,8 +133,7 @@ export function useChargeForm({
         paymentValue?.chit_id?.toString().toLowerCase() &&
       app.lot_no?.toString().toLowerCase() ===
         removeId(paymentValue.lot_no)?.toString().toLowerCase() &&
-      app.app_first_approval === true &&
-      app.app_final_approval === true,
+      app.app_status === "Final Level Approved",
   );
 
   const applicantId = selectedApplication?.applicant_id;
@@ -241,9 +239,9 @@ export function useChargeForm({
         }),
       );
       if (response.payload?.data?.status === 201) {
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
-        );
+        // await dispatch(
+        //   fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+        // );
         await dispatch(
           fetchDynamicResource({ resourceType: getChargesResource }),
         );

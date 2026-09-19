@@ -118,7 +118,7 @@ const ReportForm = ({ modules }) => {
     getResourceCode(state, "getAllChits"),
   );
   const applications = useSelector((state) =>
-    getResourceCode(state, "getAllApplications"),
+    getResourceCode(state, "getAllApplicationDetails"),
   );
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
   const employeeList = useSelector(
@@ -165,7 +165,7 @@ const ReportForm = ({ modules }) => {
 
   useEffect(() => {
     if (!applications) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+      dispatch(fetchDynamicResource({ resourceType: "getAllApplicationDetails" }));
     }
   }, [dispatch, applications]);
 
@@ -260,7 +260,7 @@ const ReportForm = ({ modules }) => {
 
   const effectiveBranch = formData.branch || loggedInBranch || "";
 
-  const originalApplications = (applications || []).filter(
+  const originalApplications = (applications?.data || []).filter(
     (item) => item?.chit_id === formData?.chit_id && item?.lot_no !== "MFC-00",
   );
 
@@ -554,7 +554,6 @@ const ReportForm = ({ modules }) => {
         result = await ReportAPI.generatePassbookReport(
           exportFormData,
           exportFormData.export_type || "PDF",
-          // applications,
           false,
         );
       } else {

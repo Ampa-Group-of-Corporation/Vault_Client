@@ -108,12 +108,19 @@ export function useOpeningBalForm({
       return;
     }
 
+    const accountId = (dropDownData?.[1] || [])?.find(
+      (item) =>
+        item.acc_code === balanceValues.acc_code &&
+        item.branch === balanceValues.branch,
+    )?.acc_id;
+
     const payload = {
       acc_code: balanceValues.acc_code,
       opening_balance: Number(balanceValues.amount),
       financial_year: balanceValues.financial_year.trim(),
       opening_balance_type: balanceValues.entry_type,
       emp_id: empId,
+      acc_id: accountId,
     };
 
     try {

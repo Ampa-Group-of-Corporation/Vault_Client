@@ -82,17 +82,21 @@ export function useMDApprovalForm({
       );
       if (response.payload?.data?.status === 200) {
         onClose();
-        await fetchDynamicResource({
-          resourceType: "getAllApplications",
-        });
+        // await dispatch (fetchDynamicResource({
+        //   resourceType: "getAllApplicationDetails",
+        // }));
         if (label === "Payment") {
-          await fetchDynamicResource({
-            resourceType: "getAllPaymentConsent",
-          });
+          await dispatch(
+            fetchDynamicResource({
+              resourceType: "getAllPaymentConsent",
+            }),
+          );
         } else {
-          await fetchDynamicResource({
-            resourceType: "getAllApplicationConsent",
-          });
+          await dispatch(
+            fetchDynamicResource({
+              resourceType: "getAllApplicationConsent",
+            }),
+          );
         }
         setShowForm(false);
         setApprovalValues(initialMDApprovalDetails);

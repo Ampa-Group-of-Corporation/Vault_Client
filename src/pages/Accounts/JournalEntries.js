@@ -1,4 +1,4 @@
-import { Box, Button, Card, Grid } from "@mui/material";
+import { Box, Button, Card, Grid, Dialog, DialogContent } from "@mui/material";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import DateComponent from "../../components/DateComponent";
@@ -17,6 +17,11 @@ import { IoIosArrowBack } from "react-icons/io";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Cookies from "universal-cookie";
 import { toast } from "react-toastify";
+import FileUpload from "../../components/FileUpload";
+import TextAreaComponent from "../../components/TextAreaComponent";
+import SubmitButton from "../../components/Buttons/SubmitButton";
+import FilePreview from "../../components/FilePreviewService";
+import Helpers from "../../utills/Helpers";
 
 const columns = [
   {
@@ -33,7 +38,7 @@ const columns = [
     placeholder: "0",
     showTotal: true,
   },
-   {
+  {
     field: "credit",
     label: "Credit Amount",
     type: "number",
@@ -101,6 +106,9 @@ export default function JournalEntries() {
   const getAllAccHeaders = useSelector((state) =>
     getResourceCode(state, "getAccounts"),
   );
+  const [transactionAttachments, setTransactionAttachments] = useState({});
+  const [finalsuretyDoc, setFinalSuretyDoc] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     if (!getAllAccHeaders) {
@@ -113,6 +121,55 @@ export default function JournalEntries() {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
   }, [dispatch, getAllBranch]);
+
+  const handlePreview = () => {
+    setIsOpen(true);
+  };
+  const closePreviewModel = () => {
+    setIsOpen(false);
+  };
+
+  const handleTransactionFileChange = (formType, key, file) => {
+    if (formType !== "transaction_files") return;
+
+    setTransactionAttachments((prev) => ({
+      ...prev,
+      [key]: file || null,
+    }));
+  };
+
+  const handleUploadMultipleDoc = async () => {
+    if (
+      !transactionAttachments ||
+      Object.keys(transactionAttachments).length === 0
+    ) {
+      toast.info("At least one document must be uploaded.");
+      return;
+    }
+    if (Object.keys(transactionAttachments || {}).length > 10) {
+      toast.info("You can upload a maximum of 10 documents.");
+      return;
+    }
+    const payload = Helpers.createFormData(transactionAttachments);
+    const headers = {
+      "Content-Type": "multipart/form-data",
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: `updateTransationFile/${id}`,
+          data: payload,
+          headers: headers,
+        }),
+      );
+      if (response?.payload.data.status === 200) {
+        await getJournelEntrie();
+        setTransactionAttachments({});
+      }
+    } catch (e) {
+      console.log(e, "error from upload multiple doc");
+    }
+  };
 
   const options = (getAllAccHeaders?.data || [])
     ?.filter((item) => item.branch === data?.branch)
@@ -129,7 +186,9 @@ export default function JournalEntries() {
       const entryDetails =
         response?.payload?.data?.data?.[0]?.entry_details || [];
       const journalDetails = response?.payload?.data?.data?.[0];
-
+      setFinalSuretyDoc(
+        journalDetails?.acc_trans_doc?.map((item) => item.url) || [],
+      );
       setUpdateBtn(journalDetails?.transaction_status === "Draft");
 
       if (entryDetails.length > 0) {
@@ -259,11 +318,16 @@ export default function JournalEntries() {
     const newRow = rows.find((row) => !row.entry_id);
     if (!newRow) return;
 
-    // const accCode =
+    const accountId = (getAllAccHeaders?.data || [])?.find(
+      (item) =>
+        item.acc_code === getCode(newRow.account) &&
+        item.branch === data?.branch,
+    )?.acc_id;
 
     const payload = {
       journal_group_id: Number(data?.entry_details?.[0]?.journal_group_no),
       acc_code: getCode(newRow.account) ?? "",
+      acc_id:accountId,
       amount:
         newRow.entry_type === "Credit"
           ? Number(newRow.credit)
@@ -419,6 +483,12 @@ export default function JournalEntries() {
     name: item.branch,
   }));
 
+  const documentList = Array.isArray(finalsuretyDoc)
+    ? finalsuretyDoc
+        ?.map((item, index) => `${index + 1} : ${item}`)
+        ?.join("\n") + "\n"
+    : "";
+
   return (
     <Card
       sx={{
@@ -511,6 +581,81 @@ export default function JournalEntries() {
           setShowValidation={setShowValidation}
         />
       </Grid>
+      <Grid
+        container
+        spacing={2}
+        p={2}
+        sx={{
+          border: "2px solid #31396c",
+          padding: "10px",
+          borderRadius: "10px 10px 0 0",
+          margin: " 12px 0px 0px 12px",
+          width: "97.5%",
+        }}
+      >
+        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+          <FileUpload
+            labels={["Transaction Attachments"]}
+            data={transactionAttachments}
+            formType={"transaction_files"}
+            onFileChange={handleTransactionFileChange}
+          />
+        </Grid>
+        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+          <TextAreaComponent
+            isLabel
+            textAreaLabel={"Previous Document Url's"}
+            name={"document_name"}
+            value={documentList}
+            size={"small"}
+            style={{
+              minHeight: "100px",
+              height: "auto",
+            }}
+          />
+        </Grid>
+        <Box
+          sx={{
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "1rem",
+          }}
+        >
+          <SubmitButton onClick={handleUploadMultipleDoc} text={"Submit"} />
+          <SubmitButton
+            onClick={() => {
+              handlePreview(finalsuretyDoc);
+            }}
+            text={"Preview"}
+          />
+        </Box>
+      </Grid>
+      {isOpen && (
+        <Dialog
+          open={isOpen}
+          onClose={closePreviewModel}
+          maxWidth="xl"
+          fullWidth
+          PaperProps={{
+            sx: {
+              height: "95vh",
+              width: "70vw",
+              maxHeight: "95vh",
+              overflow: "hidden",
+            },
+          }}
+        >
+          <DialogContent sx={{ p: 0, height: "100%" }}>
+            <FilePreview
+              fileUrl={finalsuretyDoc}
+              title="Preview"
+              onClose={closePreviewModel}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
     </Card>
   );
 }

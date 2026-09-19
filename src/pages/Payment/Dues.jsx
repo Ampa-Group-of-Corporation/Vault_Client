@@ -48,7 +48,7 @@ export default function Dues() {
   );
 
   const application = useSelector(
-    (state) => state.resource.globalStore.getAllApplications,
+    (state) => state.resource.globalStore.getAllApplicationDetails,
   );
 
   const winnerList = useSelector((state) =>
@@ -130,7 +130,7 @@ export default function Dues() {
 
   useEffect(() => {
     if (!application) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+      dispatch(fetchDynamicResource({ resourceType: "getAllApplicationDetails" }));
     }
   }, [dispatch, application]);
 
@@ -189,7 +189,7 @@ export default function Dues() {
     (winnerList || []).map((w) => [String(w.applicant_id), w]),
   );
 
-  const isWinner = (application || [])?.filter((e) => {
+  const isWinner = (application?.data || [])?.filter((e) => {
     const status = paymentMap[String(e.applicant_id)]?.payment_status;
 
     return (

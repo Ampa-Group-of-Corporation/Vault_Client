@@ -27,7 +27,7 @@ const IndividualPaid = () => {
   });
   const [selectedRowData, setSelectedRowData] = useState(null);
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications"),
+    getResourceCode(state, "getAllApplicationDetails"),
   );
   const dispatch = useDispatch();
   const getAllChits = useSelector((state) =>
@@ -121,7 +121,7 @@ const IndividualPaid = () => {
 
   useEffect(() => {
     if (!application) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+      dispatch(fetchDynamicResource({ resourceType: "getAllApplicationDetails" }));
     }
   }, [dispatch, application]);
 
@@ -324,7 +324,7 @@ const IndividualPaid = () => {
             onClose={handleCloseModal}
             selectedProp="ChargeFormCreation"
             width={"650px"}
-            applications={application}
+            applications={application?.data || []}
             selectedData={[winnerChitsList, winnerList, selectedRowData]}
           />
         </Box>

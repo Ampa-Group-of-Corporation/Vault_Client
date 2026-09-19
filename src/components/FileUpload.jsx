@@ -43,7 +43,7 @@ const UploadField = ({
           lineHeight: "40px",
           textAlign: "left",
           // background: "#31396c",
-          background:'rgba(255,255,255,0.07)',
+          background: "rgba(255,255,255,0.07)",
           overflow: "hidden",
           position: "relative",
           "&:hover": {
@@ -169,6 +169,7 @@ const FileUpload = ({
     "Winner Document": "winner_ss_url",
     "Transfer Document": "transfer_doc",
     "Collection Documents": "collection_doc",
+    "Transaction Attachments": "transaction_files",
   };
   return (
     <Grid container spacing={3} justifyContent="center">
@@ -190,6 +191,7 @@ const FileUpload = ({
           "Document Upload",
           "Other Application Documents",
           "Collection Documents",
+          "Transaction Attachments",
           // "Aadhar Card*",
         ].includes(label);
         return (
