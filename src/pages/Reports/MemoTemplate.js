@@ -80,11 +80,11 @@ const checkBox = (checked) =>
     ? `<span style="display:inline-block;width:24px;height:24px;border:1.5px solid #000000;border-radius:3px;background:#1a2e5a;color:#fff;font-size:24px;line-height:14px;text-align:center;">&#10003;</span>`
     : `<span style="display:inline-block;width:24px;height:24px;border:1.5px solid #000000;border-radius:3px;background:#fff;"></span>`;
 
-const row = (label, value, bold = false) => `
+const row = (label, value, bold = false, align = "left") => `
     <tr>
       <td style="padding:5px 10px;font-size:24px;color:#555;font-weight:500;width:160px;white-space:nowrap;">${label}</td>
       <td style="padding:5px 4px;font-size:24px;color:#888;width:10px;">:</td>
-      <td style="padding:5px 10px;font-size:24px;color:#1a2e5a;font-weight:${bold ? "700" : "500"};">${value}</td>
+      <td style="padding:5px 10px;font-size:24px;color:#1a2e5a;font-weight:${bold ? "700" : "500"};text-align:${align};">${value}</td>
     </tr>`;
 
 const dateRow = (label, no, noVal, date, dateVal) => `
@@ -333,14 +333,20 @@ ${(occupation || "").toUpperCase() ?? "-"}</div>
       ${row(
         '<span style="color:#000000;font-size:26px;">Chit Value</span>',
         `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${formatINR(chit_value)}</span>`,
+        false,
+        "right",
       )}
       ${row(
         `<span style="color:#000000;font-size:26px;">Credit as on ${auc_date}</span>`,
-        `<span style="font-size:26px;font-weight:700;color:#1a2e5a;margin-left:1.4rem;">${formatINR(credit_amount)}</span>`,
+        `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${formatINR(credit_amount)}</span>`,
+        false,
+        "right",
       )}
       ${row(
         '<span style="color:#000000;font-size:26px;">Balance</span>',
         `<span style="font-size:26px;font-weight:700;color:#1a2e5a;">${formatINR(balance)}</span>`,
+        false,
+        "right",
       )}
       </table>
 

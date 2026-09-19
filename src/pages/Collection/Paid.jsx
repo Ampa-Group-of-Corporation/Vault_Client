@@ -286,6 +286,7 @@ export default function Paid() {
 
   const getInstaments = async (applicant_id) => {
     if (!applicant_id) return;
+    console.log("6️⃣ getInstaments called with:", applicant_id);
     try {
       const response = await dispatch(
         fetchDynamicResource({
@@ -295,6 +296,7 @@ export default function Paid() {
           },
         }),
       );
+      console.log("7️⃣ getInstaments response:", response?.payload?.data);
       setIntallment(response?.payload?.data);
     } catch (e) {
       console.error("Error fetching installments:", e);
@@ -509,8 +511,37 @@ export default function Paid() {
     { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
   ];
 
+  // const handleCollectionUpdated = async () => {
+  //   await fetchData(currentPage, rowsPerPage, selected);
+  // };
+
   const handleCollectionUpdated = async () => {
-    await fetchData(currentPage, rowsPerPage, selected);
+    try {
+      if (modalType === "BRSCharge") {
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllChequePayments" }),
+        );
+      } else if (modalType === "paymentCharge") {
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllPaymentCharges" }),
+        );
+      } else {
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
+        );
+        await fetchData(currentPage, rowsPerPage, selected);
+
+        const applicantId =
+          selectedRowData?.applicant_id ||
+          installment?.application?.[0]?.applicant_id;
+
+        if (applicantId) {
+          await getInstaments(applicantId);
+        }
+      }
+    } catch (error) {
+      console.error("Failed to refresh after edit:", error);
+    }
   };
 
   const handleSubmit = () => {

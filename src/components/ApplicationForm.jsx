@@ -64,6 +64,7 @@ import axios from "axios";
 import { reset } from "canvas-confetti";
 import { FilePreview } from "./FilePreviewService";
 import { downloadIntimationPDF } from "../pages/Reports/IntimationReport";
+import generateIntimationXLS from "../pages/Reports/IntimationXLS";
 
 const dataHeading = [
   { id: 1, head: "applicant_id" },
@@ -6876,7 +6877,8 @@ const ApplicationForm = ({
       setError("Group not found");
       return;
     }
-    downloadIntimationPDF(selectedGroup);
+    // downloadIntimationPDF(selectedGroup);
+    generateIntimationXLS(selectedGroup)
   };
 
   const lastInsPaidDate =
