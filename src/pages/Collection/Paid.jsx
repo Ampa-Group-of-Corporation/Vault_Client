@@ -288,7 +288,6 @@ export default function Paid() {
 
   const getInstaments = async (applicant_id) => {
     if (!applicant_id) return;
-    console.log("6️⃣ getInstaments called with:", applicant_id);
     try {
       const response = await dispatch(
         fetchDynamicResource({
