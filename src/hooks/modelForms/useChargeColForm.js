@@ -235,7 +235,7 @@ export function useChargeColForm({
     }
     const payload = isIndividual
       ? { indiv_charge_approval: true }
-      : { payment_charge_approval: true };
+      : { payment_charge_approval: true, approved_emp_id: employee_id };
     try {
       const response = await dispatch(
         createDynamicResource({

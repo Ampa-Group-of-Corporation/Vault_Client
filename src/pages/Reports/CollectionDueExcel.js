@@ -126,32 +126,6 @@ const applyBorder = (cell) => {
   cell.border = THIN_BORDER;
 };
 
-// ── column definitions — SAME 12 columns/order as the PDF thead ────────────
-const COLUMNS = [
-  { header: "S.No", key: "sno", width: 5 },
-  { header: "Branch", key: "branch", width: 16 },
-  { header: "Monthly Subscription", key: "monthly_due", width: 18 },
-  { header: "Chit ID", key: "chit_id", width: 18 },
-  { header: "Lot No", key: "lot_no", width: 12 },
-  { header: "Chit Value", key: "chit_value", width: 12 },
-  { header: "Full Name", key: "full_name", width: 22 },
-  { header: "Auction Date", key: "auction_date", width: 12 },
-  { header: "Auction No", key: "auction_no", width: 12 },
-  { header: "No of Ins.Due", key: "due_count", width: 14 },
-  { header: "Net Due", key: "ins_due", width: 14 },
-  { header: "Due Date", key: "ins_due_date", width: 12 },
-  { header: "Executive", key: "executive", width: 18 },
-  { header: "Group Status", key: "group_status", width: 12 },
-  { header: "Winner", key: "winner_status", width: 12 },
-  { header: "Phone Number", key: "mobile_no", width: 12 },
-  { header: "Email", key: "email", width: 12 },
-  { header: "Address", key: "address", width: 16 },
-  { header: "Surety", key: "surety", width: 35 },
-  { header: "Surety 1", key: "surety1", width: 30 },
-  { header: "Surety 2", key: "surety2", width: 30 },
-];
-const COL_COUNT = COLUMNS.length;
-
 // ── logo helper: fetch → ArrayBuffer ───────────────────────────────────────
 const fetchLogoBuffer = async (src) => {
   try {
@@ -180,6 +154,10 @@ export const generateCollectionDueExcel = async (rows, formData) => {
 
   const soretedRows = rows?.sort(
     (a, b) => moment(a.due_date).valueOf() - moment(b.due_date).valueOf(),
+  );
+
+  const hasPersonalSurety = soretedRows.some(
+    (row) => getSuretyType(row) === "personal_surety",
   );
 
   try {
@@ -219,6 +197,36 @@ export const generateCollectionDueExcel = async (rows, formData) => {
       };
     });
     const totalInsDue = rows.reduce((sum, r) => sum + Number(r.total_due), 0);
+
+    // ── column definitions — SAME 12 columns/order as the PDF thead ────────────
+    const COLUMNS = [
+      { header: "S.No", key: "sno", width: 5 },
+      { header: "Branch", key: "branch", width: 16 },
+      { header: "Monthly Subscription", key: "monthly_due", width: 18 },
+      { header: "Chit ID", key: "chit_id", width: 18 },
+      { header: "Lot No", key: "lot_no", width: 12 },
+      { header: "Chit Value", key: "chit_value", width: 12 },
+      { header: "Full Name", key: "full_name", width: 22 },
+      { header: "Auction Date", key: "auction_date", width: 12 },
+      { header: "Auction No", key: "auction_no", width: 12 },
+      { header: "No of Ins.Due", key: "due_count", width: 14 },
+      { header: "Net Due", key: "ins_due", width: 14 },
+      { header: "Due Date", key: "ins_due_date", width: 12 },
+      { header: "Executive", key: "executive", width: 18 },
+      { header: "Group Status", key: "group_status", width: 12 },
+      { header: "Winner", key: "winner_status", width: 12 },
+      { header: "Phone Number", key: "mobile_no", width: 12 },
+      { header: "Email", key: "email", width: 12 },
+      { header: "Address", key: "address", width: 16 },
+      { header: "Surety", key: "surety", width: 35 },
+      ...(hasPersonalSurety
+        ? [
+            { header: "Surety 1", key: "surety1", width: 30 },
+            { header: "Surety 2", key: "surety2", width: 30 },
+          ]
+        : []),
+    ];
+    const COL_COUNT = COLUMNS.length;
 
     // ── create workbook ─────────────────────────────────────────────────
     const workbook = new ExcelJS.Workbook();

@@ -286,7 +286,6 @@ export default function Paid() {
 
   const getInstaments = async (applicant_id) => {
     if (!applicant_id) return;
-    console.log("6️⃣ getInstaments called with:", applicant_id);
     try {
       const response = await dispatch(
         fetchDynamicResource({
@@ -296,7 +295,6 @@ export default function Paid() {
           },
         }),
       );
-      console.log("7️⃣ getInstaments response:", response?.payload?.data);
       setIntallment(response?.payload?.data);
     } catch (e) {
       console.error("Error fetching installments:", e);
