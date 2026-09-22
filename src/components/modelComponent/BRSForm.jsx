@@ -26,6 +26,7 @@ function BRSForm({
   errors,
   print,
   preview,
+  sms,
   bankDetails,
   rocNum,
   onEdit,
@@ -491,7 +492,9 @@ function BRSForm({
                 gap: "0.5rem",
               }}
             >
-              {!isDues && <TouchButton text={"Edit"} fullWidth onClick={onEdit} />}
+              {!isDues && (
+                <TouchButton text={"Edit"} fullWidth onClick={onEdit} />
+              )}
               {print && label === "Approve" && (
                 <TouchButton
                   success
@@ -517,20 +520,29 @@ function BRSForm({
                 touchStyle={{ padding: "6px 16px" }}
               />
               {chequeStatus === "cleared" && (
-                <TouchButton
-                  success
-                  variant="contained"
-                  text="preview"
-                  onClick={() =>
-                    preview?.(selectedData, {
-                      type: "brs charge",
-                      roc_no: rocNum.roc_no,
-                      branch: rocNum.branch,
-                    })
-                  }
-                  size="small"
-                  touchStyle={{ padding: "6px 16px" }}
-                />
+                <>
+                  <TouchButton
+                    success
+                    variant="contained"
+                    text="preview"
+                    onClick={() =>
+                      preview?.(selectedData, {
+                        type: "brs charge",
+                        roc_no: rocNum.roc_no,
+                        branch: rocNum.branch,
+                      })
+                    }
+                    size="small"
+                    touchStyle={{ padding: "6px 16px" }}
+                  />
+                  <TouchButton
+                    variant="contained"
+                    text="SMS"
+                    onClick={() => sms()}
+                    size="small"
+                    touchStyle={{ padding: "6px 16px" }}
+                  />
+                </>
               )}
             </div>
           </Box>

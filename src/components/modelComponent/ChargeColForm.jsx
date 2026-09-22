@@ -17,6 +17,7 @@ const ChargeColForm = ({
   customHeight,
   role,
   print,
+  sms,
   preview,
   errors,
   bankDetails,
@@ -414,20 +415,29 @@ const ChargeColForm = ({
                 touchStyle={{ padding: "6px 16px" }}
               />
               {(label === "Print" || label === "Approve") && (
-                <TouchButton
-                  success
-                  variant="contained"
-                  text="Preview"
-                  onClick={() =>
-                    preview?.(selectedData, {
-                      type: "payment charge",
-                      roc_no: rocNum?.roc_no,
-                      branch: rocNum?.branch,
-                    })
-                  }
-                  size="small"
-                  touchStyle={{ padding: "6px 16px" }}
-                />
+                <>
+                  <TouchButton
+                    success
+                    variant="contained"
+                    text="Preview"
+                    onClick={() =>
+                      preview?.(selectedData, {
+                        type: "payment charge",
+                        roc_no: rocNum?.roc_no,
+                        branch: rocNum?.branch,
+                      })
+                    }
+                    size="small"
+                    touchStyle={{ padding: "6px 16px" }}
+                  />
+                  <TouchButton
+                    variant="contained"
+                    text="SMS"
+                    onClick={() => sms()}
+                    size="small"
+                    touchStyle={{ padding: "6px 16px" }}
+                  />
+                </>
               )}
             </div>
           </Box>

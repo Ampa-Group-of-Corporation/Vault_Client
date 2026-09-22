@@ -264,6 +264,57 @@ export function useChargeColForm({
     }
   };
 
+  const handleSendSMS = async () => {
+    const chargeValues = JSON.parse(selectedData?.charge_values || "{}");
+    const payload = {
+      full_name: selectedData?.full_name ?? "",
+      ins_no: null,
+      applicant_id: selectedData?.applicant_id ?? "",
+      paid_amount:
+        selectedData?.charge_type === "Incidental Charges"
+          ? selectedData?.incidental_charge_value?.total_amt
+          : selectedData?.charge_type === "Property Advocate Charges"
+            ? selectedData?.property_advocate_charge_value?.total_amt
+            : selectedData?.charge_type === "Suit Charge"
+              ? selectedData?.charge_amount
+              : chargeValues?.total_amt,
+      mode_of_payment:
+        selectedData?.charge_type === "Incidental Charges"
+          ? selectedData?.incidental_charge_value?.mode_of_payment
+          : selectedData?.charge_type === "Property Advocate Charges"
+            ? selectedData?.property_advocate_charge_value?.mode_of_payment
+            : selectedData?.mode_of_payment,
+      chit_id: selectedData?.chit_id ?? "",
+      lot_no: selectedData?.lot_no ?? "",
+      paid_date:
+        selectedData?.charge_type === "Incidental Charges"
+          ? moment(
+              selectedData?.incidental_charge_value?.charge_paid_date,
+            ).format("DD-MM-YYYY")
+          : selectedData?.charge_type === "Property Advocate Charges"
+            ? moment(
+                selectedData?.property_advocate_charge_value?.charge_paid_date,
+              ).format("DD-MM-YYYY")
+            : moment(selectedData?.charge_paid_date).format("DD-MM-YYYY"),
+      cashier_executive:
+        selectedData?.charge_type === "Incidental Charges"
+          ? selectedData?.incidental_charge_value?.cashier_executive
+          : selectedData?.charge_type === "Property Advocate Charges"
+            ? selectedData?.property_advocate_charge_value?.cashier_executive
+            : selectedData?.cashier_executive,
+    };
+    try {
+      await dispatch(
+        createDynamicResource({
+          resourceType: "collectionSMS",
+          data: payload,
+        }),
+      );
+    } catch (e) {
+      console.log(e, "somthing went wrong");
+    }
+  };
+
   const handleClearChargeCol = () => {
     onClose();
     setCollectionValues(initialChargeColDetails);
@@ -344,6 +395,7 @@ export function useChargeColForm({
     handleChargeColChange,
     handleClearChargeCol,
     handleSubmit,
+    handleSendSMS,
     actionLabel,
     errorValidation,
     isDues,

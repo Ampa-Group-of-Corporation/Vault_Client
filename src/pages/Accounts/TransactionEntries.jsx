@@ -426,23 +426,28 @@ export default function TransactionEntries() {
     } = transactionDetail;
     const payload = {
       ...rest,
-      transaction_date: moment(transactionDetail.transaction_date).format(
-        "DD-MM-YYYY",
-      ),
-      ...(transactionDetail.transaction_type !== "Bank to Bank" && {
-        mode_of_payment: transactionDetail.mode_of_payment,
-      }),
+      transaction_date: moment(transactionDetail.transaction_date).isValid()
+        ? moment(transactionDetail.transaction_date).format("DD-MM-YYYY")
+        : null,
+      ...(transactionDetail.transaction_type !== "Bank to Bank" ||
+      transactionDetail.mode_of_payment
+        ? {
+            mode_of_payment: transactionDetail.mode_of_payment,
+          }
+        : {}),
       amount: Number(transactionDetail.amount),
       ...bankFieldsPayload,
-      ...(transactionDetail.mode_of_payment !== "Cash" &&
-        transactionDetail.transaction_type !== "Bank to Bank" && {
-          cheque_date: transactionDetail.cheque_date,
-          cheque_no: transactionDetail.cheque_no,
-        }),
+      ...(["Cheque", "NEFT", "Client Transfer"].includes(
+        transactionDetail.mode_of_payment,
+      ) && {
+        cheque_date: transactionDetail.cheque_date,
+        cheque_no: transactionDetail.cheque_no,
+      }),
       emp_id: employee_id,
     };
     const { isValid, errorValidation } = Helpers.validateAllFields(payload);
     if (!isValid) {
+      console.log(errorValidation, "error");
       setErrorValidation(errorValidation);
       return;
     }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import {
+  createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
   updateDynamicResource,
@@ -8,6 +9,7 @@ import {
 import Helpers from "../../utills/Helpers";
 import { toast } from "react-toastify";
 import { useLocation } from "react-router-dom";
+import moment from "moment";
 
 export function useBRSForm({
   onClose,
@@ -57,8 +59,8 @@ export function useBRSForm({
   const [chequeValues, setChequeValues] = useState(initialChequeDetails);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
-    const { pathname } = useLocation();
-    const isDues = pathname === "/collection/dues";
+  const { pathname } = useLocation();
+  const isDues = pathname === "/collection/dues";
 
   const handleChangeCheque = (e) => {
     const { name, value } = e.target;
@@ -160,6 +162,30 @@ export function useBRSForm({
       }
     } catch (e) {
       console.log(e, "Something went Wrong");
+    }
+  };
+
+  const handleSendSMS = async () => {
+    const payload = {
+      full_name: selectedData?.full_name ?? "",
+      ins_no: selectedData?.ins_no,
+      applicant_id: selectedData?.applicant_id ?? "",
+      paid_amount: selectedData?.brs_charge,
+      mode_of_payment: selectedData?.payment_mode,
+      chit_id: selectedData?.chit_id ?? "",
+      lot_no: selectedData?.lot_no ?? "",
+      paid_date: moment(selectedData?.collected_date).format("DD-MM-YYYY"),
+      cashier_executive: selectedData?.cashier_executive,
+    };
+    try {
+      await dispatch(
+        createDynamicResource({
+          resourceType: "collectionSMS",
+          data: payload,
+        }),
+      );
+    } catch (e) {
+      console.log(e, "somthing went wrong");
     }
   };
 
@@ -321,6 +347,7 @@ export function useBRSForm({
     handleChangeCheque,
     handleSubmit,
     handleCancel,
+    handleSendSMS,
     errorValidation,
     isDues,
   };

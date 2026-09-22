@@ -6102,13 +6102,43 @@ const ApplicationForm = ({
         );
       },
     },
+    ...(canEdit
+      ? [
+          {
+            id: 10,
+            head: "Edit",
+            transform: (_, rowIndex) => {
+              const row = formattedInstallments[rowIndex];
+              if (
+                ![
+                  "partial_collected",
+                  "final_level_approved",
+                  "first_level_approved",
+                  "installment_collected",
+                ].includes(row.ins_approval_status)
+              ) {
+                return "-";
+              }
+              return (
+                <TouchButton
+                  text="Edit"
+                  success
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleModalOpen(row);
+                  }}
+                />
+              );
+            },
+          },
+        ]
+      : []),
     {
-      id: 10,
-      head: "Edit",
+      id: 11,
+      head: "SMS",
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
         if (
-          !canEdit ||
           ![
             "partial_collected",
             "final_level_approved",
@@ -6118,19 +6148,96 @@ const ApplicationForm = ({
         ) {
           return "-";
         }
+        const range = getReceiptRange(row);
+        if (
+          Number(row?.ins_no) >= Number(range?.min) &&
+          Number(row?.ins_no) <= Number(range?.max)
+        ) {
+          return "-";
+        }
+        const hasPartialPayment =
+          Array.isArray(row?.partial_payment) && row.partial_payment.length > 0;
+        if (row?.ins_paid !== "paid" && !hasPartialPayment) {
+          return "-";
+        }
+        return (
+          <TouchButton text="SMS" success onClick={() => handleSendSMS(row)} />
+        );
+      },
+    },
+    {
+      id: 12,
+      head: "print",
+      change: () => "Bulk SMS",
+      transform: (_, rowIndex) => {
+        const row = formattedInstallments[rowIndex];
+        const range = getReceiptRange(row);
+        if (Number(row.ins_no) !== range?.max) {
+          return "-";
+        }
         return (
           <TouchButton
-            text="Edit"
-            success
-            onClick={(e) => {
-              e.stopPropagation();
-              handleModalOpen(row);
+            text="Bulk SMS"
+            touchStyle={{
+              background: "#135ba4e1",
+            }}
+            onClick={async (event) => {
+              event.stopPropagation();
+              const response = await dispatch(
+                fetchDynamicResource({
+                  resourceType: `getAllPaidInstallments?chit_id=${row.chit_id}&lot_no=${row.lot_no}&page=${1}&limit=${100}`,
+                }),
+              );
+              const paidInstallments = response?.payload.data.collections || [];
+              const filteredData = paidInstallments?.filter((item) => {
+                return (
+                  Number(item.installment_range?.min) === Number(range?.min) &&
+                  Number(item.installment_range?.max) === Number(range?.max)
+                );
+              });
+              handleSendSMS({
+                ...filteredData?.[0],
+                ...row,
+                is_bulk: true,
+              });
             }}
           />
         );
       },
     },
   ];
+
+  const handleSendSMS = async (e) => {
+    const payload = {
+      full_name: e?.full_name ?? "",
+      ins_no: e?.is_bulk
+        ? `${e?.installment_range.min} - ${e?.installment_range.max}`
+        : (e?.ins_no ?? ""),
+      applicant_id: e?.applicant_id ?? "",
+      paid_amount: e?.is_bulk
+        ? e?.total_ins_due + e?.excess_amount
+        : (e?.amount_paid_display ?? 0),
+      mode_of_payment:
+        e?.mode_of_payment ?? e?.partial_payment?.[0]?.mode_of_payment ?? "",
+      chit_id: e?.chit_id ?? "",
+      lot_no: e?.lot_no ?? "",
+      paid_date: moment(e?.ins_paid_date).format("DD-MM-YYYY") ?? "",
+      cashier_executive:
+        e?.cashier_executive ??
+        e?.partial_payment?.[0]?.cashier_executive ??
+        "",
+    };
+    try {
+      await dispatch(
+        createDynamicResource({
+          resourceType: "collectionSMS",
+          data: payload,
+        }),
+      );
+    } catch (e) {
+      console.log(e, "somthing went wrong");
+    }
+  };
 
   const formattedInstallments = (() => {
     const grouped = [];
@@ -6927,7 +7034,7 @@ const ApplicationForm = ({
       return;
     }
     // downloadIntimationPDF(selectedGroup);
-    generateIntimationXLS(selectedGroup)
+    generateIntimationXLS(selectedGroup);
   };
 
   const lastInsPaidDate =

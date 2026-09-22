@@ -121,7 +121,7 @@ function AccountTransactionForm({
               label={"Amount"}
               name="amount"
               size={"small"}
-              value={values?.amount}
+              value={Number(values?.amount)}
               onChange={onChange}
               errorMessage={errors.amount}
               number
@@ -141,20 +141,20 @@ function AccountTransactionForm({
               />
             </Grid>
           ))}
-          {values?.transaction_type !== "Bank to Bank" && (
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <DropDown
-                isLabel
-                isSearch
-                label={"Mode Of Payment"}
-                name="mode_of_payment"
-                data={dropDownData[2]}
-                value={values?.mode_of_payment}
-                onChange={onChange}
-                error={errors.mode_of_payment}
-              />
-            </Grid>
-          )}
+          {/* {values?.transaction_type !== "Bank to Bank" && ( */}
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DropDown
+              isLabel
+              isSearch
+              label={"Mode Of Payment"}
+              name="mode_of_payment"
+              data={dropDownData[2]}
+              value={values?.mode_of_payment}
+              onChange={onChange}
+              error={errors.mode_of_payment}
+            />
+          </Grid>
+          {/* )} */}
           {["Cheque", "NEFT", "Client Transfer"].includes(
             values?.mode_of_payment,
           ) && (
@@ -185,7 +185,7 @@ function AccountTransactionForm({
                       lineHeight: 1,
                       letterSpacing: 1.5,
                       fontWeight: 600,
-                      fontFamily:"Garet"
+                      fontFamily: "Garet",
                     }}
                   >
                     {errors.cheque_date}
