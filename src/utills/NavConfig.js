@@ -54,6 +54,7 @@ const collectionRoute = [
     submenu: [
       { id: 47, route: "/collection/dues", text: "Dues" },
       { id: 48, route: "/collection/paid", text: "Paid" },
+      { id: 49, route: "/collection/editlogs", text: "Edit Logs" },
     ],
   },
 ];

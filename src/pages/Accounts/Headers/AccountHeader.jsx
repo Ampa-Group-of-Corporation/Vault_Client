@@ -207,7 +207,7 @@ export default function AccountHeader() {
                   isLabel
                   isSearch
                   label={"Branch"}
-                  data={filteredBranchList}
+                  data={allBranchList}
                   value={filterState.branchFilter}
                   onChange={handleAll}
                 />

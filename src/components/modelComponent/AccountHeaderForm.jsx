@@ -112,10 +112,10 @@ function AccountHeaderForm({
                   >
                     <Checkbox
                       name="report_type"
-                      value="balance_sheet"
+                      value="trail_balance&balance_sheet"
                       checked={
-                        values.report_type === "balance_sheet" ||
-                        selectedData?.report_type === "balance_sheet"
+                        values.report_type === "trail_balance&balance_sheet" ||
+                        selectedData?.report_type === "trail_balance&balance_sheet"
                       }
                       onChange={onChange}
                       sx={{ color: "white" }}
@@ -138,10 +138,10 @@ function AccountHeaderForm({
                   >
                     <Checkbox
                       name="report_type"
-                      value="profit_lose"
+                      value="trail_balance&profit_loss"
                       checked={
-                        values.report_type === "profit_lose" ||
-                        selectedData?.report_type === "profit_lose"
+                        values.report_type === "trail_balance&profit_loss" ||
+                        selectedData?.report_type === "trail_balance&profit_loss"
                       }
                       onChange={onChange}
                       sx={{ color: "white" }}

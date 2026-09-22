@@ -64,11 +64,14 @@ const SuitRemovalForm = ({
   const closeModal = () => {
     setIsOpen(false);
   };
-  
+
   const getButtonText = () => {
     if (PaymentTeam && selectedData?.chit_id && !selectedData?.trans_id)
       return "Update";
-    if (LocalDatabase.development.includes(role) && !selectedData?.chit_id)
+    if (
+      LocalDatabase.development.slice(1).includes(role) &&
+      !selectedData?.chit_id
+    )
       return "Submit";
     if (
       role === "General Manager-Development" &&

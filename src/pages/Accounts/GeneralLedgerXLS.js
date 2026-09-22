@@ -8,11 +8,12 @@ export const generateDummyLedgerData = (
   date,
   filter_data,
 ) => {
-  const openingBalance = Number(op_balance);
+
+  const openingBalance = Number(op_balance?.opening_balance);
   let balance = openingBalance;
 
   const transactions = data?.map((t) => {
-    // balance = balance + t.credit_amt - t.debit_amt;
+    balance = balance + t.credit_amt - t.debit_amt;
     return {
       trans_id: t.journal_id,
       trans_date: moment(t.transaction_date).isValid()
@@ -22,7 +23,7 @@ export const generateDummyLedgerData = (
       comment: t.comment ?? "-",
       debit: t.debit_amt,
       credit: t.credit_amt,
-      balance: balance + t.credit_amt - t.debit_amt,
+      balance: balance,
     };
   });
 
@@ -42,7 +43,7 @@ export const generateDummyLedgerData = (
       ? moment(date.endDate).format("DD-MM-YYYY")
       : "",
     branch: filter_data?.branch,
-    ledger_name: filter_data?.acc_name ?? "-",
+    ledger_name: op_balance?.acc_name ?? "-",
     opening_balance: openingBalance,
     transactions,
     total_debit: totalDebit,

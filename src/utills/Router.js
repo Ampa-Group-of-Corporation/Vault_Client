@@ -56,6 +56,7 @@ import MigrateBRS from "../pages/Collection/MigrateBrs";
 import Canvasser from "../components/Canvasser";
 import GeneralLedger from "../pages/Accounts/GeneralLedger";
 import AccountHeader from "../pages/Accounts/Headers/AccountHeader";
+import CollectionEditLogs from "../pages/Collection/CollectionEditLogs";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -164,7 +165,7 @@ const Router = () => {
           ...local.adminResource,
           ...local.suitRecovery,
           ...local.humanResource,
-          ...local.accounts
+          ...local.accounts,
         ]),
         buildPrivateRoute("/collection/paid", <Paid />, [
           ...local.individual,
@@ -175,7 +176,18 @@ const Router = () => {
           ...local.adminResource,
           ...local.suitRecovery,
           ...local.humanResource,
-          ...local.accounts
+          ...local.accounts,
+        ]),
+        buildPrivateRoute("/collection/editlogs", <CollectionEditLogs />, [
+          ...local.individual,
+          ...local.collection,
+          ...local.development,
+          ...local.auction,
+          ...local.payment,
+          ...local.adminResource,
+          ...local.suitRecovery,
+          ...local.humanResource,
+          ...local.accounts,
         ]),
         buildPrivateRoute("/collection/migrate", <CollectionInstallment />, [
           ...local.individual,
