@@ -170,6 +170,7 @@ const FileUpload = ({
     "Transfer Document": "transfer_doc",
     "Collection Documents": "collection_doc",
     "Transaction Attachments": "transaction_files",
+    "Paid Attachments": "collection_docs",
   };
   return (
     <Grid container spacing={3} justifyContent="center">

@@ -8,8 +8,10 @@ export const generateDummyLedgerData = (
   date,
   filter_data,
 ) => {
-
-  const openingBalance = Number(op_balance?.opening_balance);
+  const entryType = op_balance.opening_entry === "credit" ? "Cr" : "Dr";
+  const openingBalance =
+    Number(op_balance.opening_balance) *
+    (op_balance.opening_entry === "credit" ? 1 : -1);
   let balance = openingBalance;
 
   const transactions = data?.map((t) => {
@@ -23,7 +25,7 @@ export const generateDummyLedgerData = (
       comment: t.comment ?? "-",
       debit: t.debit_amt,
       credit: t.credit_amt,
-      balance: balance,
+      balance: Math.abs(balance),
     };
   });
 
@@ -45,6 +47,7 @@ export const generateDummyLedgerData = (
     branch: filter_data?.branch,
     ledger_name: op_balance?.acc_name ?? "-",
     opening_balance: openingBalance,
+    entry_type: entryType,
     transactions,
     total_debit: totalDebit,
     total_credit: totalCredit,
@@ -80,10 +83,12 @@ const COL = {
 };
 
 export const generateGeneralLedgerXLS = async (data, returnBlob = false) => {
+
   if (data?.transactions?.length === 0) {
     toast.info("No transactions found for the selected criteria.");
     return;
   }
+
   const closingBalance =
     data.total_credit + data.opening_balance - data.total_debit;
 
@@ -202,7 +207,7 @@ export const generateGeneralLedgerXLS = async (data, returnBlob = false) => {
     fontName: "Arial",
     align: "right",
   });
-  setCell(5, 13, 13, data.opening_balance, {
+  setCell(5, 13, 13, `${Math.abs(data.opening_balance)} (${data.entry_type})`, {
     align: "center",
     numFmt: NUM_FMT,
     shrink: true,
@@ -272,20 +277,13 @@ export const generateGeneralLedgerXLS = async (data, returnBlob = false) => {
       shrink: true,
     });
 
-    const balanceFormula =
-      idx === 0 ? `M5-M${r}+N${r}` : `+O${r - 1}-M${r}+N${r}`;
-    setCell(
-      r,
-      COL.BALANCE,
-      COL.BALANCE,
-      { formula: balanceFormula },
-      {
-        align: "right",
-        numFmt: NUM_FMT,
-        fontName: "Times New Roman",
-        fill: BALANCE_FILL,
-      },
-    );
+    setCell(r, COL.BALANCE, COL.BALANCE, t.balance, {
+      align: "right",
+      numFmt: NUM_FMT,
+      fontName: "Times New Roman",
+      fill: BALANCE_FILL,
+    });
+
     r++;
   });
 

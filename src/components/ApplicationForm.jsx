@@ -275,9 +275,8 @@ const ApplicationForm = ({
   const [finalSuretySetdata, setfinalSuretySetdata] = useState([]);
   const [futuredDues, setFuturedDues] = useState(0);
   const [finalSuretyDetails, setFinalSuretyDetails] = useState({});
-  // const [paidAttachments, setPaidAttachments] = useState({});
-  // const [finalPaidDoc, setFinalPaidDoc] = useState([]);
-  // const [isPaidOpen, setIsPaidOpen] = useState(false);
+  const [paidAttachments, setPaidAttachments] = useState({});
+  const [isPaidOpen, setIsPaidOpen] = useState(false);
   const [showWinnerDetails, setShowWinnerDetails] = useState([]);
   const [isFinalSuretyAvailable, setIsFinalSuretyAvailable] = useState(false);
   const [filteredData, setFilteredData] = useState({
@@ -1989,6 +1988,10 @@ const ApplicationForm = ({
     setSelectedImage(null);
   };
 
+  const handlePreviewOpen = () => {
+    setIsPaidOpen(true);
+  }
+
   useEffect(() => {
     if (selected !== "special_member_permissions" || !filteredData?.chit_id)
       return;
@@ -2010,44 +2013,52 @@ const ApplicationForm = ({
       ? "Company Name"
       : "Full Name";
 
-  // const handleTransactionFileChange = (formType, key, file) => {
-  //   if (formType !== "transaction_files") return;
+  const handleTransactionFileChange = (formType, key, file) => {
+    if (formType !== "collection_docs") return;
 
-  //   setPaidAttachments((prev) => ({
-  //     ...prev,
-  //     [key]: file || null,
-  //   }));
-  // };
+    setPaidAttachments((prev) => ({
+      ...prev,
+      [key]: file || null,
+    }));
+  };
 
-  // const handlePaidMultipleDoc = async () => {
-  //   if (!paidAttachments || Object.keys(paidAttachments).length === 0) {
-  //     toast.info("At least one document must be uploaded.");
-  //     return;
-  //   }
-  //   if (Object.keys(paidAttachments || {}).length > 10) {
-  //     toast.info("You can upload a maximum of 10 documents.");
-  //     return;
-  //   }
-  //   const payload = Helpers.createFormData(paidAttachments);
-  //   const headers = {
-  //     "Content-Type": "multipart/form-data",
-  //   };
-  //   try {
-  //     const response = await dispatch(
-  //       updateDynamicResource({
-  //         resourceType: `updateTransationFile/${id}`,
-  //         data: payload,
-  //         headers: headers,
-  //       }),
-  //     );
-  //     if (response?.payload.data.status === 200) {
-  //       // await getJournelEntrie();
-  //       setPaidAttachments({});
-  //     }
-  //   } catch (e) {
-  //     console.log(e, "error from upload multiple doc");
-  //   }
-  // };
+  const receiptNo = Array.isArray(editApplication?.receipt_no)
+    ? editApplication?.receipt_no.at(-1) || ""
+    : editApplication?.receipt_no || "";
+
+  const handlePaidMultipleDoc = async () => {
+    if (!paidAttachments || Object.keys(paidAttachments).length === 0) {
+      toast.info("At least one document must be uploaded.");
+      return;
+    }
+    const payload = {
+      ...paidAttachments,
+      applicant_id:editApplication?.applicant_id,
+      chit_id:editApplication?.chit_id,
+      lot_no:editApplication?.lot_no,
+      collection_type:"INSTALLMENT",
+    }
+    const finalData = Helpers.createFormData(payload);
+    const headers = {
+      "Content-Type": "multipart/form-data",
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: `collectionDocUploda/${receiptNo}`,
+          data: finalData,
+          headers: headers,
+        }),
+      );
+      if (response?.payload.data.status === 200) {
+        await onSaveSuccess?.();
+        setPaidAttachments({});
+        setShowForm(false);
+      }
+    } catch (e) {
+      console.log(e, "error from upload multiple doc");
+    }
+  };
 
   const handleSpecialPermissonChange = (e) => {
     const { name, value } = e.target;
@@ -9688,7 +9699,7 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
-                  {editApplication?.collection_doc?.length > 0 && (
+                  {/* {editApplication?.collection_doc?.length > 0 && (
                     <Grid
                       item
                       xl={12}
@@ -9723,7 +9734,7 @@ const ApplicationForm = ({
                         />
                       </Grid>
                     </Grid>
-                  )}
+                  )} */}
                   <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                     <TextAreaComponent
                       textAreaLabel={"Cashier Comments"}
@@ -9731,7 +9742,7 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
-                  {/* <Grid
+                  <Grid
                     container
                     spacing={2}
                     p={2}
@@ -9747,7 +9758,7 @@ const ApplicationForm = ({
                       <FileUpload
                         labels={["Paid Attachments"]}
                         data={paidAttachments}
-                        formType={"transaction_files"}
+                        formType={"collection_docs"}
                         onFileChange={handleTransactionFileChange}
                       />
                     </Grid>
@@ -9756,7 +9767,7 @@ const ApplicationForm = ({
                         isLabel
                         textAreaLabel={"Previous Document Url's"}
                         name={"document_name"}
-                        value={documentList}
+                        value={collectionDocuments}
                         size={"small"}
                         style={{
                           minHeight: "100px",
@@ -9779,12 +9790,12 @@ const ApplicationForm = ({
                       />
                       <SubmitButton
                         onClick={() => {
-                          handlePreview(finalPaidDoc);
+                          handlePreviewOpen(collectionDocuments);
                         }}
                         text={"Preview"}
                       />
                     </Box>
-                  </Grid> */}
+                  </Grid>
                   <Box
                     sx={{
                       width: "100%",
@@ -20167,10 +20178,10 @@ const ApplicationForm = ({
           </DialogContent>
         </Dialog>
       )}
-      {/* {isPaidOpen && (
+      {isPaidOpen && (
         <Dialog
           open={isPaidOpen}
-          onClose={closePreviewModel}
+          onClose={() => setIsPaidOpen(false)}
           maxWidth="xl"
           fullWidth
           PaperProps={{
@@ -20184,13 +20195,13 @@ const ApplicationForm = ({
         >
           <DialogContent sx={{ p: 0, height: "100%" }}>
             <FilePreview
-              fileUrl={finalPaidDoc}
+              fileUrl={editApplication?.collection_doc || []}
               title="Preview"
-              onClose={closePreviewModel}
+              onClose={() => setIsPaidOpen(false)}
             />
           </DialogContent>
         </Dialog>
-      )} */}
+      )}
     </>
   );
 };

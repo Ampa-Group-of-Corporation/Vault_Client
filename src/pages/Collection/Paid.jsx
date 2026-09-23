@@ -297,7 +297,6 @@ export default function Paid() {
           },
         }),
       );
-      console.log("7️⃣ getInstaments response:", response?.payload?.data);
       setIntallment(response?.payload?.data);
     } catch (e) {
       console.error("Error fetching installments:", e);

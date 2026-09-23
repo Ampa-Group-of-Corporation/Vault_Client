@@ -234,7 +234,9 @@ const GeneralLedger = () => {
     ?.reduce((acc, item) => acc + item.amount, 0);
 
   const closing_amt =
-    Number(openingBal.opening_balance) + credit_amt - debit_amt;
+    Number(openingBal.opening_balance) *
+      (openingBal.opening_entry === "credit" ? 1 : -1) +
+    (Number(credit_amt) - Number(debit_amt));
 
   // const originalCredit = ledgerDetail?.filter((item) => item.is_credit)
   //   ?.reduce((acc, item) => acc + item.amount, 0);
@@ -248,6 +250,7 @@ const GeneralLedger = () => {
   // const closingType = originalClosingAmt > 0 ? "Cr" : originalClosingAmt < 0 ? "Dr" : "";
 
   const closingType = closing_amt > 0 ? "Cr" : closing_amt < 0 ? "Dr" : "";
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       {loadingRedux && <Loader />}
