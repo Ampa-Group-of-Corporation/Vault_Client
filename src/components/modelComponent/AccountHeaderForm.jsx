@@ -52,6 +52,7 @@ function AccountHeaderForm({
               onChange={onChange}
               error={errors.branch}
               validationMessage={errors.branch}
+              disabled={selectedData?.acc_id}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -63,6 +64,7 @@ function AccountHeaderForm({
               value={values?.acc_name || selectedData?.acc_name}
               onChange={onChange}
               errorMessage={errors.acc_name}
+              disabled={selectedData?.acc_id}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -77,6 +79,7 @@ function AccountHeaderForm({
               onChange={onChange}
               validationMessage={errors.acc_entry}
               error={errors.acc_entry}
+              disabled={selectedData?.acc_id}
             />
           </Grid>
           {selectedData?.acc_entry !== "AUTOMATIC" && (
@@ -119,6 +122,7 @@ function AccountHeaderForm({
                       }
                       onChange={onChange}
                       sx={{ color: "white" }}
+                      disabled={selectedData?.acc_id}
                     />
                     <p
                       style={{
@@ -145,6 +149,7 @@ function AccountHeaderForm({
                       }
                       onChange={onChange}
                       sx={{ color: "white" }}
+                      disabled={selectedData?.acc_id}
                     />
                     <p
                       style={{
@@ -185,6 +190,7 @@ function AccountHeaderForm({
                   error={errors.subledger}
                   // multiple
                   // showCheckbox
+                  disabled={selectedData?.acc_id}
                 />
               </Grid>
             </>

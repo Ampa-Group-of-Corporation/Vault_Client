@@ -53,10 +53,10 @@ function AccountUpdateTransactionForm({
               label={"Amount"}
               name="amount"
               size={"small"}
-              value={Number(values?.amount)}
+              value={values?.amount}
               onChange={onChange}
               errorMessage={errors.amount}
-              number
+              numericspl
             />
           </Grid>
           {selectedData?.transaction_type === "Journal Voucher" && (

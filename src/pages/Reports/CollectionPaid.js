@@ -231,6 +231,9 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
           <td class="left">
             ${text(payment ? payment.cashier_comment : row.cashier_comment)}
           </td>
+          <td class="left">
+            ${text(row.group_status)}
+          </td>
         </tr>
       `;
       });
@@ -431,6 +434,7 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
         <th style="width:5%">Winner</th>
         <th style="width:7%">Created By</th>
         <th style="width:9%">Comments</th>
+        <th style="width:7%">Group Status</th>
       </tr>
     </thead>
     <tbody>

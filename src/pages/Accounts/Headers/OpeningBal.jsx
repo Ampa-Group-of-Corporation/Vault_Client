@@ -12,13 +12,14 @@ import {
   getResourceCode,
 } from "../../../redux/resourceSlice";
 import Loader from "../../../components/loader/Loader";
+import DropDown from "../../../components/DropDown";
 
 const dummyHead = [
   { id: 1, head: "id" },
   { id: 2, head: "financial_year" },
   {
     id: 3,
-    head: "branch"
+    head: "branch",
   },
   {
     id: 4,
@@ -43,6 +44,7 @@ export default function OpeningBal() {
     getResourceCode(state, "getAllOpeningBalance"),
   );
   const loadingRedux = useSelector((state) => state.resource.loading);
+  const [branch, setBranch] = useState("");
 
   const dispatch = useDispatch();
   useEffect(() => {
@@ -75,6 +77,10 @@ export default function OpeningBal() {
     }
   }, [dispatch, getAllAccHeaders]);
 
+  const handleChange = (e) => {
+    setBranch(e.target.value);
+  };
+
   const handleOpen = () => {
     setOpen(!open);
   };
@@ -103,6 +109,17 @@ export default function OpeningBal() {
     setSelectedRowData(rowData);
     setOpen(true);
   };
+
+  const filterdOpeningBalance = getAllOpeningBal?.data?.filter((item) => {
+    if (branch) {
+      return item.branch.toLowerCase() === branch.toLowerCase();
+    }
+    return true;
+  });
+
+  const handleReset = () => {
+    setBranch("");
+  };
   return (
     <>
       {loadingRedux && <Loader />}
@@ -127,21 +144,45 @@ export default function OpeningBal() {
         >
           Back
         </Button>
-        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "flex-end",
-              marginBlock: 2,
-            }}
-          >
-            <TouchButton text="Add" success onClick={handleOpen} />
-          </Box>
+        <Grid container spacing={2} alignItems="center" paddingBlock={2}>
+          <Grid item xl={4} lg={4} md={4} sm={6} xs={6}>
+            <DropDown
+              isLabel
+              isSearch
+              label="Branch"
+              name="branch"
+              size="small"
+              data={allBranchList}
+              value={branch}
+              onChange={handleChange}
+            />
+          </Grid>
+          <Grid item xl={4} lg={4} md={4} sm={3} xs={3}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "flex-start",
+                mt: 3,
+              }}
+            >
+              <TouchButton text="Reset" success onClick={handleReset} />
+            </Box>
+          </Grid>
+          <Grid item xl={4} lg={4} md={4} sm={3} xs={3}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "flex-end",
+                mt: 3,
+              }}
+            >
+              <TouchButton text="Add" success onClick={handleOpen} />
+            </Box>
+          </Grid>
         </Grid>
-
         <TableComponent
           heading={dummyHead}
-          rows={getAllOpeningBal?.data || []}
+          rows={filterdOpeningBalance || []}
           openModal={true}
           // loading={loading}
           selectedData={openApplicationModel}
@@ -153,7 +194,7 @@ export default function OpeningBal() {
         onClose={handleClose}
         title={"Opening Balance"}
         width={"550px"}
-        height={"auto"}
+        height={"350px"}
         selectedProp="openingBalanceCreation"
         dropDownData={[allBranchList, getAllAccHeaders?.data]}
         selectedData={selectedRowData}

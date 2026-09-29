@@ -9,7 +9,6 @@ import {
   getResourceCode,
 } from "../../redux/resourceSlice";
 import { background_color, font_color } from "../../utills/style";
-import ModalComponent from "../../components/ModalComponent";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -38,10 +37,16 @@ const heading = [
 ];
 
 const GeneralLedger = () => {
-  const [modelCreation, setModelCreation] = useState(false);
-  const [filteredData, setFilteredData] = useState({
-    branch: "",
-    acc_code: "",
+  const [filteredData, setFilteredData] = useState(() => {
+    const saved = sessionStorage.getItem("generalLedgerFilters");
+    return saved
+      ? JSON.parse(saved)
+      : {
+          branch: "",
+          acc_code: "",
+          startDate: null,
+          endDate: null,
+        };
   });
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
@@ -54,11 +59,16 @@ const GeneralLedger = () => {
   const [ledgerDetail, setLedgerDetail] = useState([]);
   const [openingBal, setOpeningBal] = useState({});
   const [isGenerating, setIsGenerating] = useState(false);
-  const [dateRange, setDateRange] = useState({
-    startDate: null,
-    endDate: null,
-  });
+  const navigate = useNavigate();
+
   const gridRef = React.useRef();
+
+  useEffect(() => {
+    sessionStorage.setItem(
+      "generalLedgerFilters",
+      JSON.stringify(filteredData),
+    );
+  }, [filteredData]);
 
   useEffect(() => {
     if (!getAllBranch) {
@@ -80,18 +90,35 @@ const GeneralLedger = () => {
     }
   }, [dispatch, getAllAccHeaders]);
 
-  const options = (getAllAccHeaders?.data || [])
-    // ?.filter((head) => head.branch === filteredData.branch)
-    ?.filter(
+  // const options = (getAllAccHeaders?.data || [])
+  //   ?.filter(
+  //     (head) =>
+  //       filteredData?.branch === "All" || head.branch === filteredData?.branch,
+  //   )
+  //   ?.map((item, idx) => {
+  //     return {
+  //       id: item.acc_code,
+  //       name: `${item.acc_name} - (${item.branch})`,
+  //     };
+  //   });
+
+  const options = useMemo(() => {
+  const list = Array.isArray(getAllAccHeaders?.data) ? getAllAccHeaders.data : [];
+  const selectedBranch = (filteredData?.branch || "").trim().toLowerCase();
+
+  return list
+    .filter(
       (head) =>
-        filteredData?.branch === "All" || head.branch === filteredData?.branch,
+        !selectedBranch ||                       
+        selectedBranch === "all" ||
+        (head.branch || "").trim().toLowerCase() === selectedBranch,
     )
-    ?.map((item, idx) => {
-      return {
-        id: item.acc_code,
-        name: `${item.acc_name} - (${item.branch})`,
-      };
-    });
+    .map((item) => ({
+      id: `${item.acc_code}|${item.branch}`,    
+      acc_code: item.acc_code,                   
+      name: `${item.acc_name} - (${item.branch})`,
+    }));
+}, [getAllAccHeaders?.data, filteredData?.branch]);
 
   const allBranchList = (getAllBranch?.branches || []).map((item) => ({
     id: item.branch_id,
@@ -104,7 +131,6 @@ const GeneralLedger = () => {
   };
 
   const filteredBranchList = [defaultBranch, ...(allBranchList || [])];
-
   const handleGet = async () => {
     if (!filteredData.branch || !filteredData.acc_code) {
       toast.error("Please Select the Branch and Header Name...");
@@ -118,12 +144,12 @@ const GeneralLedger = () => {
             ...(filteredData.branch !== "All" && {
               branch: filteredData.branch,
             }),
-            acc_code: filteredData.acc_code,
-            from_date: moment(dateRange.startDate).isValid()
-              ? moment(dateRange.startDate).format("YYYY-MM-DD")
+            acc_code: filteredData.acc_code?.split("|")?.[0],
+            from_date: moment(filteredData.startDate).isValid()
+              ? moment(filteredData.startDate).format("YYYY-MM-DD")
               : "",
-            to_date: moment(dateRange.endDate).isValid()
-              ? moment(dateRange.endDate).format("YYYY-MM-DD")
+            to_date: moment(filteredData.endDate).isValid()
+              ? moment(filteredData.endDate).format("YYYY-MM-DD")
               : "",
           },
         }),
@@ -149,20 +175,20 @@ const GeneralLedger = () => {
     const journal = updatedData ?? [];
     let filtered = [...journal];
 
-    if (dateRange.startDate || dateRange.endDate) {
+    if (filteredData.startDate || filteredData.endDate) {
       filtered = filtered.filter((entry) => {
         const entryDate = moment(entry.transaction_date);
 
-        if (dateRange.startDate && !dateRange.endDate) {
-          return entryDate.isSameOrAfter(moment(dateRange.startDate), "day");
+        if (filteredData.startDate && !filteredData.endDate) {
+          return entryDate.isSameOrAfter(moment(filteredData.startDate), "day");
         }
-        if (!dateRange.startDate && dateRange.endDate) {
-          return entryDate.isSameOrBefore(moment(dateRange.endDate), "day");
+        if (!filteredData.startDate && filteredData.endDate) {
+          return entryDate.isSameOrBefore(moment(filteredData.endDate), "day");
         }
-        if (dateRange.startDate && dateRange.endDate) {
+        if (filteredData.startDate && filteredData.endDate) {
           return (
-            entryDate.isSameOrAfter(moment(dateRange.startDate), "day") &&
-            entryDate.isSameOrBefore(moment(dateRange.endDate), "day")
+            entryDate.isSameOrAfter(moment(filteredData.startDate), "day") &&
+            entryDate.isSameOrBefore(moment(filteredData.endDate), "day")
           );
         }
 
@@ -171,10 +197,14 @@ const GeneralLedger = () => {
     }
 
     return filtered;
-  }, [updatedData, dateRange.startDate, dateRange.endDate]);
+  }, [updatedData, filteredData.startDate, filteredData.endDate]);
 
   const handleRangeChange = ({ startDate, endDate }) => {
-    setDateRange({ startDate, endDate });
+    setFilteredData((prev) => ({
+      ...prev,
+      startDate,
+      endDate,
+    }));
   };
 
   const handleLedgerPDF = async () => {
@@ -183,7 +213,6 @@ const GeneralLedger = () => {
       const data = generateDummyLedgerData(
         filteredEntries,
         openingBal,
-        dateRange,
         filteredData,
       );
       if (data?.transactions?.length === 0) {
@@ -204,7 +233,6 @@ const GeneralLedger = () => {
       const data = generateDummyLedgerData(
         filteredEntries,
         openingBal,
-        dateRange,
         filteredData,
       );
       await generateGeneralLedgerXLS(data);
@@ -219,19 +247,20 @@ const GeneralLedger = () => {
     setFilteredData({
       branch: "",
       acc_code: "",
+      startDate: null,
+      endDate: null,
     });
     setLedgerDetail([]);
     setOpeningBal({});
-    setDateRange({ startDate: null, endDate: null });
   };
 
   const credit_amt = filteredEntries
     ?.filter((item) => item.is_credit)
-    ?.reduce((acc, item) => acc + item.amount, 0);
+    ?.reduce((acc, item) => acc + Number(item.amount), 0);
 
   const debit_amt = filteredEntries
     ?.filter((item) => item.is_debit)
-    ?.reduce((acc, item) => acc + item.amount, 0);
+    ?.reduce((acc, item) => acc + Number(item.amount), 0);
 
   const closing_amt =
     Number(openingBal.opening_balance) *
@@ -293,8 +322,8 @@ const GeneralLedger = () => {
             <Grid item xl={6} lg={6} md={6} sm={6} xs={12}>
               <DateComponent
                 isRangeFilter={true}
-                startDate={dateRange.startDate}
-                endDate={dateRange.endDate}
+                startDate={filteredData.startDate}
+                endDate={filteredData.endDate}
                 onRangeChange={handleRangeChange}
                 startDateLabel="From Date"
                 endDateLabel="To Date"
@@ -362,8 +391,9 @@ const GeneralLedger = () => {
               heading={heading}
               rows={filteredEntries}
               loading={loadingRedux}
-              //   selectedData={(e) => handleModalOpen(e)}
-              selectedData={() => {}}
+              selectedData={(e) =>
+                navigate(`/account/transaction/${e?.journal_group_no}`)
+              }
               openModal
             />
           </Box>
@@ -400,17 +430,6 @@ const GeneralLedger = () => {
                 : "0"}
             </h2>
           </Box>
-          {/* <ModalComponent
-            title={"Revoked Dividend Creation"}
-            key={modelCreation ? "open" : "closed"}
-            open={modelCreation}
-            onClose={handleonCloseModal}
-            selectedProp={"RevokedDividendCreation"}
-            width={"600px"}
-            height={"370px"}
-            selectedData={selectedRowData}
-            dropDownData={filteredData}
-          /> */}
         </Box>
       </Card>
     </div>

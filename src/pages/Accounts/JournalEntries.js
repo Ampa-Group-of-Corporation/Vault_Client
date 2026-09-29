@@ -67,8 +67,6 @@ const columns = [
 let rowIdCounter = 1;
 const nextRowId = () => rowIdCounter++;
 
-// New (unsaved) rows never have an entry_id — that's how we tell
-// "new row to be created" apart from "existing row loaded from DB".
 const createEmptyRow = (transactionType) => {
   const isCredit = transactionType === "Credit";
   const isDebit = transactionType === "Debit";
@@ -109,6 +107,7 @@ export default function JournalEntries() {
   const [transactionAttachments, setTransactionAttachments] = useState({});
   const [finalsuretyDoc, setFinalSuretyDoc] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [isUploadDocsOpen, setIsUploadDocsOpen] = useState(false);
 
   useEffect(() => {
     if (!getAllAccHeaders) {
@@ -125,6 +124,7 @@ export default function JournalEntries() {
   const handlePreview = () => {
     setIsOpen(true);
   };
+
   const closePreviewModel = () => {
     setIsOpen(false);
   };
@@ -327,7 +327,7 @@ export default function JournalEntries() {
     const payload = {
       journal_group_id: Number(data?.entry_details?.[0]?.journal_group_no),
       acc_code: getCode(newRow.account) ?? "",
-      acc_id:accountId,
+      acc_id: accountId,
       amount:
         newRow.entry_type === "Credit"
           ? Number(newRow.credit)
@@ -463,6 +463,9 @@ export default function JournalEntries() {
       if (response.payload.data.status === 200) {
         setUpdateBtn(false);
         navigate(-1);
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllTransation" }),
+        );
       }
     } catch (e) {
       console.log(e, "something went wrong");
@@ -471,12 +474,12 @@ export default function JournalEntries() {
 
   const handleEdit = () => setIsEditing(true);
 
-  const handleCancel = () => {
-    if (id) {
-      setIsEditing(false);
-      setEditableRowIds([]);
-    }
-  };
+  // const handleCancel = () => {
+  //   if (id) {
+  //     setIsEditing(false);
+  //     setEditableRowIds([]);
+  //   }
+  // };
 
   const branchList = getAllBranch?.branches?.map((item, index) => ({
     id: index,
@@ -520,19 +523,19 @@ export default function JournalEntries() {
                 name={"transaction_date"}
                 value={data.transaction_date}
                 onChange={handleJouralChanges}
-                disabled={!isEditing}
+                disabled={true}
               />
             </Grid>
             <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-              <DropDown
+              <InputComponent
                 isLabel
-                isSearch
                 label={"Branch"}
-                data={branchList}
+                // data={branchList}
                 name={"branch"}
+                size={"small"}
                 value={data.branch}
                 onChange={handleJouralChanges}
-                disabled={!isEditing}
+                disabled={true}
               />
             </Grid>
             {data.transaction_status === "Completed" && (
@@ -593,13 +596,28 @@ export default function JournalEntries() {
           width: "97.5%",
         }}
       >
-        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-          <FileUpload
-            labels={["Transaction Attachments"]}
-            data={transactionAttachments}
-            formType={"transaction_files"}
-            onFileChange={handleTransactionFileChange}
-          />
+        <Grid container spacing={2} p={2}>
+          <Grid item xl={9} lg={9} md={9} sm={10} xs={10}>
+            <FileUpload
+              labels={["Transaction Attachments"]}
+              data={transactionAttachments}
+              formType={"transaction_files"}
+              onFileChange={handleTransactionFileChange}
+            />
+          </Grid>
+          {Object.keys(transactionAttachments).length > 0 && (
+            <Grid item xl={3} lg={3} md={3} sm={2} xs={2} mt={3.5}>
+              <SubmitButton
+                onClick={() => {
+                  setIsUploadDocsOpen(true);
+                }}
+                text={"View"}
+                buttonStyle={{
+                  borderRadius: "4px",
+                }}
+              />
+            </Grid>
+          )}
         </Grid>
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <TextAreaComponent
@@ -623,13 +641,27 @@ export default function JournalEntries() {
             padding: "1rem",
           }}
         >
-          <SubmitButton onClick={handleUploadMultipleDoc} text={"Submit"} />
-          <SubmitButton
-            onClick={() => {
-              handlePreview(finalsuretyDoc);
-            }}
-            text={"Preview"}
-          />
+          {transactionAttachments?.transaction_files?.length > 0 && (
+            <SubmitButton
+              onClick={handleUploadMultipleDoc}
+              text={"Submit"}
+              buttonStyle={{
+                borderRadius: "4px",
+              }}
+            />
+          )}
+          {finalsuretyDoc?.length > 0 && (
+            <SubmitButton
+              onClick={() => {
+                handlePreview(finalsuretyDoc);
+              }}
+              text={"View Documents"}
+              buttonStyle={{
+                width: "150px",
+                borderRadius: "4px",
+              }}
+            />
+          )}
         </Box>
       </Grid>
       {isOpen && (
@@ -652,6 +684,30 @@ export default function JournalEntries() {
               fileUrl={finalsuretyDoc}
               title="Preview"
               onClose={closePreviewModel}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+      {isUploadDocsOpen && (
+        <Dialog
+          open={isUploadDocsOpen}
+          onClose={() => setIsUploadDocsOpen(false)}
+          maxWidth="xl"
+          fullWidth
+          PaperProps={{
+            sx: {
+              height: "95vh",
+              width: "70vw",
+              maxHeight: "95vh",
+              overflow: "hidden",
+            },
+          }}
+        >
+          <DialogContent sx={{ p: 0, height: "100%" }}>
+            <FilePreview
+              fileUrl={transactionAttachments?.transaction_files || []}
+              title="Preview"
+              onClose={() => setIsUploadDocsOpen(false)}
             />
           </DialogContent>
         </Dialog>

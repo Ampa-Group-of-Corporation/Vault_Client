@@ -277,6 +277,8 @@ const ApplicationForm = ({
   const [finalSuretyDetails, setFinalSuretyDetails] = useState({});
   const [paidAttachments, setPaidAttachments] = useState({});
   const [isPaidOpen, setIsPaidOpen] = useState(false);
+  const [isUploadDocsOpen, setIsUploadDocsOpen] = useState(false);
+  const [isUploadSuretyDocsOpen, setIsUploadSuretyDocsOpen] = useState(false);
   const [showWinnerDetails, setShowWinnerDetails] = useState([]);
   const [isFinalSuretyAvailable, setIsFinalSuretyAvailable] = useState(false);
   const [filteredData, setFilteredData] = useState({
@@ -760,6 +762,9 @@ const ApplicationForm = ({
 
         setSelectedImage(data?.document_upload);
         setIsFinalSuretyAvailable(isAvailable);
+        setFinalSuretyDoc({
+          document_upload: "",
+        });
 
         if (isAvailable) {
           setFinalSuretyDetails(data);
@@ -1990,7 +1995,7 @@ const ApplicationForm = ({
 
   const handlePreviewOpen = () => {
     setIsPaidOpen(true);
-  }
+  };
 
   useEffect(() => {
     if (selected !== "special_member_permissions" || !filteredData?.chit_id)
@@ -2033,11 +2038,11 @@ const ApplicationForm = ({
     }
     const payload = {
       ...paidAttachments,
-      applicant_id:editApplication?.applicant_id,
-      chit_id:editApplication?.chit_id,
-      lot_no:editApplication?.lot_no,
-      collection_type:"INSTALLMENT",
-    }
+      applicant_id: editApplication?.applicant_id,
+      chit_id: editApplication?.chit_id,
+      lot_no: editApplication?.lot_no,
+      collection_type: "INSTALLMENT",
+    };
     const finalData = Helpers.createFormData(payload);
     const headers = {
       "Content-Type": "multipart/form-data",
@@ -9754,13 +9759,28 @@ const ApplicationForm = ({
                       // width: "97.5%",
                     }}
                   >
-                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                      <FileUpload
-                        labels={["Paid Attachments"]}
-                        data={paidAttachments}
-                        formType={"collection_docs"}
-                        onFileChange={handleTransactionFileChange}
-                      />
+                    <Grid container spacing={2} p={2}>
+                      <Grid item xl={9} lg={9} md={9} sm={10} xs={10}>
+                        <FileUpload
+                          labels={["Paid Attachments"]}
+                          data={paidAttachments}
+                          formType={"collection_docs"}
+                          onFileChange={handleTransactionFileChange}
+                        />
+                      </Grid>
+                      {Object.keys(paidAttachments)?.length > 0 && (
+                        <Grid item xl={3} lg={3} md={3} sm={2} xs={2} mt={3.5}>
+                          <SubmitButton
+                            onClick={() => {
+                              setIsUploadDocsOpen(true);
+                            }}
+                            text={"View"}
+                            buttonStyle={{
+                              borderRadius: "4px",
+                            }}
+                          />
+                        </Grid>
+                      )}
                     </Grid>
                     <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                       <TextAreaComponent
@@ -9784,15 +9804,23 @@ const ApplicationForm = ({
                         padding: "1rem",
                       }}
                     >
-                      <SubmitButton
-                        onClick={handlePaidMultipleDoc}
-                        text={"Submit"}
-                      />
+                      {paidAttachments?.collection_docs?.length > 0 && (
+                        <SubmitButton
+                          onClick={handlePaidMultipleDoc}
+                          text={"Submit"}
+                          buttonStyle={{
+                            borderRadius: "4px",
+                          }}
+                        />
+                      )}
                       <SubmitButton
                         onClick={() => {
                           handlePreviewOpen(collectionDocuments);
                         }}
                         text={"Preview"}
+                        buttonStyle={{
+                          borderRadius: "4px",
+                        }}
                       />
                     </Box>
                   </Grid>
@@ -10129,13 +10157,15 @@ const ApplicationForm = ({
                               errorText={errorValidation.collection_doc}
                             />
                           </Grid>
-                          <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
-                            <TouchButton
-                              text="Preview"
-                              onClick={() => setChequePreview(true)}
-                              sx={{ width: { xs: "100%", sm: "auto" } }}
-                            />
-                          </Grid>
+                          {collectionDetails?.collection_doc?.length > 0 && (
+                            <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
+                              <TouchButton
+                                text="View"
+                                onClick={() => setChequePreview(true)}
+                                sx={{ width: { xs: "100%", sm: "auto" } }}
+                              />
+                            </Grid>
+                          )}
                         </Grid>
                       )}
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -16234,13 +16264,37 @@ const ApplicationForm = ({
                       Upload Documents :
                     </h1>
                   </Grid>
-                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  {/* <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                     <FileUpload
                       labels={["Document Upload"]}
                       onFileChange={handleFileChange}
                       data={finalsuretyDoc?.document_upload}
                       formType={"final_surety_doc"}
                     />
+                  </Grid> */}
+                  <Grid container spacing={2} p={2}>
+                    <Grid item xl={9} lg={9} md={9} sm={10} xs={10}>
+                      <FileUpload
+                        labels={["Document Upload"]}
+                        onFileChange={handleFileChange}
+                        data={finalsuretyDoc?.document_upload}
+                        formType={"final_surety_doc"}
+                      />
+                    </Grid>
+                    {Object.keys(finalsuretyDoc?.document_upload)?.length >
+                      0 && (
+                      <Grid item xl={3} lg={3} md={3} sm={2} xs={2} mt={3.5}>
+                        <SubmitButton
+                          onClick={() => {
+                            setIsUploadSuretyDocsOpen(true);
+                          }}
+                          text={"View"}
+                          buttonStyle={{
+                            borderRadius: "4px",
+                          }}
+                        />
+                      </Grid>
+                    )}
                   </Grid>
                   <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                     <TextAreaComponent
@@ -16268,19 +16322,23 @@ const ApplicationForm = ({
                       "Assistant Manager-Payment",
                       "Associates-Payment",
                       "General Manager-Payment",
-                    ].includes(role) && (
+                    ].includes(role) &&
+                      Object.keys(finalsuretyDoc?.document_upload || {})
+                        .length > 0 && (
+                        <SubmitButton
+                          onClick={handleUploadMultipleDoc}
+                          text="Submit"
+                        />
+                      )}
+                    {documentList?.length > 0 && (
                       <SubmitButton
-                        onClick={handleUploadMultipleDoc}
-                        text={"Submit"}
+                        onClick={() => {
+                          handlePreview(selectedImage);
+                          setPreviewTrigger((prev) => prev + 1);
+                        }}
+                        text={"Preview"}
                       />
                     )}
-                    <SubmitButton
-                      onClick={() => {
-                        handlePreview(selectedImage);
-                        setPreviewTrigger((prev) => prev + 1);
-                      }}
-                      text={"Preview"}
-                    />
                   </Box>
                 </Grid>
               )}
@@ -20198,6 +20256,54 @@ const ApplicationForm = ({
               fileUrl={editApplication?.collection_doc || []}
               title="Preview"
               onClose={() => setIsPaidOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+      {isUploadDocsOpen && (
+        <Dialog
+          open={isUploadDocsOpen}
+          onClose={() => setIsUploadDocsOpen(false)}
+          maxWidth="xl"
+          fullWidth
+          PaperProps={{
+            sx: {
+              height: "95vh",
+              width: "70vw",
+              maxHeight: "95vh",
+              overflow: "hidden",
+            },
+          }}
+        >
+          <DialogContent sx={{ p: 0, height: "100%" }}>
+            <FilePreview
+              fileUrl={paidAttachments?.collection_docs || []}
+              title="Preview"
+              onClose={() => setIsUploadDocsOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+      {isUploadSuretyDocsOpen && (
+        <Dialog
+          open={isUploadSuretyDocsOpen}
+          onClose={() => setIsUploadSuretyDocsOpen(false)}
+          maxWidth="xl"
+          fullWidth
+          PaperProps={{
+            sx: {
+              height: "95vh",
+              width: "70vw",
+              maxHeight: "95vh",
+              overflow: "hidden",
+            },
+          }}
+        >
+          <DialogContent sx={{ p: 0, height: "100%" }}>
+            <FilePreview
+              fileUrl={finalsuretyDoc?.document_upload || []}
+              title="Preview"
+              onClose={() => setIsUploadSuretyDocsOpen(false)}
             />
           </DialogContent>
         </Dialog>

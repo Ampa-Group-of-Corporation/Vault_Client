@@ -138,7 +138,7 @@ const InputComponent = ({
     }
 
     if (numericspl) {
-      value = value.replace(/[^0-9\/\\-]/g, "");
+      value = value.replace(/[^0-9/\\.-]/g, "");
     }
 
     if (number) {

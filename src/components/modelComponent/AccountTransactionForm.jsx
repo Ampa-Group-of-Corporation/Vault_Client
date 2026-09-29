@@ -1,13 +1,9 @@
-import { Box, Checkbox, Grid } from "@mui/material";
-import React from "react";
+import { Box, Grid } from "@mui/material";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import DateComponent from "../DateComponent";
 import TouchButton from "../Buttons/TouchButton";
-import LocalDatabase from "../../utills/LocalDatabase";
-import Helpers from "../../utills/Helpers";
 import TextAreaComponent from "../TextAreaComponent";
-import moment from "moment";
 import dayjs from "dayjs";
 
 function AccountTransactionForm({
@@ -29,6 +25,16 @@ function AccountTransactionForm({
   const BANK_FIELD_LABELS = {
     credit_bank_name: "Credit Bank Name",
     debit_bank_name: "Debit Bank Name",
+  };
+
+  const getBankOptions = (field) => {
+    const banks = dropDownData?.[3] || [];
+
+    if (transactionTypeKey === "bank_to_bank" && field === "debit_bank_name") {
+      return banks.slice(0, 1);
+    }
+
+    return banks;
   };
 
   const selectedTypeName = dropDownData?.[1]?.find(
@@ -121,10 +127,10 @@ function AccountTransactionForm({
               label={"Amount"}
               name="amount"
               size={"small"}
-              value={Number(values?.amount)}
+              value={values?.amount}
               onChange={onChange}
               errorMessage={errors.amount}
-              number
+              numericspl
             />
           </Grid>
           {activeBankFields.map((field) => (
@@ -134,7 +140,7 @@ function AccountTransactionForm({
                 isSearch
                 label={BANK_FIELD_LABELS[field]}
                 name={field}
-                data={dropDownData[3]}
+                data={getBankOptions(field)}
                 value={values?.[field]}
                 onChange={onChange}
                 error={errors[field]}

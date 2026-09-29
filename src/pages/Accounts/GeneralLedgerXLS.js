@@ -6,7 +6,6 @@ export const generateDummyLedgerData = (
   data,
   op_balance,
   date,
-  filter_data,
 ) => {
   const entryType = op_balance.opening_entry === "credit" ? "Cr" : "Dr";
   const openingBalance =
@@ -15,7 +14,7 @@ export const generateDummyLedgerData = (
   let balance = openingBalance;
 
   const transactions = data?.map((t) => {
-    balance = balance + t.credit_amt - t.debit_amt;
+    balance = balance + Number(t.credit_amt) - Number(t.debit_amt);
     return {
       trans_id: t.journal_id,
       trans_date: moment(t.transaction_date).isValid()
@@ -23,14 +22,14 @@ export const generateDummyLedgerData = (
         : "",
       ledger: t.acc_name,
       comment: t.comment ?? "-",
-      debit: t.debit_amt,
-      credit: t.credit_amt,
+      debit: Number(t.debit_amt),
+      credit: Number(t.credit_amt),
       balance: Math.abs(balance),
     };
   });
 
-  const totalDebit = transactions.reduce((s, t) => s + t.debit, 0);
-  const totalCredit = transactions.reduce((s, t) => s + t.credit, 0);
+  const totalDebit = transactions.reduce((s, t) => s + Number(t.debit), 0);
+  const totalCredit = transactions.reduce((s, t) => s + Number(t.credit), 0);
 
   return {
     company: {
@@ -44,7 +43,7 @@ export const generateDummyLedgerData = (
     to_date: moment(date.endDate).isValid()
       ? moment(date.endDate).format("DD-MM-YYYY")
       : "",
-    branch: filter_data?.branch,
+    branch: date?.branch,
     ledger_name: op_balance?.acc_name ?? "-",
     opening_balance: openingBalance,
     entry_type: entryType,

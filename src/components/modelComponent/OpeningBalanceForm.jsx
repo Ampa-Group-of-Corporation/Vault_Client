@@ -57,6 +57,7 @@ function OpeiningBalanceForm({
               onChange={onChange}
               errorMessage={errors.financial_year}
               size={"small"}
+              disabled={selectedData?.id}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -71,6 +72,7 @@ function OpeiningBalanceForm({
               validationMessage={errors.branch}
               error={errors.branch}
               size={"small"}
+              disabled={selectedData?.id}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -84,6 +86,7 @@ function OpeiningBalanceForm({
               onChange={onChange}
               error={errors.acc_code}
               valueKey="id"
+              disabled={selectedData?.id}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -95,7 +98,8 @@ function OpeiningBalanceForm({
               onChange={onChange}
               errorMessage={errors.amount}
               size={"small"}
-              number
+              disabled={selectedData?.id}
+              numericspl
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -110,6 +114,7 @@ function OpeiningBalanceForm({
               )}
               onChange={onChange}
               error={errors.entry_type}
+              disabled={selectedData?.id}
             />
           </Grid>
         </Grid>

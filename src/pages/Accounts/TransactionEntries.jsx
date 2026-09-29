@@ -429,13 +429,15 @@ export default function TransactionEntries() {
       transaction_date: moment(transactionDetail.transaction_date).isValid()
         ? moment(transactionDetail.transaction_date).format("DD-MM-YYYY")
         : null,
-      ...(transactionDetail.transaction_type !== "Bank to Bank" ||
-      transactionDetail.mode_of_payment
+      ...(transactionDetail.mode_of_payment
         ? {
             mode_of_payment: transactionDetail.mode_of_payment,
           }
         : {}),
-      amount: Number(transactionDetail.amount),
+      amount:
+        Number(transactionDetail.amount) == 0
+          ? ""
+          : Number(transactionDetail.amount),
       ...bankFieldsPayload,
       ...(["Cheque", "NEFT", "Client Transfer"].includes(
         transactionDetail.mode_of_payment,
@@ -522,7 +524,10 @@ export default function TransactionEntries() {
     );
     const payload = {
       ...rest,
-      amount: Number(createHeadDetail.amount),
+      amount:
+        Number(createHeadDetail.amount) == 0
+          ? ""
+          : Number(createHeadDetail.amount),
       ...(createHeadDetail.entry_mode === "Subscriber" && {
         chit_id,
         lot_no,

@@ -223,10 +223,10 @@ const AccountingTable = ({
             onChange={(e) => {
               handleInputChange(row.id, col.field, e.target.value);
             }}
-            number
             disabled={isDisabled}
             size={"small"}
             fullWidth
+            numericspl
             error={isFieldInvalid(row, col)}
             style={{
               top: "-14px",

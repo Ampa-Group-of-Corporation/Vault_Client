@@ -87,6 +87,7 @@ const COLUMNS = [
   { header: "Winner Status", key: "winner_status", width: 14 },
   { header: "Created By", key: "created_by", width: 18 },
   { header: "Comments", key: "comments", width: 28 },
+  { header: "Group Status", key: "group_status", width: 28 },
 ];
 const COL_COUNT = COLUMNS.length;
 
@@ -115,7 +116,7 @@ const fetchLogoBuffer = async (src) => {
 // ─────────────────────────────────────────────────────────────────────────────
 // MAIN EXPORT
 // ─────────────────────────────────────────────────────────────────────────────
-export const generateCollectionPaidExcel = async (rows, formData) => {  
+export const generateCollectionPaidExcel = async (rows, formData) => {
   if (!Array.isArray(rows)) {
     return { success: false, error: "No data returned to export" };
   }
@@ -235,6 +236,7 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
         comments: isPartial
           ? payment.cashier_comment || "-"
           : row.cashier_comment || "-",
+        group_status: row.group_status,
       });
     });
   });
