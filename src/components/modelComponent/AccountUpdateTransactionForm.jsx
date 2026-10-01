@@ -56,7 +56,7 @@ function AccountUpdateTransactionForm({
               value={values?.amount}
               onChange={onChange}
               errorMessage={errors.amount}
-              numericspl
+              percent
             />
           </Grid>
           {selectedData?.transaction_type === "Journal Voucher" && (
@@ -158,7 +158,11 @@ function AccountUpdateTransactionForm({
               textAreaLabel={"Remark"}
               name="command"
               size={"small"}
-              value={values?.command}
+              value={
+                selectedData?.command ??
+                selectedData?.remark ??
+                values?.command
+              }
               onChange={onChange}
               style={{
                 minHeight: "100px",

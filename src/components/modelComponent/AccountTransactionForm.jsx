@@ -31,7 +31,8 @@ function AccountTransactionForm({
     const banks = dropDownData?.[3] || [];
 
     if (transactionTypeKey === "bank_to_bank" && field === "debit_bank_name") {
-      return banks.slice(0, 1);
+      console.log(dropDownData?.[4], "dropDownData?.[4]");
+      return dropDownData?.[4] || [];
     }
 
     return banks;
@@ -130,7 +131,7 @@ function AccountTransactionForm({
               value={values?.amount}
               onChange={onChange}
               errorMessage={errors.amount}
-              numericspl
+              percent
             />
           </Grid>
           {activeBankFields.map((field) => (

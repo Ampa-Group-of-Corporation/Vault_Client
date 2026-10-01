@@ -42,7 +42,6 @@ const AccountingTable = ({
   updateBtn = false,
   update,
   isTotal = true,
-  accountOptions = [],
   handleInputChange,
   toggleRowEdit, // NEW: per-row edit unlock
   deleteRow,
@@ -143,35 +142,6 @@ const AccountingTable = ({
     const isDisabled = !isRowEditable(row) || col.disabled;
 
     switch (col.type) {
-      case "autocomplete": {
-        const opts = col.options ?? accountOptions;
-        const stringOpts = opts.map((o) =>
-          typeof o === "object" ? o.label : o,
-        );
-        return (
-          <Autocomplete
-            freeSolo
-            options={stringOpts}
-            value={row[col.field] ?? ""}
-            onChange={(_, newValue) =>
-              handleInputChange(row.id, col.field, newValue ?? "")
-            }
-            onInputChange={(_, newValue) =>
-              handleInputChange(row.id, col.field, newValue)
-            }
-            disabled={isDisabled}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                placeholder={col.placeholder ?? "Type to search…"}
-                size="small"
-                fullWidth
-                sx={commonSx}
-              />
-            )}
-          />
-        );
-      }
       case "dropdown":
         return (
           <DropDown
@@ -226,7 +196,7 @@ const AccountingTable = ({
             disabled={isDisabled}
             size={"small"}
             fullWidth
-            numericspl
+            percent
             error={isFieldInvalid(row, col)}
             style={{
               top: "-14px",
@@ -361,8 +331,7 @@ const AccountingTable = ({
                   rows.map((row, rowIndex) => {
                     const isEven = rowIndex % 2 === 0;
                     const rowIsEditable = isRowEditable(row);
-                    const isExistingRow = Boolean(row.entry_id);
-
+                    const isRowLocked = Boolean(row.lock_screen); 
                     return (
                       <TableRow
                         key={row.id}
@@ -373,6 +342,7 @@ const AccountingTable = ({
                           },
                           transition: "background-color 0.15s ease",
                           fontFamily: "Garet",
+                          opacity: isRowLocked ? 0.7 : 1, // optional visual cue
                         }}
                       >
                         <TableCell sx={{ ...BODY_SX, width: 90 }}>
@@ -387,6 +357,7 @@ const AccountingTable = ({
                               <IconButton
                                 onClick={() => toggleRowEdit(row.id)}
                                 size="small"
+                                disabled={isRowLocked}
                                 title={rowIsEditable ? "Lock row" : "Edit row"}
                                 sx={{
                                   color: rowIsEditable ? "#4caf50" : "#e5e5e5",
@@ -398,6 +369,10 @@ const AccountingTable = ({
                                   "&:hover": {
                                     background: "rgba(255,255,255,0.12)",
                                   },
+                                  "&.Mui-disabled": {
+                                    color: "rgba(255,255,255,0.2)",
+                                    border: "1px solid rgba(255,255,255,0.1)",
+                                  },
                                 }}
                               >
                                 ✎
@@ -407,7 +382,7 @@ const AccountingTable = ({
                             {deleteRow && (
                               <IconButton
                                 onClick={() => deleteRow(row.id)}
-                                disabled={rows.length === 1}
+                                disabled={rows.length === 1 || isRowLocked}
                                 size="small"
                                 title="Delete entry"
                                 sx={{
@@ -433,26 +408,33 @@ const AccountingTable = ({
                           </Box>
                         </TableCell>
 
-                        {columns.map((col) => (
-                          <TableCell
-                            key={col.field}
-                            sx={{
-                              ...BODY_SX,
-                              fontSize: "14px",
-                              fontFamily: "Garet",
-                              fontWeight: 600,
-                              "& .MuiInputBase-root": {
+                        {columns.map((col) => {
+                          const isEmpIdField = col.field === "emp_id";
+                          const isCellDisabled = isRowLocked && isEmpIdField;
+
+                          return (
+                            <TableCell
+                              key={col.field}
+                              sx={{
+                                ...BODY_SX,
                                 fontSize: "14px",
                                 fontFamily: "Garet",
                                 fontWeight: 600,
-                              },
-                              "& .MuiOutlinedInput-root": { color: "#e5e5e5" },
-                              "& .MuiInputBase-input": { color: "#e5e5e5" },
-                            }}
-                          >
-                            {renderCell(row, col)}
-                          </TableCell>
-                        ))}
+                                "& .MuiInputBase-root": {
+                                  fontSize: "14px",
+                                  fontFamily: "Garet",
+                                  fontWeight: 600,
+                                },
+                                "& .MuiOutlinedInput-root": {
+                                  color: "#e5e5e5",
+                                },
+                                "& .MuiInputBase-input": { color: "#e5e5e5" },
+                              }}
+                            >
+                              {renderCell(row, col, isCellDisabled)}
+                            </TableCell>
+                          );
+                        })}
                       </TableRow>
                     );
                   })

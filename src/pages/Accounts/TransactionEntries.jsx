@@ -506,6 +506,7 @@ export default function TransactionEntries() {
       vendor_name,
       employee_name,
       journal_group_id,
+      command,
       ...rest
     } = createHeadDetail;
 
@@ -555,6 +556,10 @@ export default function TransactionEntries() {
       emp_id: employee_id,
       branch: selectedRowData?.branch,
       acc_id: accountId,
+      command:
+        selectedRowData?.command ??
+        selectedRowData?.remark ??
+        createHeadDetail?.command,
       journal_group_id:
         Number(selectedRowData?.id) || Number(selectedRowData?.transaction_id),
     };
@@ -656,6 +661,15 @@ export default function TransactionEntries() {
     ?.bank_details?.find(
       (item) => item.account_type?.trim().toUpperCase() === "DEFAULT",
     );
+
+    const mainBranchAccount = addDefaultDetails
+    ? [
+        {
+          id: 1,
+          name: addDefaultDetails.bank_account,
+        },
+      ]
+    : [];
 
   const defaultMerge = [addDefaultDetails, ...allBankDet];
 
@@ -800,6 +814,7 @@ export default function TransactionEntries() {
             transactionType,
             LocalDatabase.modeOfPayment.slice(0, 4),
             bankList,
+            mainBranchAccount,
           ]}
         />
       )}

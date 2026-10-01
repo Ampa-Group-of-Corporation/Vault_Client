@@ -99,13 +99,12 @@ function OpeiningBalanceForm({
               errorMessage={errors.amount}
               size={"small"}
               disabled={selectedData?.id}
-              numericspl
+              percent
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <DropDown
               isLabel
-              isSearch
               label={"Entry Type"}
               name="entry_type"
               data={entryType}

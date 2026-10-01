@@ -23,51 +23,10 @@ import SubmitButton from "../../components/Buttons/SubmitButton";
 import FilePreview from "../../components/FilePreviewService";
 import Helpers from "../../utills/Helpers";
 
-const columns = [
-  {
-    field: "account",
-    label: "Account Particulars",
-    type: "autocomplete",
-    placeholder: "Search account…",
-    width: "200px",
-  },
-  {
-    field: "debit",
-    label: "Debit Amount",
-    type: "number",
-    placeholder: "0",
-    showTotal: true,
-  },
-  {
-    field: "credit",
-    label: "Credit Amount",
-    type: "number",
-    placeholder: "0",
-    showTotal: true,
-  },
-  {
-    field: "description",
-    label: "Entry Description",
-    type: "text",
-    placeholder: "Enter description…",
-    width: "250px",
-  },
-  {
-    field: "entry_type",
-    label: "Entry Type",
-    type: "dropdown",
-    placeholder: "Select type",
-    options: [
-      { id: 1, name: "Debit" },
-      { id: 2, name: "Credit" },
-    ],
-  },
-];
-
 let rowIdCounter = 1;
 const nextRowId = () => rowIdCounter++;
 
-const createEmptyRow = (transactionType) => {
+const createEmptyRow = (transactionType, command) => {
   const isCredit = transactionType === "Credit";
   const isDebit = transactionType === "Debit";
 
@@ -77,7 +36,7 @@ const createEmptyRow = (transactionType) => {
     account: "",
     credit: isDebit ? 0 : "",
     debit: isCredit ? 0 : "",
-    description: "",
+    description: command ?? "",
     entry_type: isCredit ? "Credit" : isDebit ? "Debit" : "",
   };
 };
@@ -172,8 +131,53 @@ export default function JournalEntries() {
   };
 
   const options = (getAllAccHeaders?.data || [])
-    ?.filter((item) => item.branch === data?.branch)
-    ?.map((item) => item.acc_name);
+    .filter((item) => item.branch === data?.branch)
+    .map((item, idx) => ({
+      id: idx + 1,
+      name: item.acc_name,
+    }));
+
+  const columns = [
+    {
+      field: "account",
+      label: "Account Particulars",
+      type: "dropdown",
+      options: options,
+      placeholder: "Search account…",
+      width: "200px",
+    },
+    {
+      field: "debit",
+      label: "Debit Amount",
+      type: "number",
+      placeholder: "0",
+      showTotal: true,
+    },
+    {
+      field: "credit",
+      label: "Credit Amount",
+      type: "number",
+      placeholder: "0",
+      showTotal: true,
+    },
+    {
+      field: "description",
+      label: "Entry Description",
+      type: "text",
+      placeholder: "Enter description…",
+      width: "250px",
+    },
+    {
+      field: "entry_type",
+      label: "Entry Type",
+      type: "dropdown",
+      placeholder: "Select type",
+      options: [
+        { id: 1, name: "Debit" },
+        { id: 2, name: "Credit" },
+      ],
+    },
+  ];
 
   const getJournelEntrie = async () => {
     try {
@@ -202,6 +206,7 @@ export default function JournalEntries() {
           debit: item.is_debit ? Number(item.amount) : 0,
           description: item?.command ?? "",
           entry_type: item?.is_credit ? "Credit" : "Debit",
+          lock_screen: item?.is_lock,
         }));
 
         setRows(loadedRows);
@@ -303,7 +308,7 @@ export default function JournalEntries() {
 
   const addRow = () => {
     if (!canAddRow) return;
-    const newRow = createEmptyRow(transactionType);
+    const newRow = createEmptyRow(transactionType, rows?.[0]?.description);
     setRows((prev) => [...prev, newRow]);
     setEditableRowIds((prev) => [...prev, newRow.id]);
   };
@@ -573,7 +578,6 @@ export default function JournalEntries() {
           update={handleComplete}
           showButtons={showButtons}
           loading={loadingRedux}
-          accountOptions={options}
           handleInputChange={handleInputChange}
           toggleRowEdit={toggleRowEdit}
           deleteRow={deleteRow}
