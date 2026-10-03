@@ -65,6 +65,7 @@ export default function Surety() {
 
   const [filterState, setFilterState] = useState({
     filteredall: "",
+    userFilter: "",
     dropdownFilter: "",
     branchFilter: "",
   });
@@ -74,6 +75,7 @@ export default function Surety() {
     setFilterState((prevState) => ({
       ...prevState,
       filteredall: chitId,
+      userFilter: "",
     }));
   };
 
@@ -297,9 +299,55 @@ export default function Surety() {
     };
   });
 
+  const filteredUserList = [
+    ...new Map(
+      updatedTableData
+        ?.filter((item) =>
+          filterState.filteredall
+            ? String(item?.chit_id).toLowerCase() ===
+              String(filterState.filteredall).toLowerCase()
+            : true,
+        )
+        ?.filter((item) => item?.full_name)
+        ?.map((item) => [
+          String(item.full_name).toLowerCase(),
+          {
+            id: item?.applicant_id,
+            name: item?.full_name,
+          },
+        ]),
+    ).values(),
+  ];
+
+  // const applicationChitMatch = updatedTableData?.filter((e) => {
+  //   const chitIdMatch = filterState?.filteredall
+  //     ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+  //     : true;
+
+  //   const status = Helpers.transformString(
+  //     e?.surety_details?.final_surety_status || "surety_not_initiated",
+  //   )?.toLowerCase();
+
+  //   const fileredStatus = filterState?.dropdownFilter
+  //     ? status === filterState.dropdownFilter.toLowerCase()
+  //     : true;
+
+  //   const fileredBranch = filterState?.branchFilter
+  //     ? e.branch?.toLowerCase() === filterState?.branchFilter?.toLowerCase()
+  //     : true;
+
+  //   return chitIdMatch && fileredStatus && fileredBranch;
+  // });
+
   const applicationChitMatch = updatedTableData?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
-      ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+      ? String(e?.chit_id).toLowerCase() ===
+        String(filterState.filteredall).toLowerCase()
+      : true;
+
+    const userNameMatch = filterState?.userFilter
+      ? String(e?.full_name).toLowerCase() ===
+        String(filterState.userFilter).toLowerCase()
       : true;
 
     const status = Helpers.transformString(
@@ -311,15 +359,17 @@ export default function Surety() {
       : true;
 
     const fileredBranch = filterState?.branchFilter
-      ? e.branch?.toLowerCase() === filterState?.branchFilter?.toLowerCase()
+      ? String(e?.branch || "").toLowerCase() ===
+        String(filterState.branchFilter).toLowerCase()
       : true;
 
-    return chitIdMatch && fileredStatus && fileredBranch;
+    return chitIdMatch && userNameMatch && fileredStatus && fileredBranch;
   });
 
   const handleReset = () => {
     setFilterState({
       filteredall: "",
+      userFilter: "",
       branchFilter: headOffice ? "" : branch,
       dropdownFilter: "",
     });
@@ -439,7 +489,7 @@ export default function Surety() {
                   }}
                 >
                   {headOffice && (
-                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                    <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
                       <DropDown
                         isLabel
                         label={"Branch"}
@@ -451,7 +501,7 @@ export default function Surety() {
                       />
                     </Grid>
                   )}
-                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
@@ -461,7 +511,23 @@ export default function Surety() {
                       onChange={handleAll}
                     />
                   </Grid>
-                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
+                    <DropDown
+                      isLabel
+                      label="User Name"
+                      isSearch
+                      data={filteredUserList}
+                      value={filterState.userFilter}
+                      onChange={(e) => {
+                        setFilterState((prev) => ({
+                          ...prev,
+                          userFilter: e.target.value,
+                        }));
+                      }}
+                      disabled={!filterState.filteredall}
+                    />
+                  </Grid>
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Surety Status"

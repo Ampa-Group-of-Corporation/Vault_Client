@@ -108,7 +108,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   useEffect(() => {
     scheduleLogout();
     const handleResume = () => {
-      console.log("App resumed, checking logout timing...");
       checkAndAdjustLogout();
     };
 

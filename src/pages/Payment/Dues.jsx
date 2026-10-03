@@ -71,6 +71,7 @@ export default function Dues() {
   );
   const [filterState, setFilterState] = useState({
     filteredall: "",
+    userFilter: "",
     searchFilter: "",
     dropdownFilter: "",
   });
@@ -80,6 +81,7 @@ export default function Dues() {
     setFilterState((prevState) => ({
       ...prevState,
       filteredall: chitId,
+      userFilter: "",
     }));
   };
 
@@ -130,7 +132,9 @@ export default function Dues() {
 
   useEffect(() => {
     if (!application) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplicationDetails" }));
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+      );
     }
   }, [dispatch, application]);
 
@@ -288,9 +292,52 @@ export default function Dues() {
     setShowForm(true);
   };
 
+  const filteredUserList = [
+    ...new Map(
+      combinedData
+        .filter((item) =>
+          filterState.filteredall
+            ? String(item?.chit_id).toLowerCase() ===
+              String(filterState.filteredall).toLowerCase()
+            : true,
+        )
+        .filter((item) => item?.full_name)
+        .map((item) => [
+          String(item.full_name),
+          {
+            id: item.applicant_id,
+            name: item.full_name,
+          },
+        ]),
+    ).values(),
+  ];
+
+  // const applicationChitMatch = combinedData?.filter((e) => {
+  //   const chitIdMatch = filterState?.filteredall
+  //     ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+  //     : true;
+
+  //   const filterdName = filterState?.searchFilter
+  //     ? e.branch?.toLowerCase() === filterState.searchFilter?.toLowerCase()
+  //     : true;
+
+  //   const fileredStatus = filterState?.dropdownFilter
+  //     ? Helpers.transformString(
+  //         e.surety_details?.final_surety_status,
+  //       )?.toLowerCase() === filterState?.dropdownFilter?.toLowerCase()
+  //     : true;
+  //   return chitIdMatch && filterdName && fileredStatus;
+  // });
+
   const applicationChitMatch = combinedData?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
-      ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+      ? String(e?.chit_id).toLowerCase() ===
+        String(filterState.filteredall).toLowerCase()
+      : true;
+
+    const userNameMatch = filterState?.userFilter
+      ? String(e?.full_name).toLowerCase() ===
+        String(filterState.userFilter).toLowerCase()
       : true;
 
     const filterdName = filterState?.searchFilter
@@ -302,11 +349,14 @@ export default function Dues() {
           e.surety_details?.final_surety_status,
         )?.toLowerCase() === filterState?.dropdownFilter?.toLowerCase()
       : true;
-    return chitIdMatch && filterdName && fileredStatus;
+
+    return chitIdMatch && userNameMatch && filterdName && fileredStatus;
   });
+
   const handleReset = () => {
     setFilterState({
       filteredall: "",
+      userFilter: "",
       searchFilter: headOffice ? "" : branch,
       dropdownFilter: "",
     });
@@ -386,7 +436,7 @@ export default function Dues() {
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
@@ -396,8 +446,24 @@ export default function Dues() {
                       onChange={handleAll}
                     />
                   </Grid>
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
+                    <DropDown
+                      isLabel
+                      label="User Name"
+                      isSearch
+                      data={filteredUserList}
+                      value={filterState.userFilter}
+                      onChange={(e) => {
+                        setFilterState((prev) => ({
+                          ...prev,
+                          userFilter: e.target.value,
+                        }));
+                      }}
+                      disabled={!filterState.filteredall}
+                    />
+                  </Grid>
                   {headOffice && (
-                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
                       <DropDown
                         isLabel
                         isSearch
@@ -409,7 +475,7 @@ export default function Dues() {
                       />
                     </Grid>
                   )}
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Surety Status"

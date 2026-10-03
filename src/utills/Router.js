@@ -112,6 +112,7 @@ const Router = () => {
           ...local.auction,
           ...local.payment,
           ...local.suitRecovery,
+          ...local.bankings,
         ]),
         buildPrivateRoute("development/groups/:id", <GetSingleChit />, [
           ...local.development,

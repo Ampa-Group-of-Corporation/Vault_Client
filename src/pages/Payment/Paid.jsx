@@ -61,6 +61,7 @@ export default function Paid() {
     searchFilter: "",
     dropdownFilter: "",
     branchFilter: "",
+    userFilter: "",
   });
 
   useEffect(() => {
@@ -165,6 +166,8 @@ export default function Paid() {
     setFilterState((prevState) => ({
       ...prevState,
       filteredall: chitId,
+      userFilter: "",
+      searchFilter: "",
     }));
   };
   const handleStatusfilter = (e) => {
@@ -231,27 +234,70 @@ export default function Paid() {
     handleCurrentRowPage(newRowsPerPage);
   };
 
+  const filteredUserList = [
+    ...new Map(
+      combinedTransactionData
+        .filter((item) =>
+          filterState.filteredall
+            ? String(item?.chit_id).toLowerCase() ===
+              String(filterState.filteredall).toLowerCase()
+            : true,
+        )
+        .filter((item) => item?.full_name)
+        .map((item) => [
+          String(item.full_name),
+          {
+            id: item.applicant_id,
+            name: item.full_name,
+          },
+        ]),
+    ).values(),
+  ];
+
+  // const applicationChitMatch = combinedTransactionData.filter((e) => {
+  //   const chitIdMatch = filterState.filteredall
+  //     ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+  //     : true;
+
+  //   const filterdName = filterState.searchFilter
+  //     ? e.full_name
+  //         ?.toLowerCase()
+  //         .includes(filterState.searchFilter.toLowerCase())
+  //     : true;
+
+  //   const fileredStatus = filterState?.dropdownFilter
+  //     ? e.payment_status?.toLowerCase() ===
+  //       filterState?.dropdownFilter?.toLowerCase()
+  //     : true;
+
+  //   const fileredBranch = filterState?.branchFilter
+  //     ? e.branch?.toLowerCase() === filterState?.branchFilter?.toLowerCase()
+  //     : true;
+
+  //   return chitIdMatch && filterdName && fileredStatus && fileredBranch;
+  // });
+
   const applicationChitMatch = combinedTransactionData.filter((e) => {
     const chitIdMatch = filterState.filteredall
-      ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+      ? String(e.chit_id).toLowerCase() ===
+        String(filterState.filteredall).toLowerCase()
       : true;
 
-    const filterdName = filterState.searchFilter
-      ? e.full_name
-          ?.toLowerCase()
-          .includes(filterState.searchFilter.toLowerCase())
+    const userNameMatch = filterState.userFilter
+      ? String(e.full_name).toLowerCase() ===
+        String(filterState.userFilter).toLowerCase()
       : true;
 
-    const fileredStatus = filterState?.dropdownFilter
+    const fileredStatus = filterState.dropdownFilter
       ? e.payment_status?.toLowerCase() ===
-        filterState?.dropdownFilter?.toLowerCase()
+        filterState.dropdownFilter?.toLowerCase()
       : true;
 
-    const fileredBranch = filterState?.branchFilter
-      ? e.branch?.toLowerCase() === filterState?.branchFilter?.toLowerCase()
+    const fileredBranch = filterState.branchFilter
+      ? e.branch?.toLowerCase() === filterState.branchFilter?.toLowerCase()
       : true;
 
-    return chitIdMatch && filterdName && fileredStatus && fileredBranch;
+    return chitIdMatch && userNameMatch && fileredStatus && fileredBranch;
   });
 
   const handleReset = () => {
@@ -260,6 +306,7 @@ export default function Paid() {
       searchFilter: "",
       dropdownFilter: "",
       branchFilter: headOffice ? "" : branch,
+      userFilter: "",
     });
   };
 
@@ -341,7 +388,7 @@ export default function Paid() {
                   }}
                 >
                   {headOffice && (
-                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                    <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
                       <DropDown
                         isLabel
                         label={"Branch"}
@@ -352,8 +399,8 @@ export default function Paid() {
                         onChange={handleSelectBranch}
                       />
                     </Grid>
-                  )} 
-                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                  )}
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
@@ -363,16 +410,30 @@ export default function Paid() {
                       onChange={handleAll}
                     />
                   </Grid>
-                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
-                    <SearchComponent
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
+                    {/* <SearchComponent
                       isLabel
                       labelSearch={"User Name"}
                       placeholder="Search Username"
                       value={filterState.searchFilter}
                       onChange={handleSearch}
+                    /> */}
+                    <DropDown
+                      isLabel
+                      label="User Name"
+                      isSearch
+                      data={filteredUserList}
+                      value={filterState.userFilter}
+                      onChange={(e) => {
+                        setFilterState((prev) => ({
+                          ...prev,
+                          userFilter: e.target.value,
+                        }));
+                      }}
+                      disabled={!filterState.filteredall}
                     />
                   </Grid>
-                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Payment Status"

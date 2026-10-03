@@ -322,6 +322,10 @@ const roleToRouteMap = {
   bankingsRoute: {
     roles: local.bankings,
     routes: [
+      ...developmentRoute.map((route) => ({
+        ...route,
+        submenu: route.submenu?.filter((item) => item.id == 27),
+      })),
       ...bankingRoute,
       ...paymentRoute,
       ...suitRecoveryRoute.map((route) => ({
