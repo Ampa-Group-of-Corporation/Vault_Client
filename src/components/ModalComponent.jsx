@@ -50,6 +50,10 @@ import CanvasserForm from "./modelComponent/CanvasserForm.jsx";
 import { useCanvasserForm } from "../hooks/modelForms/useCanvasserForm.js";
 import CollectionEditForm from "./modelComponent/CollectionEditForm.jsx";
 import { useCollectionEditForm } from "../hooks/modelForms/useCollectionEditForm.js";
+import CancelReceiptForm from "./modelComponent/CancelReceipt.jsx";
+import { useCancelReceiptForm } from "../hooks/modelForms/useCancelReceiptForm.js";
+import PrizeMoneyForm from "./modelComponent/PrizeMoneyForm.jsx";
+import { usePrizeMoneyForm } from "../hooks/modelForms/usePrizeMoneyForm.js";
 
 const ModalComponent = ({
   open,
@@ -85,8 +89,8 @@ const ModalComponent = ({
   error,
   getAllCheques,
   closeOnOutsideClick = true,
-  onEdit
-}) => {  
+  onEdit,
+}) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const employee = cookies.get("emp_name");
@@ -102,9 +106,15 @@ const ModalComponent = ({
     bankingList,
     dropDownData,
     setShowPreview,
-    onUpdated
+    onUpdated,
     // sortedChit,
     // getLotList,
+  });
+  const cancelReceiptForm = useCancelReceiptForm({
+    onClose,
+    role,
+    selectedData,
+    dropDownData,
   });
   const transferForm = useTransferForm({
     onClose,
@@ -152,6 +162,16 @@ const ModalComponent = ({
     update,
     employee,
     dropDownData,
+  });
+  const prizeMoneyForm = usePrizeMoneyForm({
+    onClose,
+    selectedData,
+    setShowForm,
+    role,
+    update,
+    employee,
+    dropDownData,
+    onFinalApprove,
   });
   const mdApprovalForm = useMDApprovalForm({
     onClose,
@@ -295,6 +315,20 @@ const ModalComponent = ({
         // onUpdated={onUpdated}
       />
     );
+  } else if (selectedProp === "cancelReceiptFrom") {
+    content = (
+      <CancelReceiptForm
+        values={cancelReceiptForm.cancelReason}
+        customHeight={customHeight}
+        selectedData={selectedData}
+        role={role}
+        onChange={cancelReceiptForm.handleChange}
+        onSubmit={cancelReceiptForm.handleSubmit}
+        onCancel={cancelReceiptForm.handleClearForm}
+        errors={cancelReceiptForm.errorValidation}
+        onEdit={onEdit}
+      />
+    );
   } else if (selectedProp === "transferCreation") {
     content = (
       <TransferForm
@@ -432,6 +466,30 @@ const ModalComponent = ({
         noOfCheques={paymentForm.noOfCheques}
         handleNoOfChequesChange={paymentForm.handleNoOfChequesChange}
         handleChequeEntryChange={paymentForm.handleChequeEntryChange}
+      />
+    );
+  } else if (selectedProp === "PrizeMoneyCreation") {
+    content = (
+      <PrizeMoneyForm
+        customHeight={customHeight}
+        onChange={prizeMoneyForm.handlePrizeMoneyChanges}
+        onSubmit={prizeMoneyForm.handlePrizeMoneySubmit}
+        onUpdate={prizeMoneyForm.handlePrizeUpdate}
+        onCancel={prizeMoneyForm.handlePrizeMoneyCancel}
+        selectedData={selectedData}
+        errors={prizeMoneyForm.errorValidation}
+        role={role}
+        noOfPrizeMoney={prizeMoneyForm.noOfPrizeMoney}
+        handleNoOfPrizeMoneyChange={prizeMoneyForm.handleNoOfPrizeMoneyChange}
+        prizeMoneyEntries={prizeMoneyForm.prizeMoneyEntries}
+        prizeMoneyLotLists={prizeMoneyForm.prizeMoneyLotLists}
+        handlePrizeMoneyEntryChange={prizeMoneyForm.handlePrizeMoneyEntryChange}
+        sortedChit={prizeMoneyForm.sortedChit}
+        pendingDues={prizeMoneyForm.pendingDues}
+        onFinalApprove={prizeMoneyForm.handleFinalApprove}
+        adjustmentDate={prizeMoneyForm.adjustmentDate}
+        onAdjustmentDateChange={prizeMoneyForm.handleAdjustmentDateChange}
+        isChitHolderApproved={prizeMoneyForm.isChitHolderApproved}
       />
     );
   } else if (selectedProp === "BRSChargeCreation") {

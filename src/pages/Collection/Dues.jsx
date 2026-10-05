@@ -978,8 +978,9 @@ export default function Dues() {
     setIsGenerating(true);
     try {
       const result = await collectionReceiptPDF(receiptData, options);
+      const filename = `Collection_Receipt_${receiptData.receipt_no}.pdf`;
       if (result.success) {
-        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+        // Helpers.notifySuccess(`PDF generated successfully: ${filename}`);
       } else {
         Helpers.notifyError(`Error generating PDF: ${result.error}`);
       }

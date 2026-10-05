@@ -204,7 +204,7 @@ const ApplicationForm = ({
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
   const [selectedEditData, setSelectedEditData] = useState(null);
-
+  const [selectedRowData, setSelectedRowData] = useState(null);
   const [suretyApplicantOption, setSuretyApplicantOptions] = useState({});
   const [pendingDues, setPendingDues] = useState({});
   const [filteredChitUndertake, setFilteredChitUndertake] = useState([]);
@@ -218,6 +218,7 @@ const ApplicationForm = ({
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
   });
+  const [cancelReceipt, setCancelReceipt] = useState(false);
   const suitStatus = [
     { id: 1, name: "opened" },
     { id: 2, name: "closed" },
@@ -277,6 +278,7 @@ const ApplicationForm = ({
   const [finalSuretyDetails, setFinalSuretyDetails] = useState({});
   const [paidAttachments, setPaidAttachments] = useState({});
   const [isPaidOpen, setIsPaidOpen] = useState(false);
+  const [finalPaidDoc, setFinalPaidDoc] = useState([]);
   const [isUploadDocsOpen, setIsUploadDocsOpen] = useState(false);
   const [isUploadSuretyDocsOpen, setIsUploadSuretyDocsOpen] = useState(false);
   const [showWinnerDetails, setShowWinnerDetails] = useState([]);
@@ -2932,6 +2934,15 @@ const ApplicationForm = ({
       ? editApplication?.reduce((sum, item) => sum + Number(item?.ins_due), 0)
       : Number(editApplication?.ins_due) || 0;
     const amountPaid = Number(collectionDetails?.amount_paid) || 0;
+    if (
+      collectionDetails?.amount_paid === "" ||
+      collectionDetails?.amount_paid === null ||
+      collectionDetails?.amount_paid === undefined ||
+      !Number.isFinite(amountPaid)
+    ) {
+      toast.error("Amount is required");
+      return;
+    }
     const excess = Number(excessAmount) || 0;
 
     const pending = Math.max(insDue - amountPaid, 0);
@@ -2991,6 +3002,38 @@ const ApplicationForm = ({
       return;
     }
 
+    const paymentMode = collectionDetails?.mode_of_payment;
+    const paymentType = collectionDetails?.payment_type || {};
+
+    if (["NEFT", "Client Transfer", "Cheque"].includes(paymentMode)) {
+      if (!paymentType?.deposit_bank) {
+        toast.error("Please select Deposit Bank");
+        return;
+      }
+
+      if (!paymentType?.["cheque-trans_no"]) {
+        toast.error("Please enter Cheque / Transaction No");
+        return;
+      }
+
+      if (!paymentType?.["cheque-trans_date"]) {
+        toast.error("Please select Cheque / Transaction Date");
+        return;
+      }
+
+      if (!paymentType?.cheque_status) {
+        toast.error("Please select Cheque Status");
+        return;
+      }
+
+      if (paymentMode === "Cheque") {
+        if (!paymentType?.source_bank) {
+          toast.error("Please select Source Bank");
+          return;
+        }
+      }
+    }
+
     const payload = {
       ins_no: JSON.stringify(collectionDetails.ins_no),
       ins_paid_date: formatPaidDate(collectionDetails.ins_paid_date),
@@ -3032,10 +3075,12 @@ const ApplicationForm = ({
       cashier_comment: collectionDetails.cashier_comment,
       cashier_executive_id: employeeID,
     };
+    console.log("payload..", payload);
     const headers = {
       "Content-Type": "multipart/form-data",
     };
     const finalData = Helpers.createFormData(payload);
+
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -9842,8 +9887,17 @@ const ApplicationForm = ({
                         gap: "0.5rem",
                       }}
                     >
+                      {/* <TouchButton
+                        text="Cancel Receipt"
+                        success
+                        onClick={() => {
+                          setSelectedRowData(editApplication);
+                          setCancelReceipt(true);
+                        }}
+                        sx={{ width: { xs: "100%", sm: "auto" } }}
+                      /> */}
                       <TouchButton
-                        text="Print Receipt "
+                        text="Print Receipt"
                         onClick={() => {
                           const applicantData = {
                             ...editApplication,
@@ -9914,6 +9968,19 @@ const ApplicationForm = ({
                           />
                         )}
                     </Box>
+                  </Box>
+                  <Box>
+                    {cancelReceipt && (
+                      <ModalComponent
+                        selectedProp="cancelReceiptFrom"
+                        title={"Cancel Receipt Form"}
+                        open={cancelReceipt}
+                        onClose={() => setCancelReceipt(false)}
+                        width={"650px"}
+                        height={"280px"}
+                        selectedData={selectedRowData}
+                      />
+                    )}
                   </Box>
                 </Grid>
               )}

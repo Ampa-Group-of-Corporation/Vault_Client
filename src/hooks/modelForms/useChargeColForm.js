@@ -99,12 +99,18 @@ export function useChargeColForm({
   const paymentCollection = [
     "Assistant Manager-Payment",
     "General Manager-Payment",
-    "Cashier-Collection",
+    "Senior Manager-Payment",
   ].includes(role);
 
   const Individual = [
     "Assistant Manager-Individual",
     "Associates-Individual",
+    "General Manager-Individual",
+    "Senior Manager-Individual",
+  ].includes(role);
+
+   const IndividualTeam = [
+    "Assistant Manager-Individual",
     "General Manager-Individual",
     "Senior Manager-Individual",
   ].includes(role);
@@ -381,7 +387,8 @@ export function useChargeColForm({
     pathname === "/collection/paid" &&
     !selectedData?.payment_charge_approval &&
     !isIndividual &&
-    paymentCollection
+    // paymentCollection
+    IndividualTeam
   ) {
     actionLabel = "Approve";
   } else if (hasReceipt) {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   createDynamicResource,
   fetchDynamicResource,
@@ -57,6 +57,7 @@ export function usePaymentForm({
   );
   const [errorValidation, setErrorValidation] = useState({});
   const [getLotList, setGetLotList] = useState([]);
+
   const dispatch = useDispatch();
   const { pathname } = useLocation();
 
@@ -73,6 +74,39 @@ export function usePaymentForm({
       setNoOfCheques(1);
     }
   }, [paymentValue.mode_of_pay]);
+
+  // const sortedChit = Array.isArray(dropDownData?.[1])
+  //   ? dropDownData[1].map((item, idx) => ({
+  //       id: idx + 1,
+  //       name: item?.name,
+  //     }))
+  //   : [];
+
+  // useEffect(() => {
+  //   const chitId = paymentValue?.chit_id;
+  //   if (!chitId || !dropDownData?.length) {
+  //     setGetLotList([]);
+  //     return;
+  //   }
+  //   const matchingApplications = dropDownData.filter(
+  //     (app) => app?.chit_id === chitId || app?.chit_no === chitId,
+  //   );
+  //   const uniqueLots = Array.from(
+  //     new Map(
+  //       matchingApplications
+  //         .filter((app) => app?.lot_no)
+  //         .map((app) => [
+  //           app.lot_no,
+  //           { id: app.lot_no, name: String(app.lot_no) },
+  //         ]),
+  //     ).values(),
+  //   );
+  //   setGetLotList(uniqueLots);
+  // }, [paymentValue?.chit_id, dropDownData]);
+
+  useEffect(() => {
+    setPaymentValue((prev) => ({ ...prev, lot_no: "" }));
+  }, [paymentValue?.chit_id]);
 
   const handleNoOfChequesChange = (e) => {
     const count = e.target.value;
@@ -238,9 +272,6 @@ export function usePaymentForm({
         }),
       );
       if (response.payload.data.status === 200) {
-        // await dispatch(
-        //   fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
-        // );
         await dispatch(fetchDynamicResource({ resourceType: getApiName }));
         onClose();
         setPaymentValue(initialPaymentDetails);
@@ -402,7 +433,7 @@ export function usePaymentForm({
     }));
 
     const payload = {
-      trans_details: transactionDetails, // Array
+      trans_details: transactionDetails,
       settlement_status: paymentValue?.settlement_status,
     };
     if (!paymentValue?.withdrawan_date) {
@@ -441,9 +472,9 @@ export function usePaymentForm({
     setChequeEntries(buildInitialChequeEntries());
     setNoOfCheques(selectedData?.trans_details?.length || 1);
     setErrorValidation({});
+    setGetLotList([]);
   };
 
-  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let handleSubmit;
   if (
     selectedData?.trans_id &&

@@ -1,10 +1,11 @@
 import { Box, Grid } from "@mui/material";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import DateComponent from "../DateComponent";
 import TouchButton from "../Buttons/TouchButton";
 import LocalDatabase from "../../utills/LocalDatabase";
+import ModalComponent from "../ModalComponent";
 
 const bouncedReasonList = [
   { id: 1, name: "Signature Different" },
@@ -37,7 +38,7 @@ function BRSForm({
       item.chit_id === selectedData?.chit_id &&
       item.lot_no === selectedData?.lot_no,
   )?.branch;
-
+  const [cancelReceipt, setCancelReceipt] = useState(false);
   const receipts = selectedData?.receipt_no;
   const getLastReceipt = receipts?.at(-1);
 
@@ -53,6 +54,10 @@ function BRSForm({
     selectedData?.payment_type?.cheque_status ||
     ""
   ).toLowerCase();
+
+  const handlePrizeModalOpen = (e) => {
+    setCancelReceipt(true);
+  };
 
   return (
     <>
@@ -465,6 +470,19 @@ function BRSForm({
             </>
           )}
         </Grid>
+        <Box>
+          {cancelReceipt && (
+            <ModalComponent
+              selectedProp="cancelReceiptFrom"
+              title={"Cancel Receipt Form"}
+              open={cancelReceipt}
+              onClose={() => setCancelReceipt(false)}
+              width={"650px"}
+              height={"280px"}
+              selectedData={selectedData}
+            />
+          )}
+        </Box>
       </Box>
       {Boolean(label) && (
         <Grid item xl={12}>
@@ -492,6 +510,13 @@ function BRSForm({
                 gap: "0.5rem",
               }}
             >
+              {/* {chequeStatus === "cleared" && (
+                <TouchButton
+                  text={"Cancel Receipt"}
+                  fullWidth
+                  onClick={handlePrizeModalOpen}
+                />
+              )} */}
               {!isDues && (
                 <TouchButton text={"Edit"} fullWidth onClick={onEdit} />
               )}

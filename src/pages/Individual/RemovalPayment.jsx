@@ -18,12 +18,16 @@ import Cookies from "universal-cookie";
 import Helpers from "../../utills/Helpers";
 import Swal from "sweetalert2";
 import SearchComponent from "../../components/SearchComponent";
+import moment from "moment";
 
 const RemovalPayment = () => {
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [selectedRemoval, setSelectedRemoval] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [openPrizeModal, setOpenPrizeModal] = useState(false);
+  const [selectedRowData, setSelectedRowData] = useState(null);
+
   const gridRef = React.useRef();
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits,
@@ -40,7 +44,7 @@ const RemovalPayment = () => {
   // const applications = useSelector(
   //   (state) => state.resource.globalStore.getAllApplications,
   // );
-  
+
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -53,6 +57,11 @@ const RemovalPayment = () => {
   const headOffice = ["mayiladuturai", "head office"].includes(
     branch?.toLowerCase(),
   );
+
+  const getAllApplications = useSelector((state) =>
+    getResourceCode(state, "getAllApplicationDetails"),
+  );
+
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
@@ -76,6 +85,14 @@ const RemovalPayment = () => {
       branchFilter: branch,
     }));
   };
+
+  useEffect(() => {
+    if (!getAllApplications) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+      );
+    }
+  }, [dispatch, getAllApplications]);
 
   useEffect(() => {
     setFilterState((prev) => ({
@@ -139,16 +156,6 @@ const RemovalPayment = () => {
     setCurrentPage(1);
   };
 
-  // useEffect(() => {
-  //   if (!applications) {
-  //     dispatch(
-  //       fetchDynamicResource({
-  //         resourceType: "getAllApplications",
-  //       }),
-  //     );
-  //   }
-  // }, [dispatch, applications]);
-
   useEffect(() => {
     if (getRemoval?.data?.length === 0) {
       dispatch(
@@ -163,13 +170,131 @@ const RemovalPayment = () => {
     (app) => app?.removal_final_approval,
   );
 
+  const handlePrizeModalOpen = (row) => {
+    setSelectedRemoval(false);
+    setSelectedRowData(row);
+    setOpenPrizeModal(true);
+  };
+
+  const removalCreation = [
+    {
+      id: 1,
+      head: "createdAt",
+      change: () => "S.No",
+      transform: (e, i) => {
+        return i + 1;
+      },
+    },
+    { id: 2, head: "branch", transform: (e) => e ?? "-" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "full_name" },
+    {
+      id: 5,
+      head: "removal_date",
+      transform: (e) => {
+        if (!e) return "-";
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
+    { id: 6, head: "duration" },
+    {
+      id: 7,
+      head: "received_amount",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
+    {
+      id: 8,
+      head: "remaining_amount",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
+    {
+      id: 9,
+      head: "amount",
+      change: (e) => {
+        return (e.amount = "Total Amount");
+      },
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
+    {
+      id: 10,
+      head: "penalty_amount",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
+    {
+      id: 11,
+      head: "gst_penalty",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
+    {
+      id: 12,
+      head: "penalty_charges",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
+    {
+      id: 13,
+      head: "final_amount_to_pay",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+      change: (e) => {
+        return (e.final_amount_to_pay = "Settlement Amount");
+      },
+    },
+    {
+      id: 14,
+      head: "removal_doc",
+      change: (e) => {
+        return (e.removal_doc = "Removal Document");
+      },
+    },
+    {
+      id: 15,
+      head: "removal_status",
+      change: (e) => {
+        return (e.removal_status = "Status");
+      },
+    },
+  ];
+
   const removalHeadings = [
-    ...local.removalCreation,
+    ...removalCreation,
     {
       id: 16,
       head: "settlement_status",
-      transform: (e) => {
-        return !e ? "Settlement Not Initiated" : e;
+      // transform: (e) => {
+      //   return !e ? "Settlement Not Initiated" : e;
+      // },
+    },
+    // { id: 17, head: "chit_holder_status" ,},
+    {
+      id: 18,
+      head: "Prize Money Adjustment",
+      transform: (_cellValue, rowIndex) => {
+        const fullRow = filterBySearch?.[rowIndex];
+
+        return (
+          <TouchButton
+            text="Prize Money"
+            success
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              handlePrizeModalOpen(fullRow);
+            }}
+          />
+        );
       },
     },
   ];
@@ -251,6 +376,17 @@ const RemovalPayment = () => {
             />
           </Grid>
         </Grid>
+        <Box>
+          <ModalComponent
+            title={"Chit Holder Adjustment"}
+            open={openPrizeModal}
+            onClose={() => setOpenPrizeModal(false)}
+            selectedProp="PrizeMoneyCreation"
+            selectedData={selectedRowData}
+            dropDownData={[getAllApplications?.data, getAllChits]}
+            width={"650px"}
+          />
+        </Box>
         <TableComponent
           heading={removalHeadings}
           rows={filterBySearch}

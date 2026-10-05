@@ -1,15 +1,18 @@
-import { Box, Grid, Typography, IconButton } from "@mui/material";
+import { Box, Grid, Typography } from "@mui/material";
 import DateComponent from "../DateComponent";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
+
 import local from "../../utills/LocalDatabase";
 import Helpers from "../../utills/Helpers";
+import ModalComponent from "../ModalComponent";
+import { useEffect, useState } from "react";
 
 const modeOfPaymented = [
   { id: 2, name: "Cheque" },
   { id: 3, name: "NEFT" },
-  { id: 5, name: "Prize Money Adjustment" },
+  // { id: 5, name: "Prize Money Adjustment" },
 ];
 
 const paymentStatus = [
@@ -38,23 +41,42 @@ const PaymentForm = ({
   errors,
   role,
   dropDownData,
+
+  // Cheque related props
   chequeEntries,
   noOfCheques,
   handleNoOfChequesChange,
   handleChequeEntryChange,
 }) => {
-  const paymentRoles = [
-    "Assistant Manager-Payment",
-    "Associates-Payment"
-  ];
+  const paymentRoles = ["Assistant Manager-Payment", "Associates-Payment"];
   const collectionRoles = ["Cashier-Collection", "Branch Manager-Collection"];
   const isAllEdit = paymentRoles.includes(role);
   const isChequeEdit = [...paymentRoles, ...collectionRoles].includes(role);
-  const isChequeMode = ["Cheque", "NEFT"].includes(
-    values?.mode_of_pay || selectedData?.mode_of_pay,
-  );
+  const [openPrizeModal, setOpenPrizeModal] = useState(false);
+  const selectedMode = values?.mode_of_pay ?? selectedData?.mode_of_pay ?? "";
 
-  const defaultBankName = [{ id: "1", name: "CUBLB-5109000047818" }];
+  const isChequeMode =
+    String(selectedMode) === "2" ||
+    String(selectedMode) === "3" ||
+    ["Cheque", "NEFT"].includes(selectedMode);
+
+  const isPrizeMoneyAdjustment =
+    String(selectedMode) === "5" || selectedMode === "Prize Money Adjustment";
+
+  const defaultBankName = [
+    {
+      id: "1",
+      name: "CUBLB-5109000047818",
+    },
+  ];
+
+  useEffect(() => {
+    if (isPrizeMoneyAdjustment) {
+      setOpenPrizeModal(true);
+    } else {
+      setOpenPrizeModal(false);
+    }
+  }, [isPrizeMoneyAdjustment]);
 
   return (
     <>
@@ -65,6 +87,7 @@ const PaymentForm = ({
           overflowY: "scroll",
           scrollbarWidth: "none",
           msOverflowStyle: "none",
+
           "&::-webkit-scrollbar": {
             width: "0",
           },
@@ -75,8 +98,8 @@ const PaymentForm = ({
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
               <InputComponent
                 isLabel
-                label={"Transaction ID"}
-                size={"small"}
+                label="Transaction ID"
+                size="small"
                 name="trans_id"
                 value={selectedData?.trans_id}
                 disabled
@@ -86,37 +109,37 @@ const PaymentForm = ({
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DateComponent
               isLabel
-              label={"Transaction Date"}
-              name={"trans_date"}
+              label="Transaction Date"
+              name="trans_date"
               value={values?.trans_date || selectedData?.trans_date}
               onChange={onChange}
               disabled={!isAllEdit}
             />
-            {errors.trans_date && (
+
+            {errors?.trans_date && (
               <span style={errorStyle}>Transaction Date is Required *</span>
             )}
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
-              label={"Mode Of Payment"}
+              label="Mode Of Payment"
               data={modeOfPaymented}
               name="mode_of_pay"
-              value={values?.mode_of_pay || selectedData?.mode_of_pay}
+              value={values?.mode_of_pay ?? selectedData?.mode_of_pay ?? ""}
               onChange={onChange}
-              error={errors.mode_of_pay}
-              validationMessage={"Mode Of Pay is Required *"}
+              error={errors?.mode_of_pay}
+              validationMessage="Mode Of Pay is Required *"
               disabled={!isAllEdit}
             />
           </Grid>
-
           {isChequeMode && (
             <>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <InputComponent
                   isLabel
-                  label={"No. of Cheques / Transactions"}
-                  size={"small"}
+                  label="No. of Cheques / Transactions"
+                  size="small"
                   name="no_of_cheques"
                   value={noOfCheques}
                   onChange={handleNoOfChequesChange}
@@ -124,6 +147,7 @@ const PaymentForm = ({
                   disabled={!isAllEdit}
                 />
               </Grid>
+
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12} />
               {chequeEntries?.map((entry, index) => (
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12} key={index}>
@@ -149,14 +173,15 @@ const PaymentForm = ({
                     >
                       Cheque Entry: {index + 1}
                     </Typography>
+
                     <Grid container spacing={2}>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
                           isLabel
-                          label={"Cheque/Trans Bank Name"}
+                          label="Cheque/Trans Bank Name"
                           data={defaultBankName}
                           name="cheque_bank_name"
-                          value={entry.cheque_bank_name}
+                          value={entry?.cheque_bank_name || ""}
                           onChange={(e) =>
                             handleChequeEntryChange(
                               index,
@@ -164,20 +189,17 @@ const PaymentForm = ({
                               e.target.value,
                             )
                           }
-                          error={
-                            errors[`cheque_bank_name_${index}`] &&
-                            errors[`cheque_bank_name_${index}`]
-                          }
+                          error={errors?.[`cheque_bank_name_${index}`]}
                           disabled={!isAllEdit}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"Cheque/Trans No"}
-                          size={"small"}
+                          label="Cheque/Trans No"
+                          size="small"
                           name="cheque_no"
-                          value={entry.cheque_no}
+                          value={entry?.cheque_no || ""}
                           onChange={(e) =>
                             handleChequeEntryChange(
                               index,
@@ -185,16 +207,16 @@ const PaymentForm = ({
                               e.target.value,
                             )
                           }
-                          errorMessage={errors[`cheque_no_${index}`]}
+                          errorMessage={errors?.[`cheque_no_${index}`]}
                           disabled={!isAllEdit}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DateComponent
                           isLabel
-                          label={"Cheque/Trans Date"}
-                          name={"cheque_date"}
-                          value={entry.cheque_date}
+                          label="Cheque/Trans Date"
+                          name="cheque_date"
+                          value={entry?.cheque_date || ""}
                           onChange={(e) =>
                             handleChequeEntryChange(
                               index,
@@ -204,7 +226,7 @@ const PaymentForm = ({
                           }
                           disabled={!isAllEdit}
                         />
-                        {errors[`cheque_date_${index}`] && (
+                        {errors?.[`cheque_date_${index}`] && (
                           <span style={errorStyle}>
                             {errors[`cheque_date_${index}`]}
                           </span>
@@ -213,10 +235,10 @@ const PaymentForm = ({
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"Cheque Amount"}
-                          size={"small"}
+                          label="Cheque Amount"
+                          size="small"
                           name="cheque_amount"
-                          value={entry.cheque_amount}
+                          value={entry?.cheque_amount || ""}
                           onChange={(e) =>
                             handleChequeEntryChange(
                               index,
@@ -225,7 +247,7 @@ const PaymentForm = ({
                             )
                           }
                           number
-                          errorMessage={errors[`cheque_amount_${index}`]}
+                          errorMessage={errors?.[`cheque_amount_${index}`]}
                           disabled={!isAllEdit}
                         />
                       </Grid>
@@ -238,16 +260,16 @@ const PaymentForm = ({
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel
-              label={"Amount Paid"}
-              size={"small"}
+              label="Amount Paid"
+              size="small"
               name="paying_amount"
               value={Helpers.priceFormate(
                 selectedData?.prize_money_adjustment
                   ? (selectedData?.prize_amount ?? 0) -
-                      ((selectedData?.company_commission * 18) / 100 ?? 0) -
+                      (selectedData?.company_commission * 18) / 100 -
                       selectedData?.prize_money_adjustment
                   : (selectedData?.prize_amount ?? 0) -
-                      ((selectedData?.company_commission * 18) / 100 ?? 0) ||
+                      (selectedData?.company_commission * 18) / 100 ||
                       selectedData?.paying_amount ||
                       selectedData?.final_amount_to_pay,
               )}
@@ -255,7 +277,6 @@ const PaymentForm = ({
               disabled
             />
           </Grid>
-
           {selectedData?.trans_id &&
             [
               ...local.development,
@@ -267,27 +288,30 @@ const PaymentForm = ({
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DropDown
                     isLabel
-                    label={"Cheque Hand Over"}
+                    label="Cheque Hand Over"
                     data={local.dropdown}
                     name="is_cheque_handed"
-                    value={values?.is_cheque_handed}
+                    value={values?.is_cheque_handed || ""}
                     onChange={onChange}
                     disabled={!isChequeEdit}
                   />
                 </Grid>
+
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DateComponent
                     isLabel
-                    label={"Cheque/Issue Date"}
-                    name={"cheque_issued_date"}
+                    label="Cheque/Issue Date"
+                    name="cheque_issued_date"
                     value={
                       values?.cheque_issued_date ||
-                      selectedData?.cheque_issued_date
+                      selectedData?.cheque_issued_date ||
+                      ""
                     }
                     onChange={onChange}
                     disabled={!isChequeEdit}
                   />
-                  {errors.cheque_issued_date && (
+
+                  {errors?.cheque_issued_date && (
                     <span style={errorStyle}>
                       Cheque Issue Date is Required *
                     </span>
@@ -295,7 +319,6 @@ const PaymentForm = ({
                 </Grid>
               </>
             )}
-
           {["Settlement Approved", "Settlement Completed"].includes(
             selectedData?.settlement_status,
           ) &&
@@ -311,28 +334,37 @@ const PaymentForm = ({
                     isLabel
                     label="Settlement Status"
                     data={paymentStatus}
-                    name={"settlement_status"}
+                    name="settlement_status"
                     value={
                       values?.settlement_status ||
-                      selectedData?.settlement_status
+                      selectedData?.settlement_status ||
+                      ""
                     }
                     onChange={onChange}
                   />
                 </Grid>
+
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DateComponent
                     isLabel
-                    label={"Withdrawan Date"}
-                    name={"withdrawan_date"}
+                    label="Withdrawan Date"
+                    name="withdrawan_date"
                     value={
                       values?.withdrawan_date ||
                       selectedData?.trans_details?.[0]?.withdrawan_date ||
-                      selectedData?.withdrawan_date
+                      selectedData?.withdrawan_date ||
+                      ""
                     }
                     onChange={onChange}
                   />
+
                   {errors?.withdrawan_date && (
-                    <span style={{ ...errorStyle, fontSize: 12 }}>
+                    <span
+                      style={{
+                        ...errorStyle,
+                        fontSize: 12,
+                      }}
+                    >
                       Withdrawan Date is Required *
                     </span>
                   )}
@@ -354,30 +386,37 @@ const PaymentForm = ({
             }}
           >
             <TouchButton
-              text={"Cancel"}
+              text="Cancel"
               error
               onClick={onCancel}
               size="small"
-              touchStyle={{ padding: "6px 16px" }}
+              touchStyle={{
+                padding: "6px 16px",
+              }}
             />
+
             <TouchButton
               success
               variant="contained"
               text={Label}
               onClick={onSubmit}
               size="small"
-              touchStyle={{ padding: "6px 16px" }}
+              touchStyle={{
+                padding: "6px 16px",
+              }}
             />
           </Box>
         </Grid>
       ) : (
         <Box mt={2}>
           <TouchButton
-            text={"Cancel"}
+            text="Cancel"
             error
             onClick={onCancel}
             size="small"
-            touchStyle={{ padding: "6px 16px" }}
+            touchStyle={{
+              padding: "6px 16px",
+            }}
           />
         </Box>
       )}

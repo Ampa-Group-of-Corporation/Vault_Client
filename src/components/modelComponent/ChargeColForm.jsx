@@ -6,6 +6,8 @@ import TouchButton from "../Buttons/TouchButton";
 import local from "../../utills/LocalDatabase";
 import moment from "moment";
 import Cookies from "universal-cookie";
+import ModalComponent from "../ModalComponent";
+import { useState } from "react";
 
 const ChargeColForm = ({
   values,
@@ -27,7 +29,7 @@ const ChargeColForm = ({
 }) => {
   const cookies = new Cookies();
   const roles = cookies.get("emp_role");
-
+  const [cancelReceipt, setCancelReceipt] = useState(false);
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const isIncidental =
     selectedData?.charge_type === "Incidental Charges"
@@ -61,6 +63,10 @@ const ChargeColForm = ({
     if (!date) return null;
 
     return moment(date, "YYYY-MM-DD").toISOString();
+  };
+
+  const handlePrizeModalOpen = (e) => {
+    setCancelReceipt(true);
   };
 
   const canEdit = [
@@ -360,6 +366,19 @@ const ChargeColForm = ({
             />
           </Grid>
         </Grid>
+        <Box>
+          {cancelReceipt && (
+            <ModalComponent
+              selectedProp="cancelReceiptFrom"
+              title={"Cancel Receipt Form"}
+              open={cancelReceipt}
+              onClose={() => setCancelReceipt(false)}
+              width={"650px"}
+              height={"280px"}
+              selectedData={selectedData}
+            />
+          )}
+        </Box>
       </Box>
       {Boolean(label) && (
         <Grid item xl={12}>
@@ -387,9 +406,10 @@ const ChargeColForm = ({
                 gap: "0.5rem",
               }}
             >
+              {/* <TouchButton text={"Cancel Receipt"} fullWidth onClick={handlePrizeModalOpen} />
               {!isDues && canEdit && (
                 <TouchButton text={"Edit"} fullWidth onClick={onEdit} />
-              )}
+              )} */}
               {print && label === "Approve" && (
                 <TouchButton
                   success

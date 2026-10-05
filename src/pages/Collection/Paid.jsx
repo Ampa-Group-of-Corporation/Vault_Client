@@ -1052,6 +1052,7 @@ export default function Paid() {
     },
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
+    { id: 3, head: "ins_no" },
     { id: 5, head: "full_name", change: () => "Member Name" },
     { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
     {
@@ -1108,7 +1109,10 @@ export default function Paid() {
   };
 
   const openBRSCharge = (rowData) => {
-    setSelectedRowData(rowData);
+    setSelectedRowData({
+      ...rowData,
+      is_brs: true,
+    });
     setModalType("BRSCharge");
     setModalOpen(true);
     getRocNumber((prev) => ({
@@ -1813,7 +1817,7 @@ export default function Paid() {
         setShowPreview={setShowPreview}
         previewPages={previewPages}
         dropDownData={[local.checkStatus]}
-        onEdit={handleModalOpen} // 👈 add
+        onEdit={handleModalOpen}
       />
       {showPreview && previewPages.length > 0 && (
         <Dialog
