@@ -557,12 +557,13 @@ export default function TransactionEntries() {
       branch: selectedRowData?.branch,
       acc_id: accountId,
       command:
-        selectedRowData?.command ??
-        selectedRowData?.remark ??
-        createHeadDetail?.command,
+        createHeadDetail?.command ||
+        selectedRowData?.command ||
+        selectedRowData?.remark,
       journal_group_id:
         Number(selectedRowData?.id) || Number(selectedRowData?.transaction_id),
     };
+
     const { isValid, errorValidation } = Helpers.validateAllFields(payload);
     if (!isValid) {
       setErrorValidation(errorValidation);
@@ -662,7 +663,7 @@ export default function TransactionEntries() {
       (item) => item.account_type?.trim().toUpperCase() === "DEFAULT",
     );
 
-    const mainBranchAccount = addDefaultDetails
+  const mainBranchAccount = addDefaultDetails
     ? [
         {
           id: 1,

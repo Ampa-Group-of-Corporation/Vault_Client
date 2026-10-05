@@ -56,10 +56,6 @@ export default function JournalEntries() {
   const employee_id = cookies.get("emp_id");
   const { id } = useParams();
   const location = useLocation();
-  const isAmountMatched = location.state?.isAmountMatched;
-  const getAllBranch = useSelector((state) =>
-    getResourceCode(state, "getAllBranches"),
-  );
   const getAllAccHeaders = useSelector((state) =>
     getResourceCode(state, "getAccounts"),
   );
@@ -73,12 +69,6 @@ export default function JournalEntries() {
       dispatch(fetchDynamicResource({ resourceType: "getAccounts" }));
     }
   }, [dispatch, getAllAccHeaders]);
-
-  useEffect(() => {
-    if (!getAllBranch) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
-    }
-  }, [dispatch, getAllBranch]);
 
   const handlePreview = () => {
     setIsOpen(true);
@@ -222,8 +212,8 @@ export default function JournalEntries() {
             ?.reduce((total, item) => total + Number(item?.amount || 0), 0);
 
           const isMatched = debitAmount === creditAmount;
-          setIsEditing(!isMatched);
-          setShowButtons(isMatched);
+          setIsEditing(isMatched);
+          setShowButtons(!isMatched);
         }
       } else {
         setData();
@@ -308,7 +298,8 @@ export default function JournalEntries() {
 
   const addRow = () => {
     if (!canAddRow) return;
-    const newRow = createEmptyRow(transactionType, rows?.[0]?.description);
+    const Description = rows?.find((item) => item.lock_screen)?.description;
+    const newRow = createEmptyRow(transactionType, Description);
     setRows((prev) => [...prev, newRow]);
     setEditableRowIds((prev) => [...prev, newRow.id]);
   };
@@ -486,11 +477,6 @@ export default function JournalEntries() {
   //   }
   // };
 
-  const branchList = getAllBranch?.branches?.map((item, index) => ({
-    id: index,
-    name: item.branch,
-  }));
-
   const documentList = Array.isArray(finalsuretyDoc)
     ? finalsuretyDoc
         ?.map((item, index) => `${index + 1} : ${item}`)
@@ -535,7 +521,6 @@ export default function JournalEntries() {
               <InputComponent
                 isLabel
                 label={"Branch"}
-                // data={branchList}
                 name={"branch"}
                 size={"small"}
                 value={data.branch}
@@ -664,6 +649,7 @@ export default function JournalEntries() {
                 width: "150px",
                 borderRadius: "4px",
               }}
+              disabled={Object.keys(transactionAttachments).length > 0}
             />
           )}
         </Box>

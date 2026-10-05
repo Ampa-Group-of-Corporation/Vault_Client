@@ -139,7 +139,14 @@ const AccountingTable = ({
   }, [rows, columns]);
 
   const renderCell = (row, col) => {
-    const isDisabled = !isRowEditable(row) || col.disabled;
+    const isCommentField = col.field === "description";
+    const rowEditable = isRowEditable(row);
+
+    const isDisabled = !updateBtn
+      ? !(rowEditable && isCommentField)
+      : !rowEditable || col.disabled;
+
+    // const isDisabled = !isRowEditable(row) || col.disabled;
 
     switch (col.type) {
       case "dropdown":
@@ -331,7 +338,7 @@ const AccountingTable = ({
                   rows.map((row, rowIndex) => {
                     const isEven = rowIndex % 2 === 0;
                     const rowIsEditable = isRowEditable(row);
-                    const isRowLocked = Boolean(row.lock_screen); 
+                    const isRowLocked = Boolean(row.lock_screen);
                     return (
                       <TableRow
                         key={row.id}
@@ -342,7 +349,7 @@ const AccountingTable = ({
                           },
                           transition: "background-color 0.15s ease",
                           fontFamily: "Garet",
-                          opacity: isRowLocked ? 0.7 : 1, // optional visual cue
+                          opacity: isRowLocked ? 0.6 : 1, // optional visual cue
                         }}
                       >
                         <TableCell sx={{ ...BODY_SX, width: 90 }}>
@@ -353,7 +360,7 @@ const AccountingTable = ({
                               justifyContent: "center",
                             }}
                           >
-                            {toggleRowEdit && isEditing && (
+                            {toggleRowEdit && (
                               <IconButton
                                 onClick={() => toggleRowEdit(row.id)}
                                 size="small"
@@ -497,46 +504,38 @@ const AccountingTable = ({
                 />
               )}
             </Box>
-            {!showButtons && (
+            <Box
+              sx={{
+                display: "flex",
+                gap: 2,
+                justifyContent: "flex-end",
+              }}
+            >
               <Box sx={{ display: "flex", gap: 2 }}>
-                {/* <TouchButton
-                  text="Cancel"
-                  onClick={handleCancel}
-                  cancel
+                <TouchButton
+                  text="Save"
+                  onClick={() => {
+                    setShowValidation(true);
+                    const validation = validateRows();
+                    if (!validation.valid) {
+                      toast.info(validation.message);
+                      return;
+                    }
+                    handleSave();
+                  }}
+                  success
                   touchStyle={{ width: "75px" }}
-                /> */}
-                {isEditing ? (
-                  <TouchButton
-                    text="Save"
-                    onClick={() => {
-                      setShowValidation(true);
-                      const validation = validateRows();
-                      if (!validation.valid) {
-                        toast.info(validation.message);
-                        return;
-                      }
-                      handleSave();
-                    }}
-                    success
-                    touchStyle={{ width: "75px" }}
-                  />
-                ) : (
-                  <TouchButton
-                    text="Update"
-                    onClick={handleEdit}
-                    touchStyle={{ width: "75px" }}
-                  />
-                )}
+                />
               </Box>
-            )}
-            {updateBtn && !isEditing && (
-              <TouchButton
-                text="Complete"
-                onClick={update}
-                success
-                touchStyle={{ width: "75px" }}
-              />
-            )}
+              {updateBtn && isEditing && (
+                <TouchButton
+                  text="Complete"
+                  onClick={update}
+                  success
+                  touchStyle={{ width: "75px" }}
+                />
+              )}
+            </Box>
           </Box>
         </Paper>
       </Box>

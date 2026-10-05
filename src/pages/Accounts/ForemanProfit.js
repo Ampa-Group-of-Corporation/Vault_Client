@@ -25,8 +25,8 @@ export default function ForemanProfit() {
 
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [open, setOpen] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [dividendDate, setDividendDate] = useState("");

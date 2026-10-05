@@ -9858,15 +9858,20 @@ const ApplicationForm = ({
                           }}
                         />
                       )}
-                      <SubmitButton
-                        onClick={() => {
-                          handlePreviewOpen(collectionDocuments);
-                        }}
-                        text={"Preview"}
-                        buttonStyle={{
-                          borderRadius: "4px",
-                        }}
-                      />
+                      {editApplication?.collection_doc?.length > 0 && (
+                        <SubmitButton
+                          onClick={() => {
+                            handlePreviewOpen(collectionDocuments);
+                          }}
+                          text={"Preview"}
+                          buttonStyle={{
+                            borderRadius: "4px",
+                          }}
+                          disabled={
+                            paidAttachments?.collection_docs?.length > 0
+                          }
+                        />
+                      )}
                     </Box>
                   </Grid>
                   <Box
@@ -16404,6 +16409,10 @@ const ApplicationForm = ({
                           setPreviewTrigger((prev) => prev + 1);
                         }}
                         text={"Preview"}
+                        disabled={
+                          Object.keys(finalsuretyDoc?.document_upload || {})
+                            .length > 0
+                        }
                       />
                     )}
                   </Box>

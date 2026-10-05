@@ -1,12 +1,10 @@
-import { Box, Checkbox, Grid } from "@mui/material";
-import React from "react";
+import { Box, Grid } from "@mui/material";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
-import DateComponent from "../DateComponent";
 import TouchButton from "../Buttons/TouchButton";
-import LocalDatabase from "../../utills/LocalDatabase";
 import Helpers from "../../utills/Helpers";
 import TextAreaComponent from "../TextAreaComponent";
+import React from "react";
 
 function AccountUpdateTransactionForm({
   values,
@@ -18,6 +16,16 @@ function AccountUpdateTransactionForm({
   customHeight,
   selectedData,
 }) {
+  const selectedCommand = selectedData?.remark || selectedData?.command;
+
+  React.useEffect(() => {
+    if (selectedData) {
+      onChange({
+        target: { name: "command", value: selectedCommand || "" },
+      });
+    }
+  }, [selectedData]);
+
   return (
     <>
       <Box
@@ -158,11 +166,7 @@ function AccountUpdateTransactionForm({
               textAreaLabel={"Remark"}
               name="command"
               size={"small"}
-              value={
-                selectedData?.command ??
-                selectedData?.remark ??
-                values?.command
-              }
+              value={values?.command || ""}
               onChange={onChange}
               style={{
                 minHeight: "100px",
