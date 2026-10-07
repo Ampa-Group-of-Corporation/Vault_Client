@@ -3495,14 +3495,13 @@ const ApplicationForm = ({
           value: application.lot_no,
           fullData: application,
         }));
-
       setGetLotList(filteredLots);
     }
   }, [
     getRemoval?.data,
     newApplicationForm.chit_id,
     newApplicationForm.substitute_application,
-    getLotList,
+    // getLotList,
   ]);
 
   const isDisabled = ["unmarried", "divorced"].includes(selectedStatus);
@@ -5871,7 +5870,6 @@ const ApplicationForm = ({
             }
           : {}),
     };
-
     const formData = Helpers.createFormData(postData);
     try {
       const response = await dispatch(
@@ -8092,6 +8090,11 @@ const ApplicationForm = ({
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
+                      // label={
+                      //   editGroupCreation?.active_status === "Ready to Start"
+                      //     ? "Proposed Date"
+                      //     : "Commencement Date"
+                      // }
                       label={"Commencement Date"}
                       name={"commencement_date"}
                       value={editGroupCreation?.commencement_date}
@@ -8112,6 +8115,9 @@ const ApplicationForm = ({
                           lineHeight: 1,
                         }}
                       >
+                        {/* {editGroupCreation?.active_status === "Ready to Start"
+                          ? "Proposed Date is required"
+                          : ErrorMessage.commencement_date} */}
                         {ErrorMessage.commencement_date}
                       </span>
                     )}

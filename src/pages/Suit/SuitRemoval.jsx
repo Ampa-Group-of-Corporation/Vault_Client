@@ -270,9 +270,9 @@ const SuitRemoval = () => {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
         );
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
-        );
+        // await dispatch(
+        //   fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+        // );
       }
     } catch (e) {
       Helpers.notifyError(e);

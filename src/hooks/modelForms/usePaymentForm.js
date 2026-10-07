@@ -75,39 +75,6 @@ export function usePaymentForm({
     }
   }, [paymentValue.mode_of_pay]);
 
-  // const sortedChit = Array.isArray(dropDownData?.[1])
-  //   ? dropDownData[1].map((item, idx) => ({
-  //       id: idx + 1,
-  //       name: item?.name,
-  //     }))
-  //   : [];
-
-  // useEffect(() => {
-  //   const chitId = paymentValue?.chit_id;
-  //   if (!chitId || !dropDownData?.length) {
-  //     setGetLotList([]);
-  //     return;
-  //   }
-  //   const matchingApplications = dropDownData.filter(
-  //     (app) => app?.chit_id === chitId || app?.chit_no === chitId,
-  //   );
-  //   const uniqueLots = Array.from(
-  //     new Map(
-  //       matchingApplications
-  //         .filter((app) => app?.lot_no)
-  //         .map((app) => [
-  //           app.lot_no,
-  //           { id: app.lot_no, name: String(app.lot_no) },
-  //         ]),
-  //     ).values(),
-  //   );
-  //   setGetLotList(uniqueLots);
-  // }, [paymentValue?.chit_id, dropDownData]);
-
-  useEffect(() => {
-    setPaymentValue((prev) => ({ ...prev, lot_no: "" }));
-  }, [paymentValue?.chit_id]);
-
   const handleNoOfChequesChange = (e) => {
     const count = e.target.value;
     if (count > 8) {

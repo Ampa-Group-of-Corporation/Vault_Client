@@ -76,6 +76,7 @@ export const REPORTS_DATA = {
           id: 9,
           name: "Tender Receive Invalid Bylot (Percentage based auction)",
         },
+        { id: 10, name: "Final Payment Auction" },
       ],
     },
     {
@@ -257,6 +258,7 @@ export const API_CONFIG = {
         "/reports/auction/tender-receive-invalid-bylot",
       "Tender Receive Invalid Bylot (Percentage based auction)":
         "/reports/auction/tender-receive-invalid-bylot-percentage",
+      "Final Payment Auction": "/reports/auction/final-payment-auction",
     },
     Development: {
       "Application List": "/reports/development/application-list",

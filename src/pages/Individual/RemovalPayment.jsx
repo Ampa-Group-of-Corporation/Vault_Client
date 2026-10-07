@@ -4,7 +4,6 @@ import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
 import local from "../../utills/LocalDatabase";
 import {
-  createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
@@ -273,11 +272,10 @@ const RemovalPayment = () => {
     {
       id: 16,
       head: "settlement_status",
-      // transform: (e) => {
-      //   return !e ? "Settlement Not Initiated" : e;
-      // },
+      transform: (e) => {
+        return !e ? "Settlement Not Yet Initiated" : e;
+      },
     },
-    // { id: 17, head: "chit_holder_status" ,},
     {
       id: 18,
       head: "Prize Money Adjustment",
@@ -286,16 +284,20 @@ const RemovalPayment = () => {
 
         return (
           <TouchButton
-            text="Prize Money"
+            text="Chit Adjustment"
             success
             onClick={(e) => {
               e.stopPropagation();
               e.preventDefault();
               handlePrizeModalOpen(fullRow);
             }}
+            style={{
+              width:"150px"
+            }}
           />
         );
       },
+      change:() => "Chit Holder Adjustment"
     },
   ];
 

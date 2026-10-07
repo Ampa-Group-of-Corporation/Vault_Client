@@ -101,12 +101,22 @@ export function useChargeForm({
           name: `${application.full_name} (${application.lot_no})`,
         }),
       );
-      const winnerNamesSet = new Set(
-        selectedData?.[1]?.map((winner) => winner.full_name.trim()) || [],
-      );
-      const winningApplicants = applicantOptions?.filter((applicant) => {
+
+      const sortedData = applicantOptions?.sort((a, b) => {
+        const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+        const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+        return numA - numB;
+      });
+      
+      const winningApplicants = sortedData?.filter((applicant) => {
         const applicantName = removeName(applicant.name);
-        return winnerNamesSet.has(applicantName);
+        const applicantLotNo = applicant.name.match(/\(([^)]+)\)/)?.[1]?.trim();
+        return selectedData?.[1]?.some((winner) => {
+          return (
+            winner?.full_name?.trim() === applicantName &&
+            winner?.lot_no?.trim() === applicantLotNo
+          );
+        });
       });
       setLotList(winningApplicants);
       setpaymentValue((prev) => ({

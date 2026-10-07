@@ -199,7 +199,7 @@ export function useSuitRemovalForm({
 
         setRemovalQuery((prev) => ({
           ...prev,
-          full_name: value,
+          full_name: user_name,
           lot_no: filteredApplication.lot_no,
           amount: chitAmount,
           branch: filteredApplication?.branch,

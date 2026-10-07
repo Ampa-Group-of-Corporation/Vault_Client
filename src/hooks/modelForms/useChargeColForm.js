@@ -109,14 +109,14 @@ export function useChargeColForm({
     "Senior Manager-Individual",
   ].includes(role);
 
-   const IndividualTeam = [
+  const IndividualTeam = [
     "Assistant Manager-Individual",
     "General Manager-Individual",
     "Senior Manager-Individual",
   ].includes(role);
 
   const handleChargeCollection = async () => {
-    if (!paymentCollection) {
+    if (!paymentCollection && role !== "Cashier-Collection") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to add charges",
@@ -348,7 +348,10 @@ export function useChargeColForm({
   // ================= HANDLE SUBMIT =================
   let handleSubmit;
 
-  if (!hasReceipt && (paymentCollection || Individual)) {
+  if (
+    !hasReceipt &&
+    (paymentCollection || Individual || role === "Cashier-Collection")
+  ) {
     handleSubmit = handleChargeCollection;
   } else if (
     hasReceipt &&
@@ -372,7 +375,11 @@ export function useChargeColForm({
   // ================= ACTION LABEL =================
   let actionLabel;
 
-  if (!hasReceipt && paymentCollection && pathname === "/collection/dues") {
+  if (
+    !hasReceipt &&
+    (paymentCollection || role === "Cashier-Collection") &&
+    pathname === "/collection/dues"
+  ) {
     actionLabel = "Collect";
   } else if (
     hasReceipt &&
