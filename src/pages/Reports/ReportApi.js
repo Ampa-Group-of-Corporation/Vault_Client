@@ -77,6 +77,12 @@ import { generateDailyCanvasserExcel } from "./DailyCanvasserExcel.js";
 import generateMinimumSlabMinutes from "./MinimumSlabMinutes.js";
 import { generateTenderFinalPaymentAuctionExcel } from "./TenderFinalPaymentAuctionExcel.js";
 import generateTenderFinalPaymentMinutesExcel from "./TenderFinalPaymentAuctionMinutes.js";
+import { generateAuctionStatementExcel } from "./AuctionStatementXLS.js";
+import { generateAuctionStatementPdf } from "./AuctionStatementPDF.js";
+import { generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDExcel } from "./StatementOfSubscriptionXLS.js";
+import { generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf } from "./StatementOfSubscriptionPDF.js";
+import generateMainBalanceSheet from "./MainBalanceSheetXLS.js";
+import generateMainBalanceSheetPDF from "./MainBalanceSheetPDF.js";
 
 const getImageBuffer = async (url) => {
   try {
@@ -260,6 +266,20 @@ class ReportAPI {
             returnBlob,
           );
         }
+        if (reportValue === "Subscription Statement") {
+          return await this.generateStatementOfSubscriptionReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Main balance sheet") {
+          return await this.generateMainBalanceReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
       }
       if (subModule === "Ledger") {
         if (reportValue === "Passbook report") {
@@ -379,6 +399,13 @@ class ReportAPI {
         }
       }
       if (subModule === "Auction") {
+        if (reportValue === "Auction Statement") {
+          return await this.generateAuctionStatementReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
         if (reportValue === "Auction Performance Report") {
           return await this.generateAuctionPerformanceReport(
             formData,
@@ -3726,6 +3753,7 @@ class ReportAPI {
         "Prized",
         "Surety Type",
         "Status",
+        "Phone Number",
       ];
 
       sheet.columns = [
@@ -3881,6 +3909,7 @@ class ReportAPI {
           item.is_auction_winner ? "Winner" : "Non-Winner",
           item.surety_type || "-",
           item.group_status || "-",
+          item.phone_no || "-",
         ];
 
         values.forEach((v, idx) => {
@@ -7814,6 +7843,427 @@ class ReportAPI {
       }
     } catch (error) {
       console.error("Auction Performance Report error:", error);
+    }
+  }
+  static async generateAuctionStatementReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    try {
+      if (!formData?.chit_id || formData?.chit_id.trim() === "") {
+        throw new Error("Chit Id is required");
+      } else if (!formData?.months) {
+        throw new Error("Months is required");
+      }
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+        months: formData.months,
+        to_date: formData.to_date,
+      });
+
+      const apiUrl = `${baseUrl}/auctionstatementreport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          `Request failed with status ${response.status}: ${response.statusText}`,
+        );
+      }
+
+      const json = await response.json();
+
+      if (exportType === "PDF") {
+        const html = generateAuctionStatementPdf(json, formData);
+
+        // ── Load libraries ─────────────────────────────────────────
+        const loadScript = (src) => {
+          return new Promise((resolve, reject) => {
+            if (document.querySelector(`script[src="${src.trim()}"]`)) {
+              resolve();
+              return;
+            }
+            const script = document.createElement("script");
+            script.src = src.trim();
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        };
+
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+        );
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+        );
+        await new Promise((resolve) => setTimeout(resolve, 200));
+
+        if (!window.html2canvas || !window.jspdf)
+          throw new Error("Required libraries failed to load");
+
+        const iframe = document.createElement("iframe");
+        iframe.style.position = "absolute";
+        iframe.style.left = "-9999px";
+        iframe.style.top = "-9999px";
+        iframe.style.width = "794px";
+        iframe.style.height = "1123px";
+        document.body.appendChild(iframe);
+
+        const iframeDoc =
+          iframe.contentDocument || iframe.contentWindow.document;
+        iframeDoc.open();
+        iframeDoc.write(html);
+        iframeDoc.close();
+
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: "portrait",
+          unit: "px",
+          format: [794, 1123],
+        });
+
+        const canvas = await window.html2canvas(iframeDoc.body, {
+          scale: 1.8,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          width: 794,
+          height: 1123,
+          logging: false,
+        });
+
+        const imgData = canvas.toDataURL("image/jpeg", 0.82);
+        pdf.addImage(imgData, "JPEG", 0, 0, 794, 1123, undefined, "FAST");
+
+        document.body.removeChild(iframe);
+
+        const filename = `AuctionStatement_${formData?.chit_id || ""}_${new Date()
+          .toLocaleDateString("en-IN")
+          .replace(/\//g, "-")}.pdf`;
+
+        if (returnBlob) {
+          const blob = pdf.output("blob");
+          return { success: true, data: { blob, type: "pdf" } };
+        }
+
+        const popup = window.open("", "_blank");
+        popup.document.write(html);
+        popup.document.close();
+        popup.onload = () => {
+          popup.focus();
+          setTimeout(() => popup.print(), 300);
+        };
+        return { success: true };
+      }
+
+      if (exportType === "XLS") {
+        return await generateAuctionStatementExcel(json, formData, returnBlob);
+      }
+      return {
+        success: false,
+        error: `Unsupported exportType: "${exportType}"`,
+      };
+    } catch (error) {
+      console.error("Auction Statement Report error:", error);
+      return { success: false, error: error?.message || "Unknown error" };
+    }
+  }
+  static async generateStatementOfSubscriptionReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    try {
+      if (!formData?.chit_id || formData?.chit_id.trim() === "") {
+        throw new Error("Chit Id is required");
+      } else if (!formData?.months || formData?.months.trim() === "") {
+        throw new Error("Months is required");
+      }
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+        months: formData.months,
+        to_date: formData.to_date,
+      });
+
+      const apiUrl = `${baseUrl}/subscriberStatementReport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          `Request failed with status ${response.status}: ${response.statusText}`,
+        );
+      }
+
+      const json = await response.json();
+
+      if (exportType === "PDF") {
+        const html = generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
+          json,
+          formData,
+        );
+
+        // ── Load libraries ─────────────────────────────────────────
+        const loadScript = (src) => {
+          return new Promise((resolve, reject) => {
+            if (document.querySelector(`script[src="${src.trim()}"]`)) {
+              resolve();
+              return;
+            }
+            const script = document.createElement("script");
+            script.src = src.trim();
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        };
+
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+        );
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+        );
+        await new Promise((resolve) => setTimeout(resolve, 200));
+
+        if (!window.html2canvas || !window.jspdf)
+          throw new Error("Required libraries failed to load");
+
+        const iframe = document.createElement("iframe");
+        iframe.style.position = "absolute";
+        iframe.style.left = "-9999px";
+        iframe.style.top = "-9999px";
+        iframe.style.width = "794px";
+        iframe.style.height = "1123px";
+        document.body.appendChild(iframe);
+
+        const iframeDoc =
+          iframe.contentDocument || iframe.contentWindow.document;
+        iframeDoc.open();
+        iframeDoc.write(html);
+        iframeDoc.close();
+
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: "portrait",
+          unit: "px",
+          format: [794, 1123],
+        });
+
+        const canvas = await window.html2canvas(iframeDoc.body, {
+          scale: 1.8,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          width: 794,
+          height: 1123,
+          logging: false,
+        });
+
+        const imgData = canvas.toDataURL("image/jpeg", 0.82);
+        pdf.addImage(imgData, "JPEG", 0, 0, 794, 1123, undefined, "FAST");
+
+        document.body.removeChild(iframe);
+
+        const filename = `StatementOfSubscriptionsCollected_${formData?.chit_id || ""}_${new Date()
+          .toLocaleDateString("en-IN")
+          .replace(/\//g, "-")}.pdf`;
+
+        if (returnBlob) {
+          const blob = pdf.output("blob");
+          return { success: true, data: { blob, type: "pdf" } };
+        }
+
+        const popup = window.open("", "_blank");
+        popup.document.write(html);
+        popup.document.close();
+        popup.onload = () => {
+          popup.focus();
+          setTimeout(() => popup.print(), 300);
+        };
+        return { success: true };
+      }
+
+      if (exportType === "XLS") {
+        return await generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDExcel(
+          json,
+          formData,
+          returnBlob,
+        );
+      }
+
+      return {
+        success: false,
+        error: `Unsupported exportType: "${exportType}"`,
+      };
+    } catch (error) {
+      console.error(
+        "Auction Statement of Subscriptions Collected Report error:",
+        error,
+      );
+      return { success: false, error: error?.message || "Unknown error" };
+    }
+  }
+   static async generateMainBalanceReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    try {
+      // if (!formData?.chit_id || formData?.chit_id.trim() === "") {
+      //   throw new Error("Chit Id is required");
+      // } else if (!formData?.months || formData?.months.trim() === "") {
+      //   throw new Error("Months is required");
+      // }
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+        months: formData.months,
+        to_date: formData.to_date,
+      });
+
+      const apiUrl = `${baseUrl}/mainbalanceReport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          `Request failed with status ${response.status}: ${response.statusText}`,
+        );
+      }
+
+      const json = await response.json();
+
+      if (exportType === "PDF") {
+        const html = generateMainBalanceSheetPDF(
+          json,
+          formData,
+        );
+
+        // ── Load libraries ─────────────────────────────────────────
+        const loadScript = (src) => {
+          return new Promise((resolve, reject) => {
+            if (document.querySelector(`script[src="${src.trim()}"]`)) {
+              resolve();
+              return;
+            }
+            const script = document.createElement("script");
+            script.src = src.trim();
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        };
+
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+        );
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+        );
+        await new Promise((resolve) => setTimeout(resolve, 200));
+
+        if (!window.html2canvas || !window.jspdf)
+          throw new Error("Required libraries failed to load");
+
+        const iframe = document.createElement("iframe");
+        iframe.style.position = "absolute";
+        iframe.style.left = "-9999px";
+        iframe.style.top = "-9999px";
+        iframe.style.width = "794px";
+        iframe.style.height = "1123px";
+        document.body.appendChild(iframe);
+
+        const iframeDoc =
+          iframe.contentDocument || iframe.contentWindow.document;
+        iframeDoc.open();
+        iframeDoc.write(html);
+        iframeDoc.close();
+
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: "portrait",
+          unit: "px",
+          format: [794, 1123],
+        });
+
+        const canvas = await window.html2canvas(iframeDoc.body, {
+          scale: 1.8,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          width: 794,
+          height: 1123,
+          logging: false,
+        });
+
+        const imgData = canvas.toDataURL("image/jpeg", 0.82);
+        pdf.addImage(imgData, "JPEG", 0, 0, 794, 1123, undefined, "FAST");
+
+        document.body.removeChild(iframe);
+
+        const filename = `StatementOfSubscriptionsCollected_${formData?.chit_id || ""}_${new Date()
+          .toLocaleDateString("en-IN")
+          .replace(/\//g, "-")}.pdf`;
+
+        if (returnBlob) {
+          const blob = pdf.output("blob");
+          return { success: true, data: { blob, type: "pdf" } };
+        }
+
+        const popup = window.open("", "_blank");
+        popup.document.write(html);
+        popup.document.close();
+        popup.onload = () => {
+          popup.focus();
+          setTimeout(() => popup.print(), 300);
+        };
+        return { success: true };
+      }
+
+      if (exportType === "XLS") {
+        return await generateMainBalanceSheet(
+          json,
+          formData,
+          returnBlob,
+        );
+      }
+
+      return {
+        success: false,
+        error: `Unsupported exportType: "${exportType}"`,
+      };
+    } catch (error) {
+      console.error(
+        "Auction Statement of Subscriptions Collected Report error:",
+        error,
+      );
+      return { success: false, error: error?.message || "Unknown error" };
     }
   }
   static async generateAuctionPerformanceExcel(data, formData) {

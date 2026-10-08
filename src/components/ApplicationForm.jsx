@@ -8090,12 +8090,12 @@ const ApplicationForm = ({
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
-                      // label={
-                      //   editGroupCreation?.active_status === "Ready to Start"
-                      //     ? "Proposed Date"
-                      //     : "Commencement Date"
-                      // }
-                      label={"Commencement Date"}
+                      label={
+                        editGroupCreation?.active_status === "Ready to Start"
+                          ? "Proposed Date"
+                          : "Commencement Date"
+                      }
+                      // label={"Commencement Date"}
                       name={"commencement_date"}
                       value={editGroupCreation?.commencement_date}
                       onChange={(e) => {
@@ -8115,10 +8115,10 @@ const ApplicationForm = ({
                           lineHeight: 1,
                         }}
                       >
-                        {/* {editGroupCreation?.active_status === "Ready to Start"
+                        {editGroupCreation?.active_status === "Ready to Start"
                           ? "Proposed Date is required"
-                          : ErrorMessage.commencement_date} */}
-                        {ErrorMessage.commencement_date}
+                          : ErrorMessage.commencement_date}
+                        {/* {ErrorMessage.commencement_date} */}
                       </span>
                     )}
                   </Grid>

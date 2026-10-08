@@ -78,6 +78,7 @@ const ReportForm = ({ modules }) => {
     emp_id: "",
     chit_id: "",
     branch: "",
+    months: "",
     canvasser_comment: "",
     export_type: "PDF",
     canvasser_type: "",
@@ -165,7 +166,9 @@ const ReportForm = ({ modules }) => {
 
   useEffect(() => {
     if (!applications) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplicationDetails" }));
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+      );
     }
   }, [dispatch, applications]);
 
@@ -223,6 +226,15 @@ const ReportForm = ({ modules }) => {
     };
   });
 
+  const sortedChitList = Array.isArray(getallChits)
+    ? getallChits
+        .filter((item) => item?.active_status !== "Let Start")
+        .map((item, idx) => ({
+          id: idx + 1,
+          name: item?.name,
+        }))
+    : [];
+
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
     name: `${item.branch}`,
@@ -232,6 +244,22 @@ const ReportForm = ({ modules }) => {
     id: 0,
     name: "All",
   };
+
+  const selectedGroup = useMemo(() => {
+    const groups = Array.isArray(getGroup) ? getGroup : getGroup?.data || [];
+
+    return groups.find(
+      (group) => String(group?.chit_id) === String(formData?.chit_id),
+    );
+  }, [getGroup, formData?.chit_id]);
+
+  const monthsList = useMemo(() => {
+    const duration = Number(selectedGroup?.duration) || 0;
+    return Array.from({ length: duration }, (_, index) => ({
+      id: index + 1,
+      name: String(index + 1),
+    }));
+  }, [selectedGroup]);
 
   const filteredBranchList = [defaultBranch, ...(branchList || [])];
 
@@ -283,6 +311,91 @@ const ReportForm = ({ modules }) => {
       return numA - numB;
     });
 
+  const applicationList = useMemo(() => {
+    if (Array.isArray(applications)) {
+      return applications;
+    }
+
+    // Handle common API response structures
+    if (Array.isArray(applications?.data)) {
+      return applications.data;
+    }
+
+    if (Array.isArray(applications?.applications)) {
+      return applications.applications;
+    }
+
+    if (Array.isArray(applications?.results)) {
+      return applications.results;
+    }
+
+    return [];
+  }, [applications]);
+
+  const selectedBranchValue = selectedBranch || formData.branch || "";
+
+  const filteredApplications = useMemo(() => {
+    if (!Array.isArray(applicationList)) {
+      return [];
+    }
+
+    const branch = String(selectedBranchValue).trim().toLowerCase();
+
+    if (!branch || branch === "all") {
+      return applicationList;
+    }
+
+    return applicationList.filter((item) => {
+      const itemBranch = String(item?.branch ?? "")
+        .trim()
+        .toLowerCase();
+
+      return itemBranch === branch;
+    });
+  }, [applicationList, selectedBranchValue]);
+
+  const ChitList = useMemo(() => {
+    if (!Array.isArray(filteredApplications)) {
+      return [];
+    }
+
+    const chitMap = new Map();
+
+    filteredApplications.forEach((item) => {
+      const chitId = item?.chit_id;
+
+      if (chitId !== undefined && chitId !== null && chitId !== "") {
+        chitMap.set(String(chitId), {
+          id: String(chitId),
+          name: String(chitId),
+        });
+      }
+    });
+
+    return Array.from(chitMap.values());
+  }, [filteredApplications]);
+
+  const LotNoList = useMemo(() => {
+    if (!Array.isArray(filteredApplications)) {
+      return [];
+    }
+
+    const lotMap = new Map();
+
+    filteredApplications.forEach((item) => {
+      const lotNo = item?.lot_no;
+
+      if (lotNo !== undefined && lotNo !== null && lotNo !== "") {
+        lotMap.set(String(lotNo), {
+          id: String(lotNo),
+          name: String(lotNo),
+        });
+      }
+    });
+
+    return Array.from(lotMap.values());
+  }, [filteredApplications]);
+
   const withForeman = [
     {
       id: "FOREMAN",
@@ -310,18 +423,47 @@ const ReportForm = ({ modules }) => {
   ];
 
   const nameList = useMemo(() => {
-    if (
-      !employeeList ||
-      !Array.isArray(employeeList) ||
-      employeeList.length === 0
-    ) {
+    if (!Array.isArray(employeeList) || employeeList.length === 0) {
       return [];
     }
-    return employeeList?.map((item) => ({
+
+    const branch = String(selectedBranch || formData.branch || "")
+      .trim()
+      .toLowerCase();
+
+    if (!branch || branch === "all") {
+      return employeeList.map((item) => ({
+        id: `${item.id}`,
+        name: `${item.full_name} ${item.ref_code}`,
+      }));
+    }
+
+    const filteredEmployees = employeeList.filter(
+      (item) =>
+        String(item.branch || "")
+          .trim()
+          .toLowerCase() === branch,
+    );
+
+    return filteredEmployees.map((item) => ({
       id: `${item.id}`,
       name: `${item.full_name} ${item.ref_code}`,
     }));
-  }, [employeeList]);
+  }, [employeeList, selectedBranch, formData.branch]);
+
+  // const nameList = useMemo(() => {
+  //   if (
+  //     !employeeList ||
+  //     !Array.isArray(employeeList) ||
+  //     employeeList.length === 0
+  //   ) {
+  //     return [];
+  //   }
+  //   return employeeList?.map((item) => ({
+  //     id: `${item.id}`,
+  //     name: `${item.full_name} ${item.ref_code}`,
+  //   }));
+  // }, [employeeList]);
 
   const EmpNameList = useMemo(() => {
     if (!Array.isArray(employeeList) || employeeList.length === 0) {
@@ -398,6 +540,8 @@ const ReportForm = ({ modules }) => {
       };
       if (name === "branch") {
         updated.ref_code = "";
+        updated.chit_id = "";
+        updated.lot_no = "";
       }
 
       return updated;
@@ -407,6 +551,7 @@ const ReportForm = ({ modules }) => {
     }
     if (name === "branch") {
       setSelectedBranch(value);
+      setFilteredChitIds("");
     }
     if (error) setError("");
   };
@@ -1671,23 +1816,37 @@ const ReportForm = ({ modules }) => {
           />
         </Grid>,
       );
-      //  if (reportValue === "Auction Performance Report") {
-      //   fields.push(
-      //     <Grid item xs={12} key={"branch"}>
-      //       <DropDown
-      //         isLabel
-      //         label={"Branch"}
-      //         name={"branch"}
-      //         value={formData.branch || ""}
-      //         data={branchList}
-      //         onChange={handleInputChange}
-      //       />
-      //     </Grid>
-      //   );
-      // }
+      if (
+        reportValue === "Auction Statement" ||
+        reportValue === "Statement of Subscription"
+      ) {
+        fields.push(
+          <Grid item xs={12} key={"months"}>
+            <DropDown
+              isLabel
+              label={"Months"}
+              name={"months"}
+              value={formData.months || ""}
+              data={monthsList}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+          <Grid item xs={12} key="to_date_common">
+            <DateComponent
+              label="To Date"
+              value={formData.to_date ? dayjs(formData.to_date) : null}
+              name="to_date"
+              onChange={handleDateChange}
+              minDate={formData.from_date ? dayjs(formData.from_date) : null}
+            />
+          </Grid>,
+        );
+      }
       if (
         reportValue !== "Auction Performance Report" &&
-        reportValue !== "Groupwise Auction Summary"
+        reportValue !== "Groupwise Auction Summary" &&
+        reportValue !== "Auction Statement" &&
+        reportValue !== "Statement of Subscription"
       ) {
         fields.push(
           <Grid item xs={12} key={"auction_no"}>
@@ -2028,18 +2187,44 @@ const ReportForm = ({ modules }) => {
           </Grid>,
         );
       }
+      // if (
+      //   ["Subscription Statement", "Main balance sheet"].includes(reportValue)
+      // ) {
+      //   fields.push(
+      //     <Grid item xs={12} key={"auction_no"}>
+      //       <InputComponent
+      //         label={"Auction Number"}
+      //         isLabel
+      //         name="auction_no"
+      //         size="small"
+      //         value={formData.auction_no || ""}
+      //         onChange={handleInputChange}
+      //       />
+      //     </Grid>,
+      //   );
+      // }
       if (
-        ["Subscription Statement", "Main balance sheet"].includes(reportValue)
+        reportValue === "Subscription Statement" ||
+        reportValue === "Main balance sheet"
       ) {
         fields.push(
-          <Grid item xs={12} key={"auction_no"}>
-            <InputComponent
-              label={"Auction Number"}
+          <Grid item xs={12} key={"months"}>
+            <DropDown
               isLabel
-              name="auction_no"
-              size="small"
-              value={formData.auction_no || ""}
+              label={"Months"}
+              name={"months"}
+              value={formData.months || ""}
+              data={monthsList}
               onChange={handleInputChange}
+            />
+          </Grid>,
+          <Grid item xs={12} key="to_date_common">
+            <DateComponent
+              label="To Date"
+              value={formData.to_date ? dayjs(formData.to_date) : null}
+              name="to_date"
+              onChange={handleDateChange}
+              minDate={formData.from_date ? dayjs(formData.from_date) : null}
             />
           </Grid>,
         );
@@ -2144,7 +2329,7 @@ const ReportForm = ({ modules }) => {
           "Payment Dashboard",
           "Payment GST Report",
           "Groupwise subscribers payments summary",
-          "Groupwise subscribers pending payments summary"
+          "Groupwise subscribers pending payments summary",
         ].includes(reportValue)
       ) {
         fields.push(
@@ -2304,30 +2489,39 @@ const ReportForm = ({ modules }) => {
         reportValue,
       )
     ) {
+      const isAllBranchSelected =
+        String(selectedBranch || formData.branch || "")
+          .trim()
+          .toLowerCase() === "all";
+
       fields.push(
         <>
-          <Grid item xs={12} key={"chit_id"}>
+          <Grid item xs={12} key="chit_id">
             <DropDown
               isLabel
-              label={"Chit Id"}
+              label="Chit Id"
               isSearch
-              data={sortedChit}
-              name={"chit_id"}
-              value={filteredChitIds || formData.chit_id}
+              data={ChitList}
+              name="chit_id"
+              value={filteredChitIds || formData.chit_id || ""}
               onChange={handleInputChange}
+              disabled={isAllBranchSelected}
             />
           </Grid>
+
           <Grid item xs={12} key="lot_no">
             <DropDown
               isSearch
               isLabel
-              label={"Lot No"}
-              data={getLotNo}
-              name={"lot_no"}
+              label="Lot No"
+              data={LotNoList}
+              name="lot_no"
               value={formData.lot_no || ""}
               onChange={handleInputChange}
+              disabled={isAllBranchSelected}
             />
           </Grid>
+
           {reportValue === "Collection due details" && (
             <Grid item xs={12} key="date">
               <DateComponent

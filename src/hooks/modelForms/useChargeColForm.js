@@ -96,6 +96,8 @@ export function useChargeColForm({
     Number(chargeAmt?.advocate_fee ?? 0) +
     Number(chargeAmt?.paper_publication_fee?.total_amt ?? 0);
 
+  const isCollectTeam = ["Cashier-Collection"].includes(role);
+
   const paymentCollection = [
     "Assistant Manager-Payment",
     "General Manager-Payment",
