@@ -421,8 +421,7 @@ export async function generateOrdinaryTenderAuctionExcel(
     setH(9, 21);
     ms(9, 1, 9, 13);
     applyStyle(ws.getCell(9, 1), {
-      value:
-        "Note : The Prized Subscriber is liable to pay CGST & SGST as per Central Govt. Notification.",
+      value: `Note : The Prized Subscriber is liable to pay ${applicant?.is_igst ? "IGST" : "CGST & SGST"}  as per Central Govt. Notification.`,
       bold: true,
       sz: 11,
       halign: "left",

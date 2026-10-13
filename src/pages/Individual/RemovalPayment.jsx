@@ -269,13 +269,13 @@ const RemovalPayment = () => {
 
   const removalHeadings = [
     ...removalCreation,
-    {
-      id: 16,
-      head: "settlement_status",
-      transform: (e) => {
-        return !e ? "Settlement Not Yet Initiated" : e;
-      },
-    },
+    // {
+    //   id: 16,
+    //   head: "settlement_status",
+    //   transform: (e) => {
+    //     return !e ? "Settlement Not Yet Initiated" : e;
+    //   },
+    // },
     {
       id: 18,
       head: "Prize Money Adjustment",

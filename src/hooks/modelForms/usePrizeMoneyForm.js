@@ -51,7 +51,9 @@ export function usePrizeMoneyForm({
     return Array.from(
       new Map(
         lotList
-          .filter((dataItem) => dataItem?.lot_no)
+          .filter(
+            (dataItem) => dataItem?.lot_no && dataItem?.lot_no !== "MFC-00",
+          )
           .map((dataItem) => {
             const lotNo = String(dataItem.lot_no);
 
@@ -59,7 +61,7 @@ export function usePrizeMoneyForm({
               lotNo,
               {
                 id: lotNo,
-                name: `${lotNo} - (${dataItem?.full_name || ""})`,
+                name: `${dataItem?.full_name} (${lotNo})`,
               },
             ];
           }),
@@ -193,6 +195,10 @@ export function usePrizeMoneyForm({
     });
   };
 
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
+  }
+
   const handlePrizeMoneyEntryChange = (index, field, value) => {
     setPrizeMoneyEntries((prev) =>
       prev.map((item, i) => {
@@ -202,10 +208,15 @@ export function usePrizeMoneyForm({
 
         if (field === "chit_id") {
           const filteredLotList = buildLotList(value);
-
+          const sortedData = filteredLotList?.sort((a, b) => {
+            const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+            const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+            return numA - numB;
+          });
+          console.log(filteredLotList, "filteredLotList-=-");
           setPrizeMoneyLotLists((prevLists) => {
             const updatedLists = Array.isArray(prevLists) ? [...prevLists] : [];
-            updatedLists[index] = filteredLotList;
+            updatedLists[index] = sortedData;
             return updatedLists;
           });
 
@@ -225,7 +236,7 @@ export function usePrizeMoneyForm({
 
         if (field === "lot_no") {
           const rawValue = String(value);
-          const selectedLotNo = rawValue.split(" - (")[0].trim();
+          const selectedLotNo = removeId(rawValue);
 
           const installmentList = buildInstallmentList(
             item?.chit_id,
@@ -305,7 +316,14 @@ export function usePrizeMoneyForm({
       mode_of_payment: "Chit Holder Adjustment",
       payment_type: paymentType,
     };
-
+    const payingAmt = paymentType?.reduce(
+      (acc, item) => acc + item.settlement_amt,
+      0,
+    );
+    if (selectedData?.final_amount_to_pay < payingAmt) {
+      toast.info("Paying amount exceeds the maximum payable amount.");
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -317,10 +335,7 @@ export function usePrizeMoneyForm({
         }),
       );
 
-      const status =
-        response?.payload?.data?.status ?? response?.payload?.status;
-
-      if (status === 200 || status === 201) {
+      if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllRemovedApplication",
@@ -415,6 +430,7 @@ export function usePrizeMoneyForm({
 
       if (status === 200 || status === 201) {
         setIsChitHolderApproved(true);
+        onClose();
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllRemovedApplication",

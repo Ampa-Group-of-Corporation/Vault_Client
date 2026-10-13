@@ -80,7 +80,7 @@ const PrizeMoneyForm = ({
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel
-              label="No. of Prize Money Adjustment"
+              label="No. of Adjustment"
               size="small"
               name="no_of_prize_money"
               value={noOfPrizeMoney ?? 1}
@@ -190,7 +190,7 @@ const PrizeMoneyForm = ({
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <InputComponent
                         isLabel
-                        label="Settlement Amount"
+                        label="Adjustment Amount"
                         size="small"
                         name="settlement_amt"
                         value={entry?.settlement_amt || ""}
