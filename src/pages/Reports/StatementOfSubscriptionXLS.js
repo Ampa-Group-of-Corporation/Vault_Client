@@ -39,15 +39,11 @@ const toNum = (v) => Number(v || 0);
 const hasValue = (v) => v !== undefined && v !== null && v !== "";
 
 function mapSubscriptions(apiData) {
-  const saAmount = toNum(
-    apiData?.total_actual_due,
-  );
+  const saAmount = toNum(apiData?.total_actual_due);
 
   const rows = (apiData?.data || []).map((e, i) => {
     const subsPaid = toNum(e?.subs_paid);
-    const dividendCredited = toNum(
-      e?.total_dividend,
-    );
+    const dividendCredited = toNum(e?.total_dividend);
     const total = hasValue(e?.total)
       ? toNum(e.total)
       : subsPaid + dividendCredited;
@@ -91,6 +87,7 @@ async function buildSubscriptionWorkbook({
   chitAgreementNo = "",
   asOnDate = "",
   monthlyAmount = "",
+  months = "",
   groupNo = "",
   saAmount = 0,
   rows = [],
@@ -243,9 +240,12 @@ async function buildSubscriptionWorkbook({
     });
   }
 
+  const monthlyAmountNum =
+  Number(monthlyAmount || 0) * Number(months || 0);
+
   // Row 2: company name + S.A. amount
   mergeAndSet("B2:F2", companyName, { bold: true, size: 11 });
-  mergeAndSet("G2:H2", `S.A. Rs. ${fmtIndian(saAmount)}/-`, {
+  mergeAndSet("G2:H2", `S.A. Rs. ${fmtIndian(monthlyAmountNum)}/-`, {
     bold: true,
     align: {
       horizontal: "right",
@@ -284,7 +284,7 @@ async function buildSubscriptionWorkbook({
       indent: PADDING.textIndent,
     },
   });
-  setCell("C7", `Dated:\n${asOnDate}`, { bold: true});
+  setCell("C7", `Dated:\n${asOnDate}`, { bold: true });
   mergeAndSet("D7:E7", `Monthly Rs.\n${fmtIndian(monthlyAmount)}/-`, {
     bold: true,
   });
@@ -370,7 +370,7 @@ async function buildSubscriptionWorkbook({
   const totalRow = row;
   ws.getRow(totalRow).height = PADDING.totalRowHeight;
 
-  setCell(`A${totalRow}`, "C/O", { bold: true, border: thinBorder });
+  setCell(`A${totalRow}`, "Total", { bold: true, border: thinBorder });
   setCell(`B${totalRow}`, "", { bold: true, border: thinBorder });
 
   const totalCols = [
@@ -438,12 +438,9 @@ export async function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDExcel(
   formData,
   returnBlob = false,
 ) {
-  console.log("apiData", apiData);
   const { saAmount, rows } = mapSubscriptions(apiData);
 
-  const asOnRaw =
-    apiData?.registration_date ??
-    new Date();
+  const asOnRaw = apiData?.registration_date ?? new Date();
   const asOnDate = moment(asOnRaw).format("DD.MM.YYYY");
 
   const logo = await loadLogo(logoImage);
@@ -455,6 +452,7 @@ export async function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDExcel(
     chitAgreementNo: apiData?.registration_no ?? "",
     asOnDate,
     monthlyAmount: apiData?.monthly_due ?? "",
+    months: apiData?.months ?? "",
     groupNo: apiData?.chit_id ?? "",
     saAmount,
     rows,

@@ -3909,7 +3909,7 @@ class ReportAPI {
           item.is_auction_winner ? "Winner" : "Non-Winner",
           item.surety_type || "-",
           item.group_status || "-",
-          item.phone_no || "-",
+          item.mobile_no || "-",
         ];
 
         values.forEach((v, idx) => {

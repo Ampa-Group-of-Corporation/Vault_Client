@@ -21,25 +21,26 @@ const DividendModalForm = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [documentUrl, setDocumentUrl] = useState("");
-  const [documentFile, setDocumentFile] = useState(null);
+  const [displayUrl, setDisplayUrl] = useState("");
 
   useEffect(() => {
     let blobUrl = "";
     const selectedDoc = selectedData?.dividend_doc;
     if (typeof selectedDoc === "string" && selectedDoc.trim()) {
       setDocumentUrl(selectedDoc);
-      setDocumentFile(null);
+      setDisplayUrl(selectedDoc.replace(/^blob:/, ""));
       return;
     }
+
     if (selectedDoc?.url) {
       setDocumentUrl(selectedDoc.url);
-      setDocumentFile(null);
+      setDisplayUrl(selectedDoc.url.replace(/^blob:/, ""));
       return;
     }
 
     if (selectedDoc?.path) {
       setDocumentUrl(selectedDoc.path);
-      setDocumentFile(null);
+      setDisplayUrl(selectedDoc.path.replace(/^blob:/, ""));
       return;
     }
 
@@ -51,29 +52,33 @@ const DividendModalForm = ({
       file = uploadedDoc;
     } else if (Array.isArray(uploadedDoc)) {
       file = uploadedDoc.find((item) => item instanceof File);
+    } else if (uploadedDoc?.url) {
+      setDocumentUrl(uploadedDoc.url);
+      setDisplayUrl(uploadedDoc.url.replace(/^blob:/, ""));
+      return;
+    } else if (uploadedDoc?.path) {
+      setDocumentUrl(uploadedDoc.path);
+      setDisplayUrl(uploadedDoc.path.replace(/^blob:/, ""));
+      return;
     }
 
     if (file) {
       blobUrl = URL.createObjectURL(file);
-
-      setDocumentFile(file);
       setDocumentUrl(blobUrl);
-
+      setDisplayUrl(blobUrl.replace(/^blob:/, ""));
       return () => {
-        if (blobUrl) {
-          URL.revokeObjectURL(blobUrl);
-        }
+        URL.revokeObjectURL(blobUrl);
       };
     }
-    setDocumentFile(null);
+
     setDocumentUrl("");
+    setDisplayUrl("");
   }, [selectedData?.dividend_doc, values?.dividend_doc]);
 
   const handlePreview = () => {
-    if (!documentUrl) {
-      return;
+    if (documentUrl) {
+      setIsOpen(true);
     }
-    setIsOpen(true);
   };
 
   const closeModal = () => {
@@ -107,7 +112,7 @@ const DividendModalForm = ({
           scrollbarWidth: "none",
           msOverflowStyle: "none",
           "&::-webkit-scrollbar": {
-            width: "0",
+            width: 0,
           },
         }}
       >
@@ -118,7 +123,7 @@ const DividendModalForm = ({
               isLabel
               name="chit_id"
               size="small"
-              value={values?.chit_id || selectedData?.chit_id || ""}
+              value={values?.chit_id || selectedData?.chit_id}
               disabled
             />
           </Grid>
@@ -128,7 +133,7 @@ const DividendModalForm = ({
               isLabel
               name="applicant_id"
               size="small"
-              value={selectedData?.applicant_id || ""}
+              value={values?.applicant_id || selectedData?.applicant_id}
               disabled
             />
           </Grid>
@@ -138,7 +143,7 @@ const DividendModalForm = ({
               label="Ins No"
               isLabel
               name="ins_no"
-              value={values?.ins_no || selectedData?.ins_no || ""}
+              value={values?.ins_no || selectedData?.ins_no}
               disabled
             />
           </Grid>
@@ -148,7 +153,7 @@ const DividendModalForm = ({
               isLabel
               size="small"
               name="amount"
-              value={values?.ins_dividend || selectedData?.ins_dividend || ""}
+              value={values?.ins_dividend || selectedData?.ins_dividend}
               disabled
             />
           </Grid>
@@ -194,14 +199,8 @@ const DividendModalForm = ({
             <Box
               sx={{
                 display: "flex",
-                flexDirection: {
-                  xs: "column",
-                  sm: "row",
-                },
-                alignItems: {
-                  xs: "stretch",
-                  sm: "flex-end",
-                },
+                flexDirection: { xs: "column", sm: "row" },
+                alignItems: { xs: "stretch", sm: "flex-end" },
                 gap: 2,
                 mt: 1,
               }}
@@ -209,30 +208,25 @@ const DividendModalForm = ({
               <Box
                 sx={{
                   flexGrow: 1,
-                  width: {
-                    xs: "100%",
-                    sm: "30rem",
-                  },
+                  width: { xs: "100%", sm: "30rem" },
                   maxWidth: "30rem",
                 }}
               >
                 <InputComponent
                   isLabel
                   label="Dividend Document"
-                  value={documentUrl || ""}
+                  value={displayUrl}
                   size="small"
                   disabled
                 />
               </Box>
+
               <TouchButton
                 text="Preview"
                 onClick={handlePreview}
                 disabled={!documentUrl}
                 sx={{
-                  width: {
-                    xs: "100%",
-                    sm: "auto",
-                  },
+                  width: { xs: "100%", sm: "auto" },
                 }}
               />
             </Box>
@@ -282,19 +276,16 @@ const DividendModalForm = ({
               error
               onClick={onCancel}
               size="small"
-              touchStyle={{
-                padding: "6px 16px",
-              }}
+              touchStyle={{ padding: "6px 16px" }}
             />
+
             <TouchButton
               success
               variant="contained"
               text={buttonText}
               onClick={onSubmit}
               size="small"
-              touchStyle={{
-                padding: "6px 16px",
-              }}
+              touchStyle={{ padding: "6px 16px" }}
             />
           </Box>
         </Grid>

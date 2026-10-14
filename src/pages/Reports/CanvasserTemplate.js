@@ -253,9 +253,9 @@ export const generateCanvasserTemplate = (data, formData) => {
     <tfoot>
       <tr>
         <td colspan="2" style="text-align:right;">Grand Total:</td>
-        <td>${totalOld.toFixed(1)}</td>
-        <td>${totalNew.toFixed(1)}</td>
-        <td>${totalTotal.toFixed(1)}</td>
+        <td>${totalOld}</td>
+        <td>${totalNew}</td>
+        <td>${totalTotal}</td>
         <td>${formatCurrency(totalBusiness)}</td>
       </tr>
     </tfoot>

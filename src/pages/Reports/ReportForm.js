@@ -296,6 +296,7 @@ const ReportForm = ({ modules }) => {
   const allAccess = ["Head Office", "Mayiladuturai", "All"];
 
   const getLotNo = originalApplications
+    .filter((item) => item?.lot_no !== "MFC-00")
     .filter((item) =>
       allAccess.includes(effectiveBranch)
         ? true
@@ -2208,16 +2209,18 @@ const ReportForm = ({ modules }) => {
         reportValue === "Main balance sheet"
       ) {
         fields.push(
-          <Grid item xs={12} key={"months"}>
+          <Grid item xs={12} key="months">
             <DropDown
               isLabel
-              label={"Months"}
-              name={"months"}
+              label="Months"
+              name="months"
               value={formData.months || ""}
               data={monthsList}
               onChange={handleInputChange}
+              disabled={!!formData.to_date}
             />
           </Grid>,
+
           <Grid item xs={12} key="to_date_common">
             <DateComponent
               label="To Date"
@@ -2225,6 +2228,7 @@ const ReportForm = ({ modules }) => {
               name="to_date"
               onChange={handleDateChange}
               minDate={formData.from_date ? dayjs(formData.from_date) : null}
+              disabled={!!formData.months}
             />
           </Grid>,
         );
@@ -2514,7 +2518,7 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label="Lot No"
-              data={LotNoList}
+              data={getLotNo}
               name="lot_no"
               value={formData.lot_no || ""}
               onChange={handleInputChange}
