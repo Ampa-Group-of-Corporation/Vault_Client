@@ -115,11 +115,55 @@ const PaymentForm = ({
               onChange={onChange}
               disabled={!isAllEdit}
             />
-
             {errors?.trans_date && (
               <span style={errorStyle}>Transaction Date is Required *</span>
             )}
           </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <InputComponent
+              isLabel
+              label="Amount Paid"
+              size="small"
+              name="paying_amount"
+              value={Helpers.priceFormate(
+                selectedData?.prize_money_adjustment
+                  ? (selectedData?.prize_amount ?? 0) -
+                      (selectedData?.company_commission * 18) / 100 -
+                      selectedData?.prize_money_adjustment
+                  : (selectedData?.prize_amount ?? 0) -
+                      (selectedData?.company_commission * 18) / 100 ||
+                      selectedData?.paying_amount ||
+                      selectedData?.final_amount_to_pay,
+              )}
+              onChange={onChange}
+              disabled
+            />
+          </Grid>
+          {selectedData?.payment_details && (
+            <>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  isLabel
+                  label="Total Distributed"
+                  size="small"
+                  value={Helpers.priceFormate(
+                    selectedData?.payment_details?.total_distributed,
+                  )}
+                  disabled
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  isLabel
+                  label="Balance Amount"
+                  size="small"
+                  name="balance_amount"
+                  value={Helpers.priceFormate(selectedData?.balance_amount)}
+                  disabled
+                />
+              </Grid>
+            </>
+          )}
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
@@ -257,26 +301,6 @@ const PaymentForm = ({
               ))}
             </>
           )}
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent
-              isLabel
-              label="Amount Paid"
-              size="small"
-              name="paying_amount"
-              value={Helpers.priceFormate(
-                selectedData?.prize_money_adjustment
-                  ? (selectedData?.prize_amount ?? 0) -
-                      (selectedData?.company_commission * 18) / 100 -
-                      selectedData?.prize_money_adjustment
-                  : (selectedData?.prize_amount ?? 0) -
-                      (selectedData?.company_commission * 18) / 100 ||
-                      selectedData?.paying_amount ||
-                      selectedData?.final_amount_to_pay,
-              )}
-              onChange={onChange}
-              disabled
-            />
-          </Grid>
           {selectedData?.trans_id &&
             [
               ...local.development,

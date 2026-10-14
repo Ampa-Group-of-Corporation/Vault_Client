@@ -160,6 +160,7 @@ const ApplicationForm = ({
   onSaveSuccess,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
+  const [selectedAppId, setSelectedAppId] = useState(null);
   const [sliderValue, setSliderValue] = useState([5, 100]);
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [introducerType, setIntroducerType] = useState(null);
@@ -4755,7 +4756,7 @@ const ApplicationForm = ({
     }
     const updateTransferApplic = isTransfer?.[0]
       ? "updateTransferApplication"
-      : `updateSuretyDetails/${editApplication?.applicant_id}`;
+      : `updateSuretyDetails/${selectedAppId ? selectedAppId : editApplication?.applicant_id}`;
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -4767,11 +4768,66 @@ const ApplicationForm = ({
           headers: headers,
         }),
       ).unwrap();
+
       if (response?.data?.status === 200) {
-        setShowForm(false);
+        if (selectedAppId) {
+          setSelectedDocuments(initialDocuments);
+          setSelectedState(null);
+          setNewApplicationForm({
+            ...defaultQuery,
+            smart_card_no: "",
+            replacement_for_transfer: false,
+            substitute_application: false,
+            certain_app_fee: "no",
+            is_gst: false,
+            is_igst: false,
+            substitute_application: false,
+            is_gst: false,
+            chit_id: "",
+            email: "",
+            spouse_name: "",
+            occupation: "",
+            source_income: "",
+            monthly_income: 0,
+            other_income: 0,
+            nominee_name: "",
+            nominee_relation: "",
+            nominee_contact: "",
+            nominee_address: "",
+            introducer_type: "",
+            employee_name: "",
+            ref_code: "",
+            employee_share: "",
+            alt_mobile_no: "",
+            created_by: "",
+            updated_by: "",
+            canvasser_comment: "",
+            lot_no: "",
+          });
+                setEditApplication((prev) => ({
+        ...prev,
+        surety_comment: null,
+        surety_chit_id: null,
+        surety_type:null,
+        surety_future_due: null,
+        surety_lot_no: null,
+        undertaking_months: null,
+        property_type: null,
+        property_value: null,
+        personal_surety_type: null,
+        surety_address: null,
+        no_of_guarantee: null,
+        annual_salary: null,
+        employee_type: null,
+        other_surety_type: null,
+      }));
+          setSelected(data[0]?.name || "");
+          setSelectedAppId(null);
+        }
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
         );
+        setShowForm(false);
       }
     } catch (error) {
       console.error("Error updating surety details:", error);
@@ -5742,43 +5798,6 @@ const ApplicationForm = ({
     }
   };
 
-  const resetForm = () => {
-    setSelected(data[0]?.name || "");
-    setSelectedDocuments(initialDocuments);
-    setSelectedState(null);
-    setNewApplicationForm({
-      ...defaultQuery,
-      smart_card_no: "",
-      replacement_for_transfer: false,
-      substitute_application: false,
-      certain_app_fee: "no",
-      is_gst: false,
-      is_igst: false,
-      substitute_application: false,
-      is_gst: false,
-      chit_id: "",
-      email: "",
-      spouse_name: "",
-      occupation: "",
-      source_income: "",
-      monthly_income: 0,
-      other_income: 0,
-      nominee_name: "",
-      nominee_relation: "",
-      nominee_contact: "",
-      nominee_address: "",
-      introducer_type: "",
-      employee_name: "",
-      ref_code: "",
-      employee_share: "",
-      alt_mobile_no: "",
-      created_by: "",
-      updated_by: "",
-      canvasser_comment: "",
-      lot_no: "",
-    });
-  };
-
   const handleSaveApplication = async () => {
     // if (
     //   role !== "Senior Manager-Development" &&
@@ -5882,10 +5901,11 @@ const ApplicationForm = ({
         }),
       );
       if (response?.payload?.data?.status === 200) {
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
-        );
-        resetForm();
+        // await dispatch(
+        //   fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+        // );
+        setSelected(data[3]?.name || "");
+        setSelectedAppId(response.payload.data.data.data.applicant_id);
       }
     } catch (e) {
       console.log(e, "something Wrong create the application");
@@ -8093,7 +8113,9 @@ const ApplicationForm = ({
                       label={
                         editGroupCreation?.active_status === "Ready to Start"
                           ? "Proposed Date"
-                          : "Commencement Date"
+                          : editGroupCreation?.active_status === "Lets Start"
+                            ? "Awaiting Commencement Date"
+                            : "Commencement Date"
                       }
                       // label={"Commencement Date"}
                       name={"commencement_date"}
@@ -17413,6 +17435,468 @@ const ApplicationForm = ({
                       )}
                     </Grid>
                   )}
+                  {selected === "proposed_surety" && (
+                    <Grid container spacing={2} p={3}>
+                      <Grid container spacing={2} p={3}>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DropDown
+                            isLabel
+                            label={"Surety Type"}
+                            data={local.surety_type}
+                            name={"surety_type"}
+                            value={Helpers.transformString(
+                              editApplication?.surety_type,
+                            )}
+                            error={errorValidation.surety_type}
+                            errorTextColor={"#f3de05"}
+                            validationMessage={"Surety Type is Required *"}
+                            onChange={handleSuretyChange}
+                          />
+                        </Grid>
+                        {(selectedSurity === "property_security" ||
+                          editApplication?.surety_type ===
+                            "property_security") && (
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Property Type"}
+                              data={local.PropertySecurityDrop}
+                              name={"property_type"}
+                              value={Helpers.transformString(
+                                editApplication?.property_type,
+                              )}
+                              error={errorValidation.property_type}
+                              errorTextColor={"#f3de05"}
+                              validationMessage={"Property Type is Required *"}
+                              onChange={handleSuretyChange}
+                            />
+                          </Grid>
+                        )}
+                        {(PropertySecurity.includes(selectedPersonalProperty) ||
+                          PropertySecurity.includes(
+                            editApplication?.property_type,
+                          )) &&
+                          (editApplication?.surety_type ===
+                            "property_security" ||
+                            selectedSurity === "property_security") && (
+                            <Grid
+                              container
+                              sx={{
+                                paddingTop: "16px",
+                                paddingLeft: "24px",
+                                display: "flex",
+                                alignItems: "flex-start",
+                                gap: "1rem",
+                                flexDirection: "row",
+                              }}
+                            >
+                              <Grid
+                                sx={{ display: "flex", alignItems: "center" }}
+                              >
+                                <Checkbox
+                                  name="property_value"
+                                  value="registered_security_bond"
+                                  checked={
+                                    editApplication?.property_value ===
+                                      "registered_security_bond" ||
+                                    selectedProperties ===
+                                      "registered_security_bond"
+                                  }
+                                  onChange={handleSuretyChange}
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                  }}
+                                >
+                                  Registered Security Bond
+                                </p>
+                              </Grid>
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                              >
+                                <Checkbox
+                                  name="property_value"
+                                  value="mere_deposit"
+                                  checked={
+                                    editApplication?.property_value ===
+                                      "mere_deposit" ||
+                                    selectedProperties === "mere_deposit"
+                                  }
+                                  onChange={handleSuretyChange}
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                  }}
+                                >
+                                  Mere Deposit
+                                </p>
+                              </Grid>
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                              >
+                                <Checkbox
+                                  name="property_value"
+                                  value="registered_memorandum"
+                                  checked={
+                                    editApplication?.property_value ===
+                                      "registered_memorandum" ||
+                                    selectedProperties ===
+                                      "registered_memorandum"
+                                  }
+                                  onChange={handleSuretyChange}
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                  }}
+                                >
+                                  Registered Memorandum
+                                </p>
+                              </Grid>
+                              <Grid
+                                item
+                                xs={12}
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                              >
+                                {errorValidation.property_value && (
+                                  <span
+                                    style={{
+                                      color: "#f3de05",
+                                      margin: 0,
+                                      letterSpacing: 1.5,
+                                      fontSize: 10,
+                                      fontWeight: 600,
+                                      fontFamily: "Garet",
+                                      lineHeight: 1,
+                                    }}
+                                  >
+                                    Property Value is Required *
+                                  </span>
+                                )}
+                              </Grid>
+                            </Grid>
+                          )}
+                        {(selectedSurity === "undertaking" ||
+                          editApplication?.surety_type === "undertaking") && (
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"No of Months"}
+                              size={"small"}
+                              name={"undertaking_months"}
+                              value={editApplication?.undertaking_months}
+                              errorMessage={
+                                errorValidation.undertaking_months
+                                  ? "Undertaking Months is Required *"
+                                  : ""
+                              }
+                              errorTextColor={"#f3de05"}
+                              onChange={handleSuretyChange}
+                              number
+                            />
+                          </Grid>
+                        )}
+                        {(selectedSurity === "others" ||
+                          editApplication?.surety_type === "others") && (
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Others"}
+                              data={local.otherstype}
+                              name={"other_surety_type"}
+                              value={Helpers.transformString(
+                                editApplication?.other_surety_type,
+                              )}
+                              error={errorValidation.other_surety_type}
+                              validationMessage={
+                                "Other Surety Type is Required *"
+                              }
+                              errorTextColor={"#f3de05"}
+                              onChange={handleSuretyChange}
+                            />
+                          </Grid>
+                        )}
+                        {(selectedSurity === "personal_surety" ||
+                          editApplication?.surety_type ===
+                            "personal_surety") && (
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Personal / Business Types"}
+                              data={local.personalSurety}
+                              name={"personal_surety_type"}
+                              value={Helpers.transformString(
+                                editApplication?.personal_surety_type,
+                              )}
+                              error={errorValidation.personal_surety_type}
+                              validationMessage={
+                                "Personal Surety Type is Required *"
+                              }
+                              errorTextColor={"#f3de05"}
+                              onChange={handleSuretyChange}
+                            />
+                          </Grid>
+                        )}
+                        {(selectedSurity === "personal_surety" ||
+                          editApplication?.surety_type ===
+                            "personal_surety") && (
+                          <Grid container spacing={2} pl={2} py={2}>
+                            {["employee_surety"].includes(
+                              selectedPersonalSurety,
+                            ) ||
+                            ["employee_surety"].includes(
+                              editApplication?.personal_surety_type,
+                            ) ? (
+                              <>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <DropDown
+                                    isLabel
+                                    label="Employee Type"
+                                    data={local.employeeType}
+                                    name="employee_type"
+                                    value={Helpers.transformString(
+                                      editApplication?.employee_type,
+                                    )}
+                                    error={errorValidation.employee_type}
+                                    validationMessage={
+                                      "Employee Type is Required *"
+                                    }
+                                    errorTextColor={"#f3de05"}
+                                    onChange={handleSuretyChange}
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    isLabel
+                                    label="Monthly Income"
+                                    size="small"
+                                    name="annual_salary"
+                                    value={editApplication?.annual_salary}
+                                    errorMessage={
+                                      errorValidation.annual_salary
+                                        ? "Monthly Income is Required *"
+                                        : ""
+                                    }
+                                    errorTextColor={"#f3de05"}
+                                    onChange={handleSuretyChange}
+                                    number
+                                  />
+                                </Grid>
+                              </>
+                            ) : null}
+                            {["business_surety"].includes(
+                              selectedPersonalSurety,
+                            ) ||
+                            ["business_surety"].includes(
+                              editApplication?.personal_surety_type,
+                            ) ? (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Annual Income"
+                                  size="small"
+                                  name="annual_salary"
+                                  value={editApplication?.annual_salary}
+                                  errorMessage={
+                                    errorValidation.annual_salary
+                                      ? "Annual Income is Required *"
+                                      : ""
+                                  }
+                                  errorTextColor={"#f3de05"}
+                                  onChange={handleSuretyChange}
+                                  number
+                                />
+                              </Grid>
+                            ) : null}
+
+                            {["employee_surety", "business_surety"].includes(
+                              selectedPersonalSurety,
+                            ) ||
+                            ["employee_surety", "business_surety"].includes(
+                              editApplication?.personal_surety_type,
+                            ) ? (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="No of Guarantee"
+                                  size="small"
+                                  name="no_of_guarantee"
+                                  value={editApplication?.no_of_guarantee}
+                                  helperText={errorValidation.no_of_guarantee}
+                                  errorMessage={
+                                    errorValidation.no_of_guarantee
+                                      ? "No Of Guarantee is Required *"
+                                      : ""
+                                  }
+                                  errorTextColor={"#f3de05"}
+                                  onChange={handleSuretyChange}
+                                  number
+                                />
+                              </Grid>
+                            ) : null}
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <TextAreaComponent
+                                isLabel
+                                textAreaLabel="Address"
+                                size="small"
+                                name="surety_address"
+                                value={editApplication?.surety_address}
+                                error={errorValidation.surety_address}
+                                errorTextColor={"#f3de05"}
+                                onChange={handleSuretyChange}
+                              />
+                            </Grid>
+                          </Grid>
+                        )}
+                        {([
+                          "chit_undertaking",
+                          "full_settlement",
+                          "continuous_property",
+                          "final_settlement",
+                        ].includes(selectedSurity) ||
+                          [
+                            "chit_undertaking",
+                            "full_settlement",
+                            "continuous_property",
+                            "final_settlement",
+                          ].includes(editApplication?.surety_type)) && (
+                          <Grid
+                            container
+                            spacing={2}
+                            sx={{
+                              paddingTop: "16px",
+                              paddingLeft: "16px",
+                            }}
+                          >
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Chit Id"}
+                                data={sortedChit}
+                                name={"surety_chit_id"}
+                                value={editApplication?.surety_chit_id}
+                                error={errorValidation.surety_chit_id}
+                                validationMessage={"Chit ID is Required *"}
+                                errorTextColor={"#f3de05"}
+                                onChange={handleSuretyChange}
+                                isSearch
+                                onScroll={handleScroll}
+                                loading={loading}
+                                itemsToShow={itemsToShow}
+                              />
+                              {/* <InputComponent
+                                isLabel
+                                label={"Chit Id"}
+                                size={"small"}
+                                name={"surety_chit_id"}
+                                value={editApplication?.surety_chit_id}
+                                onChange={handleSuretyChange}
+                                errorMessage={errorValidation.surety_chit_id}
+                              /> */}
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Lot No"}
+                                data={sortedData}
+                                name={"surety_lot_no"}
+                                value={editApplication?.surety_lot_no}
+                                error={errorValidation.surety_lot_no}
+                                validationMessage={"Lot No is Required *"}
+                                errorTextColor={"#f3de05"}
+                                onChange={handleSuretyChange}
+                                isSearch
+                              />
+                              {/* <InputComponent
+                                isLabel
+                                label={"Lot No"}
+                                size={"small"}
+                                name={"surety_lot_no"}
+                                value={editApplication?.surety_lot_no}
+                                onChange={handleSuretyChange}
+                                errorMessage={errorValidation.surety_lot_no}
+                              /> */}
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Future Dues"}
+                                size={"small"}
+                                name={"surety_future_due"}
+                                value={editApplication?.surety_future_due}
+                                errorMessage={
+                                  errorValidation.surety_future_due
+                                    ? "Future Dues is Required *"
+                                    : ""
+                                }
+                                errorTextColor={"#f3de05"}
+                                onChange={handleSuretyChange}
+                                // disabled
+                              />
+                            </Grid>
+                          </Grid>
+                        )}
+                        {(selectedSurity === "others" ||
+                          editApplication?.surety_type === "others") && (
+                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                            <FileUpload
+                              labels={["Surety Attachment"]}
+                              onFileChange={handleFileChange}
+                              data={editApplication}
+                              formType={"editDetails"}
+                              // errorText={errorValidation.surety_attachment}
+                              // errorTextColor={"#f3de05"}
+                            />
+                          </Grid>
+                        )}
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <TextAreaComponent
+                            isLabel
+                            textAreaLabel={"Surety Comments"}
+                            name={"surety_comment"}
+                            value={editApplication?.surety_comment || ""}
+                            onChange={handleSuretyChange}
+                            error={errorValidation.surety_comment}
+                            errorTextColor={"#f3de05"}
+                            size={"small"}
+                          />
+                        </Grid>
+                      </Grid>
+                      {selectedAppId && (
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <Box
+                            sx={{ float: "right" }}
+                            onClick={handleSaveSurety}
+                          >
+                            <SubmitButton text={"Update"} />
+                          </Box>
+                        </Grid>
+                      )}
+                    </Grid>
+                  )}
                   {selected === "roles&rights" && (
                     <Grid container spacing={2} p={3}>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -19657,8 +20141,8 @@ const ApplicationForm = ({
                                     </Box>
                                   )}
                                 </div>
-                              ) : role === "General Manager-Development" &&
-                                selectedData?.surety_type == null ? (
+                              ) : // role === "General Manager-Development" &&
+                              selectedData?.surety_type == null ? (
                                 <Box
                                   sx={{ float: "right" }}
                                   onClick={handleSaveSurety}

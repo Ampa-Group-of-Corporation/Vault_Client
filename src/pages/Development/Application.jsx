@@ -139,8 +139,8 @@ const Application = () => {
   const headOffice = ["mayiladuturai", "head office"].includes(
     branch?.toLowerCase(),
   );
-  const employeeList = useSelector(
-    (state) => getResourceCode(state, "getAllEmployees"),
+  const employeeList = useSelector((state) =>
+    getResourceCode(state, "getAllEmployees"),
   );
 
   const resourceApplicantion = headOffice
@@ -169,7 +169,7 @@ const Application = () => {
   const resourceRemovalApp = headOffice
     ? "getAllRemovedApplication"
     : `getAllRemovedApplication?branch=${branch}`;
-    
+
   const getAllRemovedApplication =
     useSelector((state) => getResourceCode(state, resourceRemovalApp)) || [];
 
@@ -957,27 +957,6 @@ const Application = () => {
       ),
       name: "document_details",
     },
-    ...(isTransfer
-      ? [
-          {
-            icon: (
-              <TooltipHover
-                title={"Proposed Surety"}
-                icon={
-                  <GiWallet
-                    size={hoverIndex === 2 ? 25 : 20}
-                    color="rgb(228, 187, 109)"
-                  />
-                }
-              />
-            ),
-            name: "proposed_surety",
-          },
-        ]
-      : []),
-  ];
-
-  const arr2 = [
     {
       icon: (
         <TooltipHover
@@ -992,6 +971,27 @@ const Application = () => {
       ),
       name: "proposed_surety",
     },
+    // ...(isTransfer
+    //   ? [
+    //       {
+    //         icon: (
+    //           <TooltipHover
+    //             title={"Proposed Surety"}
+    //             icon={
+    //               <GiWallet
+    //                 size={hoverIndex === 2 ? 25 : 20}
+    //                 color="rgb(228, 187, 109)"
+    //               />
+    //             }
+    //           />
+    //         ),
+    //         name: "proposed_surety",
+    //       },
+    //     ]
+    //   : []),
+  ];
+
+  const arr2 = [
     ...(finalsuretyadmin.includes(role)
       ? [
           {

@@ -92,6 +92,7 @@ const SuitRemovalForm = ({
   const filteredRemovalData = removalData?.filter(
     (item) => removeId(item.name) !== "MFC-00",
   );
+
   return (
     <>
       <Box

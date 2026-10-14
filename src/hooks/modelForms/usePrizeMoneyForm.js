@@ -157,7 +157,7 @@ export function usePrizeMoneyForm({
       setPendingDues({});
       setAdjustmentDate("");
     }
-  }, [selectedData, dropDownData]);
+  }, [selectedData]);
 
   const handleAdjustmentDateChange = (e) => {
     const value = e?.target?.value || "";

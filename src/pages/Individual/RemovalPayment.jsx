@@ -1,5 +1,5 @@
 import { Box, Grid } from "@mui/material";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
 import local from "../../utills/LocalDatabase";
@@ -52,6 +52,7 @@ const RemovalPayment = () => {
 
   const dispatch = useDispatch();
   const cookies = new Cookies();
+  const fromPrizeButton = useRef(false);
   const branch = cookies.get("branch");
   const headOffice = ["mayiladuturai", "head office"].includes(
     branch?.toLowerCase(),
@@ -269,35 +270,24 @@ const RemovalPayment = () => {
 
   const removalHeadings = [
     ...removalCreation,
-    // {
-    //   id: 16,
-    //   head: "settlement_status",
-    //   transform: (e) => {
-    //     return !e ? "Settlement Not Yet Initiated" : e;
-    //   },
-    // },
     {
       id: 18,
       head: "Prize Money Adjustment",
-      transform: (_cellValue, rowIndex) => {
-        const fullRow = filterBySearch?.[rowIndex];
-
-        return (
-          <TouchButton
-            text="Chit Adjustment"
-            success
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              handlePrizeModalOpen(fullRow);
-            }}
-            style={{
-              width:"150px"
-            }}
-          />
-        );
-      },
-      change:() => "Chit Holder Adjustment"
+      transform: () => (
+        <TouchButton
+          text="Chit Adjustment"
+          success
+          onClick={() => {
+            fromPrizeButton.current = true;
+          }}
+          // onClick={() => {
+          //   fromPrizeButton.current = true;
+          //   setTimeout(() => (fromPrizeButton.current = false), 0);
+          // }}
+          style={{ width: "150px" }}
+        />
+      ),
+      change: () => "Chit Holder Adjustment",
     },
   ];
 
@@ -392,7 +382,14 @@ const RemovalPayment = () => {
         <TableComponent
           heading={removalHeadings}
           rows={filterBySearch}
-          selectedData={handleApprovalOpen}
+          selectedData={(row) => {
+            if (fromPrizeButton.current) {
+              fromPrizeButton.current = false; // reset
+              handlePrizeModalOpen(row);
+            } else {
+              handleApprovalOpen(row);
+            }
+          }}
           openModal
           style={{ marginTop: 1 }}
           getTotalPage={handleCurrentPage}

@@ -406,10 +406,10 @@ const ChargeColForm = ({
                 gap: "0.5rem",
               }}
             >
-              {/* <TouchButton text={"Cancel Receipt"} fullWidth onClick={handlePrizeModalOpen} />
+              {/* <TouchButton text={"Cancel Receipt"} fullWidth onClick={handlePrizeModalOpen} /> */}
               {!isDues && canEdit && (
                 <TouchButton text={"Edit"} fullWidth onClick={onEdit} />
-              )} */}
+              )}
               {print && label === "Approve" && (
                 <TouchButton
                   success

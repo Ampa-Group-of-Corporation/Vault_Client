@@ -47,8 +47,8 @@ export const generateIndividualCanvasserReport = async (
               <td>${item.full_name || "-"}</td>
               <td>${item.is_auction_winner ? "Winner" : "Non-Winner"}</td>
               <td>${item.surety_type || "-"}</td>
-              <td>${item.group_status || "-"}</td>
-              <td>${item.phone_no || "-"}</td>
+              <td>${item.app_status || "-"}</td>
+              <td>${item.mobile_no || "-"}</td>
             </tr>
           `;
         })
