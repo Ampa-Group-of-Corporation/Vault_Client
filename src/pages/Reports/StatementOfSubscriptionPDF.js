@@ -65,9 +65,12 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
   const asOnDate = moment(asOnRaw).format("DD.MM.YYYY");
 
   const chitAgreementNo = apiData?.registration_no ?? "";
-  const monthlyAmount = apiData?.monthly_due ?? "";
+  const monthlyAmount = Number(apiData?.monthly_due || 0);
+  const months = Number(apiData?.months || 0);
   const groupNo = apiData?.chit_id ?? formData?.chit_id ?? "";
 
+  const monthlyAmountNum = monthlyAmount * months;
+  console.log("monthlyAmountNum..",monthlyAmountNum);
   // Logo must be an absolute URL when the HTML is opened in a new window
   const logoSrc =
     logoUrl ||
@@ -172,7 +175,7 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
       <div class="company">
         <div class="company-row">
           <div class="name">${esc(companyName)}</div>
-          <div class="sa">S.A. Rs. ${fmtNumber(saAmount)}/-</div>
+          <div class="sa">S.A. Rs. ${fmtNumber(monthlyAmountNum)}/-</div>
         </div>
         <div class="place">${esc(companyPlace)}</div>
         <div class="extract">
@@ -220,7 +223,7 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
 
       <tfoot>
         <tr>
-          <td class="co">C/O</td>
+          <td class="co">Total</td>
           <td></td>
           <td>${fmtNumber(sums.subsPaid)}</td>
           <td>${fmtNumber(sums.dividendCredited)}</td>

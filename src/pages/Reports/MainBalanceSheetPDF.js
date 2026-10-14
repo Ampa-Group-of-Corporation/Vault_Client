@@ -27,6 +27,10 @@ const LETTERS = Object.keys(COLS);
 const TOTAL_W = LETTERS.reduce((s, l) => s + COLS[l], 0);
 const colIdx = (l) => LETTERS.indexOf(l);
 
+// columns narrower than this (e.g. the "Ps" columns) get no side padding
+// and never wrap, so "Ps" always stays on ONE line
+const NARROW_COL = 4.5;
+
 const toNum = (v) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
@@ -97,6 +101,15 @@ const tr = (h, cells = [], o = {}) => {
     if (c.v) st.push(`vertical-align:${c.v}`);
     if (c.pre) st.push("white-space:pre-wrap");
 
+    // FIX: narrow single columns ("Ps", "-", ...) -> no side padding + no wrap
+    // so the text stays on one line instead of breaking into "P" / "s"
+    if (span === 1 && COLS[LETTERS[i]] < NARROW_COL) {
+      st.push("padding:2px 0");
+      st.push("white-space:nowrap");
+      st.push("overflow-wrap:normal");
+      st.push("word-break:keep-all");
+    }
+
     // borders (later declarations win)
     if (vset.includes(LETTERS[j])) st.push(`border-right:${THIN}`);
     if (frame && i === 0) st.push(`border-left:${MED}`);
@@ -144,12 +157,7 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
     registrationYear: apiData?.registration_date
       ? moment(apiData.registration_date).format("YYYY")
       : "",
-    balanceSheetDate: fmtDate(
-      formData?.balance_sheet_date ??
-        apiData?.balance_sheet_date ??
-        apiData?.to_date ??
-        new Date(),
-    ),
+    balanceSheetDate: fmtDate(apiData?.to_date ?? new Date()),
     foremanName: "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD.,",
     foremanPlace: "MAYILADUTURAI",
     // Chit amount = monthly instalment x number of instalments
@@ -397,7 +405,7 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
       { vset: ["E", "G", "I", "M", "O"], frame: true },
     ),
     tr(
-      15.75,
+      18.75,
       [
         cell("F", "F", "Rs", { a: "c" }),
         cell("G", "G", "Ps", { a: "c" }),
@@ -750,7 +758,7 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
   // ===============================================================
   const auditorText =
     `Certified that we have examined the Chit Books and Records maintained in respect of the Chit Rs.${inr(d.chitAmount)}/- agreement of which have been registered in the office of the ` +
-    `Deputy Register of Chits, Mayiladuturai as Number ${esc(d.registrationNo)}/${esc(d.registrationYear)} conducted by Foreman. ${esc(toTitle(d.foremanName))}., Mayiladuturai and have verified the ` +
+    `Deputy Register of Chits, Mayiladuturai as Number ${esc(d.registrationNo)} conducted by Foreman. ${esc(toTitle(d.foremanName))}., Mayiladuturai and have verified the ` +
     `entries in the Balance sheet with Accounts. The Balance Sheet is drawn up in confirmity with the provisions of the Chit Funds Act. 40/1982 and the rules framed thereunder.`;
 
   const page4 = [

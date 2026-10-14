@@ -5,7 +5,12 @@ const FONT_NAME = "Times New Roman";
 const THIN = { style: "thin" };
 const MEDIUM = { style: "medium" };
 const NUM_FMT = "#,##0";
-const PAD = 1; // indent level used as cell padding
+
+// ---- PADDING SETTINGS ----
+const PAD_X = 1; // left / right padding (indent level)
+const CENTER_PAD = "\u00A0\u00A0"; // padding for centered text
+const LINE_H = 1.4; // line height = font size * LINE_H
+const PAD_V = 10; // extra top + bottom padding (points) for wrapped text
 
 const toNum = (v) => {
   const n = Number(v);
@@ -62,65 +67,128 @@ async function buildMainBalanceSheetWorkbook(d) {
     ws.getColumn(col).width = w;
   });
 
+  // ---------------------------------------------------------------
+  // ROW HEIGHTS (with vertical padding so nothing overlaps)
+  // wrapped cells are auto-checked again at the end (see fitWrappedRows)
+  // ---------------------------------------------------------------
   const rowHeights = {
+    // ---- page 1 ----
     1: 27,
-    2: 20.25,
+    2: 24,
     3: 17.25,
-    4: 21.75,
+    4: 24,
     5: 14.25,
-    6: 21.75,
-    7: 21.75,
+    6: 24,
+    7: 24,
     8: 6,
-    9: 21.75,
-    10: 21.75,
-    11: 21.75,
+    9: 24,
+    10: 24,
+    11: 24,
     12: 10.5,
-    13: 21.75,
+    13: 24,
     14: 6,
-    15: 21.75,
+    15: 24,
     16: 14.25,
     17: 32.25,
-    18: 34.5,
-    19: 15.75,
-    20: 34.5,
+    18: 44,
+    19: 21,
+    20: 44,
     21: 6,
     22: 34.5,
     23: 4.5,
-    24: 48, // was 33 - 3 line label
+    24: 60,
     25: 7.5,
-    26: 34.5,
+    26: 44,
     27: 9,
-    28: 21.75,
+    28: 24,
     29: 6.75,
     30: 21.75,
     31: 6,
     32: 33.75,
-    37: 19.5,
+    33: 8,
+    34: 8,
+    35: 8,
+    36: 8,
+    // ---- page 2 ----
+    37: 24,
     38: 17.25,
-    39: 19.5,
-    41: 33, // wrapped investment text
+    39: 26,
+    40: 24,
+    41: 33,
+    42: 8,
     43: 33,
-    45: 19.5,
+    44: 8,
+    45: 33,
+    46: 8,
     47: 33,
+    48: 8,
     49: 16.5,
-    52: 19.5,
-    68: 16.5,
-    78: 19.5,
-    79: 19.5,
-    80: 19.5,
-    85: 48, // was 39 - wrapped asset / liability text
+    50: 10,
+    51: 10,
+    52: 26,
+    53: 8,
+    54: 24,
+    55: 8,
+    56: 24,
+    57: 24,
+    58: 8,
+    59: 24,
+    60: 21,
+    61: 21,
+    62: 21,
+    63: 21,
+    64: 21,
+    65: 21,
+    66: 21,
+    67: 21,
+    68: 21,
+    69: 9,
+    70: 9,
+    71: 9,
+    72: 9,
+    73: 9,
+    74: 9,
+    75: 9,
+    76: 9,
+    77: 9,
+    // ---- page 3 ----
+    78: 24,
+    79: 15.75,
+    80: 26,
+    82: 24,
+    84: 20,
+    85: 48,
+    86: 10,
+    87: 22,
+    88: 22,
+    89: 22,
+    90: 22,
+    91: 22,
+    92: 22,
+    93: 22,
     95: 27.75,
-    111: 19.5,
-    112: 19.5,
+    // ---- page 4 ----
+    111: 24,
+    112: 15.75,
     113: 33.75,
-    121: 20.25,
+    115: 22,
+    116: 22,
+    121: 24,
     124: 16.5,
     128: 32.25,
+    130: 22,
+    131: 22,
+    132: 22,
+    133: 22,
+    139: 24,
     142: 16.5,
   };
   for (let r = 1; r <= 142; r++) {
     ws.getRow(r).height = rowHeights[r] ?? 15.75;
   }
+
+  // wrapped cells are collected here, then row heights are auto-fitted
+  const wrapCells = [];
 
   const put = (
     addr,
@@ -137,16 +205,32 @@ async function buildMainBalanceSheetWorkbook(d) {
     } = {},
   ) => {
     const cell = ws.getCell(addr);
-    cell.value = value;
-    cell.font = { name: FONT_NAME, size, bold };
     const horizontal = h ?? "left";
+
+    // padding for centered text (Excel ignores indent when centered)
+    let val = value;
+    if (
+      horizontal === "center" &&
+      typeof val === "string" &&
+      val.trim().length > 3
+    ) {
+      val = `${CENTER_PAD}${val.trim()}${CENTER_PAD}`;
+    }
+    cell.value = val;
+
+    cell.font = { name: FONT_NAME, size, bold };
     const alignment = { vertical: v, horizontal };
-    const pad = indent ?? (horizontal === "center" ? 0 : PAD);
+    // left / right aligned cells get indent padding
+    const pad = indent ?? (horizontal === "center" ? 0 : PAD_X);
     if (pad) alignment.indent = pad;
     if (wrap) alignment.wrapText = true;
     if (shrink && !wrap) alignment.shrinkToFit = true;
     cell.alignment = alignment;
     if (fmt) cell.numFmt = fmt;
+
+    if (wrap && typeof val === "string") {
+      wrapCells.push({ addr, text: val, size, indent: pad });
+    }
     return cell;
   };
 
@@ -196,7 +280,7 @@ async function buildMainBalanceSheetWorkbook(d) {
   const dash = (addr, opts = {}) =>
     put(addr, "-", { h: "center", fmt: NUM_FMT, ...opts });
 
-  [
+  const MERGES = [
     "A1:P1",
     "A2:P2",
     "A4:Q4",
@@ -227,6 +311,8 @@ async function buildMainBalanceSheetWorkbook(d) {
     "K20:M20",
     "K22:M22",
     "K24:M24",
+    "K26:M26", // NEW - "Dividend paid" no longer wraps in a narrow cell
+    "K28:M28", // NEW - "Round off A/c"
     "A32:E32",
     "K32:M32",
     // page 2
@@ -276,7 +362,14 @@ async function buildMainBalanceSheetWorkbook(d) {
     "A128:Q128",
     "A130:Q133",
     "N139:Q139",
-  ].forEach(merge);
+  ];
+  // top-left address -> bottom-right address (used by the row height fitter)
+  const mergeMap = {};
+  MERGES.forEach((range) => {
+    const [a, b] = range.split(":");
+    mergeMap[a] = b;
+    merge(range);
+  });
 
   // ===============================================================
   // PAGE 1
@@ -504,11 +597,11 @@ async function buildMainBalanceSheetWorkbook(d) {
   put("A40", "RECEIPTS", {
     bold: true,
     h: "center",
-    v: "bottom",
+    v: "center",
   });
-  put("P40", "AMOUNT", { bold: true, h: "center", v: "bottom" });
-  put("P41", "Rs.", { v: "bottom", h: "center" });
-  put("Q41", "Ps.", { v: "bottom", h: "center" });
+  put("P40", "AMOUNT", { bold: true, h: "center", v: "center" });
+  put("P41", "Rs.", { v: "center", h: "center" });
+  put("Q41", "Ps.", { v: "center", h: "center" });
 
   const investments = [
     [
@@ -533,8 +626,8 @@ async function buildMainBalanceSheetWorkbook(d) {
     ],
   ];
   investments.forEach(([row, no, text]) => {
-    put(`A${row}`, no, { h: "center", v: "top", fmt: "@" });
-    put(`B${row}`, text, { v: "top", wrap: true });
+    put(`A${row}`, no, { h: "center", v: "center", fmt: "@" });
+    put(`B${row}`, text, { v: "center", wrap: true });
   });
 
   put("A52", "IV. ASSESSMENT OF VALUE OF INVESTMENT", {
@@ -542,31 +635,31 @@ async function buildMainBalanceSheetWorkbook(d) {
     bold: true,
     h: "center",
   });
-  put("A54", "1.", { h: "center", v: "top", fmt: "@" });
+  put("A54", "1.", { h: "center", v: "center", fmt: "@" });
   put("B54", "Investment in Pass Book Account Number", {
-    v: "bottom",
+    v: "center",
     shrink: true,
   });
-  put("A56", "2.", { h: "center", v: "top", fmt: "@" });
+  put("A56", "2.", { h: "center", v: "center", fmt: "@" });
   put(
     "B56",
     "Amount due from the future instalments of the chit as per bonds etc., obtained for ………………instalments of chit including the arrears of",
-    { v: "bottom", shrink: true },
+    { v: "center", shrink: true },
   );
   put(
     "B57",
     "Rs.____________________ due on account of defaulting instalments from defaulters.",
-    { v: "bottom", shrink: true },
+    { v: "center", shrink: true },
   );
-  put("P57", "AMOUNT", { bold: true, h: "center", v: "bottom" });
-  put("A59", "3.", { h: "center", v: "top", fmt: "@" });
+  put("P57", "AMOUNT", { bold: true, h: "center", v: "center" });
+  put("A59", "3.", { h: "center", v: "center", fmt: "@" });
   put(
     "B59",
     "Balance of contributions due from the Foreman on account of prize amount received by him",
-    { v: "bottom", shrink: true },
+    { v: "center", shrink: true },
   );
-  put("P59", "Rs.", { v: "bottom", h: "center" });
-  put("Q59", "Ps.", { v: "bottom", h: "center" });
+  put("P59", "Rs.", { v: "center", h: "center" });
+  put("Q59", "Ps.", { v: "center", h: "center" });
 
   const notes = [
     [
@@ -591,9 +684,9 @@ async function buildMainBalanceSheetWorkbook(d) {
     [67, "subscribers under section 31 of the Act.,"],
   ];
   notes.forEach(([row, text]) =>
-    put(`B${row}`, text, { v: "bottom", shrink: true }),
+    put(`B${row}`, text, { v: "center", shrink: true }),
   );
-  put("N68", "Total", { h: "center", v: "bottom" });
+  put("N68", "Total", { h: "center", v: "center" });
 
   // ===============================================================
   // PAGE 3
@@ -604,12 +697,12 @@ async function buildMainBalanceSheetWorkbook(d) {
     bold: true,
     h: "center",
   });
-  put("A82", "ASSETS", { bold: true, h: "center", v: "bottom" });
-  put("H82", "AMOUNT", { bold: true, h: "center", v: "bottom" });
-  put("K82", "LIABILITIES", { bold: true, h: "center", v: "bottom" });
-  put("P82", "AMOUNT", { bold: true, h: "center", v: "bottom" });
-  put("P84", "Rs.", { v: "bottom", h: "center" });
-  put("Q84", "Ps.", { v: "bottom", h: "center" });
+  put("A82", "ASSETS", { bold: true, h: "center", v: "center" });
+  put("H82", "AMOUNT", { bold: true, h: "center", v: "center" });
+  put("K82", "LIABILITIES", { bold: true, h: "center", v: "center" });
+  put("P82", "AMOUNT", { bold: true, h: "center", v: "center" });
+  put("P84", "Rs.", { v: "center", h: "center" });
+  put("Q84", "Ps.", { v: "center", h: "center" });
 
   const liabTotal =
     toNum(foremanRecPrizeAmtCur) +
@@ -623,8 +716,8 @@ async function buildMainBalanceSheetWorkbook(d) {
     "Amounts due on account of arrears of subscription due from prized subscribers and non-prized subscribers",
     { h: "left", v: "top", wrap: true },
   );
-  money("H85", { formula: "P95", result: liabTotal });
-  dash("I85");
+  money("H85", { formula: "P95", result: liabTotal }, { v: "top" });
+  dash("I85", { v: "top" });
 
   // liabilities
   put("J85", "1.", { h: "center", v: "top", fmt: "@" });
@@ -633,34 +726,34 @@ async function buildMainBalanceSheetWorkbook(d) {
     "The amounts due to the foreman towards contributions made by him for payment of prize amount",
     { h: "left", v: "top", wrap: true },
   );
-  money("P85", foremanRecPrizeAmtCur);
-  dash("Q85");
+  money("P85", foremanRecPrizeAmtCur, { v: "top" });
+  dash("Q85", { v: "top" });
 
-  put("J87", "2.", { h: "center", v: "top", fmt: "@" });
+  put("J87", "2.", { h: "center", v: "center", fmt: "@" });
   put("K87", "Other items (Details to be annexed", {
-    v: "bottom",
+    v: "center",
     shrink: true,
   });
-  put("K88", "(i) investment with interest", { v: "bottom", shrink: true });
+  put("K88", "(i) investment with interest", { v: "center", shrink: true });
   put("K89", "To be paid :- Excess amount paid by subscribers….", {
-    v: "bottom",
+    v: "center",
     shrink: true,
   });
   money("P89", d.excessCollection);
   dash("Q89");
   put("K90", "To be adjusted :- Excess amount paid by subscribers", {
-    v: "bottom",
+    v: "center",
     shrink: true,
   });
   dash("Q90");
   put("L91", "for future instalments", {
     h: "center",
-    v: "bottom",
+    v: "center",
     shrink: true,
   });
 
-  put("J93", "3.", { h: "center", v: "top", fmt: "@" });
-  put("K93", "Round off A/c ", { v: "bottom", shrink: true });
+  put("J93", "3.", { h: "center", v: "center", fmt: "@" });
+  put("K93", "Round off A/c ", { v: "center", shrink: true });
   money("P93", d.expenditure.current.roundOff);
   dash("Q93");
 
@@ -685,21 +778,59 @@ async function buildMainBalanceSheetWorkbook(d) {
     "I/We certify that this Balance Sheet has been prepared Correctly and that it contains a true and completed statement of the affairs of the Chit.",
     { v: "top", wrap: true },
   );
-  put("B121", `Date : ${d.balanceSheetDate}`, { bold: true, v: "bottom" });
-  put("N121", "Authorised Officer", { bold: true, v: "bottom" });
+  put("B121", `Date : ${d.balanceSheetDate}`, { bold: true, v: "center" });
+  put("N121", "Authorised Officer", { bold: true, v: "center" });
 
   put("A128", "VI. CERTIFICATE BY AUDITORS", { bold: true, h: "center" });
-  // The three auditor lines are now ONE wrapped paragraph (A130:Q133)
+
+  // FIX: registrationDate is already "DD.MM.YYYY" text, so parse it with that
+  // format (before it printed "Invalid date")
+  const regYear = moment(d.registrationDate, "DD.MM.YYYY").isValid()
+    ? moment(d.registrationDate, "DD.MM.YYYY").format("YYYY")
+    : "";
+
+  // The three auditor lines are ONE wrapped paragraph (A130:Q133)
   put(
     "A130",
-    `Certified that we have examined the Chit Books and Records maintained in respect of the Chit Rs.${inr(d.chitAmount)}/- agreement of which have been registered in the office of the Deputy Register of Chits, Mayiladuturai as Number ${String(d.registrationNo)}/${moment(d.registrationDate).format("YYYY")} conducted by Foreman. ${toTitle(d.foremanName)}., Mayiladuturai and have verified the entries in the Balance sheet with Accounts. The Balance Sheet is drawn up in confirmity with the provisions of the Chit Funds Act. 40/1982 and the rules framed thereunder.`,
+    `Certified that we have examined the Chit Books and Records maintained in respect of the Chit Rs.${inr(d.chitAmount)}/- agreement of which have been registered in the office of the Deputy Register of Chits, Mayiladuturai as Number ${String(d.registrationNo)}/${regYear} conducted by Foreman. ${toTitle(d.foremanName)}., Mayiladuturai and have verified the entries in the Balance sheet with Accounts. The Balance Sheet is drawn up in confirmity with the provisions of the Chit Funds Act. 40/1982 and the rules framed thereunder.`,
     { v: "top", wrap: true, indent: 2 },
   );
-  put("A139", "Date :", { bold: true, v: "bottom", indent: 2 });
+  put("A139", "Date :", { bold: true, v: "center", indent: 2 });
   put("N139", "Name and Signature of the Auditor", {
     bold: true,
-    v: "bottom",
+    v: "center",
     shrink: true,
+  });
+
+  // ===============================================================
+  // AUTO-FIT ROW HEIGHTS FOR WRAPPED TEXT (prevents overlapping text)
+  // ===============================================================
+  const parseAddr = (a) => {
+    const m = /^([A-Z]+)(\d+)$/.exec(a);
+    return { col: m[1], row: Number(m[2]) };
+  };
+
+  // total width (in Excel width units) of a cell or its merged range
+  const spanWidth = (addr) => {
+    const end = mergeMap[addr] ?? addr;
+    const s = parseAddr(addr);
+    const e = parseAddr(end);
+    if (s.row !== e.row) return null; // multi-row merges have fixed heights
+    let w = 0;
+    for (let c = colNo(s.col); c <= colNo(e.col); c++) {
+      w += ws.getColumn(c).width || 9.14;
+    }
+    return w;
+  };
+
+  wrapCells.forEach(({ addr, text, size, indent }) => {
+    const w = spanWidth(addr);
+    if (!w) return;
+    const charsPerLine = Math.max(1, (w - indent * 1.5 - 1) * 1.1 * 0.92);
+    const lines = Math.max(1, Math.ceil(text.trim().length / charsPerLine));
+    const needed = lines * size * LINE_H + PAD_V;
+    const row = ws.getRow(parseAddr(addr).row);
+    if (!row.height || row.height < needed) row.height = needed;
   });
 
   // ===============================================================
