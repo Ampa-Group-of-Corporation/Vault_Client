@@ -160,7 +160,7 @@ const ApplicationForm = ({
   onSaveSuccess,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
-  const [selectedAppId, setSelectedAppId] = useState(null);
+  const [selectedAppId, setSelectedAppId] = useState([]);
   const [sliderValue, setSliderValue] = useState([5, 100]);
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [introducerType, setIntroducerType] = useState(null);
@@ -663,7 +663,7 @@ const ApplicationForm = ({
   }, [newApplicationForm?.is_gst]);
 
   const GroupDuration = getGroup?.find(
-    (item) => item.chit_id === editApplication?.chit_id,
+    (item) => item.chit_id === (editApplication?.chit_id || selectedAppId?.[1]),
   )?.duration;
 
   useEffect(() => {}, [inputFields]);
@@ -4756,7 +4756,7 @@ const ApplicationForm = ({
     }
     const updateTransferApplic = isTransfer?.[0]
       ? "updateTransferApplication"
-      : `updateSuretyDetails/${selectedAppId ? selectedAppId : editApplication?.applicant_id}`;
+      : `updateSuretyDetails/${selectedAppId?.[0] ? selectedAppId?.[0] : editApplication?.applicant_id}`;
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -4770,7 +4770,7 @@ const ApplicationForm = ({
       ).unwrap();
 
       if (response?.data?.status === 200) {
-        if (selectedAppId) {
+        if (selectedAppId?.[0]) {
           setSelectedDocuments(initialDocuments);
           setSelectedState(null);
           setNewApplicationForm({
@@ -4804,25 +4804,25 @@ const ApplicationForm = ({
             canvasser_comment: "",
             lot_no: "",
           });
-                setEditApplication((prev) => ({
-        ...prev,
-        surety_comment: null,
-        surety_chit_id: null,
-        surety_type:null,
-        surety_future_due: null,
-        surety_lot_no: null,
-        undertaking_months: null,
-        property_type: null,
-        property_value: null,
-        personal_surety_type: null,
-        surety_address: null,
-        no_of_guarantee: null,
-        annual_salary: null,
-        employee_type: null,
-        other_surety_type: null,
-      }));
+          setEditApplication((prev) => ({
+            ...prev,
+            surety_comment: null,
+            surety_chit_id: null,
+            surety_type: null,
+            surety_future_due: null,
+            surety_lot_no: null,
+            undertaking_months: null,
+            property_type: null,
+            property_value: null,
+            personal_surety_type: null,
+            surety_address: null,
+            no_of_guarantee: null,
+            annual_salary: null,
+            employee_type: null,
+            other_surety_type: null,
+          }));
           setSelected(data[0]?.name || "");
-          setSelectedAppId(null);
+          setSelectedAppId([]);
         }
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
@@ -5905,7 +5905,10 @@ const ApplicationForm = ({
         //   fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
         // );
         setSelected(data[3]?.name || "");
-        setSelectedAppId(response.payload.data.data.data.applicant_id);
+        setSelectedAppId([
+          response.payload.data.data.data.applicant_id,
+          response.payload.data.data.data.chit_id,
+        ]);
       }
     } catch (e) {
       console.log(e, "something Wrong create the application");
@@ -17885,7 +17888,7 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       </Grid>
-                      {selectedAppId && (
+                      {selectedAppId?.[0] && (
                         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                           <Box
                             sx={{ float: "right" }}
