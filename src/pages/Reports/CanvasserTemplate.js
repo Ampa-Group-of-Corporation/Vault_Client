@@ -13,7 +13,7 @@ export const generateCanvasserTemplate = (data, formData) => {
     const date = new Date(dateStr);
     if (isNaN(date)) return dateStr;
     return `${String(date.getDate()).padStart(2, "0")}-${String(
-      date.getMonth() + 1
+      date.getMonth() + 1,
     ).padStart(2, "0")}-${date.getFullYear()}`;
   };
 
@@ -221,7 +221,16 @@ export const generateCanvasserTemplate = (data, formData) => {
   </div>
 
   <div class="meta">
-    <p><strong>Financial Year:</strong> ${formData.financial_year}</p>
+    
+  <p>
+  <strong>Financial Year:</strong>
+  ${
+    formData.financial_year
+      ? formData.financial_year.charAt(0).toUpperCase() +
+        formData.financial_year.slice(1).toLowerCase()
+      : ""
+  }
+  </p>
     <p><strong>Branch:</strong> ${formData.branch}</p>
     <p><strong>From Date:</strong> ${formatDate(formData.from_date)}</p>
     <p><strong>To Date:</strong> ${formatDate(formData.to_date)}</p>

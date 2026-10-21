@@ -28,6 +28,9 @@ const SuitRemovalForm = ({
   updatePenalty,
   onChangePenalty,
 }) => {
+  console.log("penalty", penalty);
+  console.log("selectedData", selectedData);
+
   const [isOpen, setIsOpen] = useState(false);
   const [isPay, setIsPay] = useState(false);
   const containerRef = useRef();
@@ -317,8 +320,12 @@ const SuitRemovalForm = ({
                   size={"small"}
                   label={"Settlement Amount"}
                   isLabel
-                  name={"final_amount_to_pay"}
-                  value={penalty.final_amount_to_pay}
+                  name={"balance_amount"}
+                  value={
+                    selectedData?.payment_details?.balance_amount ??
+                    selectedData?.final_amount_to_pay ??
+                    "0"
+                  }
                   disabled
                 />
               </Grid>

@@ -87,25 +87,29 @@ body { font-family: Arial; background:#f5f5f5; padding:20px; }
 
 .label { font-weight:bold; }
 
-table { width:100%; border-collapse:collapse; margin-top:20px; font-size:12px; }
-td,th { border:1px solid #333; padding:6px; text-align:center; }
+/* Fixed layout so header, body and footer columns always line up */
+table { width:100%; border-collapse:collapse; margin-top:20px; font-size:12px; table-layout:fixed; }
+td, th { border:1px solid #333; padding:6px; text-align:center; word-wrap:break-word; overflow-wrap:break-word; }
 th { background:#cfd8dc; }
 
 .special-row { background:#fffacd !important; font-weight:bold; }
 
 tfoot td { background:#d1e7dd; font-weight:bold; }
-@media print {
-      body { background: #ffffff; }
-      .page {
-        padding: 10mm;
-      }
-    @page {
-      size: A4 portrait;
-      margin: 10mm;
-    }
+tfoot td.total-label { text-align:right; padding-right:12px; }
+tfoot td.num { text-align:center; }
 
-      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media print {
+  body { background: #ffffff; }
+  .page {
+    padding: 10mm;
   }
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 `;
 
   return `
@@ -121,13 +125,13 @@ tfoot td { background:#d1e7dd; font-weight:bold; }
   <div class="container">
 
     <!-- ✅ LOGO WORKING -->
-    <div style="display:flex; ">
-      <img src="${logoBase64}" style="width:182px;height:135px "/>
+    <div style="display:flex;">
+      <img src="${logoBase64}" style="width:182px;height:135px;" />
       <div class="header">
-      <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
-      <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
-      <p>Ph. 04364 - 223132, 223360</p>
-    </div>
+        <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
+        <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
+        <p>Ph. 04364 - 223132, 223360</p>
+      </div>
     </div>
 
     <div class="section-title">PassBook</div>
@@ -145,6 +149,17 @@ tfoot td { background:#d1e7dd; font-weight:bold; }
     </div>
 
     <table id="passbookTable">
+      <colgroup>
+        <col style="width:11%">  <!-- Date -->
+        <col style="width:9%">   <!-- Installment No -->
+        <col style="width:24%">  <!-- Particulars -->
+        <col style="width:14%">  <!-- Receipt No -->
+        <col style="width:10%">  <!-- Dividend -->
+        <col style="width:12%">  <!-- Subscription Paid -->
+        <col style="width:10%">  <!-- Prized Amount -->
+        <col style="width:10%">  <!-- Total -->
+      </colgroup>
+
       <thead>
         <tr>
           <th>Date</th>
@@ -161,13 +176,17 @@ tfoot td { background:#d1e7dd; font-weight:bold; }
       <tbody>
         ${rowHtml}
       </tbody>
+
       <tfoot>
         <tr>
-          <td colspan="4" style="text-align:right;">TOTAL</td>
-          <td>${totalDividend}</td>
-          <td>${totalSubscription}</td>
-          <td>${totalReceived}</td>
-          <td>${lastTotalSubscription}</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td class="total-label">TOTAL</td>
+          <td class="num">${totalDividend}</td>
+          <td class="num">${totalSubscription}</td>
+          <td class="num">${totalReceived}</td>
+          <td class="num">${lastTotalSubscription}</td>
         </tr>
       </tfoot>
     </table>

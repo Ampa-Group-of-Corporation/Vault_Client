@@ -321,24 +321,58 @@ export function useBRSForm({
 
   let actionLabel = null;
 
-  if (chequeStatus === "realized" && canAct) {
+  // if (chequeStatus === "realized" && canAct) {
+  //   actionLabel = "Update";
+  // } else if (
+  //   chequeStatus === "bounced" &&
+  //   !selectedData?.is_brs_collected &&
+  //   canAct
+  // ) {
+  //   actionLabel = "Collect";
+  // } else if (chequeStatus === "cleared") {
+  //   actionLabel = "Print";
+  // } else if (chequeStatus === "cleared") {
+  //   actionLabel = "Preview";
+  // } else if (
+  //   isIndividual &&
+  //   selectedData?.is_brs_collected &&
+  //   !selectedData?.brs_charge_approval
+  // ) {
+  //   actionLabel = "Approve";
+  // }
+
+  if (
+    isIndividual &&
+    selectedData?.is_brs_collected &&
+    selectedData?.brs_charge_approval === false
+  ) {
+    handleSubmit = approveCheque;
+    actionLabel = "Approve";
+  } else if (chequeStatus === "realized" && canAct) {
+    handleSubmit = handleUpdateCheques;
     actionLabel = "Update";
   } else if (
     chequeStatus === "bounced" &&
     !selectedData?.is_brs_collected &&
     canAct
   ) {
+    handleSubmit = handleClearCheque;
     actionLabel = "Collect";
   } else if (chequeStatus === "cleared") {
+    handleSubmit = () =>
+      onPrint(selectedData, {
+        type: "brs charge",
+        roc_no: rocNum.roc_no,
+        branch: rocNum.branch,
+      });
     actionLabel = "Print";
-  } else if (chequeStatus === "cleared") {
-    actionLabel = "Preview";
-  } else if (
-    isIndividual &&
-    selectedData?.is_brs_collected &&
-    !selectedData?.brs_charge_approval
-  ) {
-    actionLabel = "Approve";
+  } else if (chequeStatus !== "realized") {
+    handleSubmit = () =>
+      onPrint(selectedData, {
+        type: "brs charge",
+        roc_no: rocNum.roc_no,
+        branch: rocNum.branch,
+      });
   }
 
   return {

@@ -476,10 +476,19 @@ export default function Paid() {
     //     return "Total Amount";
     //   },
     // },
-    {
-      id: 7,
-      head: "payment_charge_status",
-    },
+    
+{
+  id: 7,
+  head: "payment_charge_status",
+  transform: (e) => {
+    return (
+      paymentCharges?.data?.incidental_charge_value?.payment_charge_approval === false ||
+      paymentCharges?.data?.property_advocate_charge_value?.payment_charge_approval === false
+    )
+      ? "Pending"
+      : Helpers.transformString(e);
+  },
+},
     // {
     //   id: 8,
     //   head: "Edit",

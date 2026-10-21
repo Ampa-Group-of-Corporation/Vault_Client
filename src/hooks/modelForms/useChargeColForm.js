@@ -394,9 +394,11 @@ export function useChargeColForm({
   } else if (
     hasReceipt &&
     pathname === "/collection/paid" &&
-    !selectedData?.payment_charge_approval &&
+    (selectedData?.incidental_charge_value?.payment_charge_approval === false ||
+      selectedData?.property_advocate_charge_value?.payment_charge_approval ===
+        false) &&
+    // !selectedData?.payment_charge_approval &&
     !isIndividual &&
-    // paymentCollection
     IndividualTeam
   ) {
     actionLabel = "Approve";

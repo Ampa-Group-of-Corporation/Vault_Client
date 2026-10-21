@@ -578,8 +578,6 @@ class ReportAPI {
         to_date: moment(formData?.to_date).format("YYYY-MM-DD"),
       });
 
-      console.log("Report Params:", params.toString());
-
       const apiUrl = `${baseUrl}/allCanvasserActivitiesReport?${params.toString()}`;
 
       const response = await fetch(apiUrl, {
@@ -3461,8 +3459,6 @@ class ReportAPI {
     exportType,
     returnBlob = false,
   ) {
-    console.log("formData..", formData);
-
     const baseUrl = getApiBaseUrl();
 
     try {
@@ -3511,8 +3507,6 @@ class ReportAPI {
         throw new Error(`Network response ${res.status}`);
       }
       const json = await res.json();
-
-      console.log("json..", json);
 
       if (!json || !Array.isArray(json.data)) {
         throw new Error("No data found for selected filters");
@@ -3753,7 +3747,9 @@ class ReportAPI {
         "Prized",
         "Surety Type",
         "Status",
+        "Applicant Status",
         "Phone Number",
+        "Group Status",
       ];
 
       sheet.columns = [
@@ -3908,8 +3904,10 @@ class ReportAPI {
           item.full_name || "-",
           item.is_auction_winner ? "Winner" : "Non-Winner",
           item.surety_type || "-",
-          item.group_status || "-",
+          item.app_status || "-",
+          item.applicant_status || "-",
           item.mobile_no || "-",
+          item.group_status || "-"
         ];
 
         values.forEach((v, idx) => {

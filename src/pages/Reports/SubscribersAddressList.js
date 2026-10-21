@@ -137,7 +137,7 @@ function generateSubscriberAddressList(data, formData) {
 
 <body>
    <div class="header-flex">
-      // <img src="${logoImage}" class="logo" />
+     <img src="${logoImage}" class="logo" />
       <div class="header-text">
         <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
         <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>

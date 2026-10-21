@@ -6,10 +6,7 @@ const hasValue = (v) => v !== undefined && v !== null && v !== "";
 
 function mapSubscriptions(apiData) {
   const rows = (apiData?.data || []).map((e, i) => {
-    const saAmount = toNum(
-      e?.total_actual_due ?? "0",
-    );
-    console.log("saAmount..",saAmount);
+    const saAmount = toNum(e?.total_actual_due ?? "0");
     const subsPaid = toNum(e?.subs_paid);
     const dividendCredited = toNum(e?.total_dividend);
     const total = hasValue(e?.total)
@@ -31,7 +28,7 @@ function mapSubscriptions(apiData) {
     };
   });
 
-  return {rows };
+  return { rows };
 }
 
 const fmtNumber = (v) =>
@@ -70,7 +67,6 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
   const groupNo = apiData?.chit_id ?? formData?.chit_id ?? "";
 
   const monthlyAmountNum = monthlyAmount * months;
-  console.log("monthlyAmountNum..",monthlyAmountNum);
   // Logo must be an absolute URL when the HTML is opened in a new window
   const logoSrc =
     logoUrl ||
@@ -120,8 +116,8 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
     .company-row .name { flex:1; text-align:center; font-weight:bold; font-size:14px; }
     .company-row .sa { font-weight:bold; font-size:13px; white-space:nowrap; }
     .place { font-weight:bold; font-size:13px; margin-top:3px; }
-    .extract { font-size:12px; margin-top:4px; line-height:1.4; }
-    .title { margin-top:6px; font-size:13px; font-weight:bold; text-align:center; }
+    .extract { font-size:12px; margin-top:4px; line-height:1.4;margin-left:-5rem; }
+    .title { margin-top:6px; font-size:13px; font-weight:bold; text-align:center;margin-left:1rem; }
 
     .info { display:flex; margin-top:6px; }
     .info .chit-no { width:37%; font-weight:bold; font-size:13px; align-self:flex-end; padding:0 0 6px 2px; }
