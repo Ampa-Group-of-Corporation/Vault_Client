@@ -397,12 +397,18 @@ export function useChargeColForm({
     (selectedData?.incidental_charge_value?.payment_charge_approval === false ||
       selectedData?.property_advocate_charge_value?.payment_charge_approval ===
         false) &&
-    // !selectedData?.payment_charge_approval &&
+    !selectedData?.payment_charge_approval &&
     !isIndividual &&
     IndividualTeam
   ) {
     actionLabel = "Approve";
-  } else if (hasReceipt) {
+  }  else if (hasReceipt) {
+    handleSubmit = () =>
+      onPrint(selectedData, {
+        type: "payment charge",
+        roc_no: rocNum.roc_no,
+        branch: rocNum.branch,
+      });
     actionLabel = "Print";
   } else {
     actionLabel = null;

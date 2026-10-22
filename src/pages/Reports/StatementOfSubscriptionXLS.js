@@ -43,7 +43,7 @@ function mapSubscriptions(apiData) {
 
   const rows = (apiData?.data || []).map((e, i) => {
     const subsPaid = toNum(e?.subs_paid);
-    const dividendCredited = toNum(e?.total_dividend);
+    const dividendCredited = toNum(e?.ins_dividend_total);
     const total = hasValue(e?.total)
       ? toNum(e.total)
       : subsPaid + dividendCredited;
