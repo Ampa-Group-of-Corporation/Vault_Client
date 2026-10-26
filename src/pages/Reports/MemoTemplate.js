@@ -178,7 +178,9 @@ const renderSingleMemo = (applicant, formData = {}) => {
     cgst_9: gst.cgst || "-",
     sgst_9: gst.sgst || "-",
     igst_18: gst.igst || "-",
-    canvassed_by: applicant.employee_name || "-",
+    canvassed_by: applicant.employee_name_2
+      ? `${applicant.employee_name_1} & ${applicant.employee_name}`
+      : applicant.employee_name_1 || "-",
 
     prize_amount_report: applicant.prize_amount ?? "-",
     less_cgst_9: gst.cgst || "-",

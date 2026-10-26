@@ -590,10 +590,20 @@ export default function MultiStepForm({ data, onCancel }) {
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <InputComponent
                   isLabel
-                  label={"Employee Name"}
+                  label={"Introducer Name 1"}
                   size={"small"}
-                  name={"employee_name"}
-                  value={formData.employee_name || "-"}
+                  name={"employee_name_1"}
+                  value={formData.employee_name_1 || "-"}
+                  disabled
+                />
+              </Grid>
+               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  isLabel
+                  label={"Introducer Name 2"}
+                  size={"small"}
+                  name={"employee_name_2"}
+                  value={formData.employee_name_2 || "-"}
                   disabled
                 />
               </Grid>

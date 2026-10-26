@@ -49,9 +49,11 @@ export function generateTransferModel(data, formData = {}) {
         <td class="col-lot">${item.lot_no || "-"}</td>
         <td class="col-name">${item.old_member || "-"}</td>
         <td class="col-branch">${item.branch || "-"}</td>
-        <td class="col-introducer">${item.old_canvasser_name || "-"}</td>
+        <td class="col-introducer">${item.old_canvasser_name_1 || "-"}</td>
+        <td class="col-introducer">${item.old_canvasser_name_2 || "-"}</td>
         <td class="col-name">${item.full_name || "-"}</td>
-        <td class="col-introducer">${item.new_canvasser_name || "-"}</td>
+        <td class="col-introducer">${item.new_canvasser_name_1 || "-"}</td>
+        <td class="col-introducer">${item.new_canvasser_name_2 || "-"}</td>
         <td class="col-date">${formatDate(item.transfered_date)}</td>
       </tr>
     `;
@@ -212,9 +214,11 @@ export function generateTransferModel(data, formData = {}) {
             <th class="col-lot">Lot No</th>
             <th class="col-name">(Transfered) Old Member Name</th>
             <th class="col-branch">Branch</th>
-            <th class="col-introducer">Introducer Name(Old)</th>
+            <th class="col-introducer">Introducer Name(Old 1)</th>
+            <th class="col-introducer">Introducer Name(Old 2)</th>
             <th class="col-name">(Transfered) New Member Name</th>
-            <th class="col-introducer">Introducer Name(New)</th>
+            <th class="col-introducer">Introducer Name(New 1)</th>
+            <th class="col-introducer">Introducer Name(New 2)</th>
             <th class="col-date">Transfered On</th>
           </tr>
         </thead>

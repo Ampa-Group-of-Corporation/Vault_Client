@@ -61,7 +61,8 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
       <td>${row.lot_no}</td>
       <td>${row.monthly_subscription}</td>
       <td>${row.mobile_no}</td>
-      <td>${row.employee_name}</td>
+      <td>${row.employee_name_1}</td>
+      <td>${row.employee_name_2 ?? "-"}</td>
       <td>${Helpers.priceFormate(row.total_pending_due)}</td>
     </tr>
   `;
@@ -78,7 +79,8 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
             <th>Lot No</th>
             <th>Monthly Subscribtion</th>
             <th>Mobile Number</th>
-            <th>Introducer Name</th>
+            <th>Introducer Name 1</th>
+            <th>Introducer Name 2</th>
             <th>Total Amount Pending</th>
           </tr>
         </thead>

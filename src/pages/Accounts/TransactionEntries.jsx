@@ -91,18 +91,20 @@ export default function TransactionEntries() {
   );
   const [createHeadDetail, setCreateHeadDetail] = useState(initialHeadDetail);
   const [errorValidation, setErrorValidation] = useState({});
-  const [dateRange, setDateRange] = useState({
-    startDate: null,
-    endDate: null,
-  });
-  const [filterState, setFilterState] = useState({
-    accountFilter: "",
+  const [filterState, setFilterState] = useState(() => {
+    const saved = sessionStorage.getItem("AccountTransactionFilters");
+    return saved
+      ? JSON.parse(saved)
+      : {
+          accountFilter: "",
+          startDate: null,
+          endDate: null,
+        };
   });
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [selectedRowData, setSelectedRowData] = useState({});
-  const [isAmountMatched, setIsAmountMatched] = useState(false);
   const getAllTransactions = useSelector((state) =>
     getResourceCode(state, "getAllTransation"),
   );
@@ -166,6 +168,13 @@ export default function TransactionEntries() {
       );
     }
   }, [dispatch, getAllEmployees]);
+
+  useEffect(() => {
+    sessionStorage.setItem(
+      "AccountTransactionFilters",
+      JSON.stringify(filterState),
+    );
+  }, [filterState]);
 
   useEffect(() => {
     if (!getAllTransactions) {
@@ -236,7 +245,7 @@ export default function TransactionEntries() {
   };
 
   const handleRangeChange = ({ startDate, endDate }) => {
-    setDateRange({ startDate, endDate });
+    setFilterState({ startDate, endDate });
     console.log(startDate, endDate, "startDate");
   };
 
@@ -642,8 +651,6 @@ export default function TransactionEntries() {
     name: "All",
   };
 
-  const filteredBranchList = [defaultBranch, ...(allBranchList || [])];
-
   const bankDetails =
     transactionDetail?.branch === "All"
       ? getAllBranch?.branches?.flatMap(
@@ -700,20 +707,20 @@ export default function TransactionEntries() {
       );
     }
 
-    if (dateRange.startDate || dateRange.endDate) {
+    if (filterState.startDate || filterState.endDate) {
       filtered = filtered.filter((entry) => {
         const entryDate = moment(entry.transaction_date);
 
-        if (dateRange.startDate && !dateRange.endDate) {
-          return entryDate.isSameOrAfter(moment(dateRange.startDate), "day");
+        if (filterState.startDate && !filterState.endDate) {
+          return entryDate.isSameOrAfter(moment(filterState.startDate), "day");
         }
-        if (!dateRange.startDate && dateRange.endDate) {
-          return entryDate.isSameOrBefore(moment(dateRange.endDate), "day");
+        if (!filterState.startDate && filterState.endDate) {
+          return entryDate.isSameOrBefore(moment(filterState.endDate), "day");
         }
-        if (dateRange.startDate && dateRange.endDate) {
+        if (filterState.startDate && filterState.endDate) {
           return (
-            entryDate.isSameOrAfter(moment(dateRange.startDate), "day") &&
-            entryDate.isSameOrBefore(moment(dateRange.endDate), "day")
+            entryDate.isSameOrAfter(moment(filterState.startDate), "day") &&
+            entryDate.isSameOrBefore(moment(filterState.endDate), "day")
           );
         }
 
@@ -725,13 +732,12 @@ export default function TransactionEntries() {
   }, [
     getAllTransactions?.data,
     filterState.accountFilter,
-    dateRange.startDate,
-    dateRange.endDate,
+    filterState.startDate,
+    filterState.endDate,
   ]);
 
   const handleResetFilters = () => {
-    setFilterState({ accountFilter: "" });
-    setDateRange({ startDate: null, endDate: null });
+    setFilterState({ accountFilter: "", startDate: null, endDate: null });
   };
 
   return (
@@ -759,8 +765,8 @@ export default function TransactionEntries() {
               <Grid item xl={6} lg={6} md={6} sm={6} xs={12}>
                 <DateComponent
                   isRangeFilter={true}
-                  startDate={dateRange.startDate}
-                  endDate={dateRange.endDate}
+                  startDate={filterState.startDate}
+                  endDate={filterState.endDate}
                   onRangeChange={handleRangeChange}
                   startDateLabel="From Date"
                   endDateLabel="To Date"

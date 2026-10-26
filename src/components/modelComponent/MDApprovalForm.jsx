@@ -59,10 +59,11 @@ export default function MDApprovalForm({
               label={"Canvasser Name"}
               isLabel
               size={"small"}
-              name={"future_dues"}
               value={
-                filterdSelectedData?.employee_name ||
-                filterdSelectedData?.agent_name
+                filterdSelectedData?.employee_name_2
+                  ? `${filterdSelectedData?.employee_name_1} & ${filterdSelectedData?.employee_name_2}`
+                  : filterdSelectedData?.employee_name_1 ||
+                    filterdSelectedData?.agent_name
               }
               disabled
             />
@@ -305,7 +306,10 @@ export default function MDApprovalForm({
             },
           }}
         >
-          <MultiStepForm data={selectedData?.[2]} onCancel={handleCloseApplicant} />
+          <MultiStepForm
+            data={selectedData?.[2]}
+            onCancel={handleCloseApplicant}
+          />
         </Modal>
       </Box>
       <Grid item xl={12}>

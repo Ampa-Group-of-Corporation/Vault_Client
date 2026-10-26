@@ -35,7 +35,8 @@ export function generateApplicationTemplate(data, formData) {
         <td>${item.occupation}</td>
         <td>${item.mobile_no}</td>
         <td>${formatIncome(item.income)}</td>
-        <td>${item.introducer_name}</td>
+        <td>${item.introducer_name_1 ?? '-'}</td>
+        <td>${item.introducer_name_2 ?? '-'}</td>
         <td>${Helpers.transform(item.status)}</td>
         <td>${item.operativeStatus}</td>
         <td>${formatDate(item.doj)}</td>
@@ -270,7 +271,8 @@ export function generateApplicationTemplate(data, formData) {
             <th>Occupation</th>
             <th>Mobile Number</th>
             <th>Income</th>
-            <th>Introducer Name</th>
+            <th>Introducer Name 1</th>
+            <th>Introducer Name 2</th>
             <th>Status</th>
             <th>Operative Status</th>
             <th>Date of Joining</th>

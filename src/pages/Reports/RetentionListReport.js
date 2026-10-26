@@ -36,7 +36,8 @@ export const generateRetentionListReport = (dataObj = {}, formData = {}) => {
             <tr>
               <td>${index + 1}</td>
               <td>${item.full_name || "-"}</td>
-              <td>${item.employee_name || "-"}</td>
+              <td>${item.employee_name_1 || "-"}</td>
+              <td>${item.employee_name_2 || "-"}</td>
               <td>${item.branch || "-"}</td>
               <td>${item.latest_chit || "-"}</td>
               <td>${item.mobile_no || "-"}</td>
@@ -119,7 +120,8 @@ export const generateRetentionListReport = (dataObj = {}, formData = {}) => {
       <tr>
         <th>S.No</th>
         <th>Full Name</th>
-        <th>Introducer Name</th>
+        <th>Introducer Name 1</th>
+        <th>Introducer Name 2</th>
         <th>Branch</th>
         <th>Last Group Details</th>
         <th>Mobile</th>

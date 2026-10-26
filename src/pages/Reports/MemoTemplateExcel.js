@@ -496,7 +496,9 @@ const renderSingleMemoSheet = async (
     1,
     9,
     "Canvassed by",
-    applicant.employee_name || "-",
+    applicant.employee_name_2
+      ? `${applicant.employee_name_1} & ${applicant.employee_name}`
+      : applicant.employee_name_1 || "-",
   );
 
   // Row 17's VALUE ("296 + 27 + 27 = 350"-style string) can run long, so it

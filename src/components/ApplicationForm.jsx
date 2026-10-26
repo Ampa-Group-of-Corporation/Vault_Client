@@ -3345,14 +3345,25 @@ const ApplicationForm = ({
               return updatedState;
             });
           }
-          if (name === "employee_name") {
+          if (name === "employee_name_1") {
             const selectedEmployee = employeeList?.find(
               (e) => e.full_name === value,
             );
-            setRefCode(value);
+            // setRefCode(value);
             setNewApplicationForm((prev) => ({
               ...prev,
-              ref_code: selectedEmployee?.ref_code || "",
+              ref_code_1: selectedEmployee?.ref_code || "",
+            }));
+          }
+
+          if (name === "employee_name_2") {
+            const selectedEmployee = employeeList?.find(
+              (e) => e.full_name === value,
+            );
+            // setRefCode(value);
+            setNewApplicationForm((prev) => ({
+              ...prev,
+              ref_code_2: selectedEmployee?.ref_code || "",
             }));
           }
 
@@ -3426,10 +3437,11 @@ const ApplicationForm = ({
       }
 
       if (name === "chit_id") {
+        const employeeShare = convertToValue(value);
         setLotList([]);
         setNewApplicationForm((prev) => ({
           ...prev,
-          employee_share: convertToValue(value),
+          employee_share: employeeShare,
           lot_no: "",
         }));
       }
@@ -4795,9 +4807,11 @@ const ApplicationForm = ({
             nominee_contact: "",
             nominee_address: "",
             introducer_type: "",
-            employee_name: "",
-            ref_code: "",
+            employee_name_1: "",
+            ref_code_1: "",
             employee_share: "",
+            employee_name_2: "",
+            ref_code_2: "",
             alt_mobile_no: "",
             created_by: "",
             updated_by: "",
@@ -5459,7 +5473,7 @@ const ApplicationForm = ({
       ? [
           "introducer_type",
           ...(introducerType === "employee"
-            ? ["employee_name", "employee_share"]
+            ? ["employee_name_1", "employee_share"]
             : []),
           ...(introducerType === "agent"
             ? ["agent_name", "agent_commission"]
@@ -5878,9 +5892,21 @@ const ApplicationForm = ({
       aadhar_no: newApplicationForm.aadhar_no.replace(/\s/g, ""),
       ...(newApplicationForm?.introducer_type === "employee"
         ? {
-            employee_name: newApplicationForm.employee_name,
-            employee_share: newApplicationForm.employee_share,
-            ref_code: newApplicationForm.ref_code,
+            ...(newApplicationForm.employee_name_1 && {
+              employee_name_1: newApplicationForm.employee_name_1,
+              employee_share_1: newApplicationForm.employee_name_2
+                ? Number(newApplicationForm.employee_share) / 2
+                : Number(newApplicationForm.employee_share),
+              ref_code_1: newApplicationForm.ref_code_1,
+            }),
+
+            ...(newApplicationForm.employee_name_2 && {
+              employee_name_2: newApplicationForm.employee_name_2,
+              employee_share_2: newApplicationForm.employee_name_1
+                ? Number(newApplicationForm.employee_share) / 2
+                : Number(newApplicationForm.employee_share),
+              ref_code_2: newApplicationForm.ref_code_2,
+            }),
           }
         : newApplicationForm?.introducer_type === "agent"
           ? {
@@ -6583,12 +6609,20 @@ const ApplicationForm = ({
       });
     }
 
-    if (name === "employee_name") {
+    if (name === "employee_name_1") {
       const selectedEmployee = employeeList?.find((e) => e.full_name === value);
-      setRefCode(value);
+      // setRefCode(value);
       setEditApplication((prev) => ({
         ...prev,
-        ref_code: selectedEmployee?.ref_code || "",
+        ref_code_1: selectedEmployee?.ref_code || "",
+      }));
+    }
+    if (name === "employee_name_2") {
+      const selectedEmployee = employeeList?.find((e) => e.full_name === value);
+      // setRefCode(value);
+      setEditApplication((prev) => ({
+        ...prev,
+        ref_code_2: selectedEmployee?.ref_code || "",
       }));
     }
     if (name === "lot_no") {
@@ -17259,22 +17293,45 @@ const ApplicationForm = ({
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <DropDown
                                   isLabel
-                                  label="Employee Name"
+                                  label="Employee Name 1"
                                   data={getIntroducer}
                                   isSearch
-                                  name="employee_name"
-                                  value={newApplicationForm.employee_name}
+                                  name="employee_name_1"
+                                  value={newApplicationForm.employee_name_1}
                                   onChange={handleInputChange}
-                                  error={ErrorMessage.employee_name}
+                                  error={ErrorMessage.employee_name_1}
                                 />
                               </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
-                                  label="Refferal Code"
+                                  label="Refferal Code 1"
                                   size="small"
-                                  name="ref_code"
-                                  value={newApplicationForm?.ref_code}
+                                  name="ref_code_1"
+                                  value={newApplicationForm?.ref_code_1}
+                                  onChange={handleInputChange}
+                                  disabled
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label="Employee Name 2"
+                                  data={getIntroducer}
+                                  isSearch
+                                  name="employee_name_2"
+                                  value={newApplicationForm.employee_name_2}
+                                  onChange={handleInputChange}
+                                  // error={ErrorMessage.employee_name_2}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Refferal Code 2"
+                                  size="small"
+                                  name="ref_code_2"
+                                  value={newApplicationForm?.ref_code_2}
                                   onChange={handleInputChange}
                                   disabled
                                 />
@@ -19285,38 +19342,75 @@ const ApplicationForm = ({
                         <>
                           {" "}
                           {isTransfer?.[0] ? (
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown
-                                isLabel
-                                isSearch
-                                label="Employee Names"
-                                name="employee_name"
-                                data={getIntroducer}
-                                size="small"
-                                value={editApplication?.employee_name || ""}
-                                onChange={handleApplicationEdit}
-                                error={ErrorMessage.employee_name}
-                              />
-                            </Grid>
+                            <>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  isSearch
+                                  label="Employee Name !"
+                                  name="employee_name_1"
+                                  data={getIntroducer}
+                                  size="small"
+                                  value={editApplication?.employee_name_1 || ""}
+                                  onChange={handleApplicationEdit}
+                                  error={ErrorMessage.employee_name_1}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  isSearch
+                                  label="Employee Names 2"
+                                  name="employee_name_2"
+                                  data={getIntroducer}
+                                  size="small"
+                                  value={editApplication?.employee_name_2 || ""}
+                                  onChange={handleApplicationEdit}
+                                  // error={ErrorMessage.employee_name}
+                                />
+                              </Grid>
+                            </>
                           ) : (
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
-                                label="Employee Names"
-                                name="employee_name"
-                                size="small"
-                                value={editApplication?.employee_name || ""}
-                                disabled
-                              />
-                            </Grid>
+                            <>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Employee Name 1"
+                                  name="employee_name_1"
+                                  size="small"
+                                  value={editApplication?.employee_name_1 || ""}
+                                  disabled
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Employee Name 2"
+                                  name="employee_name_2"
+                                  size="small"
+                                  value={editApplication?.employee_name_2 || ""}
+                                  disabled
+                                />
+                              </Grid>
+                            </>
                           )}
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
                               isLabel
-                              label={"Refferal Code"}
+                              label={"Refferal Code 1"}
                               size={"small"}
-                              name={"ref_code"}
-                              value={editApplication?.ref_code}
+                              name={"ref_code_1"}
+                              value={editApplication?.ref_code_1}
+                              disabled
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Refferal Code 2"}
+                              size={"small"}
+                              name={"ref_code_2"}
+                              value={editApplication?.ref_code_2}
                               disabled
                             />
                           </Grid>

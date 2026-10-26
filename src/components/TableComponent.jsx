@@ -175,6 +175,14 @@ const TableComponent = ({
       return n;
     };
 
+    const parsedJournelId = (val) => {
+      if (!val) return 0;
+      const match = String(val)
+        .trim()
+        .match(/(\d+)$/);
+      return match ? Number(match[1]) : 0;
+    };
+
     return [...filteredRows].sort((a, b) => {
       const key =
         sortConfig.key.toLowerCase() === "updatedat"
@@ -189,6 +197,9 @@ const TableComponent = ({
 
       if (key === "chit_id") {
         return (parseChitId(valA) - parseChitId(valB)) * dir;
+      }
+      if (key === "journal_id") {
+        return (parsedJournelId(valA) - parsedJournelId(valB)) * dir;
       }
       if (key === "updatedAt") {
         const dA = valA ? moment(valA) : null;
@@ -478,7 +489,8 @@ const TableComponent = ({
             <TableBody>
               {paginatedRows?.length > 0 ? (
                 paginatedRows?.map((row, rowIndex) => {
-                  const isDisabled = row?.customer_type === "Management" || row?.is_deleted;
+                  const isDisabled =
+                    row?.customer_type === "Management" || row?.is_deleted;
                   const isDisabledAuction =
                     row?.installment_dues?.[0]?.ins_paid === "unpaid" ||
                     !row?.installment_dues?.length ||
