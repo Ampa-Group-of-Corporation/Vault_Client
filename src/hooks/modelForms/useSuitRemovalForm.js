@@ -136,15 +136,112 @@ export function useSuitRemovalForm({
 
       if (filteredApplication) {
         const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
-        const receivedAmount = filteredApplication?.last_ins
-          ? Number(filteredApplication?.opening_balance)
-          : filteredApplication?.installment_dues?.reduce(
-              (sum, item) =>
-                item.ins_paid === "paid"
-                  ? sum + (Number(item.ins_due) || 0)
-                  : sum,
-              0,
+        // const receivedAmount = filteredApplication?.last_ins
+        //   ? Number(filteredApplication?.opening_balance)
+        //   : filteredApplication?.installment_dues?.reduce(
+        //       (sum, item) =>
+        //         item.ins_paid === "paid"
+        //           ? sum + (Number(item.ins_due) || 0)
+        //           : sum,
+        //       0,
+        //     );
+
+        // const validInstallments =
+        //   filteredApplication?.installment_dues?.filter(
+        //     (inst) => inst.ins_no !== 0,
+        //   ) || [];
+
+        // const fullyPaidAmount = validInstallments.reduce(
+        //   (total, inst) =>
+        //     inst.ins_paid === "paid"
+        //       ? total + Number(inst.ins_actual_due || 0)
+        //       : total,
+        //   0,
+        // );
+
+        // const partiallyPaidAmount = validInstallments.reduce((total, inst) => {
+        //   if (
+        //     inst.ins_paid !== "paid" &&
+        //     Array.isArray(inst.partial_payment) &&
+        //     inst.partial_payment.length > 0
+        //   ) {
+        //     return (
+        //       total +
+        //       inst.partial_payment.reduce(
+        //         (sum, p) => sum + Number(p.amount_paid || 0),
+        //         0,
+        //       )
+        //     );
+        //   }
+        //   return total;
+        // }, 0);
+
+        // const receivedAmount = filteredApplication?.last_ins
+        //   ? Number(filteredApplication?.opening_balance)
+        //   : fullyPaidAmount + partiallyPaidAmount;
+
+        // const remainingAmount = Number(chitAmount || 0) - receivedAmount;
+
+        const lastIns = filteredApplication?.last_ins || 0;
+        const openingBalance = filteredApplication?.installment_dues?.find(
+          (inst) => inst.ins_no == lastIns,
+        )?.opening_balance;
+
+        const validInstallments =
+          filteredApplication?.installment_dues?.filter(
+            (inst) => inst.ins_no !== 0,
+          ) || [];
+
+        const installmentsAfterLastPaidInstallment =
+          filteredApplication?.installment_dues?.filter(
+            (inst) => inst.ins_no !== 0 && inst.ins_no > lastIns,
+          ) || [];
+
+        const fullyPaidAmount = validInstallments.reduce(
+          (total, inst) =>
+            inst.ins_paid === "paid"
+              ? total +
+                Number(inst.ins_due || 0) +
+                Number(inst.ins_dividend || 0)
+              : total,
+          0,
+        );
+
+        const paidAmountWithAfterLastPaid =
+          installmentsAfterLastPaidInstallment.reduce(
+            (total, inst) =>
+              inst.ins_paid === "paid"
+                ? total +
+                  Number(inst.ins_due || 0) +
+                  Number(inst.ins_dividend || 0)
+                : total,
+            0,
+          );
+
+        const partiallyPaidAmount = validInstallments.reduce((total, inst) => {
+          if (
+            inst.ins_paid !== "paid" &&
+            Array.isArray(inst.partial_payment) &&
+            inst.partial_payment.length > 0
+          ) {
+            return (
+              total +
+              inst.partial_payment.reduce(
+                (sum, p) => sum + Number(p.amount_paid || 0),
+                0,
+              )
             );
+          }
+          return total;
+        }, 0);
+
+        const receivedAmount = filteredApplication?.last_ins
+          ? paidAmountWithAfterLastPaid +
+            Number(openingBalance || 0) +
+            partiallyPaidAmount
+          : fullyPaidAmount + partiallyPaidAmount;
+
+        const remainingAmount = Number(chitAmount || 0) - receivedAmount;
 
         const duration = filteredApplication?.installment_dues?.length ?? 0;
 
@@ -154,9 +251,9 @@ export function useSuitRemovalForm({
               (filteredApplication?.certain_app_fee === "yes" ? 1 : 0)
             : 0;
 
-        const singleActualDue = filteredApplication?.installment_dues?.find(
-          (item) => item.ins_no == 1,
-        )?.ins_actual_due;
+        // const singleActualDue = filteredApplication?.installment_dues?.find(
+        //   (item) => item.ins_no == 1,
+        // )?.ins_actual_due;
 
         const latestPaidIns =
           filteredApplication?.installment_dues
@@ -182,7 +279,7 @@ export function useSuitRemovalForm({
             ? originalDuration - filteredApplication.last_ins
             : originalDuration - installment_num;
 
-        const remainingAmount = remainingInstallments * singleActualDue;
+        // const remainingAmount = remainingInstallments * singleActualDue;
         // ========== PENALTY CALCULATIONS ==========
 
         // 1. Penalty Amount = 1% of Chit Amount

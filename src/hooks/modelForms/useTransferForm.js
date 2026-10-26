@@ -114,21 +114,59 @@ export function useTransferForm({
           application.app_status === "Final Level Approved",
       );
 
+      console.log("filteredApplication", filteredApplication);
+
       if (filteredApplication) {
         const chitId = filteredApplication?.chit_id || "";
         const chitAmount = chitId ? Helpers.convertValue(chitId) : 0;
+        const lastIns = filteredApplication?.last_ins || 0;
+        const openingBalance = filteredApplication?.installment_dues?.find(
+          (inst) => inst.ins_no == lastIns,
+        )?.opening_balance;
+
         const validInstallments =
           filteredApplication?.installment_dues?.filter(
             (inst) => inst.ins_no !== 0,
           ) || [];
 
+        const nextInstallment = [...validInstallments]
+          .sort((a, b) => a.ins_no - b.ins_no)
+          .find((inst) => inst.ins_paid !== "paid");
+
+        const nextInstallmentDividend = nextInstallment?.ins_dividend || 0;
+
+        const installmentsAfterLastPaidInstallment =
+          filteredApplication?.installment_dues?.filter(
+            (inst) => inst.ins_no !== 0 && inst.ins_no > lastIns,
+          ) || [];
+
+        const nextInsAfterLastIns = [...installmentsAfterLastPaidInstallment]
+          .sort((a, b) => a.ins_no - b.ins_no)
+          .find((inst) => inst.ins_paid !== "paid");
+
+        const nextInsAfterLastInsDividend = nextInsAfterLastIns?.ins_dividend || 0;
+
         const fullyPaidAmount = validInstallments.reduce(
           (total, inst) =>
             inst.ins_paid === "paid"
-              ? total + Number(inst.ins_actual_due || 0)
+              ? total +
+                Number(inst.ins_due || 0) +
+                Number(inst.ins_dividend || 0) 
+                
               : total,
           0,
         );
+
+        const paidAmountWithAfterLastPaid =
+          installmentsAfterLastPaidInstallment.reduce(
+            (total, inst) =>
+              inst.ins_paid === "paid"
+                ? total +
+                  Number(inst.ins_due || 0) +
+                  Number(inst.ins_dividend || 0) 
+                : total,
+            0,
+          );
 
         const partiallyPaidAmount = validInstallments.reduce((total, inst) => {
           if (
@@ -148,8 +186,11 @@ export function useTransferForm({
         }, 0);
 
         const totalCollectedAmount = filteredApplication?.last_ins
-          ? Number(filteredApplication?.opening_balance)
-          : fullyPaidAmount + partiallyPaidAmount;
+          ? paidAmountWithAfterLastPaid +
+            Number(openingBalance || 0) +
+            partiallyPaidAmount + 
+            Number(nextInsAfterLastInsDividend || 0)
+          : fullyPaidAmount + partiallyPaidAmount + Number(nextInstallmentDividend || 0);
 
         const remainingAmount = Number(chitAmount || 0) - totalCollectedAmount;
 
