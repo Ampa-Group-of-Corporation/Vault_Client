@@ -55,7 +55,7 @@ export function useSuitRemovalForm({
     return str.match(/\(([^)]+)\)/)?.[1];
   }
 
-  const handleRemovalChange = (e) => {
+  const handleRemovalChange = async (e) => {
     const { name, value } = e.target;
 
     setErrorValidation((prevErrors) => {
@@ -192,10 +192,40 @@ export function useSuitRemovalForm({
             (inst) => inst.ins_no !== 0,
           ) || [];
 
+        const nextInstallment = [...validInstallments]
+          .sort((a, b) => a.ins_no - b.ins_no)
+          .find((inst) => inst.ins_paid !== "paid");
+
+        const nextInstallmentDividend = nextInstallment?.ins_dividend || 0;
+
         const installmentsAfterLastPaidInstallment =
           filteredApplication?.installment_dues?.filter(
             (inst) => inst.ins_no !== 0 && inst.ins_no > lastIns,
           ) || [];
+
+        let fetchedExcess = 0;
+
+        if (filteredApplication?.applicant_id) {
+          try {
+            const excess = await dispatch(
+              fetchDynamicResource({
+                resourceType: "getApplicantExcess",
+                params: { applicant_id: filteredApplication.applicant_id },
+              }),
+            ).unwrap();
+            fetchedExcess = Number(excess?.data?.data?.excess_amount ?? 0);
+          } catch (error) {
+            console.error("Failed to fetch applicant excess:", error);
+            fetchedExcess = 0;
+          }
+        }
+
+        const nextInsAfterLastIns = [...installmentsAfterLastPaidInstallment]
+          .sort((a, b) => a.ins_no - b.ins_no)
+          .find((inst) => inst.ins_paid !== "paid");
+
+        const nextInsAfterLastInsDividend =
+          nextInsAfterLastIns?.ins_dividend || 0;
 
         const fullyPaidAmount = validInstallments.reduce(
           (total, inst) =>
@@ -238,8 +268,13 @@ export function useSuitRemovalForm({
         const receivedAmount = filteredApplication?.last_ins
           ? paidAmountWithAfterLastPaid +
             Number(openingBalance || 0) +
-            partiallyPaidAmount
-          : fullyPaidAmount + partiallyPaidAmount;
+            partiallyPaidAmount +
+            Number(nextInsAfterLastInsDividend || 0) +
+            Number(fetchedExcess ?? 0)
+          : fullyPaidAmount +
+            partiallyPaidAmount +
+            Number(nextInstallmentDividend || 0) +
+            Number(fetchedExcess ?? 0);
 
         const remainingAmount = Number(chitAmount || 0) - receivedAmount;
 

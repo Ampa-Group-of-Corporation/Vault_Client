@@ -38,7 +38,7 @@ export function useTransferForm({
     return str.match(/\(([^)]+)\)/)?.[1];
   }
 
-  const handleTransferChange = (e) => {
+  const handleTransferChange = async (e) => {
     const { name, value } = e.target;
 
     setErrorValidation((prevErrors) => {
@@ -113,9 +113,7 @@ export function useTransferForm({
           application.lot_no?.toLowerCase() === code?.toLowerCase() &&
           application.app_status === "Final Level Approved",
       );
-
-      console.log("filteredApplication", filteredApplication);
-
+      console.log(filteredApplication, "filteredApplication-=-=");
       if (filteredApplication) {
         const chitId = filteredApplication?.chit_id || "";
         const chitAmount = chitId ? Helpers.convertValue(chitId) : 0;
@@ -124,6 +122,22 @@ export function useTransferForm({
           (inst) => inst.ins_no == lastIns,
         )?.opening_balance;
 
+        let fetchedExcess = 0;
+
+        if (filteredApplication?.applicant_id) {
+          try {
+            const excess = await dispatch(
+              fetchDynamicResource({
+                resourceType: "getApplicantExcess",
+                params: { applicant_id: filteredApplication.applicant_id },
+              }),
+            ).unwrap();
+            fetchedExcess = Number(excess?.data?.data?.excess_amount ?? 0);
+          } catch (error) {
+            console.error("Failed to fetch applicant excess:", error);
+            fetchedExcess = 0;
+          }
+        }
         const validInstallments =
           filteredApplication?.installment_dues?.filter(
             (inst) => inst.ins_no !== 0,
@@ -144,15 +158,15 @@ export function useTransferForm({
           .sort((a, b) => a.ins_no - b.ins_no)
           .find((inst) => inst.ins_paid !== "paid");
 
-        const nextInsAfterLastInsDividend = nextInsAfterLastIns?.ins_dividend || 0;
+        const nextInsAfterLastInsDividend =
+          nextInsAfterLastIns?.ins_dividend || 0;
 
         const fullyPaidAmount = validInstallments.reduce(
           (total, inst) =>
             inst.ins_paid === "paid"
               ? total +
                 Number(inst.ins_due || 0) +
-                Number(inst.ins_dividend || 0) 
-                
+                Number(inst.ins_dividend || 0)
               : total,
           0,
         );
@@ -163,7 +177,7 @@ export function useTransferForm({
               inst.ins_paid === "paid"
                 ? total +
                   Number(inst.ins_due || 0) +
-                  Number(inst.ins_dividend || 0) 
+                  Number(inst.ins_dividend || 0)
                 : total,
             0,
           );
@@ -188,9 +202,13 @@ export function useTransferForm({
         const totalCollectedAmount = filteredApplication?.last_ins
           ? paidAmountWithAfterLastPaid +
             Number(openingBalance || 0) +
-            partiallyPaidAmount + 
-            Number(nextInsAfterLastInsDividend || 0)
-          : fullyPaidAmount + partiallyPaidAmount + Number(nextInstallmentDividend || 0);
+            partiallyPaidAmount +
+            Number(nextInsAfterLastInsDividend || 0) +
+            Number(fetchedExcess ?? 0)
+          : fullyPaidAmount +
+            partiallyPaidAmount +
+            Number(nextInstallmentDividend || 0) +
+            Number(fetchedExcess ?? 0);
 
         const remainingAmount = Number(chitAmount || 0) - totalCollectedAmount;
 
