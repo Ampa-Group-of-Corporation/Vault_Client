@@ -794,7 +794,8 @@ class ReportAPI {
       "OCCUPATION",
       "MOBILE NUMBER",
       "INCOME",
-      "Introducer Name",
+      "Introducer Name 1",
+      "Introducer Name 2",
       "STATUS",
       "OPERATIVE STATUS",
       "DATE OF JOINING",
@@ -836,7 +837,8 @@ class ReportAPI {
           item.occupation,
           item.mobile_no,
           formatIncome(item.income),
-          item.introducer_name,
+          item.introducer_name_1,
+          item.introducer_name_2,
           item.status,
           item.operativeStatus,
           item.doj ? moment(item.doj).format("DD-MM-YYYY") : "",
@@ -1078,7 +1080,8 @@ class ReportAPI {
       "Lot No",
       "Monthly Subscribtion",
       "Mobile Number",
-      "Introducer Name",
+      "Introducer Name 1",
+      "Introducer Name 2",
       "Total Pending Due",
     ];
 
@@ -1109,7 +1112,8 @@ class ReportAPI {
         item.lot_no,
         item.monthly_subscription,
         item.mobile_no,
-        item.employee_name,
+        item.employee_name_1,
+        item.employee_name_2,
         Helpers.priceFormate(item.total_pending_due),
       ];
 

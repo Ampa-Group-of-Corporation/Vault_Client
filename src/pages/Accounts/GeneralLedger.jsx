@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Box, Grid, Card } from "@mui/material";
+import { Box, Button, Card, Dialog, Grid } from "@mui/material";
 import DropDown from "../../components/DropDown";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TableComponent from "../../components/TableComponent";
@@ -20,6 +20,7 @@ import {
 import generateGeneralLedgerPDF from "./GeneralLedgerPDF";
 import Helpers from "../../utills/Helpers";
 import DateComponent from "../../components/DateComponent";
+import InputComponent from "../../components/InputComponent";
 
 const heading = [
   { id: 1, head: "branch" },
@@ -31,10 +32,13 @@ const heading = [
       return moment(e).isValid() ? moment(e).format("DD-MM-YYYY") : "-";
     },
   },
-  { id: 4, head: "acc_name" },
-  { id: 5, head: "debit_amt" },
-  { id: 6, head: "credit_amt" },
+  { id: 4, head: "command", change: () => "Comments" },
+  { id: 5, head: "acc_name" },
+  { id: 6, head: "debit_amt" },
+  { id: 7, head: "credit_amt" },
 ];
+
+const EMPTY_ADV_FILTERS = { journal_id: "", command: "" };
 
 const GeneralLedger = () => {
   const [filteredData, setFilteredData] = useState(() => {
@@ -59,6 +63,11 @@ const GeneralLedger = () => {
   const [ledgerDetail, setLedgerDetail] = useState([]);
   const [openingBal, setOpeningBal] = useState({});
   const [isGenerating, setIsGenerating] = useState(false);
+  const [filterPopupOpen, setFilterPopupOpen] = useState(false);
+
+  const [advDraft, setAdvDraft] = useState(EMPTY_ADV_FILTERS);
+  const [advApplied, setAdvApplied] = useState(EMPTY_ADV_FILTERS);
+
   const navigate = useNavigate();
 
   const gridRef = React.useRef();
@@ -90,35 +99,25 @@ const GeneralLedger = () => {
     }
   }, [dispatch, getAllAccHeaders]);
 
-  // const options = (getAllAccHeaders?.data || [])
-  //   ?.filter(
-  //     (head) =>
-  //       filteredData?.branch === "All" || head.branch === filteredData?.branch,
-  //   )
-  //   ?.map((item, idx) => {
-  //     return {
-  //       id: item.acc_code,
-  //       name: `${item.acc_name} - (${item.branch})`,
-  //     };
-  //   });
-
   const options = useMemo(() => {
-  const list = Array.isArray(getAllAccHeaders?.data) ? getAllAccHeaders.data : [];
-  const selectedBranch = (filteredData?.branch || "").trim().toLowerCase();
+    const list = Array.isArray(getAllAccHeaders?.data)
+      ? getAllAccHeaders.data
+      : [];
+    const selectedBranch = (filteredData?.branch || "").trim().toLowerCase();
 
-  return list
-    .filter(
-      (head) =>
-        !selectedBranch ||                       
-        selectedBranch === "all" ||
-        (head.branch || "").trim().toLowerCase() === selectedBranch,
-    )
-    .map((item) => ({
-      id: `${item.acc_code}|${item.branch}`,    
-      acc_code: item.acc_code,                   
-      name: `${item.acc_name} - (${item.branch})`,
-    }));
-}, [getAllAccHeaders?.data, filteredData?.branch]);
+    return list
+      .filter(
+        (head) =>
+          !selectedBranch ||
+          selectedBranch === "all" ||
+          (head.branch || "").trim().toLowerCase() === selectedBranch,
+      )
+      .map((item) => ({
+        id: `${item.acc_code}|${item.branch}`,
+        acc_code: item.acc_code,
+        name: `${item.acc_name} - (${item.branch})`,
+      }));
+  }, [getAllAccHeaders?.data, filteredData?.branch]);
 
   const allBranchList = (getAllBranch?.branches || []).map((item) => ({
     id: item.branch_id,
@@ -165,11 +164,15 @@ const GeneralLedger = () => {
     }
   };
 
-  const updatedData = (ledgerDetail || []).map((item) => ({
-    ...item,
-    credit_amt: item.is_credit ? item.amount : 0,
-    debit_amt: item.is_debit ? item.amount : 0,
-  }));
+  const updatedData = useMemo(
+    () =>
+      (ledgerDetail || []).map((item) => ({
+        ...item,
+        credit_amt: item.is_credit ? item.amount : 0,
+        debit_amt: item.is_debit ? item.amount : 0,
+      })),
+    [ledgerDetail],
+  );
 
   const filteredEntries = useMemo(() => {
     const journal = updatedData ?? [];
@@ -199,12 +202,62 @@ const GeneralLedger = () => {
     return filtered;
   }, [updatedData, filteredData.startDate, filteredData.endDate]);
 
+  const tableEntries = useMemo(() => {
+    const journalTerm = String(advApplied.journal_id || "")
+      .trim()
+      .toLowerCase();
+    const commandTerm = String(advApplied.command || "")
+      .trim()
+      .toLowerCase();
+
+    if (!journalTerm && !commandTerm) return filteredEntries;
+
+    return filteredEntries.filter((entry) => {
+      const matchJournal =
+        !journalTerm ||
+        String(entry.journal_id ?? "")
+          .toLowerCase()
+          .includes(journalTerm);
+
+      const matchCommand =
+        !commandTerm ||
+        String(entry.command ?? "")
+          .toLowerCase()
+          .includes(commandTerm);
+
+      return matchJournal && matchCommand;
+    });
+  }, [filteredEntries, advApplied]);
+
+  const activeAdvCount =
+    (advApplied.journal_id?.trim() ? 1 : 0) +
+    (advApplied.command?.trim() ? 1 : 0);
+
   const handleRangeChange = ({ startDate, endDate }) => {
     setFilteredData((prev) => ({
       ...prev,
       startDate,
       endDate,
     }));
+  };
+
+  const openAdvancePopup = () => {
+    setAdvDraft(advApplied); 
+    setFilterPopupOpen(true);
+  };
+
+  const handleAdvanceSubmit = () => {
+    setAdvApplied({
+      journal_id: advDraft.journal_id || "",
+      command: advDraft.command || "",
+    });
+    setFilterPopupOpen(false);
+  };
+
+  const handleAdvanceReset = () => {
+    setAdvDraft(EMPTY_ADV_FILTERS);
+    setAdvApplied(EMPTY_ADV_FILTERS);
+    setFilterPopupOpen(false);
   };
 
   const handleLedgerPDF = async () => {
@@ -252,6 +305,8 @@ const GeneralLedger = () => {
     });
     setLedgerDetail([]);
     setOpeningBal({});
+    setAdvDraft(EMPTY_ADV_FILTERS);
+    setAdvApplied(EMPTY_ADV_FILTERS);
   };
 
   const credit_amt = filteredEntries
@@ -266,17 +321,6 @@ const GeneralLedger = () => {
     Number(openingBal.opening_balance) *
       (openingBal.opening_entry === "credit" ? 1 : -1) +
     (Number(credit_amt) - Number(debit_amt));
-
-  // const originalCredit = ledgerDetail?.filter((item) => item.is_credit)
-  //   ?.reduce((acc, item) => acc + item.amount, 0);
-
-  // const originalDebit = ledgerDetail?.filter((item) => item.is_debit)
-  //   ?.reduce((acc, item) => acc + item.amount, 0);
-
-  // const originalClosingAmt =
-  //   Number(openingBal.opening_balance) + originalCredit - originalDebit;
-
-  // const closingType = originalClosingAmt > 0 ? "Cr" : originalClosingAmt < 0 ? "Dr" : "";
 
   const closingType = closing_amt > 0 ? "Cr" : closing_amt < 0 ? "Dr" : "";
 
@@ -354,6 +398,141 @@ const GeneralLedger = () => {
                   <TouchButton success text="PDF" onClick={handleLedgerPDF} />
                   <TouchButton success text="XLS" onClick={handleLedgerXLS} />
                 </Box>
+                <Grid item xl={1.6} lg={1.8} md={3} sm={6} xs={6}>
+                  <TouchButton
+                    text={
+                      activeAdvCount > 0
+                        ? `Advance Filters (${activeAdvCount})`
+                        : "Advance Filters"
+                    }
+                    onClick={openAdvancePopup}
+                    fullWidth
+                  />
+                </Grid>
+                <Dialog
+                  open={filterPopupOpen}
+                  onClose={() => setFilterPopupOpen(false)}
+                  fullWidth
+                  maxWidth="sm"
+                  PaperProps={{
+                    sx: {
+                      backgroundColor: "rgba(255, 255, 255, 0.13)",
+                    },
+                  }}
+                  slotProps={{
+                    backdrop: {
+                      sx: {
+                        backgroundColor: "rgba(0, 10, 73, 0.70)",
+                      },
+                    },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "10px 16px",
+                      background: "#122d69",
+                    }}
+                  >
+                    <span
+                      style={{
+                        color: "white",
+                        fontWeight: 600,
+                        fontSize: 16,
+                      }}
+                    >
+                      Advance Filters
+                    </span>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      sx={{ color: "white", borderColor: "white" }}
+                      onClick={() => setFilterPopupOpen(false)}
+                    >
+                      Close
+                    </Button>
+                  </Box>
+                  <Card
+                    sx={{
+                      background: background_color,
+                      backdropFilter: "blur(10px)",
+                      padding: "10px",
+                      overflowY: "scroll",
+                      scrollbarWidth: "none",
+                      msOverflowStyle: "none",
+                      "&::-webkit-scrollbar": {
+                        width: "0",
+                      },
+                    }}
+                  >
+                    <Grid container spacing={2}>
+                      <Grid item xs={12}>
+                        <InputComponent
+                          prefix={"JVL-2026-27-"}
+                          placeholder="Enter Transaction ID"
+                          isLabel
+                          label={"Transaction ID"}
+                          size={"small"}
+                          name="journal_id"
+                          value={advDraft.journal_id}
+                          onChange={(e) =>
+                            setAdvDraft((prev) => ({
+                              ...prev,
+                              journal_id: e.target.value,
+                            }))
+                          }
+                          onKeyPress={(e) => {
+                            if (e.key === "Enter") {
+                              handleAdvanceSubmit();
+                            }
+                          }}
+                        />
+                      </Grid>
+                      <Grid item xs={12}>
+                        <InputComponent
+                          placeholder="Enter Comments"
+                          isLabel
+                          label={"Comments"}
+                          size={"small"}
+                          name="command"
+                          value={advDraft.command}
+                          onChange={(e) =>
+                            setAdvDraft((prev) => ({
+                              ...prev,
+                              command: e.target.value,
+                            }))
+                          }
+                          onKeyPress={(e) => {
+                            if (e.key === "Enter") {
+                              handleAdvanceSubmit();
+                            }
+                          }}
+                        />
+                      </Grid>
+                    </Grid>
+
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        mt: 3,
+                      }}
+                    >
+                      <TouchButton
+                        error
+                        text={"Reset"}
+                        onClick={handleAdvanceReset}
+                      />
+                      <TouchButton
+                        success
+                        text={"Submit"}
+                        onClick={handleAdvanceSubmit}
+                      />
+                    </Box>
+                  </Card>
+                </Dialog>
                 <Box
                   sx={{
                     display: "flex",
@@ -389,7 +568,7 @@ const GeneralLedger = () => {
           <Box p={1}>
             <TableComponent
               heading={heading}
-              rows={filteredEntries}
+              rows={tableEntries}
               loading={loadingRedux}
               selectedData={(e) =>
                 navigate(`/account/transaction/${e?.journal_group_no}`)

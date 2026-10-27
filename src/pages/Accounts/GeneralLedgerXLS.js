@@ -21,7 +21,7 @@ export const generateDummyLedgerData = (
         ? moment(t.transaction_date).format("DD-MM-YYYY")
         : "",
       ledger: t.acc_name,
-      comment: t.comment ?? "-",
+      command: t.command ?? "-",
       debit: Number(t.debit_amt),
       credit: Number(t.credit_amt),
       balance: Math.abs(balance),
@@ -262,7 +262,7 @@ export const generateGeneralLedgerXLS = async (data, returnBlob = false) => {
       shrink: true,
     });
     setCell(r, COL.LEDGER_START, COL.LEDGER_END, t.ledger);
-    setCell(r, COL.COMMENT_START, COL.COMMENT_END, t.comment, {
+    setCell(r, COL.COMMENT_START, COL.COMMENT_END, t.command, {
       align: "center",
     });
     setCell(r, COL.DEBIT, COL.DEBIT, t.debit, {

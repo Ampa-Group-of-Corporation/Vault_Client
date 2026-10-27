@@ -45,9 +45,11 @@ const COLUMNS = [
   { header: "Lot No", key: "lot_no", width: 10 },
   { header: "(Transfered) Old Member Name", key: "old_member", width: 26 },
   { header: "Branch", key: "branch", width: 18 },
-  { header: "Introducer Name", key: "old_introducer", width: 18 },
+  { header: "Introducer Name(Old 1)", key: "old_introducer_1", width: 18 },
+  { header: "Introducer Name(Old 2)", key: "old_introducer_2", width: 18 },
   { header: "(Transfered) New Member Name", key: "new_member", width: 26 },
-  { header: "Introducer Name", key: "new_introducer", width: 18 },
+  { header: "Introducer Name(New 1)", key: "new_introducer_1", width: 18 },
+  { header: "Introducer Name(New 2)", key: "new_introducer_2", width: 18 },
   { header: "Transfered On", key: "transferred_on", width: 14 },
 ];
 const COL_COUNT = COLUMNS.length;
@@ -105,9 +107,11 @@ export const generateTransferExcel = async (
         lot_no: item.lot_no || "-",
         old_member: item.old_member || "-",
         branch: item.branch || "-",
-        old_introducer: item.old_canvasser_name  || "-",
+        old_introducer_1: item.old_canvasser_name_1 || "-",
+        old_introducer_2: item.old_canvasser_name_2 || "-",
         new_member: item.full_name || "-",
-        new_introducer: item.new_canvasser_name || "-",
+        new_introducer_1: item.new_canvasser_name_1 || "-",
+        new_introducer_2: item.new_canvasser_name_2 || "-",
         transferred_on: formatDate(item.transfered_date),
       };
     });

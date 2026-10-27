@@ -28,9 +28,6 @@ const SuitRemovalForm = ({
   updatePenalty,
   onChangePenalty,
 }) => {
-  console.log("penalty", penalty);
-  console.log("selectedData", selectedData);
-
   const [isOpen, setIsOpen] = useState(false);
   const [isPay, setIsPay] = useState(false);
   const containerRef = useRef();

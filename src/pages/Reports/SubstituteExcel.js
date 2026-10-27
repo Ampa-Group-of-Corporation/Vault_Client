@@ -29,10 +29,12 @@ const COLUMNS = [
   { header: "Lot No", key: "lot_no", width: 10 },
   { header: "Removed Member", key: "old_member", width: 22 },
   { header: "Branch", key: "old_branch", width: 16 },
-  { header: "Introducer Name(Old)", key: "old_canvasser", width: 22 },
+  { header: "Introducer Name(Old 1)", key: "old_canvasser_1", width: 22 },
+  { header: "Introducer Name(Old 2)", key: "old_canvasser_2", width: 22 },
   { header: "Substituted Member", key: "full_name", width: 22 },
   { header: "Branch", key: "branch", width: 16 },
-  { header: "Introducer Name(New)", key: "new_canvasser", width: 22 },
+  { header: "Introducer Name(New 1)", key: "new_canvasser_1", width: 22 },
+  { header: "Introducer Name(New 2)", key: "new_canvasser_2", width: 22 },
   { header: "Substituted On", key: "removal_date", width: 14 },
 ];
 const COL_COUNT = COLUMNS.length;
@@ -83,10 +85,12 @@ const buildDataRows = (data, formData) => {
       lot_no: item.lot_no || "-",
       old_member: item.old_member || "-",
       old_branch: item.old_branch || "-",
-      old_canvasser: item.old_canvasser_name || "-",
+      old_canvasser_1: item.old_canvasser_name_1 || "-",
+      old_canvasser_2: item.old_canvasser_name_2 || "-",
       full_name: item.full_name || "-",
       branch: item.branch || "-",
-      new_canvasser: item.new_canvasser_name || "-",
+      new_canvasser_1: item.new_canvasser_name_1 || "-",
+      new_canvasser_2: item.new_canvasser_name_2 || "-",
       removal_date: formatDate(item.removal_date),
     };
   });

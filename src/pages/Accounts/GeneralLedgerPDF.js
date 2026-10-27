@@ -71,7 +71,6 @@ export const generateGeneralLedgerHTML = async (data) => {
 
     const debitClosingValue = closingBalance < 0 ? Math.abs(closingBalance) : 0;
     const creditClosingValue = closingBalance > 0 ? closingBalance : 0;
-
     const rowsHtml = transactions
       .map(
         (t) => `
@@ -85,8 +84,8 @@ export const generateGeneralLedgerHTML = async (data) => {
             <td class="text-left">
               ${escapeHtml(t?.ledger)}
             </td>
-            <td class="text-center comment-cell">
-              ${escapeHtml(t?.comment)}
+            <td class="text-center command-cell">
+              ${escapeHtml(t?.command)}
             </td>
             <td class="text-right">
               ${t?.debit ? escapeHtml(fmtNum(t.debit)) : "0"}
@@ -314,7 +313,7 @@ export const generateGeneralLedgerHTML = async (data) => {
       width: 14%;
     }
 
-    .col-comment {
+    .col-command {
       width: 42%;
     }
 
@@ -342,7 +341,7 @@ export const generateGeneralLedgerHTML = async (data) => {
       text-align: right !important;
     }
 
-    .comment-cell {
+    .command-cell {
       word-break: break-word;
       white-space: normal;
     }
@@ -493,7 +492,7 @@ export const generateGeneralLedgerHTML = async (data) => {
       <col class="col-trans-id" />
       <col class="col-date" />
       <col class="col-ledger" />
-      <col class="col-comment" />
+      <col class="col-command" />
       <col class="col-debit" />
       <col class="col-credit" />
       <col class="col-balance" />

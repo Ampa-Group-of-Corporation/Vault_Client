@@ -36,7 +36,7 @@ const createEmptyRow = (transactionType, command) => {
     account: "",
     credit: isDebit ? 0 : "",
     debit: isCredit ? 0 : "",
-    description: command ?? "",
+    command: command ?? "",
     entry_type: isCredit ? "Credit" : isDebit ? "Debit" : "",
   };
 };
@@ -63,6 +63,7 @@ export default function JournalEntries() {
   const [finalsuretyDoc, setFinalSuretyDoc] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isUploadDocsOpen, setIsUploadDocsOpen] = useState(false);
+  const [originalRows, setOriginalRows] = useState([]);
 
   useEffect(() => {
     if (!getAllAccHeaders) {
@@ -151,10 +152,10 @@ export default function JournalEntries() {
       showTotal: true,
     },
     {
-      field: "description",
-      label: "Entry Description",
+      field: "command",
+      label: "Entry command",
       type: "text",
-      placeholder: "Enter description…",
+      placeholder: "Enter command…",
       width: "250px",
     },
     {
@@ -194,12 +195,13 @@ export default function JournalEntries() {
           account: item?.account_head?.acc_name ?? "",
           credit: item.is_credit ? Number(item.amount) : 0,
           debit: item.is_debit ? Number(item.amount) : 0,
-          description: item?.command ?? "",
+          command: item?.command ?? "",
           entry_type: item?.is_credit ? "Credit" : "Debit",
           lock_screen: item?.is_lock,
         }));
 
         setRows(loadedRows);
+        setOriginalRows(structuredClone(loadedRows));
         setEditableRowIds([]);
 
         if (entryDetails?.length > 1) {
@@ -298,8 +300,8 @@ export default function JournalEntries() {
 
   const addRow = () => {
     if (!canAddRow) return;
-    const Description = rows?.find((item) => item.lock_screen)?.description;
-    const newRow = createEmptyRow(transactionType, Description);
+    const command = rows?.find((item) => item.lock_screen)?.command;
+    const newRow = createEmptyRow(transactionType, command);
     setRows((prev) => [...prev, newRow]);
     setEditableRowIds((prev) => [...prev, newRow.id]);
   };
@@ -334,7 +336,7 @@ export default function JournalEntries() {
       chit_id: data?.entry_details?.[0]?.chit_id ?? null,
       lot_no: data?.entry_details?.[0]?.lot_no ?? null,
       applicant_id: data?.entry_details?.[0]?.applicant_id ?? null,
-      command: newRow.description ?? "",
+      command: newRow.command ?? "",
       emp_id: employee_id,
       // entry_mode:data?.entry_details?.[0]?.entry_mode ?? null,
       // emp_code:data?.entry_details?.[0]?.emp_code ?? null,
@@ -361,7 +363,7 @@ export default function JournalEntries() {
       entry_id: Number(row.entry_id),
       journal_group_no: journalGroupId,
       acc_code: getCode(row.account),
-      description: row.description,
+      command: row.command,
       amount:
         row.entry_type === "Credit" ? Number(row.credit) : Number(row.debit),
       ...(row.entry_type === "Credit" ? { credit: true } : { debit: true }),

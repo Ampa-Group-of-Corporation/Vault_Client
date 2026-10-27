@@ -625,7 +625,8 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
   // ===============================================================
   // PAGE 3
   // ===============================================================
-  const v3 = ["G", "I", "J", "O", "P"];
+  // ✅ FIX: "H" added -> center line between Rs. and Ps. on the Assets side
+  const v3 = ["G", "H", "I", "J", "O", "P"];
   const V3 = { vset: v3 };
 
   const page3 = [
@@ -646,7 +647,10 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
       cell("P", "Q", "AMOUNT", { a: "c", b: true, v: "bottom" }),
     ]),
     sp(15.75),
+    // ✅ FIX: Rs. / Ps. captions added for the ASSETS side (H, I) as well
     tr(15.75, [
+      cell("H", "H", "Rs.", { a: "c", v: "bottom" }),
+      cell("I", "I", "Ps.", { a: "c", v: "bottom" }),
       cell("P", "P", "Rs.", { a: "c", v: "bottom" }),
       cell("Q", "Q", "Ps.", { a: "c", v: "bottom" }),
     ]),
