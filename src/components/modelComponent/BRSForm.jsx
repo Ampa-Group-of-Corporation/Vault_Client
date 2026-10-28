@@ -135,11 +135,20 @@ function BRSForm({
               isLabel
               label={"Amount"}
               size={"small"}
+              // value={
+              //   selectedData?.ins_due ||
+              //   selectedData?.amount_paid ||
+              //   selectedData?.total_amt ||
+              //   selectedData?.charge_amount
+              // }
               value={
-                selectedData?.ins_due ||
-                selectedData?.amount_paid ||
-                selectedData?.total_amt ||
-                selectedData?.charge_amount
+                selectedData?.ins_due != null
+                  ? Number(selectedData.ins_due) +
+                    Number(selectedData.excess_amount ?? 0)
+                  : selectedData?.amount_paid ||
+                    selectedData?.total_amt ||
+                    selectedData?.charge_amount ||
+                    ""
               }
               disabled
             />

@@ -32,8 +32,8 @@ const heading = [
       return moment(e).isValid() ? moment(e).format("DD-MM-YYYY") : "-";
     },
   },
-  { id: 4, head: "command", change: () => "Comments" },
-  { id: 5, head: "acc_name" },
+  { id: 4, head: "acc_name" },
+  { id: 5, head: "command", change: () => "Comments" },
   { id: 6, head: "debit_amt" },
   { id: 7, head: "credit_amt" },
 ];

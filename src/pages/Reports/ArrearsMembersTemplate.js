@@ -92,6 +92,7 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
             ? `
         <tfoot>
           <tr>
+            <td></td>
             <td colspan="7" style="text-align: right; font-weight: bold;">
               Total Pending Amount
             </td>
@@ -101,7 +102,7 @@ export const generateArrearsMembersTemplate = (data, formData, branch) => {
           </tr>
         </tfoot>
         `
-            : ""
+        : ""
         }
       </table>
     </div>

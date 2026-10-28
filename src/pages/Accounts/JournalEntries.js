@@ -41,6 +41,12 @@ const createEmptyRow = (transactionType, command) => {
   };
 };
 
+// amount of a row depends on its entry type
+const getRowAmount = (row) =>
+  String(row?.entry_type ?? "").toLowerCase() === "credit"
+    ? Number(row?.credit)
+    : Number(row?.debit);
+
 export default function JournalEntries() {
   const [rows, setRows] = useState([]);
   const [editableRowIds, setEditableRowIds] = useState([]);
@@ -354,20 +360,65 @@ export default function JournalEntries() {
     return response;
   };
 
+  const buildChangedEntry = (row) => {
+    const original = originalRows.find(
+      (o) => String(o.entry_id) === String(row.entry_id),
+    );
+    if (!original) return null;
+
+    const changes = {};
+
+    const text = (v) => String(v ?? "").trim();
+    const low = (v) => text(v).toLowerCase();
+    const amt = (r) => {
+      const n = getRowAmount(r);
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    // Account changed -> send acc_code only
+    if (low(row.account) !== low(original.account)) {
+      changes.acc_code = getCode(row.account);
+    }
+
+    // Command changed -> send command only
+    if (text(row.command) !== text(original.command)) {
+      changes.command = text(row.command);
+    }
+
+    const typeChanged =
+      !!low(row.entry_type) && low(row.entry_type) !== low(original.entry_type);
+    const amountChanged = Math.abs(amt(row) - amt(original)) >= 0.005;
+
+    // Entry type changed -> send the credit / debit flag (+ amount)
+    if (typeChanged) {
+      if (low(row.entry_type) === "credit") changes.credit = true;
+      else changes.debit = true;
+    }
+
+    // Amount changed (or type changed, amount belongs to the new side)
+    if (amountChanged || typeChanged) {
+      changes.amount = getRowAmount(row);
+    }
+
+    if (Object.keys(changes).length === 0) return null;
+
+    return {
+      entry_id: Number(row.entry_id),
+      journal_group_no: journalGroupId,
+      ...changes,
+    };
+  };
+
   const handleUpdateExistingRows = async () => {
     const editedExistingRows = rows.filter(
       (row) => row.entry_id && editableRowIds.includes(row.id),
     );
-    if (editedExistingRows.length === 0) return null;
-    const update_entry = editedExistingRows.map((row) => ({
-      entry_id: Number(row.entry_id),
-      journal_group_no: journalGroupId,
-      acc_code: getCode(row.account),
-      command: row.command,
-      amount:
-        row.entry_type === "Credit" ? Number(row.credit) : Number(row.debit),
-      ...(row.entry_type === "Credit" ? { credit: true } : { debit: true }),
-    }));
+
+    const update_entry = editedExistingRows
+      .map(buildChangedEntry)
+      .filter(Boolean);
+
+    if (update_entry.length === 0) return null;
 
     const payload = {
       branch: data?.branch ?? "",
@@ -387,6 +438,18 @@ export default function JournalEntries() {
 
   const handleSave = async () => {
     try {
+      const hasEditedChanges = rows.some(
+        (row) =>
+          row.entry_id &&
+          editableRowIds.includes(row.id) &&
+          buildChangedEntry(row),
+      );
+
+      if (!hasUnsavedNewRow && !hasEditedChanges) {
+        toast.info("No changes to save.");
+        return;
+      }
+
       const results = await Promise.all([
         hasUnsavedNewRow ? handleCreateNewRow() : Promise.resolve(null),
         handleUpdateExistingRows(),
@@ -471,13 +534,6 @@ export default function JournalEntries() {
   };
 
   const handleEdit = () => setIsEditing(true);
-
-  // const handleCancel = () => {
-  //   if (id) {
-  //     setIsEditing(false);
-  //     setEditableRowIds([]);
-  //   }
-  // };
 
   const documentList = Array.isArray(finalsuretyDoc)
     ? finalsuretyDoc
