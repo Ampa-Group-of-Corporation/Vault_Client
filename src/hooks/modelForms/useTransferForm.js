@@ -113,7 +113,7 @@ export function useTransferForm({
           application.lot_no?.toLowerCase() === code?.toLowerCase() &&
           application.app_status === "Final Level Approved",
       );
-      console.log(filteredApplication, "filteredApplication-=-=");
+
       if (filteredApplication) {
         const chitId = filteredApplication?.chit_id || "";
         const chitAmount = chitId ? Helpers.convertValue(chitId) : 0;

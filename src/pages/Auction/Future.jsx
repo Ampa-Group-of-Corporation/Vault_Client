@@ -1822,7 +1822,6 @@ const Future = () => {
 
       if (response?.payload?.data?.status === 200) {
         setOpenDividendModal(false);
-        toast.success("Dividend Provided Successfully");
         navigate("/auction/completed");
       }
     } catch (e) {
@@ -1836,11 +1835,12 @@ const Future = () => {
     setOpenWinner(false);
   };
 
-  const winnerRejected = () => {
-    if (!winnerStatus) {
-      setWinnerStatus("auction_rejected");
-    }
-  };
+  // const winnerRejected = () => {
+  //   if (!winnerStatus) {
+  //     setWinnerStatus("auction_rejected");
+  //   }
+  // };
+  
   useEffect(() => {
     if (winnerStatus === "auction_rejected") {
       auctionsAuthorityDecision();

@@ -3495,6 +3495,7 @@ class ReportAPI {
         ref_code: refCode || "",
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
+        status_filter: formData.status_filter === "All" ? "lets_start" : 'started_completed'
       });
 
       const apiUrl = `${baseUrl}/individualCanvasserReport?${params.toString()}`;

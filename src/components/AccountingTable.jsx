@@ -139,7 +139,7 @@ const AccountingTable = ({
   }, [rows, columns]);
 
   const renderCell = (row, col) => {
-    const isCommentField = col.field === "description";
+    const isCommentField = col.field === "command";
     const rowEditable = isRowEditable(row);
 
     const isDisabled = !updateBtn

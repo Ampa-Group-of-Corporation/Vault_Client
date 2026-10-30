@@ -65,6 +65,7 @@ import { reset } from "canvas-confetti";
 import { FilePreview } from "./FilePreviewService";
 import { downloadIntimationPDF } from "../pages/Reports/IntimationReport";
 import generateIntimationXLS from "../pages/Reports/IntimationXLS";
+import { DocumentList } from "../utills/documents";
 
 const dataHeading = [
   { id: 1, head: "applicant_id" },
@@ -2324,18 +2325,6 @@ const ApplicationForm = ({
       [name]: value,
     }));
   };
-
-  const documentList = Array.isArray(finalSuretyDetails?.document_upload)
-    ? finalSuretyDetails.document_upload
-        ?.map((item, index) => `${index + 1} : ${item}`)
-        ?.join("\n") + "\n"
-    : "";
-
-  const collectionDocuments = Array.isArray(editApplication?.collection_doc)
-    ? editApplication?.collection_doc
-        ?.map((item, index) => `${index + 1} : ${item}`)
-        ?.join("\n") + "\n"
-    : "";
 
   useEffect(() => {
     if (finalSuretyDetails?.final_surety_type) {
@@ -5658,11 +5647,16 @@ const ApplicationForm = ({
     name: e.full_name,
   }));
 
-  const filteredReportingManagers = employeeList
-    ?.filter((emp) => emp?.emp_role === newHrData?.emp_role)
-    ?.map((emp, index) => ({
+  const eligibleIntroducers = employeeList
+    ?.filter(
+      (item) =>
+        item.full_name !==
+        (newApplicationForm?.employee_name_1 ||
+          editApplication?.employee_name_1),
+    )
+    ?.map((e, index) => ({
       id: index + 1,
-      name: emp.full_name,
+      name: e.full_name,
     }));
 
   const isHRPath = pathname === "/hr" || pathname === "/hr/employeelist";
@@ -9893,16 +9887,8 @@ const ApplicationForm = ({
                       )}
                     </Grid>
                     <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                      <TextAreaComponent
-                        isLabel
-                        textAreaLabel={"Previous Document Url's"}
-                        name={"document_name"}
-                        value={collectionDocuments}
-                        size={"small"}
-                        style={{
-                          minHeight: "100px",
-                          height: "auto",
-                        }}
+                      <DocumentList
+                        documents={editApplication?.collection_doc}
                       />
                     </Grid>
                     <Box
@@ -9921,20 +9907,6 @@ const ApplicationForm = ({
                           buttonStyle={{
                             borderRadius: "4px",
                           }}
-                        />
-                      )}
-                      {editApplication?.collection_doc?.length > 0 && (
-                        <SubmitButton
-                          onClick={() => {
-                            handlePreviewOpen(collectionDocuments);
-                          }}
-                          text={"Preview"}
-                          buttonStyle={{
-                            borderRadius: "4px",
-                          }}
-                          disabled={
-                            paidAttachments?.collection_docs?.length > 0
-                          }
                         />
                       )}
                     </Box>
@@ -16434,16 +16406,8 @@ const ApplicationForm = ({
                     )}
                   </Grid>
                   <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                    <TextAreaComponent
-                      isLabel
-                      textAreaLabel={"Previous Document Url's"}
-                      name={"document_name"}
-                      value={documentList}
-                      size={"small"}
-                      style={{
-                        minHeight: "100px",
-                        height: "auto",
-                      }}
+                    <DocumentList
+                      documents={finalSuretyDetails?.document_upload}
                     />
                   </Grid>
                   <Box
@@ -16467,19 +16431,6 @@ const ApplicationForm = ({
                           text="Submit"
                         />
                       )}
-                    {documentList?.length > 0 && (
-                      <SubmitButton
-                        onClick={() => {
-                          handlePreview(selectedImage);
-                          setPreviewTrigger((prev) => prev + 1);
-                        }}
-                        text={"Preview"}
-                        disabled={
-                          Object.keys(finalsuretyDoc?.document_upload || {})
-                            .length > 0
-                        }
-                      />
-                    )}
                   </Box>
                 </Grid>
               )}
@@ -17317,7 +17268,7 @@ const ApplicationForm = ({
                                 <DropDown
                                   isLabel
                                   label="Employee Name 2"
-                                  data={getIntroducer}
+                                  data={eligibleIntroducers}
                                   isSearch
                                   name="employee_name_2"
                                   value={newApplicationForm.employee_name_2}
@@ -19362,7 +19313,7 @@ const ApplicationForm = ({
                                   isSearch
                                   label="Employee Names 2"
                                   name="employee_name_2"
-                                  data={getIntroducer}
+                                  data={eligibleIntroducers}
                                   size="small"
                                   value={editApplication?.employee_name_2 || ""}
                                   onChange={handleApplicationEdit}

@@ -1,10 +1,11 @@
 import { Box, Button, Card, Grid, Dialog, DialogContent } from "@mui/material";
 import { background_color } from "../../utills/style";
-import DropDown from "../../components/DropDown";
 import DateComponent from "../../components/DateComponent";
+import { Delete } from "@mui/icons-material";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createDynamicResource,
+  deleteDynamicResource,
   fetchDynamicResource,
   getResourceCode,
   updateDynamicResource,
@@ -22,6 +23,8 @@ import TextAreaComponent from "../../components/TextAreaComponent";
 import SubmitButton from "../../components/Buttons/SubmitButton";
 import FilePreview from "../../components/FilePreviewService";
 import Helpers from "../../utills/Helpers";
+import Swal from "sweetalert2";
+import DocumentList from "../../utills/documents/DocumentList";
 
 let rowIdCounter = 1;
 const nextRowId = () => rowIdCounter++;
@@ -219,7 +222,17 @@ export default function JournalEntries() {
             ?.filter((item) => item?.is_credit === true)
             ?.reduce((total, item) => total + Number(item?.amount || 0), 0);
 
-          const isMatched = debitAmount === creditAmount;
+          const toNumber = (value) => {
+            if (value === null || value === undefined) return 0;
+            const cleaned = String(value).replace(/[^0-9.-]/g, "");
+            const num = parseFloat(cleaned);
+            return Number.isNaN(num) ? 0 : num;
+          };
+          // const isMatched = Number(debitAmount) === Number(creditAmount);
+          // setIsEditing(isMatched);
+          const toPaise = (value) => Math.round(toNumber(value) * 100);
+
+          const isMatched = toPaise(debitAmount) === toPaise(creditAmount);
           setIsEditing(isMatched);
           setShowButtons(!isMatched);
         }
@@ -288,21 +301,97 @@ export default function JournalEntries() {
     );
   };
 
+  const handleDeleteDocument = async (file) => {
+    const result = await Swal.fire({
+      title: "Are you sure you want to delete this document?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Delete",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+    });
+
+    if (!result.isConfirmed) return;
+    const fileName = file.split("/").pop();
+    try {
+      const deleteResponse = await dispatch(
+        updateDynamicResource({
+          resourceType: `deleteTransationFile`,
+          params: {
+            file_name: fileName,
+          },
+        }),
+      );
+
+      if (deleteResponse?.payload?.data?.status === 200) {
+        await getJournelEntrie();
+      } else {
+        console.error("Delete failed:", deleteResponse);
+      }
+    } catch (err) {
+      console.error("Error deleting employee:", err);
+    }
+  };
+
+  const handleDeleteTransaction = async () => {
+    const result = await Swal.fire({
+      title: "Are you sure you want to delete this draft transaction?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Delete",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+    });
+
+    if (!result.isConfirmed) return;
+    try {
+      const deleteResponse = await dispatch(
+        deleteDynamicResource({
+          resourceType: `deleteDraftTransaction/${id}`,
+        }),
+      );
+
+      if (deleteResponse?.payload?.data?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllTransation",
+          }),
+        );
+        navigate(-1);
+      } else {
+        console.error("Delete failed:", deleteResponse);
+      }
+    } catch (err) {
+      console.error("Error deleting employee:", err);
+    }
+  };
   const toggleRowEdit = (id) => {
     setEditableRowIds((prev) =>
       prev.includes(id) ? prev.filter((rid) => rid !== id) : [...prev, id],
     );
   };
 
-  const transactionType = ["Cash Receipt", "Bank Receipt"].includes(
-    data.transaction_type,
-  )
-    ? "Credit"
-    : ["Cash Payment", "Bank Payment", "Bank to Bank"].includes(
-          data.transaction_type,
-        )
-      ? "Debit"
-      : "";
+  // const transactionType = ["Cash Receipt", "Bank Receipt"].includes(
+  //   data.transaction_type,
+  // )
+  //   ? "Credit"
+  //   : ["Cash Payment", "Bank Payment", "Bank to Bank"].includes(
+  //         data.transaction_type,
+  //       )
+  //     ? "Debit"
+  //     : "";
+
+  const transactionTypeMap = {
+    "Cash Receipt": "Credit",
+    "Bank Receipt": "Credit",
+    "Cash Payment": "Debit",
+    "Bank Payment": "Debit",
+    "Bank to Bank": "Debit",
+  };
+
+  const transactionType = transactionTypeMap[data?.transaction_type] || "";
 
   const addRow = () => {
     if (!canAddRow) return;
@@ -561,6 +650,23 @@ export default function JournalEntries() {
       >
         Back
       </Button>
+      {data.transaction_status === "Draft" && (
+        <Button
+          variant="outlined"
+          startIcon={<Delete />}
+          sx={{
+            borderColor: "white",
+            color: "white",
+            "&:hover": {
+              borderColor: "white",
+            },
+            float: "right",
+          }}
+          onClick={handleDeleteTransaction}
+        >
+          Delete
+        </Button>
+      )}
       <Grid mt={2} item xl={12} lg={12} md={12} sm={12} xs={12}>
         <Box>
           <Grid container spacing={2} p={1}>
@@ -570,7 +676,7 @@ export default function JournalEntries() {
                 isSearch
                 label={"Date"}
                 name={"transaction_date"}
-                value={data.transaction_date}
+                value={data?.transaction_date}
                 onChange={handleJouralChanges}
                 disabled={true}
               />
@@ -581,12 +687,12 @@ export default function JournalEntries() {
                 label={"Branch"}
                 name={"branch"}
                 size={"small"}
-                value={data.branch}
+                value={data?.branch}
                 onChange={handleJouralChanges}
                 disabled={true}
               />
             </Grid>
-            {data.transaction_status === "Completed" && (
+            {data?.transaction_status === "Completed" && (
               <Grid
                 item
                 xl={3}
@@ -601,7 +707,7 @@ export default function JournalEntries() {
                   label={"Journal No"}
                   size={"small"}
                   name={"journal_id"}
-                  value={data.journal_id}
+                  value={data?.journal_id}
                   onChange={handleJouralChanges}
                   disabled={!isEditing}
                 />
@@ -667,16 +773,9 @@ export default function JournalEntries() {
           )}
         </Grid>
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-          <TextAreaComponent
-            isLabel
-            textAreaLabel={"Previous Document Url's"}
-            name={"document_name"}
-            value={documentList}
-            size={"small"}
-            style={{
-              minHeight: "100px",
-              height: "auto",
-            }}
+          <DocumentList
+            documents={finalsuretyDoc}
+            onDelete={(e) => handleDeleteDocument(e)}
           />
         </Grid>
         <Box
@@ -695,19 +794,6 @@ export default function JournalEntries() {
               buttonStyle={{
                 borderRadius: "4px",
               }}
-            />
-          )}
-          {finalsuretyDoc?.length > 0 && (
-            <SubmitButton
-              onClick={() => {
-                handlePreview(finalsuretyDoc);
-              }}
-              text={"View Documents"}
-              buttonStyle={{
-                width: "150px",
-                borderRadius: "4px",
-              }}
-              disabled={Object.keys(transactionAttachments).length > 0}
             />
           )}
         </Box>

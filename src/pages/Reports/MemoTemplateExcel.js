@@ -361,10 +361,7 @@ const renderSingleMemoSheet = async (
     },
   );
   ws.getRow(6).height = H(20);
-  // FIX: this spacer row had no explicit height, so it fell back to the
-  // worksheet's default row height (H(15) ≈ 34.5pt) — a large gap between
-  // the NAME block and the chit table below it. Tightened to match the
-  // small spacer rows used elsewhere in this sheet.
+
   ws.getRow(7).height = H(4);
 
   // ── ROW 8-9 — Chit table ─────────────────────────────────────────────────

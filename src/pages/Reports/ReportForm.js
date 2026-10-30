@@ -95,6 +95,7 @@ const ReportForm = ({ modules }) => {
     group_status: "",
     ticket_status: "",
     duration_type: "",
+    status_filter: "",
   };
 
   const [formData, setFormData] = useState(initialFormState);
@@ -421,6 +422,11 @@ const ReportForm = ({ modules }) => {
       const numB = Number(b?.name?.match(/MFC-(\d+)/)?.[1] || 0);
       return numA - numB;
     }),
+  ];
+
+  const groupStatus = [
+    { id: 1, name: "All" },
+    { id: 2, name: "Started & Completed" },
   ];
 
   const nameList = useMemo(() => {
@@ -1939,6 +1945,17 @@ const ReportForm = ({ modules }) => {
               name="ref_code"
               value={formData.ref_code || ""}
               data={nameList || []}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+          <Grid item xs={12} key="status_filter">
+            <DropDown
+              isLabel
+              isSearch
+              label="Group Status"
+              name="status_filter"
+              value={formData.status_filter || ""}
+              data={groupStatus || []}
               onChange={handleInputChange}
             />
           </Grid>,

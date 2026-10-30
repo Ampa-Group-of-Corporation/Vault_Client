@@ -99,24 +99,57 @@ const GeneralLedger = () => {
     }
   }, [dispatch, getAllAccHeaders]);
 
+  // const options = useMemo(() => {
+  //   const list = Array.isArray(getAllAccHeaders?.data)
+  //     ? getAllAccHeaders.data
+  //     : [];
+  //   const selectedBranch = (filteredData?.branch || "").trim().toLowerCase();
+
+  //   return list
+  //     .filter(
+  //       (head) =>
+  //         !selectedBranch ||
+  //         selectedBranch === "all" ||
+  //         (head.branch || "").trim().toLowerCase() === selectedBranch,
+  //     )
+  //     .map((item) => ({
+  //       id: `${item.acc_code}|${item.branch}`,
+  //       acc_code: item.acc_code,
+  //       name: `${item.acc_name}`,
+  //     }));
+  // }, [getAllAccHeaders?.data, filteredData?.branch]);
+
   const options = useMemo(() => {
     const list = Array.isArray(getAllAccHeaders?.data)
       ? getAllAccHeaders.data
       : [];
     const selectedBranch = (filteredData?.branch || "").trim().toLowerCase();
+    const isAllBranches = !selectedBranch || selectedBranch === "all";
 
-    return list
-      .filter(
-        (head) =>
-          !selectedBranch ||
-          selectedBranch === "all" ||
-          (head.branch || "").trim().toLowerCase() === selectedBranch,
-      )
-      .map((item) => ({
-        id: `${item.acc_code}|${item.branch}`,
-        acc_code: item.acc_code,
-        name: `${item.acc_name} - (${item.branch})`,
-      }));
+    const filtered = list.filter(
+      (head) =>
+        isAllBranches ||
+        (head.branch || "").trim().toLowerCase() === selectedBranch,
+    );
+
+    const unique = isAllBranches
+      ? Array.from(
+          new Map(
+            filtered.map((item) => [
+              (item.acc_name || "").trim().toLowerCase(),
+              item,
+            ]),
+          ).values(),
+        )
+      : filtered;
+
+    return unique.map((item) => ({
+      id: isAllBranches
+        ? `${item.acc_code}`
+        : `${item.acc_code}|${item.branch}`,
+      acc_code: item.acc_code,
+      name: `${item.acc_name}`,
+    }));
   }, [getAllAccHeaders?.data, filteredData?.branch]);
 
   const allBranchList = (getAllBranch?.branches || []).map((item) => ({
@@ -242,7 +275,7 @@ const GeneralLedger = () => {
   };
 
   const openAdvancePopup = () => {
-    setAdvDraft(advApplied); 
+    setAdvDraft(advApplied);
     setFilterPopupOpen(true);
   };
 
