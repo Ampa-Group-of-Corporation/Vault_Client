@@ -1,6 +1,6 @@
 import moment from "moment";
 import Helpers from "./Helpers";
-import TouchButton from "../components/Buttons/TouchButton";
+import { Box, Typography } from "@mui/material";
 
 const getAllSuretyMembers = [
   {
@@ -401,6 +401,40 @@ const empheadings = [
     head: "date_of_joining",
     transform: (e) => {
       return moment(e).format("DD-MM-YYYY");
+    },
+  },
+  {
+    id: 7,
+    head: "is_active",
+    transform: (e, i) => {
+      console.log(e, "");
+      return (
+        <Box
+          display="flex"
+          alignItems="center"
+          justifyContent={"center"}
+          gap={1}
+          sx={{
+            backgroundColor: e ? "#0080007d" : "#ff121252",
+            padding: "0.5rem",
+            borderRadius: "1rem",
+            width: "100px",
+          }}
+        >
+          <Box
+            sx={{
+              width: 9,
+              height: 9,
+              borderRadius: "50%",
+              bgcolor: e ? "success.main" : "error.main",
+              alignItems: "center",
+            }}
+          />
+          <Typography variant="body2" fontWeight={600} color={"#ffffff"}>
+            {e ? "Active" : "In Active"}
+          </Typography>
+        </Box>
+      );
     },
   },
 ];
