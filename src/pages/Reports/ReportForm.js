@@ -1,14 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  Grid,
-  Alert,
-  Dialog,
-  Box,
-  Button,
-  Checkbox,
-  FormGroup,
-  FormControlLabel,
-} from "@mui/material";
+import { Grid, Alert, Dialog, Box, Button, Checkbox } from "@mui/material";
 import { REPORTS_DATA } from "./ReportsData";
 import ReportAPI from "./ReportApi.js";
 import TouchButton from "../../components/Buttons/TouchButton.jsx";
@@ -26,9 +17,6 @@ import {
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 import Cookies from "universal-cookie";
-import instance from "../../utills/instance.js";
-import CheckBoxComponent from "../../components/CheckBoxComponent.jsx";
-import { CheckBox } from "@mui/icons-material";
 import dayjs from "dayjs";
 
 const OrderData = [
@@ -42,19 +30,6 @@ const groupStatusList = [
   { id: 3, name: "Cancelled" },
   { id: 4, name: "Completed" },
   { id: 5, name: "Started" },
-];
-
-const ticketStatusList = [
-  { id: 1, name: "All" },
-  { id: 2, name: "Pending" },
-  { id: 3, name: "Complete" },
-];
-
-const branchList1 = [
-  { id: 1, name: "All" },
-  { id: 2, name: "Chennai" },
-  { id: 3, name: "Head Office" },
-  { id: 4, name: "Mayiladuturai Head Office" },
 ];
 
 const reportsWithChitId = [
@@ -109,7 +84,6 @@ const ReportForm = ({ modules }) => {
   const [showPreview, setShowPreview] = useState(false);
   const [previewBlobUrl, setPreviewBlobUrl] = useState(null);
   const [previewHtml, setPreviewHtml] = useState("");
-  const [checked, setChecked] = useState(true);
   const dispatch = useDispatch();
   const cookies = new Cookies();
 
@@ -600,106 +574,6 @@ const ReportForm = ({ modules }) => {
         branch: formData.branch || loggedInBranch || "",
       };
 
-      // if (
-      //   reportValue === "Ordinary Tender Auction" ||
-      //   reportValue === "Tender Receive ByLot Auction" ||
-      //   reportValue === "Tender Not Receive Bylot Auction"
-      // ) {
-      //   try {
-      //     const AuctionParticipants = await instance.get(
-      //       `getAllParticipants?chit_id=${formData?.chit_id}&auction_no=${formData?.auction_no}`,
-      //     );
-
-      //     const participants = AuctionParticipants.data || [];
-
-      //     if (!participants.length) {
-      //       toast.error("No auction participants found.", {
-      //         position: "top-center",
-      //       });
-      //       setLoading(false);
-      //       return;
-      //     }
-
-      //     const bidAmounts = participants.map((item) =>
-      //       Number(item.bid_amount || 0),
-      //     );
-      //     const hasDuplicateBid =
-      //       new Set(bidAmounts).size !== bidAmounts.length;
-
-      //     // ─────────────────────────────────────────────
-      //     // Auction type detection
-      //     // ─────────────────────────────────────────────
-
-      //     const firstParticipant = participants?.[0];
-
-      //     const isByLot = firstParticipant?.is_by_lot === true;
-
-      //     const minBidAmount = Number(firstParticipant?.min_bid_amount || 0);
-      //     const bidAmount = Number(firstParticipant?.bid_amount || 0);
-
-      //     const isNotReceiveByLot = minBidAmount === bidAmount;
-
-      //     // Participant count
-      //     const isSingleParticipant = participants.length === 1;
-
-      //     if (reportValue === "Ordinary Tender Auction") {
-      //       const invalidOrdinaryTender =
-      //         isByLot || (isSingleParticipant && isNotReceiveByLot);
-
-      //       if (invalidOrdinaryTender) {
-      //         toast.error("This auction is not an Ordinary Tender Auction.", {
-      //           position: "top-center",
-      //         });
-
-      //         setLoading(false);
-      //         return;
-      //       }
-      //     }
-
-      //     if (reportValue === "Tender Receive ByLot Auction") {
-      //       const invalidReceiveByLot = !isByLot || isSingleParticipant;
-
-      //       if (invalidReceiveByLot) {
-      //         toast.error(
-      //           "This auction is not a Tender Receive ByLot Auction.",
-      //           {
-      //             position: "top-center",
-      //           },
-      //         );
-
-      //         setLoading(false);
-      //         return;
-      //       }
-      //     }
-
-      //     if (reportValue === "Tender Not Receive Bylot Auction") {
-      //       const invalidNotReceiveByLot =
-      //         !isSingleParticipant || !isNotReceiveByLot;
-
-      //       if (invalidNotReceiveByLot) {
-      //         toast.error(
-      //           "This auction is not a Tender Not Receive Bylot Auction.",
-      //           {
-      //             position: "top-center",
-      //           },
-      //         );
-
-      //         setLoading(false);
-      //         return;
-      //       }
-      //     }
-      //   } catch (auctionCheckError) {
-      //     console.error("Auction validation failed:", auctionCheckError);
-
-      //     toast.error("Failed to verify auction details. Please try again.", {
-      //       position: "top-center",
-      //     });
-
-      //     setLoading(false);
-      //     return;
-      //   }
-      // }
-
       let result;
 
       if (subModules === "Ledger" && reportValue === "Passbook report") {
@@ -782,80 +656,6 @@ const ReportForm = ({ modules }) => {
         ...formData,
         branch: formData.branch || loggedInBranch || "",
       };
-      // if (
-      //   reportValue === "Ordinary Tender Auction" ||
-      //   reportValue === "Tender Receive ByLot Auction" ||
-      //   reportValue === "Tender Not Receive Bylot Auction"
-      // ) {
-      //   try {
-      //     const AuctionParticipants = await instance.get(
-      //       `getAllParticipants?chit_id=${formData?.chit_id}&auction_no=${formData?.auction_no}`,
-      //     );
-      //     const participants = AuctionParticipants.data || [];
-
-      //     if (!participants.length) {
-      //       toast.error("No auction participants found.", {
-      //         position: "top-center",
-      //       });
-      //       setLoading(false);
-      //       return;
-      //     }
-
-      //     const isByLot = participants[0]?.is_by_lot;
-
-      //     // Duplicate bid amount exists?
-      //     const bidAmounts = participants.map((item) =>
-      //       Number(item.bid_amount || 0),
-      //     );
-      //     const hasDuplicateBid =
-      //       new Set(bidAmounts).size !== bidAmounts.length;
-
-      //     // Single participant?
-      //     const isSingleParticipant = participants.length === 1;
-      //     if (reportValue === "Ordinary Tender Auction") {
-      //       if (isByLot || isSingleParticipant) {
-      //         toast.error("This auction is not an Ordinary Tender Auction.", {
-      //           position: "top-center",
-      //         });
-      //         setLoading(false);
-      //         return;
-      //       }
-      //     }
-      //     if (reportValue === "Tender Receive ByLot Auction") {
-      //       if (!isByLot || isSingleParticipant) {
-      //         toast.error(
-      //           "This auction is not a Tender Receive ByLot Auction.",
-      //           {
-      //             position: "top-center",
-      //           },
-      //         );
-      //         setLoading(false);
-      //         return;
-      //       }
-      //     }
-      //     if (reportValue === "Tender Not Receive Bylot Auction") {
-      //       if (!isSingleParticipant) {
-      //         toast.error(
-      //           "This auction is not a Tender Not Receive Bylot Auction.",
-      //           {
-      //             position: "top-center",
-      //           },
-      //         );
-      //         setLoading(false);
-      //         return;
-      //       }
-      //     }
-      //   } catch (auctionCheckError) {
-      //     console.error("Auction validation failed:", auctionCheckError);
-
-      //     toast.error("Failed to verify auction details. Please try again.", {
-      //       position: "top-center",
-      //     });
-
-      //     setLoading(false);
-      //     return;
-      //   }
-      // }
 
       const result = await ReportAPI.generateReport(
         subModules,
@@ -1675,35 +1475,6 @@ const ReportForm = ({ modules }) => {
         );
       }
     }
-    // if (subModules === "Application") {
-    //   if (reportValue === "Application List") {
-    //     fields.push(
-    //       <>
-    //         <Grid item xs={12} key={"branch"}>
-    //           <DropDown
-    //             isLabel
-    //             label={"Branch"}
-    //             name={"branch"}
-    //             value={formData.branch || ""}
-    //             data={branchList}
-    //             onChange={handleInputChange}
-    //           />
-    //         </Grid>
-    //         <Grid item xs={12} key={"chit_id"}>
-    //           <InputComponent
-    //             label={"Chit ID"}
-    //             isLabel
-    //             name="chit_id"
-    //             size={"small"}
-    //             value={formData.chit_id || ""}
-    //             onChange={handleInputChange}
-    //           />
-    //         </Grid>
-    //       </>
-    //     );
-    //   }
-    // }
-
     if (subModules === "Canvasser") {
       if (reportValue === "Daily Canvasser Report") {
         fields.push(
@@ -1959,17 +1730,6 @@ const ReportForm = ({ modules }) => {
               onChange={handleInputChange}
             />
           </Grid>,
-          //  <Grid item xs={12} key={"branch"}>
-          //     <DropDown
-          //       isLabel
-          //       isSearch
-          //       label={"Branch"}
-          //       name={"branch"}
-          //       value={formData.branch || ""}
-          //       data={filteredBranchList}
-          //       onChange={handleInputChange}
-          //     />
-          //   </Grid>
         );
       }
 
@@ -2014,32 +1774,6 @@ const ReportForm = ({ modules }) => {
           </>,
         );
       }
-      // if (reportValue === "Canvasser Report") {
-      //   fields.push(
-      //     <>
-      //       <Grid item xs={12} key={"financial_year"}>
-      //         <DropDown
-      //           isLabel
-      //           label={"Financial Year"}
-      //           name={"financial_year"}
-      //           value={formData.financial_year || ""}
-      //           data={local.dropdown}
-      //           onChange={handleInputChange}
-      //         />
-      //       </Grid>
-      //       <Grid item xs={12} key={"order_by_topper"}>
-      //         <DropDown
-      //           isLabel
-      //           label={"Order By Topper"}
-      //           name={"order_by_topper"}
-      //           value={formData.order_by_topper || ""}
-      //           data={OrderData}
-      //           onChange={handleInputChange}
-      //         />
-      //       </Grid>
-      //     </>,
-      //   );
-      // }
     }
 
     if (subModules === "Group") {
@@ -2106,67 +1840,6 @@ const ReportForm = ({ modules }) => {
           </>,
         );
       }
-      // if (reportValue === "Groupwise subscribers Receipts summary") {
-      //   // if (canSelectBranch) {
-      //   //   fields.push(
-      //   //     <Grid item xs={12} key={"branch"}>
-      //   //       <DropDown
-      //   //         isLabel
-      //   //         isSearch
-      //   //         label={"Branch"}
-      //   //         name={"branch"}
-      //   //         value={formData.branch || loggedInBranch || ""}
-      //   //         data={filteredBranchList}
-      //   //         onChange={handleInputChange}
-      //   //       />
-      //   //     </Grid>,
-      //   // <Grid item xs={12} key="date">
-      //   //   <DateComponent
-      //   //     label="Date"
-      //   //     value={formData.date || ""}
-      //   //     name={"date"}
-      //   //     onChange={handleDateChange}
-      //   //   />
-      //   // </Grid>,
-      //   //   );
-      //   // }
-      //   fields.push(
-      //     ...(canSelectBranch ? (
-      //       [
-      //         <Grid item xs={12} key="branch">
-      //           <DropDown
-      //             isSearch
-      //             isLabel
-      //             label="Branch"
-      //             name="branch"
-      //             value={selectedBranch || formData.branch || ""}
-      //             data={filteredBranchList}
-      //             onChange={handleInputChange}
-      //           />
-      //         </Grid>,
-      //       ]
-      //     ) : (
-      //       <Grid item xs={12} key="branch">
-      //         <InputComponent
-      //           isLabel
-      //           label="Branch"
-      //           name="branch"
-      //           size={"small"}
-      //           value={loggedInBranch || ""}
-      //           onChange={() => {}}
-      //         />
-      //       </Grid>
-      //     )),
-      //     <Grid item xs={12} key="date">
-      //       <DateComponent
-      //         label="Date"
-      //         value={formData.date || ""}
-      //         name={"date"}
-      //         onChange={handleDateChange}
-      //       />
-      //     </Grid>,
-      //   );
-      // }
       if (reportValue === "Groupwise subscribers Receipts summary") {
         fields.push(
           ...(canSelectBranch
@@ -2205,22 +1878,7 @@ const ReportForm = ({ modules }) => {
           </Grid>,
         );
       }
-      // if (
-      //   ["Subscription Statement", "Main balance sheet"].includes(reportValue)
-      // ) {
-      //   fields.push(
-      //     <Grid item xs={12} key={"auction_no"}>
-      //       <InputComponent
-      //         label={"Auction Number"}
-      //         isLabel
-      //         name="auction_no"
-      //         size="small"
-      //         value={formData.auction_no || ""}
-      //         onChange={handleInputChange}
-      //       />
-      //     </Grid>,
-      //   );
-      // }
+
       if (
         reportValue === "Subscription Statement" ||
         reportValue === "Main balance sheet"
@@ -2448,34 +2106,6 @@ const ReportForm = ({ modules }) => {
     }
 
     if (subModules === "Receipt") {
-      // if (canSelectBranch) {
-      //   fields.push(
-      //     <Grid item xs={12} key={"branch"}>
-      //       <DropDown
-      //         isLabel
-      //         isSearch
-      //         label={"Branch"}
-      //         name={"branch"}
-      //         value={formData.branch || loggedInBranch || ""}
-      //         data={filteredBranchList}
-      //         onChange={handleInputChange}
-      //       />
-      //     </Grid>,
-      //   );
-      // }
-      // fields.push(
-      //   <Grid item xs={12} key={"branch"}>
-      //     <DropDown
-      //       isLabel
-      //       isSearch
-      //       label={"Branch"}
-      //       name={"branch"}
-      //       value={formData.branch || ""}
-      //       data={filteredBranchList}
-      //       onChange={handleInputChange}
-      //     />
-      //   </Grid>,
-      // );
       fields.push(
         canSelectBranch ? (
           [
@@ -2526,7 +2156,7 @@ const ReportForm = ({ modules }) => {
               name="chit_id"
               value={filteredChitIds || formData.chit_id || ""}
               onChange={handleInputChange}
-              disabled={isAllBranchSelected}
+              // disabled={isAllBranchSelected}
             />
           </Grid>
 
@@ -2539,7 +2169,7 @@ const ReportForm = ({ modules }) => {
               name="lot_no"
               value={formData.lot_no || ""}
               onChange={handleInputChange}
-              disabled={isAllBranchSelected}
+              // disabled={isAllBranchSelected}
             />
           </Grid>
 
@@ -2644,20 +2274,6 @@ const ReportForm = ({ modules }) => {
         />
       </Grid>,
     );
-    // if (REPORTS_DATA.canvasserFields.includes(reportValue)) {
-    //   fields.push(
-    //     <Grid item xs={12} key="canvasser_comment">
-    //       <InputComponent
-    //         label="Canvasser Comment"
-    //         isLabel
-    //         name="canvasser_comment"
-    //         size="small"
-    //         value={formData.canvasser_comment || ""}
-    //         onChange={handleInputChange}
-    //       />
-    //     </Grid>,
-    //   );
-    // }
     return fields;
   };
 
@@ -2706,7 +2322,8 @@ const ReportForm = ({ modules }) => {
           </Alert>
         )}
 
-        {loading && <Loader />}
+        {/* {loading && <Loader />} */}
+        {(loading || previewLoading) && <Loader />}
         <Grid container spacing={2}>
           {renderFormFields()}
           {renderCommonFields()}

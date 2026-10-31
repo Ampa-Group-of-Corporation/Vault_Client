@@ -115,10 +115,10 @@ const hrRoute = [
     name: "HR",
     icon: <GiThroneKing />,
     submenu: [
-      // { id: 3, route: "/hr", text: "Add Employee" },
-      ...(role !== "Assistant Manager-Human Resource"
-        ? [{ id: 3, route: "/hr", text: "Add Employee" }]
-        : []),
+      { id: 3, route: "/hr", text: "Add Employee" },
+      // ...(role !== "Assistant Manager-Human Resource"
+      //   ? [{ id: 3, route: "/hr", text: "Add Employee" }]
+      //   : []),
       { id: 4, route: "/hr/employeelist", text: "Employee List" },
       { id: 5, route: "/hr/attributes", text: "Attributes" },
       { id: 6, route: "/hr/branch", text: "Branch" },
