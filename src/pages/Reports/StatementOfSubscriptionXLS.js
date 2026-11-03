@@ -130,6 +130,7 @@ async function buildSubscriptionWorkbook({
     F: 15, // Amount yet due
     G: 14, // Penalty levied
     H: 15, // Excess Colln.
+    I: 17, // Schedule Amount
   };
   Object.entries(columnWidths).forEach(([col, width]) => {
     ws.getColumn(col).width = width;
@@ -240,8 +241,7 @@ async function buildSubscriptionWorkbook({
     });
   }
 
-  const monthlyAmountNum =
-  Number(monthlyAmount || 0) * Number(months || 0);
+  const monthlyAmountNum = Number(monthlyAmount || 0) * Number(months || 0);
 
   // Row 2: company name + S.A. amount
   mergeAndSet("B2:F2", companyName, { bold: true, size: 11 });
@@ -301,6 +301,7 @@ async function buildSubscriptionWorkbook({
     ["F8", "Amount\nyet due\nRs."],
     ["G8", "Penalty\nlevied\nRs."],
     ["H8", "Excess\nColln.\nRs."],
+    ["I8", "Schedule\nAmount\nRs."],
   ];
   headerTexts.forEach(([addr, text]) => {
     setCell(addr, text, {
@@ -320,6 +321,7 @@ async function buildSubscriptionWorkbook({
     amountYetDue: 0,
     penalty: 0,
     excess: 0,
+    scheduleAmount: 0,
   };
 
   rows.forEach((r) => {
@@ -360,6 +362,11 @@ async function buildSubscriptionWorkbook({
       align: rightPad,
       border: thinBorder,
       format: fmtDashZero,
+    });
+    setCell(`I${row}`, monthlyAmountNum, {
+      align: rightPad,
+      border: thinBorder,
+      format: fmtPlain,
     });
 
     row += 1;

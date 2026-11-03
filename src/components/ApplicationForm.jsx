@@ -5642,6 +5642,29 @@ const ApplicationForm = ({
     return true;
   };
 
+  const getActionButtonText = () => {
+  if (selected === "relieving_details" || selected === "lawyer_details") {
+    return "Submit";
+  }
+  if (selected === "auction_intimation_details") return "Intimation Letter";
+  if (selected === "case_document_details") return "Update";
+  if (selected === "group_roc_details") {
+    return isEditMode && isGroup ? "Update" : "Save";
+  }
+
+  // decided by the flow, not by whether editApplication has keys
+  if (configrationText?.endsWith("_created")) return "Save";
+  if (
+    configrationText?.endsWith("_update") ||
+    configrationText?.endsWith("_updated")
+  ) {
+    return "Update";
+  }
+
+  // fallback for any other flow
+  return isEditMode ? "Update" : "Save";
+};
+
   const getIntroducer = employeeList?.map((e, index) => ({
     id: index + 1,
     name: e.full_name,
@@ -20753,22 +20776,23 @@ const ApplicationForm = ({
                     !shouldHideButton &&
                     !isTransfer?.[0] && (
                       <TouchButton
-                        text={
-                          selected === "relieving_details" ||
-                          selected === "lawyer_details"
-                            ? "Submit"
-                            : selected === "auction_intimation_details"
-                              ? "Intimation Letter"
-                              : selected === "case_document_details"
-                                ? "Update"
-                                : selected === "group_roc_details"
-                                  ? isEditMode && isGroup
-                                    ? "Update"
-                                    : "Save"
-                                  : isEditMode
-                                    ? "Update"
-                                    : "Save"
-                        }
+                        // text={
+                        //   selected === "relieving_details" ||
+                        //   selected === "lawyer_details"
+                        //     ? "Submit"
+                        //     : selected === "auction_intimation_details"
+                        //       ? "Intimation Letter"
+                        //       : selected === "case_document_details"
+                        //         ? "Update"
+                        //         : selected === "group_roc_details"
+                        //           ? isEditMode && isGroup
+                        //             ? "Update"
+                        //             : "Save"
+                        //           : isEditMode
+                        //             ? "Update"
+                        //             : "Save"
+                        // }
+                        text={getActionButtonText()}
                         onClick={() => {
                           if (selected === "tax_details") {
                             const isValid = validateTaxDetails();

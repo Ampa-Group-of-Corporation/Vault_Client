@@ -1616,6 +1616,7 @@ const ReportForm = ({ modules }) => {
               name="to_date"
               onChange={handleDateChange}
               minDate={formData.from_date ? dayjs(formData.from_date) : null}
+              disabled={!!formData.months}
             />
           </Grid>,
         );
