@@ -98,6 +98,7 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
         <td class="r">${blankIfZero(r.amountYetDue)}</td>
         <td class="r">${blankIfZero(r.penalty)}</td>
         <td class="r">${dashIfZero(r.excess)}</td>
+        <td class="r">${fmtNumber(monthlyAmountNum)}</td>
       </tr>`;
     })
     .join("");
@@ -105,7 +106,7 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
   // ---------------- styles ----------------
   const styles = `
     body { font-family: Arial, sans-serif; font-size:12px; padding:20px; background:#f5f5f5; color:#000; }
-    .container { width:760px; margin:auto; background:#fff; padding:20px; box-shadow:0 0 10px #0002; }
+    .container { width:860px; margin:auto; background:#fff; padding:20px; box-shadow:0 0 10px #0002; }
 
     .form-no { font-weight:bold; font-size:12px; }
     .top { display:flex; align-items:center; margin-top:4px; }
@@ -192,14 +193,15 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
 
     <table>
       <colgroup>
-        <col style="width:15%" />
-        <col style="width:25%" />
-        <col style="width:15%" />
-        <col style="width:15%" />
-        <col style="width:15%" />
-        <col style="width:15%" />
-        <col style="width:15%" />
-        <col style="width:15%" />
+        <col style="width:30%" />
+        <col style="width:50%" />
+        <col style="width:40%" />
+        <col style="width:40%" />
+        <col style="width:40%" />
+        <col style="width:40%" />
+        <col style="width:40%" />
+        <col style="width:40%" />
+        <col style="width:40%" />
       </colgroup>
 
       <thead>
@@ -212,6 +214,7 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
           <th>Amount<br/>yet due<br/>Rs.</th>
           <th>Penalty<br/>levied<br/>Rs.</th>
           <th>Excess<br/>Colln.<br/>Rs.</th>
+          <th>Schedule<br/>Amount.<br/>Rs.</th>
         </tr>
       </thead>
 
@@ -227,6 +230,7 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
           <td>${blankIfZero(sums.amountYetDue)}</td>
           <td>${blankIfZero(sums.penalty)}</td>
           <td>${dashIfZero(sums.excess)}</td>
+          <td></td>
         </tr>
       </tfoot>
     </table>

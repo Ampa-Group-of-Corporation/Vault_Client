@@ -411,7 +411,7 @@ export default function Paid() {
       id: 8,
       head: "installments",
       transform: (e) => {
-        return Helpers.transformString(e[0]?.ins_status);
+        return Helpers.transformString(e.at(-1)?.ins_status);
       },
       change: () => "Installment Status",
     },
