@@ -4771,61 +4771,64 @@ const ApplicationForm = ({
       ).unwrap();
 
       if (response?.data?.status === 200) {
-        if (selectedAppId?.[0]) {
-          setSelectedDocuments(initialDocuments);
-          setSelectedState(null);
-          setNewApplicationForm({
-            ...defaultQuery,
-            smart_card_no: "",
-            replacement_for_transfer: false,
-            substitute_application: false,
-            certain_app_fee: "no",
-            is_gst: false,
-            is_igst: false,
-            substitute_application: false,
-            is_gst: false,
-            chit_id: "",
-            email: "",
-            spouse_name: "",
-            occupation: "",
-            source_income: "",
-            monthly_income: 0,
-            other_income: 0,
-            nominee_name: "",
-            nominee_relation: "",
-            nominee_contact: "",
-            nominee_address: "",
-            introducer_type: "",
-            employee_name_1: "",
-            ref_code_1: "",
-            employee_share: "",
-            employee_name_2: "",
-            ref_code_2: "",
-            alt_mobile_no: "",
-            created_by: "",
-            updated_by: "",
-            canvasser_comment: "",
-            lot_no: "",
-          });
-          setEditApplication((prev) => ({
-            ...prev,
-            surety_comment: null,
-            surety_chit_id: null,
-            surety_type: null,
-            surety_future_due: null,
-            surety_lot_no: null,
-            undertaking_months: null,
-            property_type: null,
-            property_value: null,
-            personal_surety_type: null,
-            surety_address: null,
-            no_of_guarantee: null,
-            annual_salary: null,
-            employee_type: null,
-            other_surety_type: null,
-          }));
-          setSelected(data[0]?.name || "");
-          setSelectedAppId([]);
+        // if (selectedAppId?.[0]) {
+        //   setSelectedDocuments(initialDocuments);
+        //   setSelectedState(null);
+        //   setNewApplicationForm({
+        //     ...defaultQuery,
+        //     smart_card_no: "",
+        //     replacement_for_transfer: false,
+        //     substitute_application: false,
+        //     certain_app_fee: "no",
+        //     is_gst: false,
+        //     is_igst: false,
+        //     substitute_application: false,
+        //     is_gst: false,
+        //     chit_id: "",
+        //     email: "",
+        //     spouse_name: "",
+        //     occupation: "",
+        //     source_income: "",
+        //     monthly_income: 0,
+        //     other_income: 0,
+        //     nominee_name: "",
+        //     nominee_relation: "",
+        //     nominee_contact: "",
+        //     nominee_address: "",
+        //     introducer_type: "",
+        //     employee_name_1: "",
+        //     ref_code_1: "",
+        //     employee_share: "",
+        //     employee_name_2: "",
+        //     ref_code_2: "",
+        //     alt_mobile_no: "",
+        //     created_by: "",
+        //     updated_by: "",
+        //     canvasser_comment: "",
+        //     lot_no: "",
+        //   });
+        //   setEditApplication((prev) => ({
+        //     ...prev,
+        //     surety_comment: null,
+        //     surety_chit_id: null,
+        //     surety_type: null,
+        //     surety_future_due: null,
+        //     surety_lot_no: null,
+        //     undertaking_months: null,
+        //     property_type: null,
+        //     property_value: null,
+        //     personal_surety_type: null,
+        //     surety_address: null,
+        //     no_of_guarantee: null,
+        //     annual_salary: null,
+        //     employee_type: null,
+        //     other_surety_type: null,
+        //   }));
+        //   setSelected(data[0]?.name || "");
+        //   setSelectedAppId([]);
+        // }
+         if (selectedAppId?.[0]) {
+          resetApplicationFlow();
         }
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
@@ -5641,6 +5644,72 @@ const ApplicationForm = ({
     setErrorMessage({});
     return true;
   };
+
+const resetApplicationFlow = () => {
+  // main form
+  setNewApplicationForm({
+    ...defaultQuery,
+    smart_card_no: "",
+    replacement_for_transfer: false,
+    substitute_application: false,
+    removal_by: "",
+    is_igst: false,
+    chit_id: "",
+    lot_no: "",
+    email: "",
+    spouse_name: "",
+    occupation: "",
+    source_income: "",
+    monthly_income: 0,
+    other_income: 0,
+    nominee_name: "",
+    nominee_relation: "",
+    nominee_contact: "",
+    nominee_address: "",
+    introducer_type: "",
+    employee_name_1: "",
+    ref_code_1: "",
+    employee_name_2: "",
+    ref_code_2: "",
+    employee_share: "",
+    alt_mobile_no: "",
+    updated_by: "",
+    canvasser_comment: "",
+    is_gst: false,
+    gst_no: "",
+    certain_app_fee: "no",
+  });
+
+  // proposed surety state
+  setEditApplication({});
+  setSelectedSurity(null);
+  setSelectedPersonalSurety(null);
+  setSelectedPersonalProperty(null);
+  setSelectedProperties(null);
+  setPricedValue(null);
+
+  // documents
+  setSelectedDocuments(initialDocuments);
+  setEditSelectedDocuments([]);
+
+  // dropdown-driven state
+  setSelectedState(null);
+  setSelectedStatus(null);
+  setIntroducerType(null);
+  setLOT(false);
+  setLotList(null);
+  setGetLotList([]);
+  setTransferedBy(null);
+  setRemovalBy(null);
+
+  // validation
+  setErrorValidation({});
+  setErrorMessage({});
+
+  // back to the first tab, no application selected
+  setSelectedAppId([]);
+  setSelected(data[0]?.name || "");
+};
 
   const getActionButtonText = () => {
   if (selected === "relieving_details" || selected === "lawyer_details") {
@@ -17032,7 +17101,7 @@ const ApplicationForm = ({
                             label={incomeLabel}
                             isLabel
                             size={"small"}
-                            value={newApplicationForm.monthly_income}
+                            value={newApplicationForm.monthly_income ?? ""}
                             name={"monthly_income"}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.monthly_income}

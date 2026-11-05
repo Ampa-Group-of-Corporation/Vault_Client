@@ -1607,6 +1607,7 @@ const ReportForm = ({ modules }) => {
               value={formData.months || ""}
               data={monthsList}
               onChange={handleInputChange}
+              isSearch
             />
           </Grid>,
           <Grid item xs={12} key="to_date_common">
@@ -1894,6 +1895,7 @@ const ReportForm = ({ modules }) => {
               data={monthsList}
               onChange={handleInputChange}
               disabled={!!formData.to_date}
+              isSearch
             />
           </Grid>,
 

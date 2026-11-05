@@ -282,7 +282,7 @@ const PaymentForm = ({
                           label="Cheque Amount"
                           size="small"
                           name="cheque_amount"
-                          value={entry?.cheque_amount || ""}
+                          value={entry?.cheque_amount || "0"}
                           onChange={(e) =>
                             handleChequeEntryChange(
                               index,

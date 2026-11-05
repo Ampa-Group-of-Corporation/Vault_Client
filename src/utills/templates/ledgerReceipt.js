@@ -107,6 +107,16 @@ const generateHTMLContent = (chitData) => {
          if (!p?.cheque_issued_date) {
             return "-";
           }
+         if (!p?.final_surety_type) {
+            return "-";
+          }
+         if (p.final_surety_type === "others") {
+            const otherData = safeParse(p.own_signature_value);
+
+            if (otherData?.final_surety_comment) {
+              return capFirst(otherData.final_surety_comment);
+            }
+          }     
 
        const hasValidPayment =
           p &&
@@ -126,6 +136,8 @@ const generateHTMLContent = (chitData) => {
           "sip_guarantee_value",
           "lic_policy_value",
           "bank_guarantee_value",
+          "own_signature_value",
+          "other_surety_type",
           "chit_undertaking_value",
           "full_settlement_value",
           "continuous_property_value",
