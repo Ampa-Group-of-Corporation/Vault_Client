@@ -8,9 +8,9 @@ function mapSubscriptions(apiData) {
   const rows = (apiData?.data || []).map((e, i) => {
     const saAmount = toNum(e?.total_actual_due ?? "0");
     const subsPaid = toNum(e?.subs_paid);
-    const dividendCredited = toNum(e?.ins_dividend_total);
-    const total = hasValue(e?.total)
-      ? toNum(e.total)
+    const dividendCredited = toNum(e?.total_dividend);
+    const total = hasValue(e?.combined_total)
+      ? toNum(e.combined_total)
       : subsPaid + dividendCredited;
     const amountYetDue = hasValue(e?.due) ? toNum(e.due) : 0;
     const penalty = toNum(e?.penalty);
@@ -58,7 +58,7 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
   const companyName = "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED";
   const companyPlace = "MAYILADUTURAI.";
 
-  const asOnRaw = apiData?.registration_date;
+  const asOnRaw = apiData?.to_date;
   const asOnDate = moment(asOnRaw).format("DD.MM.YYYY");
 
   const chitAgreementNo = apiData?.registration_no ?? "";

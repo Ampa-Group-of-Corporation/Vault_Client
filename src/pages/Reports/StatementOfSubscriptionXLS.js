@@ -43,9 +43,9 @@ function mapSubscriptions(apiData) {
 
   const rows = (apiData?.data || []).map((e, i) => {
     const subsPaid = toNum(e?.subs_paid);
-    const dividendCredited = toNum(e?.ins_dividend_total);
-    const total = hasValue(e?.total)
-      ? toNum(e.total)
+    const dividendCredited = toNum(e?.total_dividend);
+    const total = hasValue(e?.combined_total)
+      ? toNum(e.combined_total)
       : subsPaid + dividendCredited;
     const amountYetDue = hasValue(e?.due)
       ? toNum(e.due)
@@ -447,7 +447,7 @@ export async function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDExcel(
 ) {
   const { saAmount, rows } = mapSubscriptions(apiData);
 
-  const asOnRaw = apiData?.registration_date ?? new Date();
+  const asOnRaw = apiData?.to_date ?? new Date();
   const asOnDate = moment(asOnRaw).format("DD.MM.YYYY");
 
   const logo = await loadLogo(logoImage);
