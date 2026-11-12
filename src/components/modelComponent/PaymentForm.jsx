@@ -282,7 +282,7 @@ const PaymentForm = ({
                           label="Cheque Amount"
                           size="small"
                           name="cheque_amount"
-                          value={entry?.cheque_amount || "0"}
+                          value={Number(entry?.cheque_amount || 0)}
                           onChange={(e) =>
                             handleChequeEntryChange(
                               index,
@@ -291,7 +291,7 @@ const PaymentForm = ({
                             )
                           }
                           number
-                          errorMessage={errors?.[`cheque_amount_${index}`]}
+                          // errorMessage={errors?.[`cheque_amount_${index}`]}
                           disabled={!isAllEdit}
                         />
                       </Grid>

@@ -37,7 +37,7 @@ export function usePaymentForm({
         cheque_bank_name: d?.cheque_bank_name || "",
         cheque_no: d?.cheque_no || "",
         cheque_date: d?.cheque_date || "",
-        cheque_amount: d?.cheque_amount || "",
+        cheque_amount: d?.cheque_amount || 0,
       }));
     }
     return [
@@ -45,7 +45,7 @@ export function usePaymentForm({
         cheque_bank_name: selectedData?.cheque_bank_name || "",
         cheque_no: selectedData?.cheque_no || "",
         cheque_date: selectedData?.cheque_date || "",
-        cheque_amount: selectedData?.cheque_amount || "",
+        cheque_amount: selectedData?.cheque_amount || 0,
       },
     ];
   };
@@ -68,7 +68,7 @@ export function usePaymentForm({
           cheque_bank_name: "",
           cheque_no: "",
           cheque_date: "",
-          cheque_amount: "",
+          cheque_amount: 0,
         },
       ]);
       setNoOfCheques(1);
@@ -88,7 +88,7 @@ export function usePaymentForm({
           cheque_bank_name: "",
           cheque_no: "",
           cheque_date: "",
-          cheque_amount: "",
+          cheque_amount: 0,
         }));
         return [...prev, ...toAdd];
       } else {
@@ -96,47 +96,6 @@ export function usePaymentForm({
       }
     });
   };
-
-  // const handleChequeEntryChange = (index, field, value) => {
-  //   const maxAmount = selectedData?.prize_money_adjustment
-  //     ? (Number(selectedData?.prize_amount) ?? 0) -
-  //       ((selectedData?.company_commission * 18) / 100 ?? 0) -
-  //       selectedData?.prize_money_adjustment
-  //     : (Number(selectedData?.prize_amount) ?? 0) -
-  //         ((selectedData?.company_commission ?? 0) * 18) / 100 ||
-  //       selectedData?.final_amount_to_pay ||
-  //       selectedData?.paying_amount ||
-  //       0;
-
-  //   if (field === "cheque_amount") {
-  //     const updatedEntries = chequeEntries.map((entry, i) =>
-  //       i === index ? { ...entry, [field]: Number(value) || 0 } : entry,
-  //     );
-
-  //     const totalChequeAmount = updatedEntries.reduce(
-  //       (sum, item) => sum + Number(item?.cheque_amount || 0),
-  //       0,
-  //     );
-
-  //     if (totalChequeAmount > maxAmount) {
-  //       toast.error(`Total cheque amount cannot exceed ₹${maxAmount}`);
-  //       return;
-  //     }
-  //   }
-
-  //   setChequeEntries((prev) =>
-  //     prev.map((entry, i) =>
-  //       i === index ? { ...entry, [field]: value } : entry,
-  //     ),
-  //   );
-
-  //   setErrorValidation((prev) => {
-  //     const updated = { ...prev };
-  //     delete updated[`${field}_${index}`];
-  //     delete updated[field];
-  //     return updated;
-  //   });
-  // };
 
   const handleChequeEntryChange = (index, field, value) => {
     const maxAmount = selectedData?.payment_details
@@ -204,8 +163,6 @@ export function usePaymentForm({
         errors[`cheque_no_${i}`] = "Cheque/Trans No is required";
       if (!entry?.cheque_date)
         errors[`cheque_date_${i}`] = "Cheque/Trans Date is required";
-      if (!entry?.cheque_amount)
-        errors[`cheque_amount_${i}`] = "Cheque Amount is required";
     });
     return errors;
   };
@@ -253,6 +210,8 @@ export function usePaymentForm({
       ...basePayload,
       ...(isChequeMode && buildChequePayload()),
     };
+
+    console.log(chequeEntries, "chequeEntries-=-=");
 
     const totalChequeAmount = chequeEntries.reduce(
       (sum, item) => sum + (Number(item?.cheque_amount) || 0),
