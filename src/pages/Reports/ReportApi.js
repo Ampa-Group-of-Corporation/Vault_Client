@@ -3495,7 +3495,8 @@ class ReportAPI {
         ref_code: refCode || "",
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
-        status_filter: formData.status_filter === "All" ? "lets_start" : 'started_completed'
+        status_filter:
+          formData.status_filter === "All" ? "lets_start" : "started_completed",
       });
 
       const apiUrl = `${baseUrl}/individualCanvasserReport?${params.toString()}`;
@@ -3747,6 +3748,8 @@ class ReportAPI {
         "S.No",
         "Branch",
         "Chit ID",
+        "Chit Value",
+        "Total Months",
         "Lot No",
         "Subscriber Name",
         "Prized",
@@ -3755,11 +3758,14 @@ class ReportAPI {
         "Applicant Status",
         "Phone Number",
         "Group Status",
+        "Date of joining",
       ];
 
       sheet.columns = [
         { width: 6 }, // S.No
         { width: 18 }, // Chit ID
+        { width: 15 }, // Chit Value
+        { width: 10 }, // Duration
         { width: 10 }, // Lot No
         { width: 16 }, // Branch
         { width: 12 }, // Prized
@@ -3767,6 +3773,7 @@ class ReportAPI {
         { width: 14 }, // Status
         { width: 12 }, // Arrear
         { width: 22 }, // Subscriber Name
+        { width: 20 }, // DOB
       ];
       const formatDate = (d) => {
         if (!d) return d;
@@ -3905,6 +3912,8 @@ class ReportAPI {
           index + 1,
           item.branch || "-",
           item.chit_id || "-",
+          item.amount || "-",
+          item.duration || "-",
           item.lot_no || "-",
           item.full_name || "-",
           item.is_auction_winner ? "Winner" : "Non-Winner",
@@ -3912,7 +3921,8 @@ class ReportAPI {
           item.app_status || "-",
           item.applicant_status || "-",
           item.mobile_no || "-",
-          item.group_status || "-"
+          item.group_status || "-",
+          moment(item.createdAt).format("DD-MM-YYYY") || "-",
         ];
 
         values.forEach((v, idx) => {
@@ -8125,7 +8135,7 @@ class ReportAPI {
       return { success: false, error: error?.message || "Unknown error" };
     }
   }
-   static async generateMainBalanceReport(
+  static async generateMainBalanceReport(
     formData,
     exportType,
     returnBlob = false,
@@ -8162,10 +8172,7 @@ class ReportAPI {
       const json = await response.json();
 
       if (exportType === "PDF") {
-        const html = generateMainBalanceSheetPDF(
-          json,
-          formData,
-        );
+        const html = generateMainBalanceSheetPDF(json, formData);
 
         // ── Load libraries ─────────────────────────────────────────
         const loadScript = (src) => {
@@ -8250,11 +8257,7 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await generateMainBalanceSheet(
-          json,
-          formData,
-          returnBlob,
-        );
+        return await generateMainBalanceSheet(json, formData, returnBlob);
       }
 
       return {

@@ -190,6 +190,8 @@ const GeneralLedger = () => {
       setOpeningBal(response.payload.data.opening_balance);
       if (payload.length > 0) {
         setLedgerDetail(response.payload.data.data);
+      } else {
+        setLedgerDetail([])
       }
     } catch (e) {
       console.log(e);

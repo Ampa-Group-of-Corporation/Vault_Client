@@ -1,3 +1,4 @@
+import moment from "moment";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
 const getBase64FromUrl = (url) =>
@@ -43,6 +44,8 @@ export const generateIndividualCanvasserReport = async (
               <td>${index + 1}</td>
               <td>${item.branch || "-"}</td>
               <td>${item.chit_id || "-"}</td>
+              <td>${item.amount || "-"}</td>
+              <td>${item.duration || "-"}</td>
               <td>${item.lot_no || "-"}</td>
               <td>${item.full_name || "-"}</td>
               <td>${item.is_auction_winner ? "Winner" : "Non-Winner"}</td>
@@ -51,6 +54,7 @@ export const generateIndividualCanvasserReport = async (
               <td>${item.applicant_status || "-"}</td>
               <td>${item.mobile_no || "-"}</td>
               <td>${item.group_status || "-"}</td>
+              <td>${moment(item.createdAt).format("DD-MM-YYYY") || "-"}</td>
             </tr>
           `;
         })
@@ -140,6 +144,8 @@ export const generateIndividualCanvasserReport = async (
         <th>S.No</th>
         <th>Branch</th>
         <th>Chit ID</th>
+        <th>Chit Value</th>
+        <th>Total Months</th>
         <th>Lot No</th>
         <th>Subscriber Name</th>
         <th>Prized</th>
@@ -148,6 +154,7 @@ export const generateIndividualCanvasserReport = async (
         <th>Applicant Status</th>
         <th>Phone Number</th>
         <th>Group Status</th>
+        <th>Date of joining</th>
       </tr>
     </thead>
     <tbody>

@@ -1822,12 +1822,19 @@ const ApplicationForm = ({
             ? value
             : prev.property_security_value?.property_value?.type;
 
-        if (typeValue !== "mere_deposit") {
-          delete temp.property_value?.property_data?.document_no;
-          delete temp.property_value?.property_data?.document_date;
-        } else {
-          delete temp.property_value?.property_data?.registration_no;
-          delete temp.property_value?.property_data?.registration_date;
+        const fieldsToRemove =
+          typeValue !== "mere_deposit"
+            ? ["document_no", "document_date"]
+            : ["registration_no", "registration_date"];
+
+        if (temp.property_value?.property_data) {
+          const cleanedData = { ...temp.property_value.property_data }; // fresh, not frozen
+          fieldsToRemove.forEach((key) => delete cleanedData[key]);
+
+          temp.property_value = {
+            ...temp.property_value,
+            property_data: cleanedData,
+          };
         }
         updated.property_security_value = temp;
       } else if (name === "final_surety_comment") {
@@ -4827,7 +4834,7 @@ const ApplicationForm = ({
         //   setSelected(data[0]?.name || "");
         //   setSelectedAppId([]);
         // }
-         if (selectedAppId?.[0]) {
+        if (selectedAppId?.[0]) {
           resetApplicationFlow();
         }
         await dispatch(
@@ -5645,111 +5652,112 @@ const ApplicationForm = ({
     return true;
   };
 
-const resetApplicationFlow = () => {
-  // main form
-  setNewApplicationForm({
-    ...defaultQuery,
-    smart_card_no: "",
-    replacement_for_transfer: false,
-    substitute_application: false,
-    removal_by: "",
-    is_igst: false,
-    chit_id: "",
-    lot_no: "",
-    email: "",
-    spouse_name: "",
-    occupation: "",
-    source_income: "",
-    monthly_income: 0,
-    other_income: 0,
-    nominee_name: "",
-    nominee_relation: "",
-    nominee_contact: "",
-    nominee_address: "",
-    introducer_type: "",
-    employee_name_1: "",
-    ref_code_1: "",
-    employee_name_2: "",
-    ref_code_2: "",
-    employee_share: "",
-    alt_mobile_no: "",
-    updated_by: "",
-    canvasser_comment: "",
-    is_gst: false,
-    gst_no: "",
-    certain_app_fee: "no",
-  });
+  const resetApplicationFlow = () => {
+    // main form
+    setNewApplicationForm({
+      ...defaultQuery,
+      smart_card_no: "",
+      replacement_for_transfer: false,
+      substitute_application: false,
+      removal_by: "",
+      is_igst: false,
+      chit_id: "",
+      lot_no: "",
+      email: "",
+      spouse_name: "",
+      occupation: "",
+      source_income: "",
+      monthly_income: 0,
+      other_income: 0,
+      nominee_name: "",
+      nominee_relation: "",
+      nominee_contact: "",
+      nominee_address: "",
+      introducer_type: "",
+      employee_name_1: "",
+      ref_code_1: "",
+      employee_name_2: "",
+      ref_code_2: "",
+      employee_share: "",
+      alt_mobile_no: "",
+      updated_by: "",
+      canvasser_comment: "",
+      is_gst: false,
+      gst_no: "",
+      certain_app_fee: "no",
+    });
 
-  // proposed surety state
-  setEditApplication({});
-  setSelectedSurity(null);
-  setSelectedPersonalSurety(null);
-  setSelectedPersonalProperty(null);
-  setSelectedProperties(null);
-  setPricedValue(null);
+    // proposed surety state
+    setEditApplication({});
+    setSelectedSurity(null);
+    setSelectedPersonalSurety(null);
+    setSelectedPersonalProperty(null);
+    setSelectedProperties(null);
+    setPricedValue(null);
 
-  // documents
-  setSelectedDocuments(initialDocuments);
-  setEditSelectedDocuments([]);
+    // documents
+    setSelectedDocuments(initialDocuments);
+    setEditSelectedDocuments([]);
 
-  // dropdown-driven state
-  setSelectedState(null);
-  setSelectedStatus(null);
-  setIntroducerType(null);
-  setLOT(false);
-  setLotList(null);
-  setGetLotList([]);
-  setTransferedBy(null);
-  setRemovalBy(null);
+    // dropdown-driven state
+    setSelectedState(null);
+    setSelectedStatus(null);
+    setIntroducerType(null);
+    setLOT(false);
+    setLotList(null);
+    setGetLotList([]);
+    setTransferedBy(null);
+    setRemovalBy(null);
 
-  // validation
-  setErrorValidation({});
-  setErrorMessage({});
+    // validation
+    setErrorValidation({});
+    setErrorMessage({});
 
-  // back to the first tab, no application selected
-  setSelectedAppId([]);
-  setSelected(data[0]?.name || "");
-};
+    // back to the first tab, no application selected
+    setSelectedAppId([]);
+    setSelected(data[0]?.name || "");
+  };
 
   const getActionButtonText = () => {
-  if (selected === "relieving_details" || selected === "lawyer_details") {
-    return "Submit";
-  }
-  if (selected === "auction_intimation_details") return "Intimation Letter";
-  if (selected === "case_document_details") return "Update";
-  if (selected === "group_roc_details") {
-    return isEditMode && isGroup ? "Update" : "Save";
-  }
+    if (selected === "relieving_details" || selected === "lawyer_details") {
+      return "Submit";
+    }
+    if (selected === "auction_intimation_details") return "Intimation Letter";
+    if (selected === "case_document_details") return "Update";
+    if (selected === "group_roc_details") {
+      return isEditMode && isGroup ? "Update" : "Save";
+    }
 
-  // decided by the flow, not by whether editApplication has keys
-  if (configrationText?.endsWith("_created")) return "Save";
-  if (
-    configrationText?.endsWith("_update") ||
-    configrationText?.endsWith("_updated")
-  ) {
-    return "Update";
-  }
+    // decided by the flow, not by whether editApplication has keys
+    if (configrationText?.endsWith("_created")) return "Save";
+    if (
+      configrationText?.endsWith("_update") ||
+      configrationText?.endsWith("_updated")
+    ) {
+      return "Update";
+    }
 
-  // fallback for any other flow
-  return isEditMode ? "Update" : "Save";
-};
+    // fallback for any other flow
+    return isEditMode ? "Update" : "Save";
+  };
 
   const getIntroducer = employeeList?.map((e, index) => ({
     id: index + 1,
     name: e.full_name,
   }));
 
-  const eligibleIntroducers = employeeList
-    ?.filter(
-      (item) =>
-        item.full_name !==
-        (newApplicationForm?.employee_name_1 ||
-          editApplication?.employee_name_1),
-    )
-    ?.map((e, index) => ({
-      id: index + 1,
-      name: e.full_name,
-    }));
+  const buildIntroducers = (selectedName) =>
+    (employeeList ?? [])
+      .filter((item) => item.full_name !== selectedName)
+      .map((e, index) => ({ id: index + 1, name: e.full_name }));
+
+  const eligibleIntroducers = buildIntroducers(
+    newApplicationForm?.employee_name_1 || editApplication?.employee_name_1,
+  );
+
+  const eligibleIntroducers_1 = buildIntroducers(
+    newApplicationForm?.employee_name_2 || editApplication?.employee_name_2,
+  );
 
   const isHRPath = pathname === "/hr" || pathname === "/hr/employeelist";
   const formData = isHRPath ? newHrData : newApplicationForm;
@@ -17337,7 +17345,7 @@ const resetApplicationFlow = () => {
                                 <DropDown
                                   isLabel
                                   label="Employee Name 1"
-                                  data={getIntroducer}
+                                  data={eligibleIntroducers_1}
                                   isSearch
                                   name="employee_name_1"
                                   value={newApplicationForm.employee_name_1}
@@ -19392,7 +19400,7 @@ const resetApplicationFlow = () => {
                                   isSearch
                                   label="Employee Name !"
                                   name="employee_name_1"
-                                  data={getIntroducer}
+                                  data={eligibleIntroducers_1}
                                   size="small"
                                   value={editApplication?.employee_name_1 || ""}
                                   onChange={handleApplicationEdit}
