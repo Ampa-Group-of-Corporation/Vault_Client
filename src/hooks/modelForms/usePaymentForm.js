@@ -285,7 +285,6 @@ export function usePaymentForm({
       ...restData
     } = paymentValue;
     const isChequeMode = ["Cheque", "NEFT"].includes(paymentValue?.mode_of_pay);
-
     if (isChequeMode) {
       const chequeErrors = validateChequeEntries();
       if (Object.keys(chequeErrors).length > 0) {

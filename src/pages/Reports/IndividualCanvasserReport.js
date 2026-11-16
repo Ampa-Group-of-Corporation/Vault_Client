@@ -43,6 +43,7 @@ export const generateIndividualCanvasserReport = async (
             <tr>
               <td>${index + 1}</td>
               <td>${item.branch || "-"}</td>
+              <td>${item.canvasser_name || "-"}</td>
               <td>${item.chit_id || "-"}</td>
               <td>${item.amount || "-"}</td>
               <td>${item.duration || "-"}</td>
@@ -143,6 +144,7 @@ export const generateIndividualCanvasserReport = async (
       <tr>
         <th>S.No</th>
         <th>Branch</th>
+        <th>Canvasser Name</th>
         <th>Chit ID</th>
         <th>Chit Value</th>
         <th>Total Months</th>

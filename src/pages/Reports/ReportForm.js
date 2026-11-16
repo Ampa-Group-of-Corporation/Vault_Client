@@ -432,6 +432,35 @@ const ReportForm = ({ modules }) => {
   }, [employeeList, selectedBranch, formData.branch]);
 
   // const nameList = useMemo(() => {
+  //   if (!Array.isArray(employeeList) || employeeList.length === 0) {
+  //     return [];
+  //   }
+
+  //   const branch = String(selectedBranch || formData.branch || "")
+  //     .trim()
+  //     .toLowerCase();
+
+  //   if (!branch || branch === "all") {
+  //     return employeeList.map((item) => ({
+  //       id: `${item.id}`,
+  //       name: `${item.full_name} ${item.ref_code}`,
+  //     }));
+  //   }
+
+  //   const filteredEmployees = employeeList.filter(
+  //     (item) =>
+  //       String(item.branch || "")
+  //         .trim()
+  //         .toLowerCase() === branch,
+  //   );
+
+  //   return filteredEmployees.map((item) => ({
+  //     id: `${item.id}`,
+  //     name: `${item.full_name} ${item.ref_code}`,
+  //   }));
+  // }, [employeeList, selectedBranch, formData.branch]);
+
+  // const nameList = useMemo(() => {
   //   if (
   //     !employeeList ||
   //     !Array.isArray(employeeList) ||
