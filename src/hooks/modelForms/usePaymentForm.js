@@ -22,7 +22,7 @@ export function usePaymentForm({
     trans_date: selectedData?.trans_date || "",
     mode_of_pay: selectedData?.mode_of_pay || "",
     paying_amount:
-      selectedData?.paying_amount || selectedData?.final_amount_to_pay || "",
+      selectedData?.paying_amount || selectedData?.final_amount_to_pay || 0,
     cheque_issued_date: selectedData?.cheque_issued_date || "",
     is_cheque_handed:
       selectedData?.is_cheque_handed === true ? "yes" : "no" || "no",

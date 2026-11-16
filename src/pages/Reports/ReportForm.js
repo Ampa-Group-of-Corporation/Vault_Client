@@ -405,31 +405,30 @@ const ReportForm = ({ modules }) => {
 
   const nameList = useMemo(() => {
     if (!Array.isArray(employeeList) || employeeList.length === 0) {
-      return [];
+      return [{ id: "all", name: "All" }];
     }
 
     const branch = String(selectedBranch || formData.branch || "")
       .trim()
       .toLowerCase();
 
-    if (!branch || branch === "all") {
-      return employeeList.map((item) => ({
+    const filteredEmployees =
+      !branch || branch === "all"
+        ? employeeList
+        : employeeList.filter(
+            (item) =>
+              String(item.branch || "")
+                .trim()
+                .toLowerCase() === branch,
+          );
+
+    return [
+      { id: 'all', name: "All" },
+      ...filteredEmployees.map((item) => ({
         id: `${item.id}`,
         name: `${item.full_name} ${item.ref_code}`,
-      }));
-    }
-
-    const filteredEmployees = employeeList.filter(
-      (item) =>
-        String(item.branch || "")
-          .trim()
-          .toLowerCase() === branch,
-    );
-
-    return filteredEmployees.map((item) => ({
-      id: `${item.id}`,
-      name: `${item.full_name} ${item.ref_code}`,
-    }));
+      })),
+    ];
   }, [employeeList, selectedBranch, formData.branch]);
 
   // const nameList = useMemo(() => {
