@@ -3747,6 +3747,7 @@ class ReportAPI {
       const headers = [
         "S.No",
         "Branch",
+        "Canvasser Name",
         "Chit ID",
         "Chit Value",
         "Total Months",
@@ -3911,6 +3912,7 @@ class ReportAPI {
         const values = [
           index + 1,
           item.branch || "-",
+          item.canvasser_name || "-",
           item.chit_id || "-",
           item.amount || "-",
           item.duration || "-",
