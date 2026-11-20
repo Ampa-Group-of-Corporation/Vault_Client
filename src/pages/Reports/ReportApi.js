@@ -42,7 +42,6 @@ import generateFutureClosedGroupExcel from "./FutureClosedGroupExcel.js";
 import generateSubscriberAddressListExcel from "./SubscriberAddresslistExcel.js";
 import generateGroupwisePaymentSummaryExcel from "./GroupwisePaymentSummaryExcel.js";
 import generateAuctionMinutesMemo from "./AuctionMinutesMemo.js";
-import instance from "../../utills/instance.js";
 import generateMemoTemplateExcel from "./MemoTemplateExcel.js";
 import generatePendingPrizedDetailsTemplate from "./PendingPrizedDetails.js";
 import generatePendingPrizedDetailsExcel from "./PendingPrizedDetailsExcel.js";
@@ -105,6 +104,179 @@ const formatIncome = (income) => {
 };
 
 const removeName = (str) => str?.split(" - (")[0]?.trim();
+
+const loadScriptOnce = (src) =>
+  new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) {
+      resolve();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+
+const htmlToA4PdfBlob = async (html) => {
+  await loadScriptOnce(
+    "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+  );
+  await loadScriptOnce(
+    "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  );
+  if (!window.html2canvas || !window.jspdf) {
+    throw new Error("Required libraries failed to load");
+  }
+
+  const PAGE_W = 794; // A4 @ 96dpi
+  const PAGE_H = 1123;
+  const MARGIN = 10;
+  const SCALE = 2;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const iframe = document.createElement("iframe");
+  iframe.style.cssText = `position:absolute;left:-9999px;top:0;width:${PAGE_W}px;height:10px;border:0;`;
+  document.body.appendChild(iframe);
+
+  try {
+    const doc = iframe.contentDocument || iframe.contentWindow.document;
+    doc.open();
+    doc.write(html);
+    doc.close();
+
+    await wait(600);
+    if (doc.fonts?.ready) await doc.fonts.ready;
+    await Promise.all(
+      Array.from(doc.images || []).map((img) =>
+        img.complete
+          ? null
+          : new Promise((res) => {
+              img.onload = img.onerror = res;
+            }),
+      ),
+    );
+
+    // 1) Make the iframe as wide as the content really is
+    let w = Math.max(doc.documentElement.scrollWidth, doc.body.scrollWidth);
+    if (w > PAGE_W) {
+      iframe.style.width = `${w}px`;
+      await wait(250);
+      w = Math.max(doc.documentElement.scrollWidth, doc.body.scrollWidth);
+    }
+    w = Math.max(w, PAGE_W);
+
+    // 2) Full content height
+    const h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+
+    // 3) Find safe page-break positions (bottom of every table row)
+    const headEl = doc.querySelector("thead") || doc.querySelector("table tr");
+    const rows = Array.from(doc.querySelectorAll("tr")).filter(
+      (tr) => tr !== headEl && !tr.closest("thead"),
+    );
+    const boundaries = rows
+      .map((tr) => Math.ceil(tr.getBoundingClientRect().bottom))
+      .filter((b) => b > 0 && b <= h)
+      .sort((a, b) => a - b);
+
+    let hdr = null;
+    if (headEl) {
+      const r = headEl.getBoundingClientRect();
+      hdr = { top: Math.floor(r.top), bottom: Math.ceil(r.bottom) };
+    }
+
+    // 4) Capture the whole document once
+    const canvas = await window.html2canvas(doc.documentElement, {
+      scale: SCALE,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      width: w,
+      height: h,
+      windowWidth: w,
+      windowHeight: h,
+      logging: false,
+    });
+
+    const sliceToImg = (y0, y1) => {
+      const c = document.createElement("canvas");
+      c.width = canvas.width;
+      c.height = Math.max(1, Math.round((y1 - y0) * SCALE));
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(
+        canvas,
+        0,
+        Math.round(y0 * SCALE),
+        canvas.width,
+        c.height,
+        0,
+        0,
+        c.width,
+        c.height,
+      );
+      return c.toDataURL("image/jpeg", 0.9);
+    };
+
+    // 5) Build the PDF page by page
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "px",
+      format: [PAGE_W, PAGE_H],
+    });
+
+    const k = (PAGE_W - 2 * MARGIN) / w; // content px -> pdf px
+    const usableH = (PAGE_H - 2 * MARGIN) / k; // content px per page
+
+    let y = 0;
+    let page = 0;
+    while (y < h - 1) {
+      const headH = page > 0 && hdr ? hdr.bottom - hdr.top : 0;
+      const room = usableH - headH;
+
+      let end;
+      if (h - y <= room) {
+        end = h;
+      } else {
+        const candidates = boundaries.filter(
+          (b) => b > y + 20 && b <= y + room,
+        );
+        end = candidates.length ? candidates[candidates.length - 1] : y + room;
+      }
+
+      if (page > 0) pdf.addPage([PAGE_W, PAGE_H]);
+
+      let drawY = MARGIN;
+      if (headH) {
+        pdf.addImage(
+          sliceToImg(hdr.top, hdr.bottom),
+          "JPEG",
+          MARGIN,
+          drawY,
+          w * k,
+          headH * k,
+        );
+        drawY += headH * k;
+      }
+      pdf.addImage(
+        sliceToImg(y, end),
+        "JPEG",
+        MARGIN,
+        drawY,
+        w * k,
+        (end - y) * k,
+      );
+
+      y = end;
+      page++;
+    }
+
+    return pdf.output("blob");
+  } finally {
+    document.body.removeChild(iframe);
+  }
+};
 
 const formatedDate = (dateStr) => {
   if (!dateStr) return "";
@@ -344,9 +516,13 @@ class ReportAPI {
             returnBlob,
           );
         }
+       
         if (reportValue === "Payment GST Report") {
           return await this.generatePaymentGstReport(
-            formData,
+            {
+              ...formData,
+              report_type: "payment",
+            },
             exportType,
             returnBlob,
           );
@@ -370,6 +546,16 @@ class ReportAPI {
         if (reportValue === "Daybook Report") {
           return await this.generateDayBookReport(
             formData,
+            exportType,
+            returnBlob,
+          );
+        }
+        if (reportValue === "Accounts GST Report") {
+          return await this.generateAccountsGstReport(
+            {
+              ...formData,
+              report_type: "account",
+            },
             exportType,
             returnBlob,
           );
@@ -1553,15 +1739,19 @@ class ReportAPI {
     returnBlob = false,
   ) {
     if (
-      !(formData?.from_date && formData?.to_date) ||
-      (formData?.from_date && formData?.to_date).trim() === ""
+      !formData?.from_date ||
+      !formData?.to_date ||
+      !String(formData.from_date).trim() ||
+      !String(formData.to_date).trim()
     ) {
       throw new Error("From Date & To Date is required");
     }
+
     try {
       const baseUrl = getApiBaseUrl();
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
+
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
         ? formData?.branch === "Head Office"
           ? "All"
@@ -1570,40 +1760,67 @@ class ReportAPI {
 
       const formatDate = (d) => {
         if (!d) return d;
+
         const date = new Date(d);
+
         if (isNaN(date.getTime())) return d;
+
         const y = date.getFullYear();
         const m = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
+
         return `${y}-${m}-${day}`;
       };
 
       const params = new URLSearchParams({
-        // chit_id: formData.chit_id || "",
-        branch: branch,
+        branch: branch || "",
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
+        report_type: formData.report_type || "",
       });
 
       const apiUrl = `${baseUrl}/gstDetailsReport?${params.toString()}`;
 
       const loggedEmpID = cookies.get("emp_id");
+
       const response = await fetch(apiUrl, {
         method: "GET",
         headers: {
           "Employee-ID": loggedEmpID,
         },
       });
-      if (!response.ok) throw new Error("Failed to fetch arrears members");
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch Payment GST Report");
+      }
 
       const jsonData = await response.json();
-      const combinedCharge = [
-        ...jsonData?.data?.incidental_charges,
-        ...jsonData?.data?.property_advocate_charges,
-      ];
 
-      if (!combinedCharge || combinedCharge.length === 0)
-        throw new Error("No Payment GST found for the selected period");
+      const responseData =
+        jsonData?.data?.data?.data ||
+        jsonData?.data?.data ||
+        jsonData?.data ||
+        jsonData;
+     
+      // Safely handle API response arrays
+      const incidentalCharges = Array.isArray(responseData?.incidental_charges)
+        ? responseData.incidental_charges
+        : [];
+
+      const propertyAdvocateCharges = Array.isArray(
+        responseData?.property_advocate_charges,
+      )
+        ? responseData.property_advocate_charges
+        : [];
+
+      const toList = (v) => (Array.isArray(v) ? v : []);
+
+      const combinedCharge = Array.isArray(responseData)
+        ? responseData
+        : [
+            ...toList(responseData?.incidental_charges),
+            ...toList(responseData?.property_advocate_charges),
+          ];
 
       if (exportType === "PDF") {
         const htmlContent = generatePaymentGstTemplate(
@@ -1620,6 +1837,11 @@ class ReportAPI {
         }
 
         const printWindow = window.open("", "_blank");
+
+        if (!printWindow) {
+          throw new Error("Unable to open print window. Please allow pop-ups.");
+        }
+
         printWindow.document.open();
         printWindow.document.write(htmlContent);
         printWindow.document.close();
@@ -1639,9 +1861,15 @@ class ReportAPI {
           returnBlob,
         );
       }
+
+      throw new Error("Invalid export type");
     } catch (error) {
-      console.error("Arrears Members error:", error);
-      return { success: false, error: error.message };
+      console.error("Payment GST Report error:", error);
+
+      return {
+        success: false,
+        error: error.message,
+      };
     }
   }
   static async generatePaymentGstExcel(data, formData, returnBlob = false) {
@@ -1783,7 +2011,7 @@ class ReportAPI {
       row.values = [
         index + 1,
         item.branch ?? "-",
-        moment(item.charge_paid_date).format("DD-MM-YYYY") || "-",
+        moment(item.date).format("DD-MM-YYYY") || "-",
         item.full_name,
         item.chit_id,
         item.lot_no,
@@ -1864,6 +2092,395 @@ class ReportAPI {
     });
 
     const filename = "Payment_GST_Report.xlsx";
+
+    if (returnBlob) {
+      return {
+        success: true,
+        data: {
+          blob,
+          type: "xlsx",
+          filename,
+        },
+      };
+    }
+
+    return {
+      success: true,
+      type: "file",
+      data: {
+        blob,
+        filename,
+      },
+    };
+  }
+
+  static async generateAccountsGstReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (
+      !formData?.from_date ||
+      !formData?.to_date ||
+      !String(formData.from_date).trim() ||
+      !String(formData.to_date).trim()
+    ) {
+      throw new Error("From Date & To Date is required");
+    }
+
+    try {
+      const baseUrl = getApiBaseUrl();
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Mayiladuturai", "Head Office"];
+
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? formData?.branch === "Head Office"
+          ? "All"
+          : formData?.branch
+        : loggedInBranch;
+
+      const formatDate = (d) => {
+        if (!d) return d;
+
+        const date = new Date(d);
+
+        if (isNaN(date.getTime())) return d;
+
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${y}-${m}-${day}`;
+      };
+
+      const params = new URLSearchParams({
+        branch: branch || "",
+        from_date: formatDate(formData.from_date),
+        to_date: formatDate(formData.to_date),
+        report_type: formData.report_type || "",
+      });
+
+      const apiUrl = `${baseUrl}/gstDetailsReport?${params.toString()}`;
+
+      const loggedEmpID = cookies.get("emp_id");
+
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch Payment GST Report");
+      }
+
+      const jsonData = await response.json();
+
+      const responseData =
+        jsonData?.data?.data?.data ||
+        jsonData?.data?.data ||
+        jsonData?.data ||
+        jsonData;
+
+      console.log("Payment GST Report Data:", responseData);
+
+      // Safely handle API response arrays
+      const incidentalCharges = Array.isArray(responseData?.incidental_charges)
+        ? responseData.incidental_charges
+        : [];
+
+      const propertyAdvocateCharges = Array.isArray(
+        responseData?.property_advocate_charges,
+      )
+        ? responseData.property_advocate_charges
+        : [];
+
+      const toList = (v) => (Array.isArray(v) ? v : []);
+
+      // const combinedCharge = [...incidentalCharges, ...propertyAdvocateCharges];
+
+      const combinedCharge = Array.isArray(responseData)
+        ? responseData
+        : [
+            ...toList(responseData?.incidental_charges),
+            ...toList(responseData?.property_advocate_charges),
+          ];
+
+      // if (combinedCharge.length === 0) {
+      //   throw new Error("No Payment GST found for the selected period");
+      // }
+
+      if (exportType === "PDF") {
+        const htmlContent = generatePaymentGstTemplate(
+          combinedCharge,
+          formData,
+          branch,
+        );
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: htmlContent, type: "html" },
+          };
+        }
+
+        const printWindow = window.open("", "_blank");
+
+        if (!printWindow) {
+          throw new Error("Unable to open print window. Please allow pop-ups.");
+        }
+
+        printWindow.document.open();
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+
+        printWindow.onload = () => {
+          printWindow.focus();
+          printWindow.print();
+        };
+
+        return { success: true };
+      }
+
+      if (exportType === "XLS") {
+        return await this.generateAccountGstExcel(
+          combinedCharge,
+          formData,
+          returnBlob,
+        );
+      }
+
+      throw new Error("Invalid export type");
+    } catch (error) {
+      console.error("Payment GST Report error:", error);
+
+      return {
+        success: false,
+        error: error.message,
+      };
+    }
+  }
+  static async generateAccountGstExcel(data, formData, returnBlob = false) {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Account GST Report");
+    const totalBasicDue = data?.reduce(
+      (total, row) => total + Number(row.basic_amt || 0),
+      0,
+    );
+
+    const totalCGSTDue = data?.reduce(
+      (total, row) => total + Number(row.cgst_amt || 0),
+      0,
+    );
+    const totalSGSTDue = data?.reduce(
+      (total, row) => total + Number(row.sgst_amt || 0),
+      0,
+    );
+    const totalIGSTDue = data?.reduce(
+      (total, row) => total + Number(row.igst_amt || 0),
+      0,
+    );
+    const totalDue = data?.reduce(
+      (total, row) => total + Number(row.total_amt || 0),
+      0,
+    );
+
+    const imageResponse = await fetch(
+      "https://image2url.com/r2/default/images/1770786421577-89a26e99-dc5a-4a92-8321-73687c84461e.png",
+    );
+    const imageBuffer = await imageResponse.arrayBuffer();
+
+    const logoId = workbook.addImage({
+      buffer: imageBuffer,
+      extension: "png",
+    });
+
+    sheet.addImage(logoId, {
+      tl: { col: 0.2, row: 0.2 },
+      ext: { width: 100, height: 90 },
+    });
+
+    sheet.mergeCells("C1:H1");
+    sheet.getCell("C1").value = "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD";
+    sheet.getCell("C1").font = { bold: true, size: 14 };
+    sheet.getCell("C1").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("C2:H2");
+    sheet.getCell("C2").value =
+      "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001";
+    sheet.getCell("C2").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("C3:H3");
+    sheet.getCell("C3").value = "Ph. 04364 - 223132, 223360";
+    sheet.getCell("C3").alignment = { horizontal: "center" };
+
+    // Report Title
+    sheet.mergeCells("A5:F5");
+    sheet.getCell("A5").value = "Account GST Report";
+    sheet.getCell("A5").font = { bold: true, size: 14 };
+    sheet.getCell("A5").alignment = {
+      horizontal: "center",
+      vertical: "middle",
+    };
+
+    // Branch
+    sheet.mergeCells("A6:F6");
+    sheet.getCell("A6").value = `Branch : ${formData?.branch || "All"}`;
+    sheet.getCell("A6").font = { bold: true };
+    sheet.getCell("A6").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
+
+    // From Date
+    sheet.mergeCells("A7:F7");
+    sheet.getCell("A7").value = `From Date : ${
+      formData?.from_date
+        ? moment(formData.from_date).format("DD-MM-YYYY")
+        : "-"
+    }`;
+    sheet.getCell("A7").font = { bold: true };
+    sheet.getCell("A7").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
+
+    // To Date
+    sheet.mergeCells("A8:F8");
+    sheet.getCell("A8").value = `To Date : ${
+      formData?.to_date ? moment(formData.to_date).format("DD-MM-YYYY") : "-"
+    }`;
+    sheet.getCell("A8").font = { bold: true };
+    sheet.getCell("A8").alignment = {
+      horizontal: "left",
+      vertical: "middle",
+    };
+
+    // Header row starts after the filter rows
+    const headerRowIndex = 10;
+    const headerRow = sheet.getRow(headerRowIndex);
+
+    headerRow.values = [
+      "S.No",
+      "Branch",
+      "Date",
+      "Full Name",
+      "Chit ID",
+      "Lot No",
+      "Receipt Number",
+      "Name Of Account",
+      "Amount",
+      "CGST 9%",
+      "SGST 9%",
+      "IGST 18%",
+      "Total",
+    ];
+
+    headerRow.height = 30;
+
+    headerRow.eachCell((cell) => {
+      cell.font = { bold: true };
+      cell.alignment = {
+        horizontal: "center",
+        vertical: "middle",
+        wrapText: true,
+      };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+
+    data.forEach((item, index) => {
+      const row = sheet.getRow(headerRowIndex + index + 1);
+
+      row.values = [
+        index + 1,
+        item.branch ?? "-",
+        moment(item.date).format("DD-MM-YYYY") || "-",
+        item.full_name,
+        item.chit_id,
+        item.lot_no,
+        item.receipt_no,
+        Helpers.transformString(item.charge_type),
+        Helpers.priceFormate(item.basic_amt) ?? 0,
+        Helpers.priceFormate(item.sgst_amt) ?? 0,
+        Helpers.priceFormate(item.cgst_amt) ?? 0,
+        Helpers.priceFormate(item.igst_amt) ?? 0,
+        Helpers.priceFormate(item.total_amt) ?? 0,
+      ];
+
+      row.eachCell((cell) => {
+        cell.alignment = {
+          vertical: "middle",
+          horizontal: "center",
+          wrapText: true,
+        };
+
+        cell.border = {
+          top: { style: "thin" },
+          left: { style: "thin" },
+          bottom: { style: "thin" },
+          right: { style: "thin" },
+        };
+      });
+    });
+    const totalRow = sheet.getRow(headerRowIndex + data.length + 1);
+
+    totalRow.values = [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Total",
+      Helpers.priceFormate(totalBasicDue),
+      Helpers.priceFormate(totalCGSTDue),
+      Helpers.priceFormate(totalSGSTDue),
+      Helpers.priceFormate(totalIGSTDue),
+      Helpers.priceFormate(totalDue),
+    ];
+
+    totalRow.height = 25;
+
+    totalRow.eachCell((cell) => {
+      cell.font = {
+        bold: true,
+      };
+
+      cell.alignment = {
+        vertical: "middle",
+        horizontal: "center",
+      };
+
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+
+    sheet.columns = [
+      { width: 22 },
+      { width: 20 },
+      { width: 20 },
+      { width: 28 },
+      { width: 12 },
+      { width: 20 },
+    ];
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+
+    const filename = "Account_GST_Report.xlsx";
 
     if (returnBlob) {
       return {
@@ -7772,77 +8389,13 @@ class ReportAPI {
       if (exportType === "PDF") {
         const html = generateAuctionPerformance(json.data, formData);
 
-        // ── Load libraries ─────────────────────────────────────────
-        const loadScript = (src) => {
-          return new Promise((resolve, reject) => {
-            if (document.querySelector(`script[src="${src.trim()}"]`)) {
-              resolve();
-              return;
-            }
-            const script = document.createElement("script");
-            script.src = src.trim();
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.appendChild(script);
-          });
-        };
-
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-        );
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-        );
-        await new Promise((resolve) => setTimeout(resolve, 200));
-
-        if (!window.html2canvas || !window.jspdf)
-          throw new Error("Required libraries failed to load");
-
-        const iframe = document.createElement("iframe");
-        iframe.style.position = "absolute";
-        iframe.style.left = "-9999px";
-        iframe.style.top = "-9999px";
-        iframe.style.width = "794px";
-        iframe.style.height = "1123px";
-        document.body.appendChild(iframe);
-
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
-        iframeDoc.open();
-        iframeDoc.write(html);
-        iframeDoc.close();
-
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: "portrait",
-          unit: "px",
-          format: [794, 1123],
-        });
-
-        const canvas = await window.html2canvas(iframeDoc.body, {
-          scale: 1.8,
-          useCORS: true,
-          backgroundColor: "#ffffff",
-          width: 794,
-          height: 1123,
-          logging: false,
-        });
-
-        const imgData = canvas.toDataURL("image/jpeg", 0.82);
-        pdf.addImage(imgData, "JPEG", 0, 0, 794, 1123, undefined, "FAST");
-
-        document.body.removeChild(iframe);
-
-        const filename = `AuctionPerformance_${formData?.chit_id || ""}_${new Date()
-          .toLocaleDateString("en-IN")
-          .replace(/\//g, "-")}.pdf`;
+        // Preview -> real multi-page PDF blob
         if (returnBlob) {
-          const blob = pdf.output("blob");
+          const blob = await htmlToA4PdfBlob(html);
           return { success: true, data: { blob, type: "pdf" } };
         }
 
+        // Export -> browser print dialog (unchanged)
         const popup = window.open("", "_blank");
         popup.document.write(html);
         popup.document.close();
@@ -7899,78 +8452,13 @@ class ReportAPI {
       if (exportType === "PDF") {
         const html = generateAuctionStatementPdf(json, formData);
 
-        // ── Load libraries ─────────────────────────────────────────
-        const loadScript = (src) => {
-          return new Promise((resolve, reject) => {
-            if (document.querySelector(`script[src="${src.trim()}"]`)) {
-              resolve();
-              return;
-            }
-            const script = document.createElement("script");
-            script.src = src.trim();
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.appendChild(script);
-          });
-        };
-
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-        );
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-        );
-        await new Promise((resolve) => setTimeout(resolve, 200));
-
-        if (!window.html2canvas || !window.jspdf)
-          throw new Error("Required libraries failed to load");
-
-        const iframe = document.createElement("iframe");
-        iframe.style.position = "absolute";
-        iframe.style.left = "-9999px";
-        iframe.style.top = "-9999px";
-        iframe.style.width = "794px";
-        iframe.style.height = "1123px";
-        document.body.appendChild(iframe);
-
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
-        iframeDoc.open();
-        iframeDoc.write(html);
-        iframeDoc.close();
-
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: "portrait",
-          unit: "px",
-          format: [794, 1123],
-        });
-
-        const canvas = await window.html2canvas(iframeDoc.body, {
-          scale: 1.8,
-          useCORS: true,
-          backgroundColor: "#ffffff",
-          width: 794,
-          height: 1123,
-          logging: false,
-        });
-
-        const imgData = canvas.toDataURL("image/jpeg", 0.82);
-        pdf.addImage(imgData, "JPEG", 0, 0, 794, 1123, undefined, "FAST");
-
-        document.body.removeChild(iframe);
-
-        const filename = `AuctionStatement_${formData?.chit_id || ""}_${new Date()
-          .toLocaleDateString("en-IN")
-          .replace(/\//g, "-")}.pdf`;
-
+        // Preview -> real multi-page PDF blob
         if (returnBlob) {
-          const blob = pdf.output("blob");
+          const blob = await htmlToA4PdfBlob(html);
           return { success: true, data: { blob, type: "pdf" } };
         }
 
+        // Export -> browser print dialog (unchanged)
         const popup = window.open("", "_blank");
         popup.document.write(html);
         popup.document.close();
@@ -7993,6 +8481,7 @@ class ReportAPI {
       return { success: false, error: error?.message || "Unknown error" };
     }
   }
+
   static async generateStatementOfSubscriptionReport(
     formData,
     exportType,
@@ -8035,78 +8524,13 @@ class ReportAPI {
           formData,
         );
 
-        // ── Load libraries ─────────────────────────────────────────
-        const loadScript = (src) => {
-          return new Promise((resolve, reject) => {
-            if (document.querySelector(`script[src="${src.trim()}"]`)) {
-              resolve();
-              return;
-            }
-            const script = document.createElement("script");
-            script.src = src.trim();
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.appendChild(script);
-          });
-        };
-
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-        );
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-        );
-        await new Promise((resolve) => setTimeout(resolve, 200));
-
-        if (!window.html2canvas || !window.jspdf)
-          throw new Error("Required libraries failed to load");
-
-        const iframe = document.createElement("iframe");
-        iframe.style.position = "absolute";
-        iframe.style.left = "-9999px";
-        iframe.style.top = "-9999px";
-        iframe.style.width = "794px";
-        iframe.style.height = "1123px";
-        document.body.appendChild(iframe);
-
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
-        iframeDoc.open();
-        iframeDoc.write(html);
-        iframeDoc.close();
-
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: "portrait",
-          unit: "px",
-          format: [794, 1123],
-        });
-
-        const canvas = await window.html2canvas(iframeDoc.body, {
-          scale: 1.8,
-          useCORS: true,
-          backgroundColor: "#ffffff",
-          width: 794,
-          height: 1123,
-          logging: false,
-        });
-
-        const imgData = canvas.toDataURL("image/jpeg", 0.82);
-        pdf.addImage(imgData, "JPEG", 0, 0, 794, 1123, undefined, "FAST");
-
-        document.body.removeChild(iframe);
-
-        const filename = `StatementOfSubscriptionsCollected_${formData?.chit_id || ""}_${new Date()
-          .toLocaleDateString("en-IN")
-          .replace(/\//g, "-")}.pdf`;
-
+        // Preview -> real multi-page PDF blob
         if (returnBlob) {
-          const blob = pdf.output("blob");
+          const blob = await htmlToA4PdfBlob(html);
           return { success: true, data: { blob, type: "pdf" } };
         }
 
+        // Export -> browser print dialog (unchanged)
         const popup = window.open("", "_blank");
         popup.document.write(html);
         popup.document.close();
@@ -8176,78 +8600,13 @@ class ReportAPI {
       if (exportType === "PDF") {
         const html = generateMainBalanceSheetPDF(json, formData);
 
-        // ── Load libraries ─────────────────────────────────────────
-        const loadScript = (src) => {
-          return new Promise((resolve, reject) => {
-            if (document.querySelector(`script[src="${src.trim()}"]`)) {
-              resolve();
-              return;
-            }
-            const script = document.createElement("script");
-            script.src = src.trim();
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.appendChild(script);
-          });
-        };
-
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-        );
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-        );
-        await new Promise((resolve) => setTimeout(resolve, 200));
-
-        if (!window.html2canvas || !window.jspdf)
-          throw new Error("Required libraries failed to load");
-
-        const iframe = document.createElement("iframe");
-        iframe.style.position = "absolute";
-        iframe.style.left = "-9999px";
-        iframe.style.top = "-9999px";
-        iframe.style.width = "794px";
-        iframe.style.height = "1123px";
-        document.body.appendChild(iframe);
-
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
-        iframeDoc.open();
-        iframeDoc.write(html);
-        iframeDoc.close();
-
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: "portrait",
-          unit: "px",
-          format: [794, 1123],
-        });
-
-        const canvas = await window.html2canvas(iframeDoc.body, {
-          scale: 1.8,
-          useCORS: true,
-          backgroundColor: "#ffffff",
-          width: 794,
-          height: 1123,
-          logging: false,
-        });
-
-        const imgData = canvas.toDataURL("image/jpeg", 0.82);
-        pdf.addImage(imgData, "JPEG", 0, 0, 794, 1123, undefined, "FAST");
-
-        document.body.removeChild(iframe);
-
-        const filename = `StatementOfSubscriptionsCollected_${formData?.chit_id || ""}_${new Date()
-          .toLocaleDateString("en-IN")
-          .replace(/\//g, "-")}.pdf`;
-
+        // Preview -> real multi-page PDF blob
         if (returnBlob) {
-          const blob = pdf.output("blob");
+          const blob = await htmlToA4PdfBlob(html);
           return { success: true, data: { blob, type: "pdf" } };
         }
 
+        // Export -> browser print dialog (unchanged)
         const popup = window.open("", "_blank");
         popup.document.write(html);
         popup.document.close();
@@ -10052,6 +10411,29 @@ class ReportAPI {
         errors.push("From Date is required");
       } else if (!formData.to_date) {
         errors.push("To Date is required");
+      }
+    }
+
+    if (subModule === "Payments(Confirmation)") {
+      const confirmationReports = [
+        "Subscriber List",
+        "SIP Guarantee Surety",
+        "Personal Surety",
+        "IT Assessee Surety",
+        "House Property Surety",
+        "Vacant Site Property Surety",
+        "Husband Wife and Son Surety",
+        "LIC Policy Surety",
+        "Own Signature Surety",
+        "Sufficient Surety",
+        "Building Form Surety",
+      ];
+
+      if (
+        confirmationReports.includes(reportValue) &&
+        !formData.chit_id?.trim()
+      ) {
+        errors.push("Chit ID is required");
       }
     }
 

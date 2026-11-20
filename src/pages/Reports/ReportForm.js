@@ -423,7 +423,7 @@ const ReportForm = ({ modules }) => {
           );
 
     return [
-      { id: 'all', name: "All" },
+      { id: "all", name: "All" },
       ...filteredEmployees.map((item) => ({
         id: `${item.id}`,
         name: `${item.full_name} ${item.ref_code}`,
@@ -1440,6 +1440,36 @@ const ReportForm = ({ modules }) => {
               onChange={handleInputChange}
             />
           </Grid>,
+        );
+      }
+      if (reportValue === "Accounts GST Report") {
+        fields.push(
+          ...(canSelectBranch ? (
+            [
+              <Grid item xs={12} key="branch">
+                <DropDown
+                  isSearch
+                  isLabel
+                  label="Branch"
+                  name="branch"
+                  value={selectedBranch || formData.branch || ""}
+                  data={filteredBranchList}
+                  onChange={handleInputChange}
+                />
+              </Grid>,
+            ]
+          ) : (
+            <Grid item xs={12} key="branch">
+              <InputComponent
+                isLabel
+                label="Branch"
+                name="branch"
+                size={"small"}
+                value={loggedInBranch || ""}
+                onChange={() => {}}
+              />
+            </Grid>
+          )),
         );
       }
       if (["General Ledger", "General Ledger V2"].includes(reportValue)) {

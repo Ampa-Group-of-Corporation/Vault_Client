@@ -41,6 +41,7 @@ export const REPORTS_DATA = {
         { id: 6, name: "Opening Balance" },
         { id: 7, name: "Trail Balance" },
         { id: 8, name: "Trail Balance V2" },
+        { id: 9, name: "Accounts GST Report" },
       ],
     },
     {
@@ -205,6 +206,7 @@ export const REPORTS_DATA = {
     "Payment Dashboard",
     "Pending Prize Amount Details",
     "Payment GST Report",
+    "Accounts GST Report",
     "IT Assessee Surety",
     "House Property Surety",
     "Vacant Site Property Surety",

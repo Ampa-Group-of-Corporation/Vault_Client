@@ -36,7 +36,9 @@ export const generatePaymentGstTemplate = (data, formData, branch) => {
 
   const ROWS_PER_PAGE = 20;
   const pages = [];
-  const rows = data || [];
+
+  const rows = Array.isArray(data) ? data : [];
+
   for (let i = 0; i < rows.length; i += ROWS_PER_PAGE) {
     pages.push(rows.slice(i, i + ROWS_PER_PAGE));
   }
@@ -75,7 +77,7 @@ export const generatePaymentGstTemplate = (data, formData, branch) => {
     <tr>
       <td>${idx + 1}</td>
       <td>${row.branch ?? "-"}</td>
-      <td>${moment(row.charge_paid_date).format("DD-MM-YYYY") || "-"}</td>
+      <td>${moment(row.date).format("DD-MM-YYYY") || "-"}</td>
       <td>${row.full_name}</td>
       <td>${row.chit_id}</td>
       <td>${row.lot_no}</td>
