@@ -13,6 +13,7 @@ import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchDynamicResource,
+  getGlobalStoreData,
   getResourceCode,
 } from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
@@ -21,7 +22,11 @@ import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
 import TabComponent from "../../components/Tabs/TabComponent";
-
+import Cookies from "universal-cookie";
+import moment from "moment";
+import { collectionReceiptPDF } from "../../utills/templates/collectionAmountReceipt";
+import { toast } from "react-toastify";
+import InputComponent from "../../components/InputComponent";
 const tableHeading = [
   { id: 1, name: "All" },
   { id: 2, name: "Application/Transfer" },
@@ -29,12 +34,7 @@ const tableHeading = [
   { id: 4, name: "Payment Charges" },
   { id: 5, name: "BRS" },
   { id: 6, name: "Individual Charges" },
-];
-
-const chequeStatus = [
-  { id: 2, name: "realized" },
-  { id: 1, name: "Bounced" },
-  { id: 3, name: "Cleared" } 
+  { id: 7, name: "Grouped-Cheque" },
 ];
 
 export default function Dues() {
@@ -45,50 +45,151 @@ export default function Dues() {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [chitIds, setChitIds] = useState();
-  const [selected, setSelected] = useState(0);
+  const STORAGE_KEY = "tab-selected-value";
+  const [selected, setSelected] = useState(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved !== null ? Number(saved) : 0;
+  });
   const [selectBulk, setSelectedBulk] = useState(false);
+  const [isWinnered, setIsWinner] = useState("");
+  const [isDivident, setIsDivident] = useState(false);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
+  const [minimalSelect, setMinimalSelect] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [previewPages, setPreviewPages] = useState([]);
+  const [showPreview, setShowPreview] = useState(false);
+  const gridRef = useRef(null);
+  const cookies = new Cookies();
+  const branch = cookies.get("branch");
+  const BankDetails = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
+  );
+
+  const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
+  const [rocNumber, getRocNumber] = useState({
+    roc_no: "",
+    branch: "",
+  });
   const getAllChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
+    (state) => state.resource.globalStore.getAllChits,
   );
-  const getAllUnpaid = useSelector(
-    (state) => state.resource.globalStore.getAllUnpaidDues
-  );
-  const application = useSelector(
-    (state) => state.resource.globalStore.getAllApplications
+  const [getUnPaids, setGetUnpaids] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const application = useSelector((state) =>
+    getResourceCode(state, "getAllApplicationDetails"),
   );
 
   const paymentCharges = useSelector((state) =>
-    getResourceCode(state, "getAllPaymentCharges")
+    getResourceCode(state, "getAllPaymentCharges"),
   );
   const individualCharge = useSelector((state) =>
-    getResourceCode(state, "getAllIndividualCharges")
+    getResourceCode(state, "getAllIndividualCharges"),
   );
 
   const getAllCheques = useSelector((state) =>
-    getResourceCode(state, "getAllChequePayments")
+    getResourceCode(state, "getAllChequePayments"),
+  );
+
+  const getBrancheList = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
+  );
+
+  const getAllCombineCheque = useSelector(
+    (state) => state.resource.globalStore.getAllCombinecheque,
+  );
+
+  const getAllBranch = useSelector(
+    (state) => state.resource.globalStore.getAllBranches,
   );
 
   const dispatch = useDispatch();
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
+    branchFilter: "",
   });
+
+  const removeName = (str) => str?.split("(")[0]?.trim();
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
+      searchFilter: "",
+      branchFilter: headOffice ? "" : branch,
       filteredall: chitId,
     }));
   };
+
+  const handleBranch = (e) => {
+    const branch = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      branchFilter: branch,
+    }));
+  };
+
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
+
+  useEffect(() => {
+    setFilterState((prev) => ({
+      ...prev,
+      branchFilter: headOffice ? "" : branch,
+    }));
+  }, [branch, headOffice]);
+
   const handleSearch = (e) => {
     const searchValue = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
-      searchFilter: searchValue.toLowerCase(),
+      searchFilter: removeName(searchValue.toUpperCase()),
     }));
   };
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, String(selected));
+  }, [selected]);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+    setRowsPerPage(10);
+  }, [selected]);
 
   const getInstaments = async (applicant_id) => {
     if (!applicant_id) return;
@@ -99,7 +200,7 @@ export default function Dues() {
           params: {
             applicant_id: applicant_id,
           },
-        })
+        }),
       );
       setIntallment(response?.payload?.data);
     } catch (e) {
@@ -107,82 +208,249 @@ export default function Dues() {
     }
   };
 
+  useEffect(() => {
+    getInstaments();
+  }, []);
+
+  useEffect(() => {
+    if (!BankDetails) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, BankDetails]);
+
+  useEffect(() => {
+    if (!getGroup) {
+      dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
+    }
+  }, [dispatch, getGroup]);
+
+  const allBankDetails = headOffice
+    ? [
+        ...new Map(
+          BankDetails?.branches
+            ?.flatMap((b) => b.bank_details || [])
+            .map((item) => [item.bank_account, item]),
+        ).values(),
+      ]
+    : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
+      [];
+
+  const addDefaultDetails = BankDetails?.branches
+    ?.find((item) => item.branch === "Mayiladuturai")
+    ?.bank_details?.find(
+      (item) => item.account_type?.trim().toUpperCase() === "DEFAULT",
+    );
+
+  const defaultMerge = [addDefaultDetails, ...allBankDetails];
+
+  const uniqueBanks = [
+    ...new Map(
+      (defaultMerge || [])
+        .filter(Boolean)
+        .filter((item) => item?.bank_account)
+        .map((item) => [item.bank_account, item]),
+    ).values(),
+  ];
+
+  const bankList = uniqueBanks?.map((item, i) => ({
+    id: `${i + 1}`,
+    name: item.bank_account,
+  }));
+
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
-    setDueShowForm(true);
-    if (rowData?.applicant_id) {
-      getInstaments(rowData.applicant_id);
-    }
+    getInstaments(rowData.applicant_id);
+    getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails?.[0]?.registration_no,
+      branch: application?.data?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
+    const isWinner = application?.data?.find(
+      (app) => app.applicant_id === rowData?.applicant_id,
+    )?.is_auction_winner;
+    setIsWinner(isWinner);
+    const filteredSubsuite = application?.data?.filter(
+      (item) =>
+        item.chit_id === rowData.chit_id &&
+        item.applicant_id === rowData.applicant_id &&
+        item.substitute_application,
+    );
+    const dues = filteredSubsuite?.[0]?.installment_dues || [];
+    
+    const selectedDue =
+      dues
+        .filter((d) => Number(d.ins_no) !== 0)
+        .sort((a, b) => Number(a.ins_no) - Number(b.ins_no))[0] || dues[0];
+
+    const isMatched = Number(selectedDue?.ins_no) === Number(rowData?.ins_no);
+
+    setIsDivident(isMatched);
     setSelectedBulk(false);
   };
 
   useEffect(() => {
+    if (!selectedRowData && !installment?.installments?.length) return;
+
+    const lastIns = Number(
+      application?.data?.find(
+        (item) => item.applicant_id === selectedRowData?.applicant_id,
+      )?.last_ins || 0,
+    );
+    if (
+      !(
+        lastIns > 0 &&
+        (selectedRowData?.ins_no || minimalSelect) === lastIns + 1
+      )
+    ) {
+      const previousInstallment = installment?.installments?.find(
+        (item) =>
+          item.ins_no === (selectedRowData?.ins_no || minimalSelect) - 1,
+      );
+      if (
+        previousInstallment &&
+        previousInstallment?.ins_paid == "paid" &&
+        !previousInstallment?.ins_final_approval
+      ) {
+        toast.error(
+          `Approve Installment ${previousInstallment?.ins_no} before collecting the next installment.`,
+        );
+        return;
+      }
+      if (
+        !selectBulk &&
+        previousInstallment &&
+        previousInstallment?.ins_paid !== "paid"
+      ) {
+        toast.error(
+          `${previousInstallment?.member_name || previousInstallment?.full_name}'s Installment ${previousInstallment?.ins_no} must be paid first.`,
+        );
+        return;
+      }
+    }
+    setDueShowForm(true);
+    setMinimalSelect(null);
+  }, [installment]);
+
+  useEffect(() => {
     if (!application) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+      );
     }
   }, [dispatch, application]);
 
   useEffect(() => {
-    if (!getAllUnpaid) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
+    if (!getBrancheList) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
-  }, [dispatch, getAllUnpaid]);
+  }, [dispatch, getBrancheList]);
 
   useEffect(() => {
-    if (!paymentCharges) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllPaymentCharges" }));
+    if (!getAllBranch) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
-  }, [dispatch, paymentCharges]);
+  }, [dispatch, getAllBranch]);
 
   useEffect(() => {
-    if (!individualCharge) {
-      dispatch(
-        fetchDynamicResource({ resourceType: "getAllIndividualCharges" })
-      );
-    }
-  }, [dispatch, individualCharge]);
+    const resourceMapping = {
+      3: ["getAllPaymentCharges"],
+      4: ["getAllChequePayments"],
+      5: ["getAllIndividualCharges"],
+      6: ["getAllCombinecheque"],
+    };
 
-  useEffect(() => {
-    if (!getAllCheques) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllChequePayments" }));
+    if (resourceMapping[selected]) {
+      resourceMapping[selected].forEach((resourceType) => {
+        dispatch(fetchDynamicResource({ resourceType }));
+      });
     }
-  }, [dispatch, getAllCheques]);
+  }, [selected, dispatch]);
+
+  const branchList = getBrancheList?.branches?.map((item, index) => ({
+    id: index + 1,
+    name: item.branch,
+  }));
 
   const commonHead = [
-    {
-      id: 1,
-      head: "id",
-      change: () => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <Checkbox
-            sx={{ color: "white" }}
-            onChange={toggleSelectionAll}
-            checked={
-              selectedIds.length === filteredIds.length &&
-              filteredIds.length > 0
-            }
-          />
-          <span>id</span>
-        </div>
-      ),
-      transform: (value) => (
-        <div onClick={(event) => event.stopPropagation()}>
+    { id: 1, head: "branch" },
+    { id: 2, head: "chit_id" },
+    { id: 3, head: "lot_no" },
+    { id: 4, head: "full_name", change: () => "Member Name" },
+  ];
+
+  const serialNumberHead = {
+    id: 1,
+    head: "id",
+    change: () => (
+      <div onClick={(event) => event.stopPropagation()}>
+        <Checkbox
+          sx={{ color: "white" }}
+          onChange={toggleSelectionAll}
+          checked={
+            selectedIds.length === filteredIds.length && filteredIds.length > 0
+          }
+        />
+        <span>S.No</span>
+      </div>
+    ),
+    transform: (value, index) => {
+      const serialNo = (currentPage - 1) * rowsPerPage + index + 1;
+      return (
+        <div
+          onClick={(event) => event.stopPropagation()}
+          style={{ display: "flex", gap: "10px", alignItems: "center" }}
+        >
           <Checkbox
             sx={{ color: "white" }}
             onChange={() => toggleSelection(value)}
             checked={selectedIds.includes(value)}
           />
-          <span>{value}</span>
+          <span style={{ marginLeft: -10 }}>{serialNo}</span>
         </div>
-      ),
+      );
     },
-    { id: 2, head: "branch" },
-    { id: 3, head: "chit_id" },
-    { id: 4, head: "lot_no" },
-    { id: 5, head: "full_name", change: () => "Member Name" },
+    noSort: true,
+  };
+
+  const latestListHead = [
+    {
+      id: 1,
+      head: "updatedAt",
+      change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * rowsPerPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
+  ];
+
+  const latestGroupedCheque = [
+    {
+      id: 1,
+      head: "date",
+      change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * rowsPerPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
   ];
 
   const app_transfer_head = [
+    ...latestListHead,
     ...commonHead,
     { id: 6, head: "ins_no" },
     {
@@ -195,30 +463,21 @@ export default function Dues() {
   ];
 
   const app_subscribe_head = [
+    serialNumberHead,
     ...commonHead,
     { id: 6, head: "ins_no" },
     {
       id: 8,
-      head: "ins_actual_due",
-      change: () => "Ins Due",
+      head: "ins_due",
       transform: (e) => {
         return Helpers.priceFormate(e);
       },
     },
   ];
-
   const commonCharges = [
-    {
-      id: 1,
-      head: "lot_no",
-      transform: (e, i) => {
-        return i + 1;
-      },
-      change: () => {
-        return "S.No";
-      },
-    },
-    { id: 2, head: "chit_id" },
+    // ...latestListHead,
+    { id: 1, head: "chit_id" },
+    { id: 2, head: "branch", transform: (e) => e || "-" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "applicant_id" },
     { id: 5, head: "amount_type" },
@@ -226,51 +485,56 @@ export default function Dues() {
   ];
   const app_charges_head = [
     ...commonCharges,
-    {
-      id: 7,
-      head: "charge_values",
-      transform: (e) => {
-        const totalAmount = JSON.parse(e);
-        return totalAmount?.total_amt;
-      },
-      change: () => {
-        return "Total Amount";
-      },
-    },
+    // {
+    //   id: 7,
+    //   head: "charge_values",
+    //   transform: (e) => {
+    //     const totalAmount = JSON.parse(e);
+    //     return totalAmount?.total_amt;
+    //   },
+    //   change: () => {
+    //     return "Total Amount";
+    //   },
+    // },
     {
       id: 8,
-      head: "payment_charge_approval",
-      transform: (e) => {
-        return e === false ? "Payment Charge Created" : "";
-      },
-      change: () => "Payment Charge Status",
+      head: "payment_charge_status",
     },
   ];
   const app_brs_head = [
+    ...latestListHead,
+    { id: 2, head: "receipt_no" },
     {
-      id: 1,
-      head: "receipt_no",
-      change: () => "S.No",
-      transform: (e, i) => {
-        return i + 1;
+      id: 3,
+      head: "branch",
+      transform: (e) => {
+        return e ? e : "-";
       },
     },
-    { id: 2, head: "receipt_no" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
     { id: 5, head: "full_name", change: () => "Member Name" },
-    { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
     {
-      id: 7,
-      head: "payment_type",
-      transform: (e) => e?.["cheque-trans_no"],
+      id: 6,
+      head: "cheque-trans_no",
+      transform: (e) => {
+        return e;
+      },
       change: () => "Cheque Number",
     },
     {
+      id: 7,
+      head: "cheque-trans_date",
+      transform: (e) => moment(e).format("DD-MM-YYYY"),
+      change: () => "Cheque Date",
+    },
+    {
+      id: 8,
+      head: "deposit_bank",
+    },
+    {
       id: 9,
-      head: "payment_type",
-      transform: (e) => e?.deposit_bank || "N/A",
-      change: () => "Deposit Bank",
+      head: "cheque_status",
     },
   ];
   const app_indivual_charges_head = [
@@ -278,36 +542,137 @@ export default function Dues() {
     { id: 1, head: "indiv_charge_status", change: () => "Charge Status" },
   ];
 
-  const basePaidinstallments = getAllUnpaid?.installments || [];
-  const paymentChargeList =
-    paymentCharges?.data?.filter(
-      (item) => item.is_payment_charge_paid === false
-    ) || [];
-  const individualChargeList =
-    individualCharge?.data?.filter(
-      (item) => item.is_indiv_charge_paid === false
-    ) || [];
+  const groupedChequeHead = [
+    ...latestGroupedCheque,
+    { id: 1, head: "branch" },
+    { id: 2, head: "message" },
+    { id: 3, head: "canvasser_name" },
+    { id: 4, head: "document_file" },
+    {
+      id: 5,
+      head: "date",
+      transform: (e) => {
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
+  ];
 
-  const isSubscription = (item) =>
-    item.amount_type === "monthly_subscription" && item.ins_no !== 0;
+  const handleDuesUpdated = async () => {
+  // Refresh the outer unpaid-dues table
+  await fetchData(currentPage, rowsPerPage, selected);
 
-  const isChequeOrNEFT = (item) =>
-    item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
+  // Refresh this applicant's installment rows (what the Edit
+  // modal's table — formattedInstallments — is built from)
+  const applicantId =
+    selectedRowData?.applicant_id ||
+    installment?.application?.[0]?.applicant_id;
+
+  if (applicantId) {
+    await getInstaments(applicantId);
+  }
+};
+
+  const fetchData = async (page, limit, selected) => {
+    try {
+      const chitNo = filterState.filteredall;
+      const lotNo = filterState.searchFilter;
+      const branch = filterState.branchFilter;
+
+      const query = new URLSearchParams();
+      query.append("page", page);
+      query.append("limit", limit);
+      if (chitNo) query.append("chit_id", chitNo);
+      if (lotNo) query.append("lot_no", lotNo);
+      if (branch) query.append("branch", branch);
+      if (selected === 1) query.append("feeType", "applicantFees");
+      if (selected === 2) query.append("feeType", "subscriptionFees");
+
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getAllUnpaidDues?${query.toString()}`,
+        }),
+      );
+
+      const data = response?.payload?.data;
+      const installments = data?.installments ?? [];
+      setGetUnpaids(installments);
+      setTotalPages(data?.pagination?.totalPages ?? 0);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  const handleRowsPerPage = (event) => {
+    const newLimit = Number(event.target.value);
+    setRowsPerPage(newLimit);
+    setCurrentPage(1);
+  };
+
+  const onPageChange = (newPage) => {
+    setCurrentPage(newPage);
+  };
+
+  const prevFetchKey = useRef(null);
+
+  useEffect(() => {
+    if (![0, 1, 2].includes(selected)) return;
+    const lotNo = filterState.searchFilter?.toUpperCase();
+    if (lotNo && lotNo.length < 6) return;
+
+    const fetchKey = JSON.stringify({
+      page: currentPage,
+      limit: rowsPerPage,
+      chitNo: filterState.filteredall,
+      lotNo: filterState.searchFilter,
+      branch: filterState.branchFilter,
+      tab: selected, // ✅ add selected to key
+    });
+
+    if (fetchKey === prevFetchKey.current) return;
+    prevFetchKey.current = fetchKey;
+    fetchData(currentPage, rowsPerPage, selected);
+  }, [
+    currentPage,
+    rowsPerPage,
+    filterState.filteredall,
+    filterState.searchFilter,
+    filterState.branchFilter,
+    selected,
+  ]);
+
+  const basePaidinstallments = getUnPaids || [];
+
+  // const result = application?.flatMap((app) => {
+  //   if (app.last_ins === null || app.last_ins === undefined) {
+  //     return basePaidinstallments?.filter(
+  //       (item) => item.applicant_id === app.applicant_id,
+  //     );
+  //   }
+  //   return basePaidinstallments?.filter(
+  //     (item) =>
+  //       item.applicant_id === app.applicant_id &&
+  //       Number(item.ins_no) > Number(app.last_ins),
+  //   );
+  // });
 
   const filterBySearch = (data) =>
-    data.filter((e) => {
+    data?.filter((e) => {
       const chitMatch = filterState.filteredall
         ? e.chit_id
             ?.toLowerCase()
             .includes(filterState.filteredall.toLowerCase())
         : true;
+      const branchMatch = filterState.branchFilter
+        ? e.branch
+            ?.toLowerCase()
+            .includes(filterState.branchFilter.toLowerCase())
+        : true;
       const nameMatch = filterState.searchFilter
-        ? e.full_name
+        ? e.lot_no
             ?.toLowerCase()
             .includes(filterState.searchFilter.toLowerCase())
         : true;
-
-      return chitMatch && nameMatch;
+      return chitMatch && nameMatch && branchMatch;
     });
 
   useEffect(() => {
@@ -320,6 +685,82 @@ export default function Dues() {
     payments = [],
   } = getAllCheques?.data || {};
   const allChequesList = [...individuals, ...installments, ...payments];
+  const filteredCheques = getAllCheques?.data?.brs?.filter(
+    (item) => item.cheque_status === "Bounced",
+  );
+  const filteredWithBranch = headOffice
+    ? filteredCheques
+    : filteredCheques?.filter((item) => item.branch === branch);
+  const createPayments = (paymentCharges?.data ?? [])?.flatMap((item) => {
+    const rows = [];
+
+    if (item?.incidental_charge_value) {
+      const incidental = item.incidental_charge_value;
+
+      if (incidental?.is_payment_charge_paid !== true) {
+        rows.push({
+          ...item,
+          charge_type: incidental?.charge_type,
+          incidental_charge_value: incidental,
+          property_advocate_charge_value: null,
+          payment_charge_status:
+            item?.incidental_charge_value?.payment_charge_status,
+        });
+      }
+    }
+
+    if (item?.property_advocate_charge_value) {
+      const advocate = item.property_advocate_charge_value;
+
+      if (advocate?.is_payment_charge_paid !== true) {
+        rows.push({
+          ...item,
+          charge_type: advocate?.charge_type,
+          property_advocate_charge_value: advocate,
+          incidental_charge_value: null,
+          payment_charge_status:
+            item?.property_advocate_charge_value?.payment_charge_status,
+        });
+      }
+    }
+
+    return rows;
+  });
+  const createIndividualCharges = individualCharge?.data?.filter(
+    (item) =>
+      item.indiv_charge_status === "Notice Charge Created" ||
+      item.indiv_charge_status === "Suit Charge Created",
+  );
+
+  const filteredIndividualCharge = headOffice
+    ? createIndividualCharges
+    : createIndividualCharges?.filter((item) => item.branch === branch);
+
+  const incidentalData = createPayments
+    ?.filter((item) => item?.incidental_charge_value)
+    ?.map((item) => ({
+      ...item,
+      charge_type: "Incidental Charges",
+      branch: item.incidental_charge_value.branch,
+    }));
+
+  const advocateData = createPayments
+    ?.filter((item) => item?.property_advocate_charge_value)
+    ?.map((item) => ({
+      ...item,
+      charge_type: "Property Advocate Charges",
+      branch: item.property_advocate_charge_value.branch,
+    }));
+
+  const paymentChargeList = [...incidentalData, ...advocateData];
+
+  const filteredPaymentChargeList = headOffice
+    ? paymentChargeList
+    : paymentChargeList.filter((item) => item.branch === branch);
+
+  const filteredCombineCheque = headOffice
+    ? getAllCombineCheque?.data
+    : getAllCombineCheque?.data?.filter((item) => item.branch === branch);
 
   const filteredData = (() => {
     switch (selected) {
@@ -327,22 +768,20 @@ export default function Dues() {
         return filterBySearch(basePaidinstallments); // All
       case 1:
         return filterBySearch(
-          basePaidinstallments.filter((item) => item.ins_no === 0)
+          basePaidinstallments?.filter((item) => item.ins_no === 0),
         ); //Application Transfer
       case 2:
         return filterBySearch(
-          basePaidinstallments.filter((item) => item.ins_no !== 0)
+          basePaidinstallments?.filter((item) => item.ins_no !== 0),
         ); // Subscription
       case 3:
-        return filterBySearch(paymentChargeList); // Payment Charges
+        return filterBySearch(filteredPaymentChargeList);
       case 4:
-        return filterBySearch(
-          allChequesList?.filter(
-            (item) => item.payment_type.cheque_status === "Bounced"
-          )
-        ); // BRS
+        return filterBySearch(filteredWithBranch);
       case 5:
-        return filterBySearch(individualChargeList); // individualCharges
+        return filterBySearch(createIndividualCharges);
+      case 6:
+        return filterBySearch(filteredCombineCheque);
       default:
         return [];
     }
@@ -352,7 +791,7 @@ export default function Dues() {
 
   const updateChitIds = (selectedIds) => {
     const selectedFilteredData = basePaidinstallments?.filter((item) =>
-      selectedIds.includes(item.id)
+      selectedIds.includes(item.id),
     );
     const applicantIds = selectedFilteredData?.map((item) => item.applicant_id);
     setChitIds(applicantIds || []);
@@ -380,20 +819,58 @@ export default function Dues() {
   };
 
   const getapplicantids = filteredData?.filter((item) =>
-    selectedIds?.includes(item.id)
+    selectedIds?.includes(item.id),
   );
 
   const handleConvert = () => {
     setSelectedRowData(getapplicantids);
     const allSame = getapplicantids?.every(
-      (item) => item.applicant_id === getapplicantids[0]?.applicant_id
+      (item) => item.applicant_id === getapplicantids?.[0]?.applicant_id,
     );
-
     if (!allSame) {
       Helpers.notifyError("Selected rows must have the same Applicant ID");
       return;
     }
-    setDueShowForm(true);
+    const selectedInsNums = getapplicantids
+      .map((i) => i.ins_no)
+      .sort((a, b) => a - b);
+
+    const minSelected = Math.min(...selectedInsNums);
+
+    setMinimalSelect(minSelected);
+    const previousUnpaid = getUnPaids?.find(
+      (item) => item.ins_no < minSelected && item.ins_paid !== "paid",
+    );
+
+    if (previousUnpaid) {
+      toast.error(`Installment ${previousUnpaid.ins_no} must be paid first`);
+      return;
+    }
+
+    let missingUnpaid = null;
+
+    for (let i = 0; i < selectedInsNums.length - 1; i++) {
+      const start = selectedInsNums[i];
+      const end = selectedInsNums[i + 1];
+
+      for (let num = start + 1; num < end; num++) {
+        const found = getUnPaids?.find((item) => item.ins_no === num);
+
+        if (found && found.ins_paid !== "paid") {
+          missingUnpaid = num;
+          break;
+        }
+      }
+
+      if (missingUnpaid) break;
+    }
+
+    if (missingUnpaid) {
+      toast.error(`Installment ${missingUnpaid} is not paid`);
+      return;
+    }
+
+    getInstaments(getapplicantids?.[0]?.applicant_id);
     setSelectedBulk(true);
   };
 
@@ -401,14 +878,11 @@ export default function Dues() {
     setFilterState({
       filteredall: "",
       searchFilter: "",
+      branchFilter: headOffice ? "" : branch,
     });
     setSelectedIds([]);
     setChitIds([]);
-  };
-
-  const openTransferModal = () => {
-    setModalType("charges & discount");
-    setModalOpen(true);
+    // setSelectedRowData([])
   };
 
   const openPaymentCharge = (rowData) => {
@@ -417,9 +891,15 @@ export default function Dues() {
     setModalOpen(true);
   };
 
-    const openBRSCharge = (rowData) => {
+  const openBRSCharge = (rowData) => {
     setSelectedRowData(rowData);
     setModalType("BRSCharge");
+    setModalOpen(true);
+  };
+
+  const openGroupChits = (rowData) => {
+    setSelectedRowData(rowData);
+    setModalType("GroupedChits");
     setModalOpen(true);
   };
 
@@ -460,43 +940,97 @@ export default function Dues() {
     {
       icon: (
         <TooltipHover
-          title={"Records"}
+          title={"Due Payment Track"}
           icon={
-            <MdFollowTheSigns
-              size={hoverIndex === 4 ? 25 : 20}
+            <BsCollectionFill
+              size={hoverIndex === 1 ? 25 : 20}
               color="rgb(228, 187, 109)"
             />
           }
         />
       ),
-      name: "records",
+      name: "due_payment_track",
     },
   ];
 
-  const calculateExcessAmount = (chit_id, installment) => {
-    if (!chit_id || !installment || !installment.length) return 0;
-    const getInsTotal = Helpers.convertValue(chit_id);
-    const paidDueTotal = installment.reduce(
-      (acc, item) => (item.ins_paid === "paid" ? acc + item.ins_due : acc),
-      0
-    );
-    return Math.round(getInsTotal - paidDueTotal);
+  const lotList = (application?.data || [])
+    ?.filter((item) => {
+      return (
+        item.chit_id === filterState.filteredall &&
+        item.app_status === "Final Level Approved" &&
+        item.lot_no !== "MFC-00" &&
+        (headOffice || item.branch === branch)
+      );
+    })
+    ?.map((item, index) => ({
+      id: index + 1,
+      name: `${item.lot_no} (${item.full_name})`,
+    }));
+
+  const sortedData = lotList?.sort((a, b) => {
+    const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+    const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+    return numA - numB;
+  });
+
+  const handleCollectReceipt = async (receiptData, options = {}) => {
+    setIsGenerating(true);
+    try {
+      const result = await collectionReceiptPDF(receiptData, options);
+      const filename = `Collection_Receipt_${receiptData.receipt_no}.pdf`;
+      if (result.success) {
+        // Helpers.notifySuccess(`PDF generated successfully: ${filename}`);
+      } else {
+        Helpers.notifyError(`Error generating PDF: ${result.error}`);
+      }
+    } catch (error) {
+      Helpers.notifyError(`Error: ${error.message}`);
+    } finally {
+      setIsGenerating(false);
+      setModalOpen(false);
+    }
+  };
+  const handlePreview = async (receiptData, options = {}) => {
+    setIsGenerating(true);
+    try {
+      const result = await collectionReceiptPDF(receiptData, {
+        ...options,
+        returnBlob: true,
+      });
+      if (result.success && result.blob) {
+        const blobUrl = URL.createObjectURL(result.blob);
+        setPreviewPages([blobUrl]);
+        setShowPreview(true);
+      } else {
+        Helpers.notifyError(`Preview error: ${result.error}`);
+      }
+    } catch (error) {
+      Helpers.notifyError(`Error: ${error.message}`);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
+      {isGenerating && <Loader />}
       <Card
         sx={{
           background: background_color,
-          backdropFilter: "blur(10px)",
           padding: "12px",
+          backdropFilter: "blur(10px)",
         }}
       >
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <Box>
             {!DueShowForm && (
               <Box>
-                <TabComponent data={tableHeading} setSelected={setSelected} />
+                <TabComponent
+                  data={tableHeading}
+                  setSelected={setSelected}
+                  selected={selected}
+                />
                 <Grid
                   container
                   spacing={2}
@@ -507,25 +1041,45 @@ export default function Dues() {
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <DropDown
-                      isLabel
-                      label="Chit Id"
-                      isSearch
-                      data={getAllChits}
-                      value={filterState.filteredall}
-                      onChange={handleAll}
-                    />
-                  </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <SearchComponent
-                      isLabel
-                      labelSearch={"User Name"}
-                      placeholder="Search Username"
-                      value={filterState.searchFilter}
-                      onChange={handleSearch}
-                    />
-                  </Grid>
+                  {selected !== 6 && (
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Chit Id"
+                        isSearch
+                        data={sortedChit}
+                        value={filterState.filteredall}
+                        onChange={handleAll}
+                      />
+                    </Grid>
+                  )}
+                  {selected !== 6 && (
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        isSearch
+                        label={"Member Name"}
+                        data={sortedData}
+                        placeholder="Search Lot No"
+                        value={filterState.searchFilter.toUpperCase()}
+                        onChange={handleSearch}
+                      />
+                    </Grid>
+                  )}
+                  {/* {[0, 1, 2, 6].includes(selected) && ( */}
+                  {(headOffice || selected === 6) && (
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Branch"
+                        isSearch
+                        data={branchList}
+                        value={filterState.branchFilter}
+                        onChange={handleBranch}
+                      />
+                    </Grid>
+                  )}
+                  {/* )} */}
                   <Box
                     sx={{
                       display: "flex",
@@ -536,7 +1090,24 @@ export default function Dues() {
                   >
                     <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
-                  {getapplicantids?.length !== 0 && (
+                  {selected === 6 && (
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "2rem",
+                        marginTop: 5,
+                        ml: "auto",
+                      }}
+                    >
+                      <TouchButton
+                        success
+                        text={"Add Grouped Cheque"}
+                        onClick={openGroupChits}
+                      />
+                    </Box>
+                  )}
+                  {getapplicantids?.length > 1 && (
                     <Box
                       sx={{
                         display: "flex",
@@ -557,34 +1128,47 @@ export default function Dues() {
                     selected === 0
                       ? app_transfer_head
                       : selected === 1
-                      ? app_transfer_head
-                      : selected === 2
-                      ? app_subscribe_head
-                      : selected === 3
-                      ? app_charges_head
-                      : selected === 4
-                      ? app_brs_head
-                      : app_indivual_charges_head
+                        ? app_transfer_head
+                        : selected === 2
+                          ? app_subscribe_head
+                          : selected === 3
+                            ? app_charges_head
+                            : selected === 4
+                              ? app_brs_head
+                              : selected === 5
+                                ? app_indivual_charges_head
+                                : groupedChequeHead
                   }
                   rows={filteredData}
                   openModal={true}
+                  sort={"desc"}
                   loading={loading}
                   selectedData={
                     [0, 1, 2].includes(selected)
                       ? openApplicationModel
                       : [3, 5].includes(selected)
-                      ? openPaymentCharge
-                      : openBRSCharge
+                        ? openPaymentCharge
+                        : selected === 4
+                          ? openBRSCharge
+                          : openGroupChits
                   }
-                  // selectedData={
-                  //   [0, 1, 2].includes(selected)
-                  //     ? openApplicationModel
-                  //     : selected === 3
-                  //     ? openPaymentCharge
-                  //     : selected === 4
-                  //     ? openBRSCharge
-                  //     : openIndivialCharge
-                  // }
+                  {...([0, 1, 2].includes(selected) && {
+                    isPagination: true,
+                    activePage: currentPage,
+                    limit: rowsPerPage,
+                    pageCount: totalPages,
+                    handlePaginationPageChange: onPageChange,
+                    handlePaginationRowsPerPageChange: handleRowsPerPage,
+                  })}
+                  {...(![0, 1, 2].includes(selected) && {
+                    isPagination: false,
+                    getTotalPage: handleCurrentPage,
+                    getTotalRowPage: handleCurrentRowPage,
+                    onPageChange: handlePageChange,
+                    onRowsPerPageChange: handleRowsPerPageChange,
+                    initialCurrentPage: currentPage,
+                    initialRowsPerPage: rowsPerPage,
+                  })}
                 />
               </Box>
             )}
@@ -602,6 +1186,7 @@ export default function Dues() {
                   }}
                   onClick={() => {
                     setDueShowForm(false);
+                    // setSelectedIds([]);
                   }}
                 >
                   Back
@@ -613,41 +1198,111 @@ export default function Dues() {
                   selectedData={selectedRowData}
                   modalForm
                   selectBulk={selectBulk}
-                  openTransferModal={openTransferModal}
+                  // openTransferModal={openTransferModal}
+                  back={() => setDueShowForm(false)}
                   getInstallment={installment?.installments}
+                  getSingleApplicant={installment?.application?.[0]}
+                  isWinner={isWinnered ? "Winner" : "Not Winner"}
+                  bankingList={bankList}
                   excessAmount={installment?.excess_amount}
                   setShowForm={setDueShowForm}
+                  onPrint={handleCollectReceipt}
+                  onPreview={handlePreview}
+                  rocNo={rocNumber}
+                  divident={isDivident}
+                  onSaveSuccess={() =>
+                    fetchData(currentPage, rowsPerPage, selected)
+                  }
+                  onEditUpdated={handleDuesUpdated}
                 />
               </Box>
             )}
           </Box>
+          {showPreview && previewPages.length > 0 && (
+            <Dialog
+              open={showPreview}
+              onClose={() => {
+                previewPages.forEach((url) => URL.revokeObjectURL(url));
+                setPreviewPages([]);
+                setShowPreview(false);
+              }}
+              fullWidth
+              PaperProps={{
+                sx: { overflow: "hidden" },
+              }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "10px 16px",
+                  background: "#1a2e5a",
+                }}
+              >
+                <span
+                  style={{
+                    color: "white",
+                    fontWeight: 600,
+                    fontSize: 16,
+                  }}
+                >
+                  Receipt Preview
+                </span>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  sx={{ color: "white", borderColor: "white" }}
+                  onClick={() => {
+                    previewPages.forEach((url) => URL.revokeObjectURL(url));
+                    setPreviewPages([]);
+                    setShowPreview(false);
+                  }}
+                >
+                  Close
+                </Button>
+              </Box>
+              <Box sx={{ height: "85vh", overflow: "hidden" }}>
+                {previewPages[0] && (
+                  <iframe
+                    src={previewPages[0]}
+                    width="100%"
+                    height="100%"
+                    title="PDF Preview"
+                    style={{ border: "none" }}
+                  />
+                )}
+              </Box>
+            </Dialog>
+          )}
         </Grid>
       </Card>
       <ModalComponent
         open={modalOpen}
+        key={modalOpen ? "open" : "closed"}
         selectedData={selectedRowData}
         onClose={closeModal}
+        onPrint={handleCollectReceipt}
+        rocNum={rocNumber}
         selectedProp={
-          modalType === "charges & discount"
-            ? "chargeCreation"
-            : modalType === "paymentCharge"
+          modalType === "paymentCharge"
             ? "paymentChargeCreation"
             : modalType === "BRSCharge"
-            ? "BRSChargeCreation"
-            : ""
+              ? "BRSChargeCreation"
+              : "GroupedChitCreation"
         }
         title={
-          modalType === "charges & discount"
-            ? "Charges & Discounts"
-            : modalType === "paymentCharge"
+          modalType === "paymentCharge"
             ? "Administrative Charges"
             : modalType === "BRSCharge"
-            ? "BRS Charges"
-            : ""
+              ? "BRS Charges"
+              : "Grouped Chits"
         }
         width={"600px"}
-        applications={application}
-        dropDownData={[chequeStatus]}
+        height={modalType === "GroupedChits" && "auto"}
+        applications={application?.data}
+        dropDownData={[local.checkStatus, getAllBranch]}
+        bankingList={bankList}
       />
     </div>
   );

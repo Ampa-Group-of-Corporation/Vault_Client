@@ -7,7 +7,7 @@ import TableComponent from "./TableComponent";
 import ModalComponent from "./ModalComponent";
 import dayjs from "dayjs";
 import Loader from "./loader/Loader";
-import  instance  from "../utills/instance";
+import instance from "../utills/instance";
 import moment from "moment/moment";
 import SweetAlert from "./SweetAlert";
 import { useDispatch, useSelector } from "react-redux";
@@ -21,14 +21,18 @@ import Helpers from "../utills/Helpers";
 const Proposed = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [selectedYear, setSelectedYear] = useState(null);
-  const [selectedOgYear, setSelectedOgYear] = useState(null);
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [selectedRowData, setSelectedRowData] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
   const [proposedAlert, setProposedAlert] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const gridRef = React.useRef();
+
   const dispatch = useDispatch();
   const getProposedGroup = useSelector((state) =>
-    getResourceCode(state, "getAllProposedGroups")
+    getResourceCode(state, "getAllProposedGroups"),
   );
   const [proposedCreation, setProposedCreation] = useState([]);
   const allIds = Array.isArray(proposedCreation)
@@ -47,8 +51,31 @@ const Proposed = () => {
     setSelectedIds((prevSelectedIds) =>
       prevSelectedIds.includes(id)
         ? prevSelectedIds.filter((selectedId) => selectedId !== id)
-        : [...prevSelectedIds, id]
+        : [...prevSelectedIds, id],
     );
+  };
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
   };
 
   const heading = [
@@ -65,22 +92,26 @@ const Proposed = () => {
           <span>S No</span>
         </div>
       ),
-      transform: (value) => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <Checkbox
-            sx={{ color: "white" }}
-            onChange={() => toggleSelection(value)}
-            checked={selectedIds.includes(value)}
-          />
-          <span>{value}</span>
-        </div>
-      ),
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <Checkbox
+              sx={{ color: "white" }}
+              onChange={() => toggleSelection(value)}
+              checked={selectedIds.includes(value)}
+            />
+            {/* <span>{serialNo}</span> */}
+          </div>
+        );
+      },
+      noSort: true,
     },
     {
       id: 2,
       head: "proposed_date",
       transform: (e) => {
-        return moment(e).utc().format("DD-MM-YYYY");
+        return moment(e).format("DD-MM-YYYY");
       },
     },
     {
@@ -89,9 +120,9 @@ const Proposed = () => {
       change: (e) => {
         return "Chit Amount";
       },
-      transform:(e) =>{
-        return Helpers.priceFormate(e)
-      }
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
     },
     {
       id: 4,
@@ -108,6 +139,7 @@ const Proposed = () => {
   };
   const handleonCloseModal = () => {
     setModelCreation(false);
+    setSelectedRowData([]);
   };
 
   const handleProposedModel = (rowData) => {
@@ -118,7 +150,6 @@ const Proposed = () => {
   const handleYearChange = (date) => {
     const { value } = date?.target;
     setSelectedYear(value);
-    setSelectedOgYear(dayjs(value).year());
   };
 
   useEffect(() => {
@@ -130,7 +161,7 @@ const Proposed = () => {
   const handleUpdate = async () => {
     try {
       const updatedData = await dispatch(
-        fetchDynamicResource({ resourceType: "getAllProposedGroups" })
+        fetchDynamicResource({ resourceType: "getAllProposedGroups" }),
       ).unwrap();
 
       if (Array.isArray(updatedData?.data)) {
@@ -142,27 +173,27 @@ const Proposed = () => {
   };
 
   const proposedFilterData = proposedCreation?.length
-    ? proposedCreation.filter((entry) =>
-        selectedOgYear
-          ? dayjs(entry.proposed_date).year() === selectedOgYear
-          : true
-      )
+    ? proposedCreation.filter((entry) => {
+        return selectedYear ? entry.proposed_date === selectedYear : true;
+      })
     : [];
 
   const handleDeleteRows = async () => {
     try {
       setProposedCreation((prev) =>
-        prev.filter((item) => !selectedIds.includes(item.id))
+        prev.filter((item) => !selectedIds.includes(item.id)),
       );
       await Promise.all(
         selectedIds.map((id) =>
           dispatch(
-            deleteDynamicResource({ resourceType: `deleteProposedGroup/${id}` })
-          ).unwrap()
-        )
+            deleteDynamicResource({
+              resourceType: `deleteProposedGroup/${id}`,
+            }),
+          ).unwrap(),
+        ),
       );
       await dispatch(
-        fetchDynamicResource({ resourceType: "getAllProposedGroups" })
+        fetchDynamicResource({ resourceType: "getAllProposedGroups" }),
       );
       setSelectedIds([]);
       setProposedAlert(false);
@@ -185,20 +216,17 @@ const Proposed = () => {
 
   const handleResetDate = () => {
     setSelectedYear(null);
-    setSelectedOgYear(null);
   };
 
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card sx={{ background: background_color }}>
         <Box>
           <>
             <Grid container spacing={2} p={2}>
               <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                 <DateComponent
-                  label="Select Year"
-                  views={["year"]}
-                  format="YYYY"
+                  label="Select Date"
                   value={selectedYear}
                   onChange={handleYearChange}
                 />
@@ -236,8 +264,8 @@ const Proposed = () => {
               </Grid>
               {proposedAlert && (
                 <SweetAlert
-                  title="Proposed Details "
-                  text="Are You Sure"
+                  title="Proposed Group Removal"
+                  text="Are you sure you want to remove this proposed group?"
                   icon="error"
                   showConfirmButton={true}
                   confirmButtonText="Confirm"
@@ -257,10 +285,17 @@ const Proposed = () => {
               selectedData={handleProposedModel}
               openModal
               loading={loadingRedux}
+              getTotalPage={handleCurrentPage}
+              getTotalRowPage={handleCurrentRowPage}
+              onPageChange={handlePageChange}
+              onRowsPerPageChange={handleRowsPerPageChange}
+              initialCurrentPage={currentPage}
+              initialRowsPerPage={rowsPerPage}
             />
           </Box>
           <ModalComponent
             open={modelCreation}
+            key={modelCreation ? "open" : "closed"}
             onClose={handleonCloseModal}
             update={handleUpdate}
             selectedProp="proposedCreation"

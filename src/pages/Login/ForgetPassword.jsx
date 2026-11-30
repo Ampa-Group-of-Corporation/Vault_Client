@@ -1,22 +1,14 @@
 import React, { useEffect, useState } from "react";
 import "./login.css";
-import ForgetPasswordImg from "../../components/assets/vault_image.png";
 import InputComponent from "../../components/InputComponent";
 import OtpConfirmation from "../../components/OtpConfirmation";
 import { useNavigate } from "react-router-dom";
 import Bg from "../../components/assets/Images/01.jpg";
 import LoginImg1 from "../../components/assets/vault_image.png";
-import  instance  from "../../utills/instance";
-import {
-  notifyError,
-  notifySuccess,
-} from "../../components/NotificationService/Notification";
-import { signInWithEmailAndPassword } from "firebase/auth";
 import { useDispatch, useSelector } from "react-redux";
 import Loader from "../../components/loader/Loader";
 import { createDynamicResource } from "../../redux/resourceSlice";
 import { toast } from "react-toastify";
-// import { auth } from "../../utills/firebase_config";
 
 const ForgetPassword = () => {
   const [employeeId, setEmployeeId] = useState("");
@@ -31,33 +23,43 @@ const ForgetPassword = () => {
 
   const [state, setState] = useState({ emp_id: "", email: "" });
   const [newPwd, setNewPwd] = useState({ newPwd: "", confirm_password: "" });
+  const [pwdError, setPwdError] = useState("");
+  const [confirmError, setConfirmError] = useState("");
+
   const handlechange = async (e) => {
     const { name, value } = e.target;
     setState({ ...state, [name]: value });
   };
   const handleNewPasswordChange = (e) => {
     const { name, value } = e.target;
-    setNewPwd({ ...newPwd, [name]: value });
-  };
 
-  // const auth_creditials = async () => {
-  //   const postData = {
-  //     emp_id: `EMP_MFC_${state.emp_id}`,
-  //   };
-  //   try {
-  //     const response = await dispatch(
-  //       createDynamicResource({
-  //         resourceType: "auth_creditials",
-  //         data: postData,
-  //       })
-  //     );
-  //     console.log(response.payload.data.data, "response from the redux");
-  //     return { data: response.payload.data.data, status: response.payload.data.data };
-  //   } catch (error) {
-  //     // console.log("error while login........", error);
-  //     toast.error("Invalid Employee Id")
-  //   }
-  // };
+    const passwordRegex = /^[A-Za-z0-9@#$]*$/;
+
+    if (!passwordRegex.test(value)) return;
+
+    if (value.length > 8) return;
+
+    if (name === "newPwd") {
+      if (value.length > 0 && value.length < 8) {
+        setPwdError("Password must be exactly 8 characters");
+      } else {
+        setPwdError("");
+      }
+    }
+
+    if (name === "confirm_password") {
+      if (value.length > 0 && value.length < 8) {
+        setConfirmError("Password must be exactly 8 characters");
+      } else {
+        setConfirmError("");
+      }
+    }
+
+    setNewPwd((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
   const auth_creditials = async () => {
     const postData = {
@@ -69,7 +71,7 @@ const ForgetPassword = () => {
         createDynamicResource({
           resourceType: "auth_creditials",
           data: postData,
-        })
+        }),
       );
 
       const data = response?.payload?.data?.data;
@@ -104,7 +106,7 @@ const ForgetPassword = () => {
     const secs = seconds % 60;
     return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(
       2,
-      "0"
+      "0",
     )}`;
   };
 
@@ -128,12 +130,11 @@ const ForgetPassword = () => {
       emp_id: `EMP_MFC_${state.emp_id}`,
     };
     try {
-      // const otp_response = await instance.post("/forgetPassword", payload);
       const otp_response = await dispatch(
         createDynamicResource({
           resourceType: "forgetPassword",
           data: payload,
-        })
+        }),
       );
       if (otp_response.payload.data.status === 200) {
         setOpenOtpModal(true);
@@ -145,27 +146,83 @@ const ForgetPassword = () => {
   };
 
   const handleForgetPassword = async () => {
-    const { email, emp_id } = state;
+    const { newPwd: password, confirm_password } = newPwd;
+
+    setPwdError("");
+    setConfirmError("");
+
+    if (
+      (!password || password.trim() === "") &&
+      (!confirm_password || confirm_password.trim() === "")
+    ) {
+      toast.error("Please enter new password and confirm password", {
+        position: "top-center",
+      });
+      return;
+    }
+
+    let hasError = false;
+
+    if (!password || password.trim() === "") {
+      toast.error("New password is required", {
+        position: "top-center",
+      });
+      hasError = true;
+    } else if (password.length !== 8) {
+      setPwdError("Password must be exactly 8 characters");
+      hasError = true;
+    } else {
+      const passwordRegex = /^[A-Za-z0-9@#$]{8}$/;
+      if (!passwordRegex.test(password)) {
+        setPwdError("Password can only contain letters, numbers, @, #, $");
+        toast.error("Password can only contain letters, numbers, @, #, $", {
+          position: "top-center",
+        });
+        hasError = true;
+      }
+    }
+
+    if (!confirm_password || confirm_password.trim() === "") {
+      toast.error("Please confirm your password", {
+        position: "top-center",
+      });
+      hasError = true;
+    } else if (password && password !== confirm_password) {
+      toast.error("Passwords do not match", {
+        position: "top-center",
+      });
+      hasError = true;
+    }
+
+    if (hasError) return;
+
     const payload = {
-      email: email,
-      newPassword: newPwd?.confirm_password,
+      email: state.email,
+      newPassword: confirm_password,
     };
+
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "resetPassword",
           data: payload,
-        })
+        }),
       );
-      console.log(response, "response....");
-      if (response.payload.data.status === 200) {
-        setNewPwd({ ...newPwd, newPwd: "", confirm_password: "" });
+
+      if (response?.payload?.data?.status === 200) {
+        setNewPwd({ newPwd: "", confirm_password: "" });
+        setPwdError("");
+        setConfirmError("");
         navigation("/login");
       }
     } catch (error) {
       console.log("error while change the password ...", error);
+      toast.error("Failed to change password. Please try again.", {
+        position: "top-center",
+      });
     }
   };
+
   return (
     <div style={{ width: "100%" }}>
       {loadingRedux && <Loader />}
@@ -259,13 +316,49 @@ const ForgetPassword = () => {
                 name={"newPwd"}
                 value={newPwd.newPwd}
                 onChange={handleNewPasswordChange}
+                maxLength={8}
+                errorText={pwdError}
               />
+              {pwdError && (
+                <span
+                  style={{
+                    color: "#d32f2f",
+                    fontWeight: 600,
+                    fontFamily: "Garet",
+                    fontSize: "10px",
+                    textDecoration: "none",
+                    marginLeft: "5px",
+                    lineHeight: "1",
+                    letterSpacing: "1.5px",
+                  }}
+                >
+                  {pwdError}
+                </span>
+              )}
               <InputComponent
                 placeholder={"confirm password"}
                 name={"confirm_password"}
                 value={newPwd.confirm_password}
                 onChange={handleNewPasswordChange}
+                maxLength={8}
+                errorText={confirmError}
               />
+              {confirmError && (
+                <span
+                  style={{
+                    color: "#d32f2f",
+                    fontWeight: 600,
+                    fontFamily: "Garet",
+                    fontSize: "10px",
+                    textDecoration: "none",
+                    marginLeft: "5px",
+                    lineHeight: "1",
+                    letterSpacing: "1.5px",
+                  }}
+                >
+                  {confirmError}
+                </span>
+              )}
               <button className="login_btn" onClick={handleForgetPassword}>
                 Save
               </button>

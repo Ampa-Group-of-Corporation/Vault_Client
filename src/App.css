@@ -20,7 +20,7 @@ body {
 }
 :root {
   /* --font: "Garet", system-ui, sans-serif; */
-  --max-width: 1400px;
+  /* --max-width: 1400px; */
   --i-padding: 0.6rem;
   --o-padding: 1.6rem;
   --radius: 10px;
@@ -36,6 +36,32 @@ body {
   --c-card-side: #b1d0e040;
 }
 
+.swal2-textarea {
+  resize: none;
+  height: 100px !important;
+}
+.scroll-to-top {
+  height: 85vh;
+  overflow: auto;
+}
+
+.scroll-to-top::-webkit-scrollbar {
+  width: 1px;
+}
+
+.scroll-to-top::-webkit-scrollbar-thumb {
+  background-color: var(--background-color);
+  border-radius: 10px;
+}
+
+.scroll-to-top::-webkit-scrollbar-thumb:hover {
+  background-color: #555;
+}
+
+.scroll-to-top::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
 .home {
   background-image: url("../src/components/assets/Images/02.png");
   background-size: cover;
@@ -46,7 +72,6 @@ body {
   grid-template-columns: 50% 47%;
   place-items: center;
   column-gap: 2.7rem;
-  overflow: auto;
   padding-inline: 3rem;
 }
 .home::-webkit-scrollbar {
@@ -89,7 +114,8 @@ body {
 .item {
   max-width: 100px;
   aspect-ratio: 1/1;
-  box-shadow: 0 8px 8px rgba(0, 0, 0, 0.5),
+  box-shadow:
+    0 8px 8px rgba(0, 0, 0, 0.5),
     inset 0px 2px 2px rgba(255, 255, 255, 0.2);
   animation: fadeIn 0.5s linear 1 forwards;
   animation-delay: calc(0.2s * var(--i));
@@ -452,3 +478,52 @@ body {
   white-space: nowrap;
   font-size: 12px;
 }
+
+.compact-swal {
+  padding: 1rem !important;
+  width: 28em !important;
+  height: auto !important;
+}
+
+.compact-swal p {
+  margin: 4px 0 !important;
+}
+.compact-swal .swal2-title {
+  font-size: 1.2rem !important;
+}
+.wide-swal {
+  width: 650px !important;
+}
+.wide-swal .swal2-title {
+  font-size: 1.5rem !important;
+}
+.hide-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: rgba(255, 255, 255, 0.4) transparent; /* Firefox */
+}
+
+.hide-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.hide-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 10px;
+}
+
+.hide-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(10px);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.hide-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+/* .hide-scroll::-webkit-scrollbar {
+  width: 10px;
+} */

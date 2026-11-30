@@ -1,5 +1,5 @@
 import { Box, Button, Card, Dialog, Grid } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import {
@@ -20,30 +20,6 @@ import Loader from "../../components/loader/Loader";
 import TooltipHover from "../../utills/Tooltip";
 import moment from "moment";
 
-const paidHeading = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  {
-    id: 3,
-    head: "charge_paid_date",
-    change: () => "Charged Date",
-    transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
-    },
-  },
-  { id: 5, head: "chit_id" },
-  { id: 6, head: "applicant_id", change: () => "Member ID" },
-  { id: 7, head: "charge_type" },
-  { id: 8, head: "indiv_charge_status",change:() => "Charge Status" },
-
-  // { id: 10, head: "ins_approval_status", change: () => "Approval Status",transform:(e) =>{
-  //    return e
-  //   .split("_")
-  //   .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-  //   .join(" ")
-  // }},
-];
-
 const IndividualPaid = () => {
   const [filterState, setFilterState] = useState({
     filteredall: "",
@@ -51,14 +27,17 @@ const IndividualPaid = () => {
   });
   const [selectedRowData, setSelectedRowData] = useState(null);
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplicationDetails"),
   );
   const dispatch = useDispatch();
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
   const getAllIndividualCharges = useSelector((state) =>
-    getResourceCode(state, "getAllIndividualCharges")
+    getResourceCode(state, "getAllIndividualCharges"),
+  );
+  const winnerList = useSelector((state) =>
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   const [PaidShowForm, setPaidShowForm] = useState(false);
@@ -66,6 +45,60 @@ const IndividualPaid = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
   const [modelCreation, setModelCreation] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+
+  const paidHeading = [
+    {
+      id: 1,
+      head: "id",
+      // change: () => (
+      //   <div onClick={(event) => event.stopPropagation()}>
+      //     <span>S.No</span>
+      //   </div>
+      // ),
+      // transform: (value, index) => {
+      //   const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+      //   console.log("serialNo", serialNo);
+
+      //   return (
+      //     <div onClick={(event) => event.stopPropagation()}>
+      //       <span>{serialNo}</span>
+      //     </div>
+      //   );
+      // },
+    },
+    { id: 2, head: "lot_no" },
+    { id: 5, head: "chit_id" },
+    { id: 6, head: "applicant_id", change: () => "Member ID" },
+    { id: 7, head: "charge_type" },
+    { id: 8, head: "indiv_charge_status", change: () => "Charge Status" },
+     {
+      id: 3,
+      head: "charge_created_date",
+      transform: (e) => {
+        return e ? moment(e).format("DD-MM-YYYY") : "-";
+      },
+    },
+  ];
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
 
   const handleAll = (e) => {
     const chitId = e.target.value;
@@ -81,10 +114,30 @@ const IndividualPaid = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllIndividualCharges",
-        })
+        }),
       );
     }
   }, [dispatch, getAllIndividualCharges]);
+
+  useEffect(() => {
+    if (!application) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllApplicationDetails" }));
+    }
+  }, [dispatch, application]);
+
+  useEffect(() => {
+    if (!getAllChits) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+    }
+  }, [dispatch, getAllChits]);
+
+  useEffect(() => {
+    if (!winnerList) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
+      );
+    }
+  }, [dispatch, winnerList]);
 
   const applicationChitMatch = getAllIndividualCharges?.data?.filter((e) => {
     const chitIdMatch = filterState.filteredall
@@ -95,6 +148,20 @@ const IndividualPaid = () => {
     //   ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
     //   : true;
     return chitIdMatch; // && filterdName;
+  });
+
+  const winnerChitsList = useMemo(() => {
+    if (!getAllChits || !winnerList) return [];
+    return getAllChits?.filter((chit) =>
+      winnerList?.some((winner) => winner.chit_id === chit.name),
+    );
+  }, [getAllChits, winnerList]);
+
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
   });
 
   const arr = [
@@ -129,22 +196,16 @@ const IndividualPaid = () => {
   ];
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
-    setPaidShowForm(true);
+    setModelCreation(true);
   };
-  const openTransferModal = () => {
-    setModalType("payment_track");
-    setModalOpen(true);
-  };
-  const closeModal = () => {
-    setModalOpen(false);
-    setModalType("");
-  };
+
   const backwardModal = () => {
     setPaidShowForm(false);
   };
 
   const handleModalOpen = () => {
     setModelCreation(true);
+    setSelectedRowData([]);
   };
   const handleCloseModal = () => {
     setModelCreation(false);
@@ -179,18 +240,17 @@ const IndividualPaid = () => {
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                  <Grid item xl={3} lg={3} md={4} sm={6} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
                       isSearch
-                      data={getAllChits}
+                      data={sortedChit}
                       value={filterState.filteredall}
                       onChange={handleAll}
                     />
                   </Grid>
-
-                  <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                  <Grid item xl={3} lg={3} md={4} sm={6} xs={12}>
                     <Box
                       sx={{
                         display: "flex",
@@ -211,9 +271,15 @@ const IndividualPaid = () => {
                 <TableComponent
                   heading={paidHeading}
                   rows={applicationChitMatch}
-                  openModal={true}
+                  openModal
                   loading={loading}
                   selectedData={openApplicationModel}
+                  getTotalPage={handleCurrentPage}
+                  getTotalRowPage={handleCurrentRowPage}
+                  onPageChange={handlePageChange}
+                  onRowsPerPageChange={handleRowsPerPageChange}
+                  initialCurrentPage={currentPage}
+                  initialRowsPerPage={rowsPerPage}
                 />
               </Box>
             )}
@@ -242,7 +308,7 @@ const IndividualPaid = () => {
                   selectedData={selectedRowData}
                   modelPaid
                   modalForm
-                  openTransferModal={openTransferModal}
+                  // openTransferModal={openTransferModal}
                   back={backwardModal}
                   setShowForm={setPaidShowForm}
                 />
@@ -254,20 +320,14 @@ const IndividualPaid = () => {
           <ModalComponent
             title={"Individual Creation"}
             open={modelCreation}
+            key={modelCreation ? "open" : "closed"}
             onClose={handleCloseModal}
-            selectedProp="individualCretion"
+            selectedProp="ChargeFormCreation"
             width={"650px"}
-            applications={application}
+            applications={application?.data || []}
+            selectedData={[winnerChitsList, winnerList, selectedRowData]}
           />
         </Box>
-        <ModalComponent
-          open={modalOpen}
-          selectedData={selectedRowData}
-          onClose={closeModal}
-          selectedProp={modalType === "payment_track" ? "paymentTrack" : ""}
-          title={modalType === "payment_track" ? "Payment Track" : ""}
-          width={"50%"}
-        />
       </Card>
     </div>
   );

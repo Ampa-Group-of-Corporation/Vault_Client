@@ -25,13 +25,16 @@ import ApplicationForm from "../../components/ApplicationForm";
 import TableComponent from "../../components/TableComponent";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
+import TooltipHover from "../../utills/Tooltip";
+import Cookies from "universal-cookie";
 
 export default function GetSingleChit() {
   const { id } = useParams();
-  // const {chit_id}=id
   const [hoverIndex, setHoverIndex] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const branch = cookies.get("branch");
   const [selectedRowData, setSelectedRowData] = useState(false);
   const [selectedChitList, setSelectedChitList] = useState([]);
   const [filterState, setFilterState] = useState({
@@ -39,33 +42,35 @@ export default function GetSingleChit() {
     searchFilter: "",
   });
   const getAllBranch = useSelector(
-    (state) => state.resource.globalStore.getAllBranches
+    (state) => state.resource.globalStore.getAllBranches,
   );
   const loadingRedux = useSelector((state) => state.resource.loading);
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
 
   useEffect(() => {
     if (!getAllBranch) {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
-  }, [dispatch,getAllBranch]);
+  }, [dispatch, getAllBranch]);
 
-  const branch = getAllBranch?.branches?.map((item) => ({
+  const branchList = getAllBranch?.branches?.map((item) => ({
     id: item?.id,
     name: item?.branch,
   }));
 
   const getSingleChitApplication = async () => {
+    const resource = headOffice
+      ? `getAllApplicationByChitId?chit_id=${id}`
+      : `getAllApplicationByChitId?chit_id=${id}&branch=${branch}`;
     try {
       const response = await dispatch(
         fetchDynamicResource({
-          resourceType: `getAllApplicationByChitId?chit_id=${id}`,
-          // params:{
-          //   chit_id:id
-          // }
-        })
+          resourceType: resource,
+        }),
       );
-      
-      setSelectedChitList([response.payload.data]);
+      setSelectedChitList(response.payload.data || []);
     } catch (e) {
       console.log(e);
     }
@@ -80,96 +85,93 @@ export default function GetSingleChit() {
   const arr1 = [
     {
       icon: (
-        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+        <TooltipHover
+          title={"Personal Details"}
+          icon={
+            <FaUser
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
       ),
       name: "personal_details",
     },
     {
       icon: (
-        <FaAddressCard
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Other Details"}
+          icon={
+            <FaAddressCard
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "other_details",
     },
     {
       icon: (
-        <IoDocuments
-          size={hoverIndex === 5 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Document Details"}
+          icon={
+            <IoDocuments
+              size={hoverIndex === 5 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "document_details",
     },
     {
       icon: (
-        <GiWallet
-          size={hoverIndex === 2 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Personal Surety"}
+          icon={
+            <GiWallet
+              size={hoverIndex === 2 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "proposed_surety",
     },
-    {
-      icon: (
-        <PiWalletFill
-          size={hoverIndex === 3 ? 25 : 20}
-          color="rgb(228, 187, 109)"
-        />
-      ),
-      name: "surety_to_others",
-    },
-    {
-      icon: (
-        <MdFamilyRestroom
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
-        />
-      ),
-      name: "family_chit_details",
-    },
+    // {
+    //   icon: (
+    //     <PiWalletFill
+    //       size={hoverIndex === 3 ? 25 : 20}
+    //       color="rgb(228, 187, 109)"
+    //     />
+    //   ),
+    //   name: "surety_to_others",
+    // },
+    // {
+    //   icon: (
+    //     <TooltipHover
+    //       title={"Family Chit Details"}
+    //       icon={
+    //         <MdFamilyRestroom
+    //           size={hoverIndex === 4 ? 25 : 20}
+    //           color="rgb(228, 187, 109)"
+    //         />
+    //       }
+    //     />
+    //   ),
+    //   name: "family_chit_details",
+    // },
   ];
 
-  const updateData = async () => {
-    try {
-      const response = await dispatch(
-        fetchDynamicResource({
-          resourceType: `getAllApplicationByChitId`,
-          params:{
-            chit_id:id
-          }
-        })
-      );
-      if (response?.payload?.data) {
-        if (selectedRowData) {
-          const updatedSelected = response?.payload?.data.find(
-            (row) => row.id === selectedRowData.id
-          );
-          setSelectedRowData(updatedSelected || {});
-          setSelectedChitList([response.payload.data]);
-        }
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  const foremanApplication = selectedChitList?.foremanApplications || [];
+  const applications = selectedChitList?.applications || [];
 
-  useEffect(() => {
-    updateData();
-  }, []);
-  
-  const foremanApplication = selectedChitList[0]?.foremanApplications || [];
+  const filteredApp = applications.filter(
+    (app) => app?.app_status === "Final Level Approved",
+  );
 
-  const filteredApp =
-    //  selectedChitList[0]?.filter(
-    selectedChitList[0]?.applications?.filter(
-      (app) =>
-        app?.app_status !== "Application Transfered" &&
-        app?.app_final_approval === true
-    ) || [];
   const applicationChitMatch = [...foremanApplication, ...filteredApp]?.filter(
-    // const applicationChitMatch = filteredApp?.filter(
     (e) => {
       const filterdName = filterState.searchFilter
         ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
@@ -181,7 +183,7 @@ export default function GetSingleChit() {
         : true;
 
       return filterdName && branchMatch;
-    }
+    },
   );
 
   const handleAll = (e) => {
@@ -277,16 +279,18 @@ export default function GetSingleChit() {
                         gap: "1rem",
                       }}
                     >
-                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <DropDown
-                          isLabel
-                          label="Branch"
-                          isSearch
-                          data={branch}
-                          value={filterState.filteredall}
-                          onChange={handleAll}
-                        />
-                      </Grid>
+                      {headOffice && (
+                        <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                          <DropDown
+                            isLabel
+                            label="Branch"
+                            isSearch
+                            data={branchList}
+                            value={filterState.filteredall}
+                            onChange={handleAll}
+                          />
+                        </Grid>
+                      )}
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                         <SearchComponent
                           isLabel
@@ -296,7 +300,14 @@ export default function GetSingleChit() {
                           onChange={handleSearch}
                         />
                       </Grid>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "2rem",
+                          marginTop: 5,
+                        }}
+                      >
                         <TouchButton
                           error
                           text={"Reset"}
@@ -304,16 +315,16 @@ export default function GetSingleChit() {
                         />
                       </Box>
                     </Grid>
-                      <TableComponent
-                        heading={local.getsingleappHeading}
-                        rows={applicationChitMatch}
-                        openModal
-                        loading={loadingRedux}
-                        selectedData={(e) => {
-                          setSelectedRowData(e);
-                          setShowForm(true);
-                        }}
-                      />
+                    <TableComponent
+                      heading={local.getsingleappHeading}
+                      rows={applicationChitMatch}
+                      openModal
+                      loading={loadingRedux}
+                      selectedData={(e) => {
+                        setSelectedRowData(e);
+                        setShowForm(true);
+                      }}
+                    />
                   </Box>
                 </>
               )}
@@ -326,7 +337,6 @@ export default function GetSingleChit() {
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
                   modelApplication
-                  updateData={updateData}
                   setShowForm={setShowForm}
                 />
               )}

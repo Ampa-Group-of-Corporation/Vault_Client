@@ -1,8 +1,24 @@
-import axios from "axios"
+import axios from "axios";
+import Cookies from "universal-cookie";
+import { getApiBaseUrl } from "./apiConfig";
 
-const baseUrl= 'http://192.168.1.2:8085/'
- export const instance=axios.create({
-  baseURL:baseUrl
-})
+const instance = axios.create({
+  baseURL: getApiBaseUrl(),
+});
+
+instance.interceptors.request.use(
+  (config) => {
+    const cookies = new Cookies();
+    const empId = cookies.get("emp_id");
+    if (empId) {
+      config.headers["Employee-ID"] = empId;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  },
+);
 
 export default instance;
+

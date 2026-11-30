@@ -1,6 +1,6 @@
 :root {
   /* --font: "Montserrat", system-ui, sans-serif; */
-  --max-width: 1400px;
+  /* --max-width: 1400px; */
   --i-padding: 0.6rem;
   --o-padding: 1.6rem;
   --radius: 10px;
@@ -84,6 +84,13 @@ html::-webkit-scrollbar-thumb {
     position: relative;
   } */
 
+.mobile-menu {
+  height: 67.5vh;
+  overflow-y: scroll;
+}
+.mobile-menu::-webkit-scrollbar {
+  width: 0;
+}
 main .menu:hover,
 main .menu:active,
 main .mobile-menu:hover,
@@ -104,7 +111,7 @@ main .mobile-menu:active {
   max-width: 55px;
 }
 .dashboard-container .menu .avatar-name {
-display: grid;
+  display: grid;
 }
 .dashboard-container .menu .avatar-name .name {
   color: var(--c-elements);
@@ -112,7 +119,6 @@ display: grid;
   white-space: nowrap;
   transition: all 0.2s ease;
   user-select: none;
-
 }
 .dashboard-container .menu:hover .avatar-name .name,
 main .menu:active .avatar-name .name {
@@ -489,7 +495,8 @@ main .content {
 .ant-picker-dropdown .ant-picker-panel-container {
   background: rgba(255, 255, 255, 0.13);
   backdrop-filter: blur(10px);
-  transition: opacity 289ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+  transition:
+    opacity 289ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
     transform 192ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   /* width: '90%'; */
   align-items: center;
@@ -518,7 +525,9 @@ main .content {
 }
 .pop-over-content {
   padding: 10px;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
 }
 .pop-over-content:hover {
   background-color: #e6f7ff; /* Change to your desired hover color */

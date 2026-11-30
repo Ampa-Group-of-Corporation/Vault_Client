@@ -1,5 +1,6 @@
 import moment from "moment";
 import Helpers from "./Helpers";
+import { Box, Typography } from "@mui/material";
 
 const getAllSuretyMembers = [
   {
@@ -50,26 +51,11 @@ const getAllSuretyMembers = [
   },
 ];
 
-const installmentDues = [
-  { id: 1, head: "ins_no" },
-  { id: 2, head: "ins_dividend", change: () => "Dividend" },
-  {
-    id: 3,
-    head: "ins_due_date",
-    change: () => "Paid Date",
-    transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
-    },
-  },
-  { id: 4, head: "ins_due" },
-  { id: 6, head: "ins_status", change: () => "Status" },
-  { id: 7, head: "ins_approval_status", change: () => "Approved Details" },
-];
-
 const salutation = [
   { id: 1, name: "mr" },
   { id: 2, name: "mrs" },
-  { id: 3, name: "mis" },
+  { id: 3, name: "miss" },
+  { id: 4, name: "m/s" },
 ];
 const gender = [
   { id: 1, name: "male" },
@@ -104,10 +90,16 @@ const nominee_relationship = [
   { id: 14, name: "Grand_Father" },
   { id: 15, name: "Grand_Mother" },
   { id: 16, name: "Grand_Son" },
-  { id: 13, name: "Grand_Daughter" },
-  { id: 14, name: "Niece" },
-  { id: 15, name: "Nephew" },
+  { id: 17, name: "Grand_Daughter" },
+  { id: 18, name: "Niece" },
+  { id: 19, name: "Nephew" },
+  { id: 20, name: "Friend" },
+  { id: 21, name: "Partner" },
+  { id: 22, name: "Proprietor" },
+  { id: 23, name: "Proprietrix" },
+  { id: 24, name: "Cousin" },
 ];
+
 const suretyDataType = [
   { id: 1, name: "Surety To" },
   { id: 2, name: "Surety From" },
@@ -191,12 +183,15 @@ const personalSurety = [
 const employeeRights = [
   { id: 1, name: "first_approval" },
   { id: 2, name: "final_approval" },
-  { id: 3, name: "no_rights" },
+  { id: 3, name: "read_and_write" },
+  { id: 4, name: "no_rights" },
+  { id: 5, name: "all" },
 ];
 
 const source_income = [
   { id: 1, name: "current_employment" },
   { id: 2, name: "current_business" },
+  { id: 3, name: "others" },
 ];
 
 const nearestPolice = [{ id: 1, name: "Mayiladuturai" }];
@@ -210,7 +205,6 @@ const paidHeadings = [
   { id: 3, head: "Details" },
 ];
 
-
 const paidDetails = [];
 
 const commonApplicationLabels = [
@@ -221,31 +215,37 @@ const commonApplicationLabels = [
   { id: 5, name: "Driving License", key: "driving_license" },
   { id: 6, name: "Voter ID", key: "voter_id" },
   { id: 7, name: "Smart Card", key: "smart_card" },
-  { id: 8, name: "Sign Img*", key: "signature" },
+  { id: 8, name: "Signature Img*", key: "signature" },
+  { id: 9, name: "Other Application Documents", key: "other_doc" },
 ];
 
 const paymentMode = [
-  { id: 1, name: "monthly_subscription", change: () => "Subscription" },
-  { id: 2, name: "charges", change: () => "Charges" },
+  { id: 1, name: "monthly_subscription" },
+  { id: 2, name: "charges" },
   { id: 3, name: "others" },
 ];
 
 const chargeTypes = [
   { id: 1, name: "Application Fees" },
   { id: 2, name: "Transfer Fees" },
-  { id: 3, name: "Bank Charges" },
-  { id: 4, name: "Document Charges" },
-  { id: 5, name: "Notice Charges" },
-  { id: 6, name: "Chit Payment Charges Fees" },
-  { id: 7, name: "GST" },
-  { id: 8, name: "Others" },
+  { id: 3, name: "Application-Transfer charges" },
+  { id: 4, name: "Bank Charges" },
+  { id: 5, name: "Document Charges" },
+  { id: 6, name: "Notice Charges" },
+  { id: 7, name: "Chit Payment Charges Fees" },
+  { id: 8, name: "GST" },
+  { id: 9, name: "Others" },
 ];
 const modeOfPayment = [
   { id: 1, name: "Cash" },
   { id: 2, name: "Cheque" },
   { id: 3, name: "NEFT" },
-  { id: 4, name: "IMPS" },
+  { id: 4, name: "Client Transfer" },
   { id: 5, name: "Prize Money Adjustment" },
+];
+const suitModeOfPayment = [
+  { id: 1, name: "Cash" },
+  { id: 2, name: "Cheque" },
 ];
 const recoveryType = [
   { id: 1, name: "Amount by Court" },
@@ -264,7 +264,7 @@ const heading = [
     head: "tax_announcement_date",
     change: () => "Tax Announcement",
     transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
+      return moment(e).format("DD-MM-YYYY");
     },
   },
   { id: 2, head: "group_fee_amt" },
@@ -293,15 +293,6 @@ const propertyTypes = [
   "commercial_property",
 ];
 
-const EmployeeAttribute = [
-  { id: 1, head: "id" },
-  { id: 2, head: "attribute" },
-  { id: 3, head: "value" },
-  { id: 4, head: "created_by" },
-  { id: 4, head: "updated_by" },
-  { id: 5, head: "createdAt" },
-];
-
 const designationList = [
   { id: 1, name: "Departments" },
   { id: 2, name: "Designations" },
@@ -313,13 +304,37 @@ const development = [
   "General Manager-Development",
   "Assistant Manager-Development",
   "Associates-Development",
-  "general_manager",
-  "senior_manager",
-  "manager",
 ];
 
-const individual = ["Senior Manager-Individual", "General Manager-Individual"];
+const individual = [
+  "Senior Manager-Individual",
+  "General Manager-Individual",
+  "Assistant Manager-Individual",
+  "Associates-Individual",
+];
 const collection = ["Branch Manager-Collection", "Cashier-Collection"];
+
+const INCIDENTAL_CHARGES = [
+  { chit_value: 50000, ic: 296, sgst: 27, cgst: 27, total: 350 },
+  { chit_value: 60000, ic: 296, sgst: 27, cgst: 27, total: 350 },
+  { chit_value: 100000, ic: 296, sgst: 27, cgst: 27, total: 350 },
+  { chit_value: 120000, ic: 296, sgst: 27, cgst: 27, total: 350 },
+  { chit_value: 150000, ic: 317, sgst: 29, cgst: 29, total: 375 },
+  { chit_value: 200000, ic: 338, sgst: 31, cgst: 31, total: 400 },
+  { chit_value: 240000, ic: 338, sgst: 31, cgst: 31, total: 400 },
+  { chit_value: 250000, ic: 338, sgst: 31, cgst: 31, total: 400 },
+  { chit_value: 300000, ic: 424, sgst: 38, cgst: 38, total: 500 },
+  { chit_value: 400000, ic: 550, sgst: 50, cgst: 50, total: 650 },
+  { chit_value: 500000, ic: 594, sgst: 53, cgst: 53, total: 700 },
+  { chit_value: 600000, ic: 636, sgst: 57, cgst: 57, total: 750 },
+  { chit_value: 1000000, ic: 678, sgst: 61, cgst: 61, total: 800 },
+  { chit_value: 1500000, ic: 720, sgst: 65, cgst: 65, total: 850 },
+  { chit_value: 2000000, ic: 762, sgst: 69, cgst: 69, total: 900 },
+  { chit_value: 2500000, ic: 848, sgst: 76, cgst: 76, total: 1000 },
+  { chit_value: 3000000, ic: 848, sgst: 76, cgst: 76, total: 1000 },
+  { chit_value: 4000000, ic: 848, sgst: 76, cgst: 76, total: 1000 },
+  { chit_value: 5000000, ic: 848, sgst: 76, cgst: 76, total: 1000 },
+];
 
 const auction = [
   "Senior Manager-Auction",
@@ -335,10 +350,8 @@ const payment = [
   "Associates-Payment",
 ];
 const suitRecovery = [
-  "Senior Manager-Suit Recovery",
-  "General Manager-Suit Recovery",
-  "Assistant Manager-Suit Recovery",
-  "Associates-Suit Recovery",
+  "Assistant Manager-Suit & Recovery",
+  "Associates-Suit & Recovery",
 ];
 const accounts = [
   "Senior Manager-Accounts",
@@ -382,22 +395,57 @@ const empheadings = [
   { id: 3, head: "email" },
   { id: 5, head: "mobile_no" },
   { id: 6, head: "department" },
-  { id: 7, head: "designation" },
-  { id: 8, head: "emp_role" },
+  { id: 7, head: "emp_role" },
   {
     id: 9,
     head: "date_of_joining",
     transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
+  {
+    id: 7,
+    head: "is_active",
+    transform: (e, i) => {
+      console.log(e, "");
+      return (
+        <Box
+          display="flex"
+          alignItems="center"
+          justifyContent={"center"}
+          gap={1}
+          sx={{
+            backgroundColor: e ? "#0080007d" : "#ff121252",
+            padding: "0.5rem",
+            borderRadius: "1rem",
+            width: "100px",
+          }}
+        >
+          <Box
+            sx={{
+              width: 9,
+              height: 9,
+              borderRadius: "50%",
+              bgcolor: e ? "success.main" : "error.main",
+              alignItems: "center",
+            }}
+          />
+          <Typography variant="body2" fontWeight={600} color={"#ffffff"}>
+            {e ? "Active" : "In Active"}
+          </Typography>
+        </Box>
+      );
     },
   },
 ];
 
 const Branch = [{ id: 1, name: "Mayiladuturai Head Office" }];
+
 const mainType = [
   { id: 1, name: "Charges" },
   { id: 2, name: "Discounts" },
 ];
+
 const installList = [
   { id: 1, name: "1" },
   { id: 2, name: "2" },
@@ -456,64 +504,24 @@ const duration = [
   { id: 3, name: "fortnight" },
 ];
 
-const Reports = [
-  {
-    category: "Application",
-    items: [{ id: 1, name: "Application List" }],
-  },
-  {
-    category: "Account Transation",
-    items: [
-      { id: 1, name: "Closing Balance" },
-      { id: 2, name: "General Ledger" },
-    ],
-  },
-  {
-    category: "Development",
-    items: [
-      { id: 1, name: "Arrear Member List" },
-      { id: 2, name: "Budget Report" },
-      { id: 3, name: "Canvasser Report" },
-      { id: 4, name: "Closed Group Summery" },
-      { id: 5, name: "Commenced Groups Summery" },
-      { id: 6, name: "Future Closed Group Summery" },
-      { id: 7, name: "Retention List" },
-      { id: 8, name: "Subscribers Address List" },
-    ],
-  },
-  {
-    category: "Group",
-    items: [
-      { id: 1, name: "Branchwise Subscriber Statement" },
-      { id: 2, name: "Group List" },
-      { id: 3, name: "Groupwise opening balance" },
-      { id: 4, name: "Groupwise subscribers payments summary" },
-      { id: 5, name: "Groupwise subscribers Receipts summary" },
-      { id: 6, name: "Main balance sheet" },
-      { id: 7, name: "Subscriber Details summary" },
-      { id: 8, name: "Subscription Statement" },
-      { id: 9, name: "Substitute and transfer" },
-    ],
-  },
-  {
-    category: "Ledger",
-    items: [
-      { id: 1, name: "Individual ledger" },
-      { id: 2, name: "Individual ledger v2" },
-      { id: 3, name: "Passbook report" },
-      { id: 4, name: "Ticketwise vital summary report" },
-    ],
-  },
-  {
-    category: "Receipt",
-    items: [
-      { id: 1, name: "Collection dashboard" },
-      { id: 2, name: "Collection due details" },
-      { id: 3, name: "Collection paid details" },
-      { id: 4, name: "Daily report" },
-    ],
-  },
+const PurposeofVisit = [
+  { id: 1, name: "Canvassing" },
+  { id: 2, name: "Collection" },
+  { id: 3, name: "Payment" },
+  { id: 4, name: "Recovery" },
+  { id: 5, name: "Suit - Legal" },
 ];
+
+const ChitApplication = [
+  { id: 1, name: "Yes" },
+  { id: 2, name: "No" },
+];
+
+const ApplicantCustomer = [
+  { id: 1, name: "New" },
+  { id: 2, name: "Old" },
+];
+
 const suretyHeadings = [
   { id: 1, head: "s_no" },
   { id: 2, head: "full_name" },
@@ -521,18 +529,26 @@ const suretyHeadings = [
   { id: 4, head: "applicant_id" },
   { id: 5, head: "surety_id" },
   { id: 6, head: "surety_info" },
-  { id: 8, head: "first_level_status" },
-  { id: 9, head: "final_level_status" },
-  { id: 7, head: "created_by" },
+  { id: 7, head: "first_level_status" },
+  { id: 8, head: "final_level_status" },
+  { id: 9, head: "created_by" },
 ];
 
 const transferCreation = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "full_name" },
   {
-    id: 5,
+    id: 1,
+    head: "updatedAt",
+    transform: (e, i) => {
+      return i + 1;
+    },
+    change: () => "S.No",
+  },
+  { id: 2, head: "branch", transform: (e) => e ?? "-" },
+  { id: 3, head: "lot_no" },
+  { id: 4, head: "chit_id" },
+  { id: 5, head: "full_name" },
+  {
+    id: 6,
     head: "amount",
     change: (e) => {
       return (e.amount = "Total Amount");
@@ -542,29 +558,37 @@ const transferCreation = [
     },
   },
   {
-    id: 6,
+    id: 7,
     head: "received_amount",
     transform: (e) => {
       return Helpers.priceFormate(e);
     },
   },
   {
-    id: 7,
+    id: 8,
     head: "remaining_amount",
     transform: (e) => {
       return Helpers.priceFormate(e);
     },
   },
-  { id: 8, head: "duration" },
+  { id: 9, head: "duration" },
   {
-    id: 9,
+    id: 10,
     head: "latest_paid_insNo",
     transform: (e) => {
       return e;
     },
   },
   {
-    id: 10,
+    id: 11,
+    head: "updatedAt",
+    transform: (e) => {
+      if (!e) return "-";
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
+  {
+    id: 12,
     head: "transfer_status",
     change: (e) => {
       return (e.amount = "Status");
@@ -575,36 +599,33 @@ const transferCreation = [
 const removalCreation = [
   {
     id: 1,
-    head: "s_no",
-    transform: (e, index) => {
-      return index + 1;
-    },
-    change: (e) => {
-      return (e = "S.No");
+    head: "createdAt",
+    change: () => "S.No",
+    transform: (e, i) => {
+      return i + 1;
     },
   },
+  { id: 2, head: "branch", transform: (e) => e ?? "-" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "full_name" },
   {
     id: 5,
-    head: "createdAt",
-    change: (e) => {
-      return (e.createdAt = "Removal Date");
-    },
+    head: "removal_date",
     transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
+      if (!e) return "-";
+      return moment(e).format("DD-MM-YYYY");
     },
   },
   { id: 6, head: "duration" },
   {
-    id: 8,
+    id: 7,
     head: "received_amount",
     transform: (e) => {
       return Helpers.priceFormate(e);
     },
   },
   {
-    id: 7,
+    id: 8,
     head: "remaining_amount",
     transform: (e) => {
       return Helpers.priceFormate(e);
@@ -622,6 +643,44 @@ const removalCreation = [
   },
   {
     id: 10,
+    head: "penalty_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 11,
+    head: "gst_penalty",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 12,
+    head: "penalty_charges",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 13,
+    head: "final_amount_to_pay",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+    change: (e) => {
+      return (e.final_amount_to_pay = "Settlement Amount");
+    },
+  },
+  {
+    id: 14,
+    head: "removal_doc",
+    change: (e) => {
+      return (e.removal_doc = "Removal Document");
+    },
+  },
+  {
+    id: 15,
     head: "removal_status",
     change: (e) => {
       return (e.removal_status = "Status");
@@ -630,22 +689,12 @@ const removalCreation = [
 ];
 
 const suitRecoveryHeading = [
-  {
-    id: 1,
-    head: "s_no",
-    transform: (e, index) => {
-      return index + 1;
-    },
-    change: (e) => {
-      return (e = "S.No");
-    },
-  },
-  { id: 2, head: "case_no" },
+  { id: 2, head: "applicant_id" },
   { id: 3, head: "chit_id" },
-  { id: 4, head: "ticket_no" },
-  { id: 5, head: "name" },
-  { id: 6, head: "amount" },
-  { id: 7, head: "status" },
+  { id: 4, head: "lot_no" },
+  { id: 5, head: "full_name" },
+  { id: 6, head: "recovery_charge" },
+  { id: 7, head: "suit_status" },
 ];
 
 const formattedData = [
@@ -930,6 +979,14 @@ const paymentTrackHeading = [
   { id: 5, head: "amount" },
   { id: 6, head: "cheque_holder_name" },
 ];
+
+const paymentStatus = [
+  // { id: 1, name: "Payment Initiated" },
+  // { id: 2, name: "First Level Approved" },
+  { id: 3, name: "Final Level Approved" },
+  { id: 4, name: "Payment Completed" },
+];
+
 const paymentTrackData = [
   {
     id: 1,
@@ -977,78 +1034,7 @@ const paymentTrackData = [
     cheque_holder_name: "Suresh Babu",
   },
 ];
-const paymentPaidData = [
-  {
-    due_date: "23/01/2025",
-    transaction_date: "13/01/2025",
-    chit_id: "MC2L/2023/0007",
-    ticket_no: 6,
-    member_name: "Manamalli.T.V",
-    auction_no: 8,
-    prize_amount: 164000,
-    gst: 1800,
-    settlement: 0,
-    due_amount: 162200,
-    amount_paid: 162200,
-    comments: "Payment settled in full",
-  },
-  {
-    due_date: "25/02/2025",
-    transaction_date: "10/02/2025",
-    chit_id: "MC2L/2023/0015",
-    ticket_no: 12,
-    member_name: "Rajesh Kumar",
-    auction_no: 10,
-    prize_amount: 200000,
-    gst: 2200,
-    settlement: 0,
-    due_amount: 197800,
-    amount_paid: 197800,
-    comments: "Online transfer completed",
-  },
-  {
-    due_date: "15/03/2025",
-    transaction_date: "05/03/2025",
-    chit_id: "MC2L/2023/0023",
-    ticket_no: 4,
-    member_name: "Anita Sharma",
-    auction_no: 5,
-    prize_amount: 150000,
-    gst: 1700,
-    settlement: 0,
-    due_amount: 148300,
-    amount_paid: 148300,
-    comments: "Cheque cleared successfully",
-  },
-  {
-    due_date: "10/04/2025",
-    transaction_date: "02/04/2025",
-    chit_id: "MC2L/2023/0031",
-    ticket_no: 9,
-    member_name: "Vikram Singh",
-    auction_no: 12,
-    prize_amount: 175000,
-    gst: 2000,
-    settlement: 0,
-    due_amount: 173000,
-    amount_paid: 173000,
-    comments: "Paid via UPI",
-  },
-  {
-    due_date: "30/05/2025",
-    transaction_date: "20/05/2025",
-    chit_id: "MC2L/2023/0045",
-    ticket_no: 2,
-    member_name: "Meera Nair",
-    auction_no: 3,
-    prize_amount: 190000,
-    gst: 2100,
-    settlement: 0,
-    due_amount: 187900,
-    amount_paid: 187900,
-    comments: "Cash payment received",
-  },
-];
+
 const allState = [
   { id: 1, name: "Andhra Pradesh" },
   { id: 2, name: "Arunachal Pradesh" },
@@ -1070,20 +1056,472 @@ const allState = [
   { id: 18, name: "Nagaland" },
   { id: 19, name: "Odisha" },
   { id: 20, name: "Punjab" },
-  { id: 21, name: "Rajasthan" },
-  { id: 22, name: "Sikkim" },
-  { id: 23, name: "Tamil Nadu" },
-  { id: 24, name: "Telangana" },
-  { id: 25, name: "Tripura" },
-  { id: 26, name: "Uttar Pradesh" },
-  { id: 27, name: "Uttarakhand" },
-  { id: 28, name: "West Bengal" },
+  { id: 21, name: "Puducherry" },
+  { id: 22, name: "Rajasthan" },
+  { id: 23, name: "Sikkim" },
+  { id: 24, name: "Tamil Nadu" },
+  { id: 25, name: "Telangana" },
+  { id: 26, name: "Tripura" },
+  { id: 27, name: "Uttar Pradesh" },
+  { id: 28, name: "Uttarakhand" },
+  { id: 29, name: "West Bengal" },
 ];
+
+const checkStatus = [
+  { id: 1, name: "Realized" },
+  { id: 2, name: "Bounced" },
+];
+
+// entityConfig.js
+const entityConfig = {
+  branch: {
+    label: "Branch",
+    createResource: "branchCreate",
+    updateResource: "updateBranch",
+    deleteResource: "deleteBranch",
+    fetchResource: "getAllBranches",
+    key: "branches",
+  },
+  department: {
+    label: "Department",
+    createResource: "departmentCreate",
+    updateResource: "updateDepartment",
+    deleteResource: "deleteDepartment",
+    fetchResource: "getAllDepartments",
+    key: "departments",
+  },
+  designation: {
+    label: "Designation",
+    createResource: "designationCreate",
+    updateResource: "updateDesignation",
+    deleteResource: "deleteDesignation",
+    fetchResource: "getAllDesignations",
+    key: "designations",
+  },
+  role: {
+    label: "Role",
+    createResource: "roleCreate",
+    updateResource: "updateRole",
+    deleteResource: "deleteRole",
+    fetchResource: "getAllRoles",
+    key: "roles",
+  },
+};
+
+const passbookData = {
+  subscriberInfo: {
+    ticketNo: "MC3L/2023/0004",
+    name: "Mr. Motcha Raju.I",
+    branch: "Puducherry",
+    chitId: "16",
+  },
+  transactions: [
+    {
+      date: "12.02.2024",
+      installment: "1",
+      particulars: "SUB",
+      receiptNo: "3755647",
+      subscription: 10000,
+      dividend: 0,
+      received: 0,
+      total: 10000,
+    },
+    {
+      date: "15.03.2024",
+      installment: "2",
+      particulars: "SUB",
+      receiptNo: "3772507",
+      subscription: 10000,
+      dividend: 0,
+      received: 0,
+      total: 20000,
+    },
+    {
+      date: "19.03.2024",
+      installment: "3",
+      particulars: "DIV",
+      receiptNo: "3774546",
+      subscription: 0,
+      dividend: 2500,
+      received: 0,
+      total: 22500,
+    },
+    {
+      date: "20.04.2024",
+      installment: "3",
+      particulars: "SUB",
+      receiptNo: "3787821",
+      subscription: 7500,
+      dividend: 0,
+      received: 0,
+      total: 30000,
+    },
+    {
+      date: "20.04.2024",
+      installment: "4",
+      particulars: "DIV",
+      receiptNo: "3788126",
+      subscription: 0,
+      dividend: 2500,
+      received: 0,
+      total: 32500,
+    },
+    {
+      date: "18.05.2024",
+      installment: "4",
+      particulars: "SUB",
+      receiptNo: "3798866",
+      subscription: 7500,
+      dividend: 0,
+      received: 0,
+      total: 40000,
+    },
+    {
+      date: "20.05.2024",
+      installment: "5",
+      particulars: "DIV",
+      receiptNo: "3799578",
+      subscription: 0,
+      dividend: 2500,
+      received: 0,
+      total: 42500,
+    },
+    {
+      date: "14.06.2024",
+      installment: "5",
+      particulars: "SUB",
+      receiptNo: "3807607",
+      subscription: 7500,
+      dividend: 0,
+      received: 0,
+      total: 50000,
+    },
+    {
+      date: "19.06.2024",
+      installment: "6",
+      particulars: "DIV",
+      receiptNo: "3809468",
+      subscription: 0,
+      dividend: 1867,
+      received: 0,
+      total: 51867,
+    },
+    {
+      date: "03.07.2024",
+      installment: "6",
+      particulars: "Prize Amount Paid - MC Debt Transferred To Future Dues",
+      receiptNo: "3813857",
+      subscription: 0,
+      dividend: 0,
+      received: 229000,
+      total: 248133,
+    },
+    {
+      date: "18.07.2024",
+      installment: "6",
+      particulars: "SUB",
+      receiptNo: "3818922",
+      subscription: 8133,
+      dividend: 0,
+      received: 0,
+      total: 240000,
+    },
+    {
+      date: "19.07.2024",
+      installment: "7",
+      particulars: "DIV",
+      receiptNo: "3819352",
+      subscription: 0,
+      dividend: 867,
+      received: 0,
+      total: 239133,
+    },
+    {
+      date: "19.08.2024",
+      installment: "7",
+      particulars: "SUB",
+      receiptNo: "3827292",
+      subscription: 9133,
+      dividend: 0,
+      received: 0,
+      total: 230000,
+    },
+    {
+      date: "19.08.2024",
+      installment: "8",
+      particulars: "DIV",
+      receiptNo: "3827520",
+      subscription: 0,
+      dividend: 1017,
+      received: 0,
+      total: 228983,
+    },
+    {
+      date: "19.09.2024",
+      installment: "8",
+      particulars: "SUB",
+      receiptNo: "3839324",
+      subscription: 8983,
+      dividend: 0,
+      received: 0,
+      total: 220000,
+    },
+    {
+      date: "19.09.2024",
+      installment: "9",
+      particulars: "DIV",
+      receiptNo: "3839519",
+      subscription: 0,
+      dividend: 700,
+      received: 0,
+      total: 219300,
+    },
+    {
+      date: "10.10.2024",
+      installment: "9,10,11,12,13,14,15,9,10,11,12,13,14,15",
+      particulars: "SUB",
+      receiptNo: "3848624",
+      subscription: 190000,
+      dividend: 0,
+      received: 0,
+      total: 29300,
+    },
+    {
+      date: "14.10.2024",
+      installment: "",
+      particulars: "SUB",
+      receiptNo: "3848953",
+      subscription: 29300,
+      dividend: 0,
+      received: 0,
+      total: 0,
+    },
+    {
+      date: "19.10.2024",
+      installment: "10",
+      particulars: "DIV",
+      receiptNo: "3853283",
+      subscription: 0,
+      dividend: 333,
+      received: 0,
+      total: -333,
+    },
+    {
+      date: "19.11.2024",
+      installment: "11",
+      particulars: "DIV",
+      receiptNo: "3866677",
+      subscription: 0,
+      dividend: 167,
+      received: 0,
+      total: -500,
+    },
+    {
+      date: "19.12.2024",
+      installment: "12",
+      particulars: "DIV",
+      receiptNo: "3880577",
+      subscription: 0,
+      dividend: 167,
+      received: 0,
+      total: -667,
+    },
+    {
+      date: "20.01.2025",
+      installment: "13",
+      particulars: "DIV",
+      receiptNo: "3893475",
+      subscription: 0,
+      dividend: 167,
+      received: 0,
+      total: -834,
+    },
+    {
+      date: "19.02.2025",
+      installment: "14",
+      particulars: "DIV",
+      receiptNo: "3908000",
+      subscription: 0,
+      dividend: 500,
+      received: 0,
+      total: -1334,
+    },
+    {
+      date: "19.03.2025",
+      installment: "15",
+      particulars: "DIV",
+      receiptNo: "3926332",
+      subscription: 0,
+      dividend: 333,
+      received: 0,
+      total: -1667,
+    },
+    {
+      date: "24.03.2025",
+      installment: "-1",
+      particulars: "Accrued Dividend Refund",
+      receiptNo: "3929243",
+      subscription: 0,
+      dividend: 0,
+      received: 1334,
+      total: -333,
+    },
+    {
+      date: "12.02.2024",
+      installment: "1",
+      particulars: "SUB",
+      receiptNo: "3755647",
+      subscription: 10000,
+      dividend: 0,
+      received: 0,
+      total: 10000,
+    },
+    {
+      date: "15.03.2024",
+      installment: "2",
+      particulars: "SUB",
+      receiptNo: "3772507",
+      subscription: 10000,
+      dividend: 0,
+      received: 0,
+      total: 20000,
+    },
+    {
+      date: "19.03.2024",
+      installment: "3",
+      particulars: "DIV",
+      receiptNo: "3774546",
+      subscription: 0,
+      dividend: 2500,
+      received: 0,
+      total: 22500,
+    },
+    {
+      date: "20.04.2024",
+      installment: "3",
+      particulars: "SUB",
+      receiptNo: "3787821",
+      subscription: 7500,
+      dividend: 0,
+      received: 0,
+      total: 30000,
+    },
+    {
+      date: "20.04.2024",
+      installment: "4",
+      particulars: "DIV",
+      receiptNo: "3788126",
+      subscription: 0,
+      dividend: 2500,
+      received: 0,
+      total: 32500,
+    },
+    {
+      date: "18.05.2024",
+      installment: "4",
+      particulars: "SUB",
+      receiptNo: "3798866",
+      subscription: 7500,
+      dividend: 0,
+      received: 0,
+      total: 40000,
+    },
+    {
+      date: "20.05.2024",
+      installment: "5",
+      particulars: "DIV",
+      receiptNo: "3799578",
+      subscription: 0,
+      dividend: 2500,
+      received: 0,
+      total: 42500,
+    },
+    {
+      date: "14.06.2024",
+      installment: "5",
+      particulars: "SUB",
+      receiptNo: "3807607",
+      subscription: 7500,
+      dividend: 0,
+      received: 0,
+      total: 50000,
+    },
+    {
+      date: "19.06.2024",
+      installment: "6",
+      particulars: "DIV",
+      receiptNo: "3809468",
+      subscription: 0,
+      dividend: 1867,
+      received: 0,
+      total: 51867,
+    },
+    {
+      date: "03.07.2024",
+      installment: "6",
+      particulars: "Prize Amount Paid - MC Debt Transferred To Future Dues",
+      receiptNo: "3813857",
+      subscription: 0,
+      dividend: 0,
+      received: 229000,
+      total: 248133,
+    },
+    {
+      date: "18.07.2024",
+      installment: "6",
+      particulars: "SUB",
+      receiptNo: "3818922",
+      subscription: 8133,
+      dividend: 0,
+      received: 0,
+      total: 240000,
+    },
+    {
+      date: "19.07.2024",
+      installment: "7",
+      particulars: "DIV",
+      receiptNo: "3819352",
+      subscription: 0,
+      dividend: 867,
+      received: 0,
+      total: 239133,
+    },
+    {
+      date: "19.08.2024",
+      installment: "7",
+      particulars: "SUB",
+      receiptNo: "3827292",
+      subscription: 9133,
+      dividend: 0,
+      received: 0,
+      total: 230000,
+    },
+    {
+      date: "19.08.2024",
+      installment: "8",
+      particulars: "DIV",
+      receiptNo: "3827520",
+      subscription: 0,
+      dividend: 1017,
+      received: 0,
+      total: 228983,
+    },
+  ],
+  footer: {
+    total: 288049,
+    excessAmount: 151667,
+    closingBalance: "-333 | 13618",
+  },
+};
+
+const subLedger = ["Account", "Bank", "Cash", "Private"];
 
 export default {
   installList,
-  paymentPaidData,
+  entityConfig,
   paymentTrackHeading,
+  paymentStatus,
+  subLedger,
   paymentDummyData,
   paymentTrackData,
   getsingleappHeading,
@@ -1092,14 +1530,15 @@ export default {
   transferCreation,
   removalCreation,
   formattedData,
-  Reports,
   duration,
+  PurposeofVisit,
+  ChitApplication,
+  ApplicantCustomer,
   chargesList,
   PropertySecurityDrop,
   trackDummyData,
   trackStatus,
   getAllSuretyMembers,
-  installmentDues,
   salutation,
   gender,
   marital_status,
@@ -1114,6 +1553,7 @@ export default {
   finalSecurityDrop,
   personalSurety,
   employeeRights,
+  checkStatus,
   source_income,
   nearestPolice,
   registrationOffice,
@@ -1127,9 +1567,9 @@ export default {
   depositBank,
   heading,
   propertyTypes,
-  EmployeeAttribute,
   designationList,
   development,
+  INCIDENTAL_CHARGES,
   individual,
   collection,
   auction,
@@ -1145,4 +1585,6 @@ export default {
   allState,
   mainType,
   suitRecoveryHeading,
+  suitModeOfPayment,
+  passbookData,
 };

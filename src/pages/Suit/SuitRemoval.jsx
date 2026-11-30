@@ -1,5 +1,5 @@
 import { Box, Grid } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
 import local from "../../utills/LocalDatabase";
@@ -23,11 +23,26 @@ const SuitRemoval = () => {
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [modelCreation, setModelCreation] = useState(false);
   const [selectedRemoval, setSelectedRemoval] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const gridRef = React.useRef();
   const getAllChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
+    (state) => state.resource.globalStore.getAllChits,
   );
+
+  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
+
+  const winnerList = useSelector((state) =>
+    getResourceCode(state, "allAuctionWinnerDetails"),
+  );
+
+  const BankDetails = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
+  );
+
   const applications = useSelector(
-    (state) => state.resource.globalStore.getAllApplications
+    (state) => state.resource.globalStore.getAllApplicationDetails,
   );
   const [filterState, setFilterState] = useState({
     filteredall: "",
@@ -37,6 +52,7 @@ const SuitRemoval = () => {
   const dispatch = useDispatch();
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
+  const branch = cookies.get("branch");
 
   const handleAll = (e) => {
     const chitId = e.target.value;
@@ -62,17 +78,103 @@ const SuitRemoval = () => {
   };
 
   useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
+    if (!winnerList) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
+      );
+    }
+  }, [dispatch, winnerList]);
+
+  useEffect(() => {
+    if (!BankDetails) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, BankDetails]);
+
+  useEffect(() => {
+    if (!getAllChits) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+    }
+  }, [dispatch, getAllChits]);
+
+  useEffect(() => {
+    if (!getGroups) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getGroups",
+        }),
+      );
+    }
+  }, [dispatch, getGroups]);
+
+  const startedGroups = useMemo(() => {
+    return (getGroups || [])
+      .filter((g) => g.active_status === "Started")
+      .map((g, i) => ({
+        id: g.group_id,
+        name: g.chit_id,
+      }));
+  }, [getGroups]);
+
+  const allBankDetails =
+    branch?.toLowerCase() === "mayiladuturai"
+      ? [
+          ...new Map(
+            BankDetails?.branches
+              ?.flatMap((b) => b.bank_details || [])
+              .map((item) => [item.bank_account, item]), // unique key
+          ).values(),
+        ]
+      : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
+        [];
+
+  const bankList = allBankDetails?.map((item, i) => ({
+    id: `${i + 1}`,
+    name: item.bank_account,
+  }));
+
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
+
+  useEffect(() => {
     if (!applications) {
       dispatch(
         fetchDynamicResource({
-          resourceType: "getAllApplications",
-        })
+          resourceType: "getAllApplicationDetails",
+        }),
       );
     }
   }, [dispatch, applications]);
 
   const getRemoval = useSelector((state) =>
-    getResourceCode(state, "getAllRemovedApplication")
+    getResourceCode(state, "getAllRemovedApplication"),
   ) || { data: [] };
 
   useEffect(() => {
@@ -80,13 +182,13 @@ const SuitRemoval = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllRemovedApplication",
-        })
+        }),
       );
     }
-  }, [dispatch, getRemoval.data.length > 0]);
+  }, [dispatch, getRemoval?.data?.length > 0]);
 
   const RemovalApp = getRemoval?.data?.filter(
-    (app) => app?.removal_status !== "Final Approval Approved"
+    (app) => !app?.removal_final_approval,
   );
 
   const filterBySearch = RemovalApp?.filter((e) => {
@@ -127,12 +229,12 @@ const SuitRemoval = () => {
           data: {
             removal_first_approval: true,
           },
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setSelectedRemoval(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
         );
       }
     } catch (e) {
@@ -159,14 +261,18 @@ const SuitRemoval = () => {
           },
           data: {
             removal_final_approval: true,
+            updated_by: role,
           },
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setSelectedRemoval(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
         );
+        // await dispatch(
+        //   fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+        // );
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -178,8 +284,19 @@ const SuitRemoval = () => {
       searchFilter: "",
     });
   };
+
+  const finalizedWinners = useMemo(() => {
+    const winners =
+      winnerList?.filter((item) => {
+        return item.winner_status === "Auction Final Approved";
+      }) || [];
+    return winners;
+  });
+
+  const exitingHeading = local.removalCreation.filter((_, i) => i !== 3);
+
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       {loadingRedux && <Loader />}
       <Box
         sx={{
@@ -202,7 +319,7 @@ const SuitRemoval = () => {
               isLabel
               label="Chit Id"
               isSearch
-              data={getAllChits}
+              data={sortedChit}
               value={filterState.filteredall}
               onChange={handleAll}
             />
@@ -216,7 +333,7 @@ const SuitRemoval = () => {
               onChange={handleSearch}
             />
           </Grid>
-          <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3.3}>
+          <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={2.5}>
             <div style={{ display: "flex", gap: 20 }}>
               <TouchButton text={"Add"} onClick={handleRemovalOpen} success />
               <TouchButton
@@ -229,44 +346,45 @@ const SuitRemoval = () => {
           </Grid>
         </Grid>
         <TableComponent
-          heading={local.removalCreation}
+          heading={exitingHeading}
           rows={filterBySearch}
           selectedData={handleApprovalOpen}
           openModal
           style={{ marginTop: 1 }}
+          getTotalPage={handleCurrentPage}
+          getTotalRowPage={handleCurrentRowPage}
+          onPageChange={handlePageChange}
+          onRowsPerPageChange={handleRowsPerPageChange}
+          initialCurrentPage={currentPage}
+          initialRowsPerPage={rowsPerPage}
         />
       </Box>
       <ModalComponent
         title={"Removal Details"}
         open={modelCreation}
-        applications={applications}
+        key={modelCreation ? "open" : "closed"}
+        applications={applications?.data}
         onClose={handleCloseModal}
         selectedProp="suitRemovalCreation"
         width={"650px"}
         update={getRemoval}
+        dropDownData={startedGroups}
+        selectedData={selectedRemoval}
+        winnerList={finalizedWinners}
       />
       <Box>
         <ModalComponent
-          title={
-            role === "General Manager-Development"
-              ? "Removal First Approval"
-              : role === "Senior Manager-Development"
-              ? "Removal Final Approval"
-              : null
-          }
+          title={"Removal Approval Form"}
           open={selectedRemoval}
           onClose={() => setSelectedRemoval(false)}
-          onSubmit={
-            role === "General Manager-Development"
-              ? handleFirstRemoval
-              : role === "Senior Manager-Development"
-              ? handleFinalRemoval
-              : null
-          }
+          onSubmit={handleFirstRemoval}
+          onFinalApprove={handleFinalRemoval}
           selectedProp="suitRemovalCreation"
           selectedData={selectedRemoval}
           width={"650px"}
           update={getRemoval}
+          winnerList={finalizedWinners}
+          bankingList={bankList}
         />
       </Box>
     </div>

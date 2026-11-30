@@ -1,5 +1,13 @@
-import { Box, Button, Card, Checkbox, FormGroup, Grid } from "@mui/material";
-import React, { useState, useEffect } from "react";
+import {
+  Box,
+  Button,
+  Card,
+  Checkbox,
+  FormGroup,
+  Grid,
+  preReleaseLabel,
+} from "@mui/material";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
 import { background_color } from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
@@ -16,6 +24,7 @@ import Loader from "../../components/loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createDynamicResource,
+  deleteDynamicResource,
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
@@ -26,32 +35,50 @@ import Helpers from "../../utills/Helpers";
 import Cookies from "universal-cookie";
 import local from "../../utills/LocalDatabase";
 import TooltipHover from "../../utills/Tooltip";
+import moment from "moment";
+import { useLocation } from "react-router-dom";
+import InputComponent from "../../components/InputComponent";
+import Swal from "sweetalert2";
 
 const rejectedHeadings = [
   {
     id: 1,
-    head: "lot_no",
+    head: "updatedAt",
     change: () => "S.No",
-    transform: (e, i) => {
+    transform: (_, i) => {
       return i + 1;
     },
   },
-  { id: 1, head: "lot_no" },
-  { id: 2, head: "branch" },
+  { id: 1, head: "branch" },
+  { id: 2, head: "lot_no" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "applicant_id" },
   { id: 5, head: "full_name" },
   { id: 6, head: "created_by" },
-  // { id: 7, head: "updated_by" },
-  { id: 8, head: "reject_reason" },
+  {
+    id: 7,
+    head: "updated_by",
+    transform: (e) => {
+      return e ? e : "-";
+    },
+  },
+  {
+    id: 8,
+    head: "updatedAt",
+    transform: (e) => {
+      if (!e) return "-";
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
+  { id: 9, head: "reject_reason" },
 ];
 
 const reConsiderHeadings = [
   {
     id: 1,
-    head: "lot_no",
+    head: "updatedAt",
     change: () => "S.No",
-    transform: (e, i) => {
+    transform: (_, i) => {
       return i + 1;
     },
   },
@@ -67,47 +94,84 @@ const reConsiderHeadings = [
   },
   { id: 6, head: "customer_type" },
   {
-    id: 8,
+    id: 7,
     head: "created_by",
     transform: (e) => {
       return Helpers.transformString(e);
     },
   },
-  { id: 8, head: "app_status" },
-  { id: 9, head: "reconsider_reason" },
+  {
+    id: 8,
+    head: "updatedAt",
+    transform: (e) => {
+      if (!e) return "-";
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
+  { id: 9, head: "app_status" },
+  { id: 10, head: "reconsider_reason" },
+];
+
+const suretyStatus = [
+  { id: 1, name: "Settlement Not Initaited" },
+  { id: 2, name: "Settlement Initiated" },
+  { id: 3, name: "Settlement Approved" },
+  { id: 4, name: "Settlement Completed" },
 ];
 
 const Application = () => {
   const [selectedChit, setSelectedChit] = useState("");
-  const [selected, setSelected] = useState(0);
+  const STORAGE_KEY = "tab-selected-value";
+  const [selected, setSelected] = useState(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved !== null ? Number(saved) : 0;
+  });
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [isTransfer, setIsTransfer] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
+
   const Cookie = new Cookies();
   const role = Cookie.get("emp_role");
-  const employeeList = useSelector(
-    (state) => getResourceCode(state, "getAllEmployees")
-    // state.resource.globalStore.getAllEmployees
+  const branch = Cookie.get("branch");
+  const emp_id = Cookie.get("emp_id");
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
   );
-  const applications = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+  const employeeList = useSelector((state) =>
+    getResourceCode(state, "getAllEmployees"),
   );
 
-  const group = useSelector((state) => getResourceCode(state, "getGroups"));
+  const resourceApplicantion = headOffice
+    ? "getAllApplicationDetails"
+    : `getAllApplicationDetails?branch=${branch}`;
+
+  const applications = useSelector((state) =>
+    getResourceCode(state, resourceApplicantion),
+  );
+
+  const winnerList = useSelector((state) =>
+    getResourceCode(state, "allAuctionWinnerDetails"),
+  );
+
+  const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const getMainApplication = useSelector((state) =>
-    getResourceCode(state, "getMainApplication")
+    getResourceCode(state, "getMainApplication"),
   );
 
   const getAllBranch = useSelector((state) =>
-    getResourceCode(state, "getAllBranches")
+    getResourceCode(state, "getAllBranches"),
   );
 
+  const gridRef = useRef(null);
+  const resourceRemovalApp = headOffice
+    ? "getAllRemovedApplication"
+    : `getAllRemovedApplication?branch=${branch}`;
+
   const getAllRemovedApplication =
-    useSelector((state) =>
-      getResourceCode(state, "getAllRemovedApplication")
-    ) || [];
+    useSelector((state) => getResourceCode(state, resourceRemovalApp)) || [];
 
   const tabNames = [
     { id: 1, name: "All" },
@@ -123,14 +187,20 @@ const Application = () => {
       : []),
   ];
 
-  const getAllChits = useSelector(
-    (state) => getResourceCode(state, "getAllChits")
-    // state.resource.globalStore.getAllChits
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits"),
   );
+  const transferedResource = headOffice
+    ? "getAllTransferedApplications"
+    : `getAllTransferedApplications?branch=${branch}`;
+
   const getTransferedApplications = useSelector((state) =>
-    getResourceCode(state, "getAllTransferedApplications")
+    getResourceCode(state, transferedResource),
   );
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const loadingRedux = useSelector((state) => state.resource.loading);
   const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = useState("");
@@ -141,6 +211,8 @@ const Application = () => {
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
+    dropdownFilter: "",
+    branchFilter: "",
   });
   const [removalState, setRemovalState] = useState({
     filteredall: "",
@@ -156,9 +228,13 @@ const Application = () => {
   });
 
   useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, String(selected));
+  }, [selected]);
+
+  useEffect(() => {
     const resourceMapping = {
-      2: ["getAllTransferedApplications"],
-      3: ["getAllRemovedApplication"],
+      2: [transferedResource],
+      3: [resourceRemovalApp],
     };
 
     if (resourceMapping[selected]) {
@@ -176,15 +252,35 @@ const Application = () => {
 
   useEffect(() => {
     if (!applications) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+      dispatch(
+        fetchDynamicResource({
+          resourceType: resourceApplicantion,
+        }),
+      );
     }
   }, [dispatch, applications]);
 
   useEffect(() => {
-    if (!group) {
+    if (!applications) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllApplicationDetails",
+        }),
+      );
+    }
+  }, [dispatch, applications]);
+
+  useEffect(() => {
+    if (!getGroup) {
       dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
     }
-  }, [dispatch, group]);
+  }, [dispatch, getGroup]);
+
+  useEffect(() => {
+    if (!getMainApplication) {
+      dispatch(fetchDynamicResource({ resourceType: "getMainApplication" }));
+    }
+  }, [dispatch, getMainApplication]);
 
   useEffect(() => {
     if (!getAllBranch) {
@@ -198,12 +294,119 @@ const Application = () => {
     }
   }, [dispatch, getAllChits]);
 
-  const branchList = getAllBranch?.branches?.map((item) => ({
-    id: item?.id,
-    name: item?.branch,
+  useEffect(() => {
+    if (!winnerList) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
+      );
+    }
+  }, [dispatch, winnerList]);
+
+  const branchList = getAllBranch?.branches?.map((item, index) => ({
+    id: index + 1,
+    name: item.branch,
   }));
 
+  const finalizedWinners = useMemo(() => {
+    const winners =
+      winnerList?.filter((item) => {
+        return item.winner_status === "Auction Final Approved";
+      }) || [];
+    return winners;
+  });
+  const handleTerminateReason = async (app_id) => {
+    const isDeleted = applications?.data?.find(
+      (item) => item.applicant_id === app_id,
+    )?.is_deleted;
+    if (isDeleted) return;
+    const result = await Swal.fire({
+      title: "Terminate Application",
+
+      html: `
+    <div>
+      Please enter the reason for terminating this application
+      <span style="color: red; font-weight: bold;">*</span>
+    </div>
+  `,
+
+      input: "textarea",
+      inputPlaceholder: "Enter terminate reason...",
+      inputAttributes: {
+        "aria-label": "Terminate reason",
+      },
+
+      showCancelButton: true,
+      confirmButtonText: "Delete",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#dd2a2a",
+      cancelButtonColor: "#6c757d",
+      reverseButtons: true,
+
+      inputValidator: (value) => {
+        if (!value || !value.trim()) {
+          return "Please enter a terminate reason.";
+        }
+        return null;
+      },
+    });
+
+    if (!result.isConfirmed) {
+      return;
+    }
+
+    const terminateReason = result.value.trim();
+    await handleAppDelete(app_id, terminateReason);
+  };
+
+  const handleAppDelete = async (app_id, terminateReason) => {
+    try {
+      const payload = {
+        employee_id: emp_id,
+        terminate_reason: terminateReason.trim(),
+      };
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "terminateApplication",
+          params: {
+            applicant_id: app_id,
+          },
+          data: payload,
+        }),
+      );
+      if (response?.payload?.data?.status === 200) {
+        setShowForm(false);
+        dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplicationDetails",
+          }),
+        );
+      }
+    } catch (error) {
+      console.error("Delete application error:", error);
+
+      await Swal.fire({
+        icon: "error",
+        title: "Delete Failed",
+        text:
+          error?.response?.data?.message || "Unable to delete the application.",
+      });
+    }
+  };
+
   const allAplicationHeading = [
+    {
+      id: 1,
+      head: "updatedAt",
+      change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
     { id: 1, head: "applicant_id" },
     { id: 2, head: "lot_no" },
     { id: 3, head: "chit_id" },
@@ -223,16 +426,46 @@ const Application = () => {
         return Helpers.transformString(e);
       },
     },
-    { id: 9, head: "app_status" },
+    {
+      id: 9,
+      head: "updatedAt",
+      transform: (e) => {
+        if (!e) return "-";
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
+    { id: 10, head: "app_status" },
+    ...(role === "General Manager-Development"
+      ? [
+          {
+            id: 11,
+            head: "applicant_id",
+            change: () => "App Delete",
+            transform: (e) => (
+              <TouchButton
+                error
+                text="Delete"
+                onClick={() => handleTerminateReason(e)}
+              />
+            ),
+          },
+        ]
+      : []),
   ];
 
   useEffect(() => {
-    setChitIds(getAllChits);
-  });
+    if (
+      getAllChits &&
+      JSON.stringify(getAllChits) !== JSON.stringify(chitIds)
+    ) {
+      setChitIds(getAllChits);
+    }
+  }, [getAllChits, chitIds]);
+
   const insNoOneApplications = getMainApplication?.applications?.filter(
     (item) =>
       item.ins_no === 1 &&
-      (item?.ins_first_approval && item.ins_final_approval) === true
+      (item?.ins_first_approval && item.ins_final_approval) === true,
   );
 
   const handleChitId = (e) => {
@@ -248,7 +481,6 @@ const Application = () => {
 
   const handleAll = (e) => {
     const chitId = e.target.value;
-
     if (selected === 0) {
       setFilterState((prevState) => ({
         ...prevState,
@@ -264,38 +496,138 @@ const Application = () => {
         ...prevState,
         filteredall: chitId,
       }));
-    } else if (selected === 6) {
+    } else if (selected === 5) {
       setSuretyState((prevState) => ({
         ...prevState,
         filteredall: chitId,
       }));
     }
   };
+
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
+  }
+
+  const removeName = (str) => str?.split("(")[0]?.trim();
+
+  const handleStatusfilter = (e) => {
+    const status = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      dropdownFilter: status,
+    }));
+  };
+
+  const handleBranch = (e) => {
+    const branch = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      branchFilter: branch,
+    }));
+  };
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
+    setRowsPerPage(10);
+    setCurrentPage(1);
+  }, [selected]);
 
   const handleSearch = (e) => {
     const searchValue = e.target.value;
     if (selected === 0) {
       setFilterState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: removeName(searchValue.toUpperCase()),
       }));
     } else if (selected === 3) {
       setRemovalState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: removeId(searchValue.toLowerCase()),
       }));
     } else if (selected === 4) {
       setRejectState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: removeId(searchValue.toLowerCase()),
       }));
     } else if (selected === 5) {
       setSuretyState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: removeId(searchValue.toLowerCase()),
       }));
     }
   };
+
+  const selectedChitId =
+    selected === 0
+      ? filterState.filteredall
+      : selected === 3
+        ? removalState.filteredall
+        : selected === 4
+          ? rejectState.filteredall
+          : selected === 5
+            ? suretyState.filteredall
+            : "";
+
+  const lotList = applications?.data
+    ?.filter((item) => {
+      if (item.chit_id !== selectedChitId) return false;
+
+      if (selected === 0) {
+        return ![
+          "Application Removed",
+          "Application Transfered",
+          "Application Rejected",
+          "Application Reconsider",
+        ].includes(item.app_status);
+      }
+
+      if (selected === 3) {
+        return ["Application Removed"].includes(item.app_status);
+      }
+
+      if (selected === 4) {
+        return ["Application Rejected"].includes(item.app_status);
+      }
+
+      if (selected === 5) {
+        return ["Application Reconsider"].includes(item.app_status);
+      }
+
+      return true;
+    })
+    ?.map((item, index) => ({
+      id: index + 1,
+      name: `${item.lot_no} (${item.full_name})`,
+    }));
+
+  const sortedData = lotList?.sort((a, b) => {
+    const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+    const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+    return numA - numB;
+  });
 
   const handleTransferApproved = async (id) => {
     const PostData = {
@@ -303,8 +635,8 @@ const Application = () => {
       ...(role === "General Manager-Development"
         ? { transfer_first_approval: true }
         : role === "Senior Manager-Development"
-        ? { transfer_final_approval: true }
-        : null),
+          ? { transfer_final_approval: true }
+          : null),
     };
     const response = await dispatch(
       createDynamicResource({
@@ -312,33 +644,33 @@ const Application = () => {
           role === "General Manager-Development"
             ? "transferFirstApproval"
             : role === "Senior Manager-Development"
-            ? "transferFinalApproval"
-            : null,
+              ? "transferFinalApproval"
+              : null,
         params: {
           applicant_id: id,
         },
         data: PostData,
-      })
+      }),
     );
     if (response?.payload?.data?.status === 200) {
       setModalOpen(false);
       setModalType("");
       await dispatch(
         fetchDynamicResource({
-          resourceType: "getAllTransferedApplications",
-        })
+          resourceType: transferedResource,
+        }),
       );
     } else {
       console.error("Failed to approve transfer");
     }
   };
 
-  const fillteredApp = applications?.filter(
+  const fillteredApp = applications?.data?.filter(
     (app) =>
       app?.app_status !== "Application Transfered" &&
       app?.app_status !== "Application Reconsider" &&
       app.app_status !== "Application Rejected" &&
-      app.app_status !== "Application Removed"
+      app.app_status !== "Application Removed",
   );
 
   const applicationChitMatch = fillteredApp?.filter((e) => {
@@ -346,11 +678,15 @@ const Application = () => {
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
 
-    const filterdName = filterState.searchFilter
-      ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
+    const branchMatch = filterState.branchFilter
+      ? e.branch?.toLowerCase().includes(filterState.branchFilter.toLowerCase())
       : true;
 
-    return chitIdMatch && filterdName;
+    const filterdName = filterState.searchFilter
+      ? e.lot_no?.toUpperCase().includes(filterState.searchFilter)
+      : true;
+
+    return chitIdMatch && filterdName && branchMatch;
   });
 
   const handleApprovalOpen = (data) => {
@@ -362,14 +698,25 @@ const Application = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllRemovedApplication",
-        })
+        }),
       );
     }
   }, [dispatch]);
 
   const RemovalApp = getAllRemovedApplication?.data?.filter(
-    (app) => app?.removal_status === "Final Approval Approved"
+    (app) => app?.removal_final_approval,
   );
+
+  const removalHeadings = [
+    ...local.removalCreation,
+    {
+      id: 16,
+      head: "settlement_status",
+      transform: (e) => {
+        return !e ? "Settlement Not Initiated" : e;
+      },
+    },
+  ];
 
   const removalFilter = RemovalApp?.filter((e) => {
     const chitIdMatch = removalState.filteredall
@@ -378,16 +725,28 @@ const Application = () => {
           .includes(removalState.filteredall.toLowerCase())
       : true;
 
+    const branchMatch = filterState.branchFilter
+      ? e.branch?.toLowerCase().includes(filterState.branchFilter.toLowerCase())
+      : true;
+
     const filteredName = removalState.searchFilter
       ? e.full_name
           ?.toLowerCase()
           .includes(removalState.searchFilter.toLowerCase())
       : true;
 
-    return chitIdMatch && filteredName;
+    const status = e?.settlement_status ?? "Settlement Not Initaited";
+
+    const fileredStatus = filterState?.dropdownFilter
+      ? status.toLowerCase() === filterState.dropdownFilter.toLowerCase()
+      : true;
+
+    return chitIdMatch && filteredName && fileredStatus && branchMatch;
   });
 
-  const rejectedApp = applications?.filter((item) => item.reject_app === true);
+  const rejectedApp = applications?.data?.filter(
+    (item) => item?.app_status === "Application Rejected",
+  );
 
   const rejectdFilter = rejectedApp?.filter((e) => {
     const chitIdMatch = rejectState.filteredall
@@ -398,22 +757,18 @@ const Application = () => {
       ? e.full_name?.toLowerCase().includes(rejectState.searchFilter)
       : true;
 
-    return chitIdMatch && filterdName;
-  });
-
-  const suretyFilter = local.suretyDetailsList.filter((e) => {
-    const filterdName = suretyState.searchFilter
-      ? e.created_by?.toLowerCase().includes(suretyState.searchFilter)
+    const branchMatch = filterState.branchFilter
+      ? e.branch?.toLowerCase().includes(filterState.branchFilter.toLowerCase())
       : true;
 
-    return filterdName;
+    return chitIdMatch && filterdName && branchMatch;
   });
 
   const filteredIds = filteredData?.map((item) => item.id) || [];
 
   const updateChitIds = (selectedIds) => {
     const selectedFilteredData = insNoOneApplications?.filter((item) =>
-      selectedIds.includes(item.id)
+      selectedIds.includes(item.id),
     );
     const applicantIds = selectedFilteredData?.map((item) => item.applicant_id);
     setChitIds(applicantIds || []);
@@ -443,7 +798,7 @@ const Application = () => {
     ?.filter((item) => selectedIds?.includes(item.id))
     .map((filteredItem) => filteredItem.applicant_id);
 
-  const getMemberNamesMap = applications?.map((item) => ({
+  const getMemberNamesMap = applications?.data?.map((item) => ({
     id: item.applicant_id,
     name: item.full_name,
   }));
@@ -518,6 +873,12 @@ const Application = () => {
   useEffect(() => {
     setShowForm(false);
   }, [selected]);
+
+  useEffect(() => {
+    if (!showForm && isTransfer) {
+      setSelected(2); // go back to Transfer tab
+    }
+  }, [showForm, isTransfer]);
 
   const openTransferModal = (rowData) => {
     setModalType("transfer");
@@ -596,9 +957,6 @@ const Application = () => {
       ),
       name: "document_details",
     },
-  ];
-
-  const arr2 = [
     {
       icon: (
         <TooltipHover
@@ -613,6 +971,27 @@ const Application = () => {
       ),
       name: "proposed_surety",
     },
+    // ...(isTransfer
+    //   ? [
+    //       {
+    //         icon: (
+    //           <TooltipHover
+    //             title={"Proposed Surety"}
+    //             icon={
+    //               <GiWallet
+    //                 size={hoverIndex === 2 ? 25 : 20}
+    //                 color="rgb(228, 187, 109)"
+    //               />
+    //             }
+    //           />
+    //         ),
+    //         name: "proposed_surety",
+    //       },
+    //     ]
+    //   : []),
+  ];
+
+  const arr2 = [
     ...(finalsuretyadmin.includes(role)
       ? [
           {
@@ -631,20 +1010,20 @@ const Application = () => {
           },
         ]
       : []),
-    {
-      icon: (
-        <TooltipHover
-          title={"Family Chit Details"}
-          icon={
-            <MdFamilyRestroom
-              size={hoverIndex === 4 ? 25 : 20}
-              color="rgb(228, 187, 109)"
-            />
-          }
-        />
-      ),
-      name: "family_chit_details",
-    },
+    // {
+    //   icon: (
+    //     <TooltipHover
+    //       title={"Family Chit Details"}
+    //       icon={
+    //         <MdFamilyRestroom
+    //           size={hoverIndex === 4 ? 25 : 20}
+    //           color="rgb(228, 187, 109)"
+    //         />
+    //       }
+    //     />
+    //   ),
+    //   name: "family_chit_details",
+    // },
     {
       icon: (
         <TooltipHover
@@ -661,17 +1040,9 @@ const Application = () => {
     },
   ];
 
-  const ReconsiderApp = applications?.filter(
-    (app) => app?.reconsider_app == true
+  const ReconsiderApp = applications?.data?.filter(
+    (app) => app?.app_status === "Application Reconsider",
   );
-
-  // const filterData = insNoOneApplications?.filter((e) => {
-  //   const chitIdMatch = filteredChitIds
-  //     ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
-  //     : true;
-
-  //   return chitIdMatch;
-  // });
 
   const filterData = ReconsiderApp?.filter((e) => {
     const filterdName = suretyState.searchFilter
@@ -692,26 +1063,22 @@ const Application = () => {
         data: {
           applicant_id: getapplicantids,
         },
-      })
+      }),
     );
   };
 
-  const separatedData = applications?.map(({ id, full_name, lot_no }) => {
+  const separatedData = applications?.data?.map(({ id, full_name, lot_no }) => {
     return {
       id,
       name: `${full_name} (${lot_no})`,
     };
   });
 
-  const applicantData = applications?.map((item, index) => ({
-    id: index,
-    name: `${item.applicant_id}`,
-  }));
-
   const [selectedQuery, setSelectedQuery] = useState({
     transfer_on: "",
     chit_id: "",
   });
+
   const handleselectedQuery = (e) => {
     const { name, value } = e.target;
     setSelectedQuery({ ...selectedQuery, [name]: value });
@@ -734,8 +1101,30 @@ const Application = () => {
       ? e.chit_id?.toLowerCase().includes(selectedQuery?.chit_id?.toLowerCase())
       : true;
 
-    return dateMatch && chitIdMatch;
+    const branchMatch = filterState.branchFilter
+      ? e.branch?.toLowerCase().includes(filterState.branchFilter.toLowerCase())
+      : true;
+
+    return dateMatch && chitIdMatch && branchMatch;
   });
+
+  const singleApplication = async (e) => {
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `/getApplication/${e?.applicant_id}`,
+        }),
+      );
+      const data = response.payload.data;
+      if (data && Object.keys(data).length > 0) {
+        setSelectedRowData(data?.data);
+        setShowForm(true);
+        setIsTransfer(false);
+      }
+    } catch (e) {
+      console.log(e, "Something went wrong!");
+    }
+  };
 
   const handleReset = () => {
     setSelectedQuery({
@@ -766,18 +1155,44 @@ const Application = () => {
     modalType === "transfer"
       ? "transferCreation"
       : modalType === "removal"
-      ? "removalCreation"
-      : modalType === "surety"
-      ? "suretyCreation"
-      : "";
+        ? "removalCreation"
+        : // : modalType === "surety"
+          // ? "suretyCreation"
+          "";
+
+  const transferredApplications =
+    applications?.data?.filter(
+      (item) => item.app_status === "Application Transfered",
+    ) || [];
+
+  const transferredBranches = Array.from(
+    new Set(transferredApplications.map((item) => item.branch)),
+  ).map((branchName, index) => ({
+    id: index + 1,
+    name: branchName,
+  }));
+
+  const transferProp = isTransfer
+    ? [isTransfer, transferredBranches, transferredApplications]
+    : undefined;
+
+  const arrayDetails = isTransfer ? arr1 : [...arr1, ...arr2];
+
+  const sortedChit = chitIds?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
 
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
+      {loadingRedux && <Loader />}
       <Card
         sx={{
           background: background_color,
-          backdropFilter: "blur(10px)",
           padding: "12px",
+          backdropFilter: "blur(10px)",
         }}
       >
         <Grid container spacing={2}>
@@ -796,12 +1211,17 @@ const Application = () => {
                 onClick={() => {
                   setSelectedRowData(false);
                   setShowForm(false);
+                  setIsTransfer(false);
                 }}
               >
                 Back
               </Button>
             ) : (
-              <TabComponent data={tabNames} setSelected={setSelected} />
+              <TabComponent
+                data={tabNames}
+                setSelected={setSelected}
+                selected={selected}
+              />
             )}
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -831,21 +1251,34 @@ const Application = () => {
                           isLabel
                           label="Chit Id"
                           isSearch
-                          data={chitIds}
+                          data={sortedChit}
                           value={filterState.filteredall}
                           onChange={handleAll}
                         />
                       </Grid>
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <SearchComponent
+                        <DropDown
                           isLabel
-                          labelSearch={"Full Name"}
-                          placeholder="Search Fullname"
+                          isSearch
+                          label={"Member Name"}
+                          data={sortedData}
+                          placeholder="Search Lot No"
                           value={filterState.searchFilter}
                           onChange={handleSearch}
-                          size={"small"}
                         />
                       </Grid>
+                      {headOffice && (
+                        <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                          <DropDown
+                            isLabel
+                            label="Branch"
+                            isSearch
+                            data={branchList}
+                            value={filterState.branchFilter}
+                            onChange={handleBranch}
+                          />
+                        </Grid>
+                      )}
                       <Box
                         sx={{
                           display: "flex",
@@ -864,19 +1297,25 @@ const Application = () => {
                     <TableComponent
                       heading={allAplicationHeading}
                       rows={applicationChitMatch}
+                      sort={"desc"}
                       loading={loadingRedux}
                       openModal
                       selectedData={(e) => {
-                        setSelectedRowData(e);
-                        setShowForm(true);
+                        singleApplication(e);
                       }}
+                      getTotalPage={handleCurrentPage}
+                      getTotalRowPage={handleCurrentRowPage}
+                      onPageChange={handlePageChange}
+                      onRowsPerPageChange={handleRowsPerPageChange}
+                      initialCurrentPage={currentPage}
+                      initialRowsPerPage={rowsPerPage}
                     />
                   </Box>
                 </>
               )}
               {showForm && (
                 <ApplicationForm
-                  data={[...arr1, ...arr2]}
+                  data={arrayDetails}
                   configrationText={"application_update"}
                   modalForm
                   hoverIndex={hoverIndex}
@@ -884,6 +1323,9 @@ const Application = () => {
                   selectedData={selectedRowData}
                   modelApplication
                   setShowForm={setShowForm}
+                  isTransfer={transferProp}
+                  getGroup={getGroup}
+                  employeeList={employeeList}
                 />
               )}
               {selected === 1 && (
@@ -894,37 +1336,42 @@ const Application = () => {
                   setHoverIndex={setHoverIndex}
                   modalForm
                   employeeList={employeeList}
+                  getGroup={getGroup}
                 />
               )}
-              {selected === 2 && (
+              {selected === 2 && !showForm && (
                 <Box>
                   <>
                     <Grid container spacing={2} pt={2}>
-                      <Grid item xl={3.5} lg={3.5} md={3.5} sm={3.5} xs={12}>
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                         <DropDown
                           isSearch
                           isLabel
                           label={"Chit Id"}
-                          data={chitIds}
+                          data={sortedChit}
                           name={"chit_id"}
                           value={selectedQuery.chit_id}
                           onChange={handleselectedQuery}
                         />
                       </Grid>
-                      {/* <Grid item xl={2.4} lg={2.4} md={2.4} sm={12} xs={12}>
-                          <DateComponent
-                            name={"transfer_on"}
-                            format={"DD-MM-YYYY"}
-                            label={"joining Date"}
-                            onChange={(date) => handleselectedQuery(date)}
+                      {headOffice && (
+                        <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                          <DropDown
+                            isLabel
+                            label="Branch"
+                            isSearch
+                            data={branchList}
+                            value={filterState.branchFilter}
+                            onChange={handleBranch}
                           />
-                        </Grid> */}
+                        </Grid>
+                      )}
                       <Grid
                         item
-                        xl={8.5}
-                        lg={8.5}
-                        md={8.5}
-                        sm={8.5}
+                        xl={5.5}
+                        lg={5.5}
+                        md={5.5}
+                        sm={6}
                         xs={12}
                         sx={{
                           display: "flex",
@@ -940,7 +1387,19 @@ const Application = () => {
                           variant="contained"
                           sx={{ float: "right" }}
                           onClick={openTransferModal}
-                          text={"Add"}
+                          text={"Create"}
+                        />
+                        <TouchButton
+                          success
+                          variant="contained"
+                          sx={{ float: "right" }}
+                          onClick={() => {
+                            setIsTransfer(true);
+                            setShowForm(true);
+                            setSelectedRowData(true);
+                            setSelected(2);
+                          }}
+                          text={"Add Transfer Application"}
                         />
                         <TouchButton
                           error
@@ -951,11 +1410,18 @@ const Application = () => {
                     </Grid>
                     <TableComponent
                       heading={local.transferCreation}
+                      sort={"desc"}
                       style={{ marginTop: 1 }}
                       rows={filteringData}
                       selectedData={openTransferModal}
                       loading={loadingRedux}
                       openModal
+                      getTotalPage={handleCurrentPage}
+                      getTotalRowPage={handleCurrentRowPage}
+                      onPageChange={handlePageChange}
+                      onRowsPerPageChange={handleRowsPerPageChange}
+                      initialCurrentPage={currentPage}
+                      initialRowsPerPage={rowsPerPage}
                     />
                   </>
                 </Box>
@@ -1013,7 +1479,7 @@ const Application = () => {
                   </Box>
                 </>
               )} */}
-              
+
               {selected === 3 && (
                 <Box
                   sx={{
@@ -1029,26 +1495,48 @@ const Application = () => {
                     p={1}
                     sx={{ display: "flex", alignItems: "center", gap: "1rem" }}
                   >
-                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                       <DropDown
                         isLabel
                         label="Chit Id"
                         isSearch
-                        data={chitIds}
+                        data={sortedChit}
                         value={removalState.filteredall}
                         onChange={handleAll}
                       />
                     </Grid>
-                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      <SearchComponent
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                      <DropDown
                         isLabel
-                        size={"small"}
-                        labelSearch={"Name"}
-                        placeholder="Search Name"
+                        label={"Member Name"}
+                        data={sortedData}
+                        placeholder="Search Lot No"
                         value={removalState.searchFilter}
                         onChange={handleSearch}
                       />
                     </Grid>
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Payment Status"
+                        isSearch
+                        data={suretyStatus}
+                        value={filterState.dropdownFilter}
+                        onChange={handleStatusfilter}
+                      />
+                    </Grid>
+                    {headOffice && (
+                      <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Branch"
+                          isSearch
+                          data={branchList}
+                          value={filterState.branchFilter}
+                          onChange={handleBranch}
+                        />
+                      </Grid>
+                    )}
                     <Box
                       sx={{
                         display: "flex",
@@ -1061,22 +1549,30 @@ const Application = () => {
                     </Box>
                   </Grid>
                   <TableComponent
-                    heading={local.removalCreation}
+                    heading={removalHeadings}
                     rows={removalFilter}
+                    sort={"desc"}
                     selectedData={handleApprovalOpen}
                     loading={loadingRedux}
                     openModal
                     style={{ marginTop: 1 }}
+                    getTotalPage={handleCurrentPage}
+                    getTotalRowPage={handleCurrentRowPage}
+                    onPageChange={handlePageChange}
+                    onRowsPerPageChange={handleRowsPerPageChange}
+                    initialCurrentPage={currentPage}
+                    initialRowsPerPage={rowsPerPage}
                   />
                   <Box>
                     <ModalComponent
-                      title={"Application Removal"}
+                      title={"Application Removal Details"}
                       open={selectedRemoval}
+                      key={selectedRemoval ? "open" : "closed"}
                       onClose={() => setSelectedRemoval(false)}
                       selectedProp="suitRemovalCreation"
                       selectedData={selectedRemoval}
+                      applications={applications?.data}
                       width={"650px"}
-                      // update={getRemoval}
                     />
                   </Box>
                 </Box>
@@ -1096,27 +1592,39 @@ const Application = () => {
                     p={1}
                     sx={{ display: "flex", alignItems: "center", gap: "1rem" }}
                   >
-                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={6} xs={12}>
                       <DropDown
                         isLabel
                         label="Chit Id"
                         isSearch
-                        data={chitIds}
+                        data={sortedChit}
                         name={"chit_id"}
                         value={rejectState.filteredall}
                         onChange={handleAll}
                       />
                     </Grid>
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      <SearchComponent
+                      <DropDown
                         isLabel
-                        size={"small"}
-                        labelSearch={"Full Name"}
-                        placeholder="Search Fullname"
-                        value={rejectState.searchFilter}
+                        label={"Member Name"}
+                        data={sortedData}
+                        placeholder="Search Lot No"
+                        value={removalState.searchFilter}
                         onChange={handleSearch}
                       />
                     </Grid>
+                    {headOffice && (
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Branch"
+                          isSearch
+                          data={branchList}
+                          value={filterState.branchFilter}
+                          onChange={handleBranch}
+                        />
+                      </Grid>
+                    )}
                     <Box
                       sx={{
                         display: "flex",
@@ -1131,66 +1639,18 @@ const Application = () => {
                   <TableComponent
                     heading={rejectedHeadings}
                     rows={rejectdFilter}
+                    sort={"desc"}
                     loading={loadingRedux}
                     style={{ marginTop: 1 }}
+                    getTotalPage={handleCurrentPage}
+                    getTotalRowPage={handleCurrentRowPage}
+                    onPageChange={handlePageChange}
+                    onRowsPerPageChange={handleRowsPerPageChange}
+                    initialCurrentPage={currentPage}
+                    initialRowsPerPage={rowsPerPage}
                   />
                 </Box>
               )}
-              {/* {selected === 5 && (
-                <>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      flexDirection: "column",
-                      padding: "1rem",
-                      gap: "1rem",
-                    }}
-                  >
-                    <Grid
-                      container
-                      spacing={2}
-                      p={1}
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "1rem",
-                      }}
-                    >
-                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <SearchComponent
-                          isLabel
-                          size={"small"}
-                          labelSearch={"Creater Name"}
-                          placeholder="Search Creatername"
-                          value={suretyState.searchFilter}
-                          onChange={handleSearch}
-                        />
-                      </Grid>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "2rem",
-                          marginTop: 5,
-                        }}
-                      >
-                        <TouchButton
-                          error
-                          text={"Reset"}
-                          onClick={handleReset}
-                        />
-                      </Box>
-                    </Grid>
-                    <TableComponent
-                      heading={local.suretyHeadings}
-                      style={{ marginTop: 1 }}
-                      openModal
-                      selectedData={openSuretyModel}
-                      rows={suretyFilter}
-                    />
-                  </Box>
-                </>
-              )} */}
               {selected === 5 && !showForm && (
                 <>
                   <Box
@@ -1212,12 +1672,23 @@ const Application = () => {
                       }}
                     >
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <SearchComponent
+                        <DropDown
                           isLabel
-                          labelSearch={"Name"}
-                          size={"small"}
-                          placeholder="Search name"
-                          value={suretyState.searchFilter}
+                          label="Chit Id"
+                          isSearch
+                          data={sortedChit}
+                          name={"chit_id"}
+                          value={suretyState.filteredall}
+                          onChange={handleAll}
+                        />
+                      </Grid>
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Member Name"}
+                          data={sortedData}
+                          placeholder="Search Lot No"
+                          value={removalState.searchFilter}
                           onChange={handleSearch}
                         />
                       </Grid>
@@ -1238,6 +1709,7 @@ const Application = () => {
                     </Grid>
                     <TableComponent
                       heading={reConsiderHeadings}
+                      sort={"desc"}
                       style={{ marginTop: 1 }}
                       rows={filterData}
                       openModal
@@ -1246,6 +1718,12 @@ const Application = () => {
                         setSelectedRowData(e);
                         setShowForm(true);
                       }}
+                      getTotalPage={handleCurrentPage}
+                      getTotalRowPage={handleCurrentRowPage}
+                      onPageChange={handlePageChange}
+                      onRowsPerPageChange={handleRowsPerPageChange}
+                      initialCurrentPage={currentPage}
+                      initialRowsPerPage={rowsPerPage}
                     />
                   </Box>
                 </>
@@ -1256,21 +1734,23 @@ const Application = () => {
       </Card>
       <ModalComponent
         transferedByName={separatedData}
-        dropDownData={chitIds}
-        applications={applications}
+        dropDownData={sortedChit}
+        applications={applications?.data}
         open={modalOpen}
         selectedData={selectedRowData}
+        winnerList={finalizedWinners}
         onClose={closeModal}
         selectedProp={selectedProp}
+        key={modalOpen ? "open" : "closed"}
         onSubmit={() => handleTransferApproved(selectedRowData?.applicant_id)}
         title={
           modalType === "transfer"
             ? "Transfer Details"
             : modalType === "removal"
-            ? "Removal Details"
-            : modalType === "surety"
-            ? "Surety Details"
-            : ""
+              ? "Removal Details"
+              : // : modalType === "surety"
+                // ? "Surety Details"
+                ""
         }
         width={"650px"}
       />

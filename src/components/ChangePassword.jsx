@@ -10,9 +10,11 @@ import {
   createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
+  updateDynamicResource,
 } from "../redux/resourceSlice";
 import Cookies from "universal-cookie";
 import Loader from "./loader/Loader";
+import { background_color } from "../utills/style";
 
 const ChangePassword = () => {
   const [empList, setEmpList] = useState({
@@ -35,7 +37,7 @@ const ChangePassword = () => {
         const response = await dispatch(
           fetchDynamicResource({
             resourceType: `getSelectedEmployee?emp_id=${empId}`,
-          })
+          }),
         );
         setEmployee(response.payload.data);
       } catch (error) {
@@ -67,6 +69,15 @@ const ChangePassword = () => {
       const newEmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (value && !newEmailRegex.test(value)) return;
     }
+    if (name === "newPassword" || name === "retypePassword") {
+      const passwordRegex = /^[A-Za-z0-9@#$]*$/;
+      if (!passwordRegex.test(value) || value.length > 8) return;
+    }
+
+    if (name === "newPassword" || name === "retypePassword") {
+      const passwordRegex = /^[A-Za-z0-9@#$]*$/;
+      if (!passwordRegex.test(value) || value.length > 8) return;
+    }
 
     setEmpList((prev) => ({
       ...prev,
@@ -78,9 +89,20 @@ const ChangePassword = () => {
     const { newPassword, retypePassword, email, mobile_no, oldPassword } =
       empList;
 
+    if (!newPassword || !retypePassword) {
+      toast.error("Please fill both password fields", {
+        position: "top-center",
+        style: { fontSize: "16px" },
+      });
+      return false;
+    }
+
     if (newPassword !== retypePassword) {
-      toast.error("Passwords do not match");
-      return;
+      toast.error("Passwords do not match", {
+        position: "top-center",
+        style: { fontSize: "16px" },
+      });
+      return false;
     }
 
     const payload = {
@@ -88,25 +110,36 @@ const ChangePassword = () => {
       email,
       mobile_no,
     };
+
     try {
       const response = await dispatch(
-        createDynamicResource({
+        updateDynamicResource({
           resourceType: "updateEmployee",
           data: payload,
           params: { emp_id: empId },
-          header: { "Content-Type": "multipart/form-data" },
-        })
+          headers: { "Content-Type": "multipart/form-data" },
+        }),
       );
-      if (response.data.status === 200) {
+
+      if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getSelectedEmployee",
             params: { emp_id: empId },
-          })
+          }),
         );
+        setEmpList((prev) => ({
+          ...prev,
+          newPassword: "",
+          retypePassword: "",
+        }));
+        return true;
       }
+
+      return false;
     } catch (error) {
       console.error("Error:", error);
+      return false;
     }
   };
 
@@ -116,29 +149,13 @@ const ChangePassword = () => {
       <ToastContainer />
       <Card
         sx={{
-          borderRadius: 3,
-          width: "95%",
-          height: "80vh",
-          background: "#04195EFA",
-          boxShadow: "none",
-          marginTop: "3rem",
-          marginLeft: "1rem",
-          "@media (max-width: 768px)": {
-            overflowY: "auto",
-          },
-          "@media (min-width: 1366px)": {
-            minHeight: "600px",
-          },
-          "@media (min-width: 1920px)": {
-            marginLeft: "10rem",
-            width: "80%",
-          },
-          "@media (min-width: 2560px)": {
-            minHeight: "900px",
-          },
+          background: background_color,
+          padding: "12px",
+          backdropFilter: "blur(10px)",
+          marginTop: "1.5rem",
         }}
       >
-        <Grid container spacing={2} p={3} mt={5}>
+        <Grid container spacing={2} p={3}>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               label={"Old Password"}
@@ -162,6 +179,7 @@ const ChangePassword = () => {
               size="small"
               type="text"
               name="newPassword"
+              maxLength={8}
               labelStyle={{
                 margin: 5,
                 color: "#b1d0e0",
@@ -179,6 +197,7 @@ const ChangePassword = () => {
               size="small"
               type="text"
               name="retypePassword"
+              maxLength={8}
               labelStyle={{
                 margin: 5,
                 color: "#b1d0e0",
@@ -204,6 +223,8 @@ const ChangePassword = () => {
               value={empList.mobile_no}
               onChange={handleInputChange}
               prefix={"+91"}
+              number
+              maxLength={10}
               disabled
             />
           </Grid>
@@ -224,7 +245,7 @@ const ChangePassword = () => {
               disabled
             />
           </Grid>
-          <Grid item lg={12} md={12} sm={12} xs={12}>
+          <Grid item lg={12} md={12} sm={12} xs={12} mt={6}>
             <Box
               display="flex"
               justifyContent="space-between"
@@ -238,7 +259,12 @@ const ChangePassword = () => {
               <SubmitButton
                 text="Update"
                 buttonStyle={{ marginTop: 10 }}
-                onClick={handleUpdatePassword}
+                onClick={async () => {
+                  const success = await handleUpdatePassword();
+                  if (success) {
+                    navigate("/#")
+                  }
+                }}
               />
             </Box>
           </Grid>

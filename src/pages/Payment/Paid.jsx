@@ -1,6 +1,6 @@
 import { Box, Button, Card, Dialog, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
 import ApplicationForm from "../../components/ApplicationForm";
@@ -15,84 +15,166 @@ import { useDispatch, useSelector } from "react-redux";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { IoIosArrowBack } from "react-icons/io";
-import instance  from "../../utills/instance";
+import instance from "../../utills/instance";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
 import Helpers from "../../utills/Helpers";
-
-const paymentPaidHeading = [
-  { id: 1, head: "due_date" },
-  { id: 2, head: "transaction_date" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "ticket_no" },
-  { id: 5, head: "member_name" },
-  { id: 6, head: "auction_no" },
-  {
-    id: 7,
-    head: "prize_amount",
-    transform: (e) => {
-      return Helpers.priceFormate(e);
-    },
-  },
-  {
-    id: 8,
-    head: "gst",
-    transform: (e) => {
-      return Helpers.priceFormate(e);
-    },
-  },
-  {
-    id: 9,
-    head: "settlement",
-    transform: (e) => {
-      return Helpers.priceFormate(e);
-    },
-  },
-  {
-    id: 10,
-    head: "due_amount",
-    transform: (e) => {
-      return Helpers.priceFormate(e);
-    },
-  },
-  {
-    id: 11,
-    head: "amount_paid",
-    transform: (e) => {
-      return Helpers.priceFormate(e);
-    },
-  },
-  { id: 12, head: "comments" },
-];
+import moment from "moment";
+import Cookies from "universal-cookie";
 
 export default function Paid() {
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
+  const [isWinner, setIsWinner] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const gridRef = React.useRef();
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
-  const getPaid = useSelector(
-    (state) => state.resource.globalStore.getAllPaidInstallments
-  );
-  // const getPaid = useSelector((state) => getResourceCode(state,"getAllPaidInstallments"));
-  const [devApplication, setDevApplication] = useState(getPaid);
 
+  const getPaymentCharge = useSelector((state) =>
+    getResourceCode(state, "getAllPaymentCharges"),
+  );
+
+  const winnerList = useSelector((state) =>
+    getResourceCode(state, "allAuctionWinnerDetails"),
+  );
+  const getAllBranch = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
+  );
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const branch = cookies.get("branch");
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
 
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
+    dropdownFilter: "",
+    branchFilter: "",
+    userFilter: "",
   });
+
+  useEffect(() => {
+    if (!getPaymentCharge) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllPaymentCharges",
+        }),
+      );
+    }
+  }, [dispatch, getPaymentCharge]);
+
+  useEffect(() => {
+    if (!winnerList) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
+      );
+    }
+  }, [dispatch, winnerList]);
+
+  const latestListHead = [
+    {
+      id: 1,
+      head: "updatedAt",
+      change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
+  ];
+
+  const sortedChit = getAllChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
+
+  const winnerMap = Object.fromEntries(
+    (winnerList || []).map((w) => [String(w.applicant_id), w]),
+  );
+
+  const filteredTransaction = (getPaymentCharge?.data || []).filter(
+    (e) =>
+      e?.trans_id &&
+      (e.payment_status === "Final Level Approved" ||
+        e.payment_status === "Payment Completed"),
+  );
+
+  const combinedTransactionData = filteredTransaction.map((txn) => {
+    const applicantId = String(txn.applicant_id);
+
+    const winner = winnerMap[applicantId];
+
+    const auctionDate = winner?.auction_date;
+
+    const gst = winner?.company_commission
+      ? Math.round((winner.company_commission * 18) / 100)
+      : 0;
+
+    return {
+      ...txn,
+
+      branch: winner?.application_details?.branch || "",
+      due_date: auctionDate
+        ? moment(auctionDate).add(30, "days").format("DD-MM-YYYY")
+        : "",
+      trans_date: txn?.trans_date
+        ? moment(txn.trans_date).format("DD-MM-YYYY")
+        : "",
+      chit_id: winner?.chit_id || "",
+      lot_no: winner?.lot_no || "",
+      full_name: winner?.full_name || "",
+      auction_no: winner?.auction_no || "",
+      prize_amount: winner?.prize_amount || "",
+      gst: gst,
+    };
+  });
+  const paymentPaidHeading = [
+    ...latestListHead,
+    { id: 1, head: "trans_id", change: () => "Transaction ID" },
+    { id: 2, head: "branch" },
+    { id: 3, head: "due_date" },
+    { id: 4, head: "trans_date", change: () => "Transaction Date" },
+    { id: 5, head: "chit_id" },
+    { id: 6, head: "lot_no", change: () => "Lot Number" },
+    { id: 7, head: "full_name", change: () => "Member Name" },
+    { id: 8, head: "auction_no", change: () => "Auction Number" },
+    { id: 9, head: "prize_amount" },
+    { id: 10, head: "gst", change: () => "GST(-)" },
+    { id: 11, head: "paying_amount" },
+    { id: 12, head: "payment_status" },
+  ];
+
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
       filteredall: chitId,
+      userFilter: "",
+      searchFilter: "",
+    }));
+  };
+  const handleStatusfilter = (e) => {
+    const status = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      dropdownFilter: status,
     }));
   };
   const handleSearch = (e) => {
@@ -103,48 +185,130 @@ export default function Paid() {
     }));
   };
 
-  const applicationChitMatch = local.paymentPaidData.filter((e) => {
+  const handleSelectBranch = (e) => {
+    const searchValue = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      branchFilter: searchValue,
+    }));
+  };
+
+  useEffect(() => {
+    setFilterState((prev) => ({
+      ...prev,
+      branchFilter: headOffice ? "" : branch,
+    }));
+  }, [branch, headOffice]);
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
+    if (!getAllBranch) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, getAllBranch]);
+
+  const branchList = getAllBranch?.branches?.map((item) => ({
+    id: item?.id,
+    name: item?.branch,
+  }));
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
+
+  const filteredUserList = [
+    ...new Map(
+      combinedTransactionData
+        .filter((item) =>
+          filterState.filteredall
+            ? String(item?.chit_id).toLowerCase() ===
+              String(filterState.filteredall).toLowerCase()
+            : true,
+        )
+        .filter((item) => item?.full_name)
+        .map((item) => [
+          String(item.full_name),
+          {
+            id: item.applicant_id,
+            name: item.full_name,
+          },
+        ]),
+    ).values(),
+  ];
+
+  // const applicationChitMatch = combinedTransactionData.filter((e) => {
+  //   const chitIdMatch = filterState.filteredall
+  //     ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+  //     : true;
+
+  //   const filterdName = filterState.searchFilter
+  //     ? e.full_name
+  //         ?.toLowerCase()
+  //         .includes(filterState.searchFilter.toLowerCase())
+  //     : true;
+
+  //   const fileredStatus = filterState?.dropdownFilter
+  //     ? e.payment_status?.toLowerCase() ===
+  //       filterState?.dropdownFilter?.toLowerCase()
+  //     : true;
+
+  //   const fileredBranch = filterState?.branchFilter
+  //     ? e.branch?.toLowerCase() === filterState?.branchFilter?.toLowerCase()
+  //     : true;
+
+  //   return chitIdMatch && filterdName && fileredStatus && fileredBranch;
+  // });
+
+  const applicationChitMatch = combinedTransactionData.filter((e) => {
     const chitIdMatch = filterState.filteredall
-      ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+      ? String(e.chit_id).toLowerCase() ===
+        String(filterState.filteredall).toLowerCase()
       : true;
 
-    const filterdName = filterState.searchFilter
-      ? e.member_name?.toLowerCase().includes(filterState.searchFilter)
+    const userNameMatch = filterState.userFilter
+      ? String(e.full_name).toLowerCase() ===
+        String(filterState.userFilter).toLowerCase()
       : true;
-    return chitIdMatch && filterdName;
+
+    const fileredStatus = filterState.dropdownFilter
+      ? e.payment_status?.toLowerCase() ===
+        filterState.dropdownFilter?.toLowerCase()
+      : true;
+
+    const fileredBranch = filterState.branchFilter
+      ? e.branch?.toLowerCase() === filterState.branchFilter?.toLowerCase()
+      : true;
+
+    return chitIdMatch && userNameMatch && fileredStatus && fileredBranch;
   });
+
   const handleReset = () => {
     setFilterState({
       filteredall: "",
       searchFilter: "",
+      dropdownFilter: "",
+      branchFilter: headOffice ? "" : branch,
+      userFilter: "",
     });
   };
-  useEffect(() => {
-    if (!getPaid)
-      dispatch(
-        fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
-      );
-  }, [dispatch, getPaid]);
-
-  const updateData = async () => {
-    try {
-      const response = await instance.get("getAllPaidInstallments");
-      if (response?.data) {
-        setDevApplication(response?.data);
-        if (selectedRowData) {
-          const updatedSelected = response?.data?.installments?.find(
-            (row) => row.id === selectedRowData.id
-          );
-          setSelectedRowData(updatedSelected || {});
-        }
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-  // useEffect(()=>{
-  //   updateData()
-  // },[])
 
   const openTransferModal = () => {
     setModalType("payment_track");
@@ -152,7 +316,14 @@ export default function Paid() {
   };
 
   const openApplicationModel = (rowData) => {
-    setSelectedRowData(rowData);
+    const winnerDetails = winnerList?.filter(
+      (item) => item?.applicant_id === rowData?.applicant_id,
+    );
+    const paymentCharge = getPaymentCharge?.data?.filter(
+      (item) => rowData?.applicant_id === item.applicant_id,
+    );
+    setIsWinner(winnerDetails);
+    setSelectedRowData(paymentCharge);
     setShowForm(true);
   };
   const closeModal = () => {
@@ -194,7 +365,7 @@ export default function Paid() {
   ];
 
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card
         sx={{
           background: background_color,
@@ -216,23 +387,60 @@ export default function Paid() {
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                  {headOffice && (
+                    <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
+                      <DropDown
+                        isLabel
+                        label={"Branch"}
+                        isSearch
+                        data={branchList}
+                        placeholder="Search Branches"
+                        value={filterState.branchFilter}
+                        onChange={handleSelectBranch}
+                      />
+                    </Grid>
+                  )}
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
                       isSearch
-                      data={getAllChits}
+                      data={sortedChit}
                       value={filterState.filteredall}
                       onChange={handleAll}
                     />
                   </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <SearchComponent
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
+                    {/* <SearchComponent
                       isLabel
                       labelSearch={"User Name"}
                       placeholder="Search Username"
                       value={filterState.searchFilter}
                       onChange={handleSearch}
+                    /> */}
+                    <DropDown
+                      isLabel
+                      label="User Name"
+                      isSearch
+                      data={filteredUserList}
+                      value={filterState.userFilter}
+                      onChange={(e) => {
+                        setFilterState((prev) => ({
+                          ...prev,
+                          userFilter: e.target.value,
+                        }));
+                      }}
+                      disabled={!filterState.filteredall}
+                    />
+                  </Grid>
+                  <Grid item xl={2.5} lg={2.5} md={2.5} sm={2.5} xs={12}>
+                    <DropDown
+                      isLabel
+                      label="Payment Status"
+                      isSearch
+                      data={local.paymentStatus}
+                      value={filterState.dropdownFilter}
+                      onChange={handleStatusfilter}
                     />
                   </Grid>
                   <Box
@@ -252,6 +460,12 @@ export default function Paid() {
                   loading={loading}
                   openModal={true}
                   selectedData={openApplicationModel}
+                  getTotalPage={handleCurrentPage}
+                  getTotalRowPage={handleCurrentRowPage}
+                  onPageChange={handlePageChange}
+                  onRowsPerPageChange={handleRowsPerPageChange}
+                  initialCurrentPage={currentPage}
+                  initialRowsPerPage={rowsPerPage}
                 />
               </Box>
             )}
@@ -282,7 +496,7 @@ export default function Paid() {
                   modalForm
                   openTransferModal={openTransferModal}
                   back={backwardModal}
-                  updateData={updateData}
+                  isWinner={isWinner}
                   setShowForm={setShowForm}
                 />
               </Box>
@@ -292,6 +506,7 @@ export default function Paid() {
       </Card>
       <ModalComponent
         open={modalOpen}
+        key={modalOpen ? "open" : "closed"}
         selectedData={selectedRowData}
         onClose={closeModal}
         selectedProp={modalType === "payment_track" ? "paymentTrack" : ""}

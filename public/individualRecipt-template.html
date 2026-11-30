@@ -1,58 +1,195 @@
-<div style="font-family: Arial, sans-serif; background-color: white; padding: 32px; width: 800px; box-sizing: border-box;">
+<div
+  style="
+    font-family: Arial, sans-serif;
+    background-color: white;
+    padding: 32px;
+    width: 800px;
+    box-sizing: border-box;
+  "
+>
   <!-- Header -->
-  <div style="text-align: center; margin-bottom: 24px;">
-    <h1 style="font-size: 24px; font-weight: bold; color: #7c3aed; margin: 0;">THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h1>
-    <p style="color: #6b7280; font-size: 16px; margin: 0;">Receipt Report</p>
+  <div style="text-align: center; margin-bottom: 24px">
+    <p style="font-size: 14px; color: #000000; margin: 0; line-height: 32px">
+      <b>THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD</b><br />
+      13 - A1, Cutchery Road, MAYILADUTURAI - 609 001
+    </p>
+    <p style="color: #000000; font-size: 14px; font-weight: bold">RECEIPT</p>
   </div>
 
   <!-- Receipt Title -->
-  <div style="border-bottom: 2px solid #9ca3af; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
-    <h2 style="font-size: 36px; font-weight: bold; color: #7c3aed; margin: 0;">RECEIPT</h2>
-    <div style="text-align: right;">
-      <div style="margin-bottom: 8px;">
-        <span style="color: #6b7280;">Date: </span>
-        <span style="font-weight: 600;">{{charge_paid_date}}</span>
-      </div>
-      <div>
-        <span style="color: #6b7280;">No. </span>
-        <span style="font-weight: 600;">{{receipt_no}}</span>
-      </div>
+  <div
+    style="display: flex; justify-content: space-between; align-items: center"
+  >
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <p style="font-size: 14px; font-weight: bold; margin: 0">
+        FORM No. IX/XVI
+      </p>
+      <p style="font-size: 14px; font-weight: bold; margin: 0">
+        TN GST No : 33AAACT2594F1ZH
+      </p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <p style="font-size: 14px; font-weight: bold; margin: 0">
+        CIN : U65991TN1947PLC001646
+      </p>
+      <p style="font-size: 14px; font-weight: bold; margin: 0">
+        PDY GST No : 34AAACT2594F1ZF
+      </p>
     </div>
   </div>
 
   <!-- Main Content -->
-  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
-    <div style="display: flex; flex-direction: column; gap: 16px;">
-      <div>
-        <span style="font-weight: 600; color: #374151;">Received From: </span>
-        <span style="font-size: 18px;">{{full_name}}</span>
+  <div style="margin-top: 12px; padding-left: 21px">
+    <p style="font-size: 14px; color: #000000; margin: 0; line-height: 28px">
+      Receipt Book to be maintained under Sec. 23 of the Central Chit Funds Act
+      40 of 1982 Sec. 15 of the Pondicherry Chit Funds Act 18 of 1966 (See Rule
+      25 of the Tamil Nadu Chit Funds Rules, 1984 / Rule 25 of the Pondicherry
+      Chit Funds Rules 1986 and Rule 23 of the Pondicherry Chit Funds Rules
+      1967)
+    </p>
+    <div
+      style="display: flex; gap: 40px; margin-block: 24px; margin-left: -21px"
+    >
+      <div style="flex: 1">
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Chit Agreement No</span
+          >
+          <span style="flex: 1; font-size: 14px">{{roc_no}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Received From</span
+          >
+          <span style="flex: 1; font-size: 14px">{{full_name}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Installment Number</span
+          >
+          <span style="flex: 1; font-size: 14px">{{installment_no}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Chit ID</span
+          >
+          <span style="flex: 1; font-size: 14px">{{chit_id}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Ticket Number</span
+          >
+          <span style="flex: 1; font-size: 14px">{{ticket_no}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Mode of Pay</span
+          >
+          <span style="flex: 1; font-size: 14px">{{mode_of_payment}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Cheque Number</span
+          >
+          <span style="flex: 1; font-size: 14px">{{cheque_trans_no}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Date on Cheque</span
+          >
+          <span style="flex: 1; font-size: 14px">{{cheque_trans_date}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Bank Name</span
+          >
+          <span style="flex: 1; font-size: 14px">{{deposit_bank}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Received By</span
+          >
+          <span style="flex: 1; font-size: 14px">{{reciver_name}}</span>
+        </div>
+        <p style="font-size: 14px">(Cheques are subject to realization)</p>
       </div>
-      <div>
-        <span style="font-weight: 600; color: #374151;">Amount: </span>
-        <span style="font-size: 18px;">₹ {{charge_amount}}</span>
-      </div>
-      <div>
-        <span style="font-weight: 600; color: #374151;">For Payment of: </span>
-        <span style="font-size: 18px;">{{charge_type}}</span>
-      </div>
-    </div>
 
-    <div>
-      <div style="border: 2px solid #9ca3af; padding: 16px; margin-bottom: 16px; text-align: right;">
-        <div style="font-weight: 600; color: #374151;">Amount</div>
-        <div style="font-size: 24px; font-weight: bold;">₹ {{charge_amount_fixed}}</div>
-      </div>
-      <div>
-        <div style="font-weight: 600; color: #374151; margin-bottom: 8px;">Paid by:</div>
-        <div style="margin-bottom: 4px;">
-          {{mode_of_payment}} {{payment_details}}
+      <div style="width: 2px; background-color: #000"></div>
+      <div style="flex: 1; font-size: 14px">
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Receipt Number</span
+          >
+          <span style="flex: 1; font-size: 14px">{{receipt_no}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Branch</span
+          >
+          <span style="flex: 1; font-size: 14px">{{branch}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Transaction Date</span
+          >
+          <span style="flex: 1; font-size: 14px">{{charge_paid_date}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Current Sub. Due</span
+          >
+          <span style="flex: 1; font-size: 14px">{{currents_due}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Total Due</span
+          >
+          <span style="flex: 1; font-size: 14px">{{charge_amount}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Sub. Amount Paid</span
+          >
+          <span style="flex: 1; font-size: 14px">{{sub_amount_paid}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Amount in Words</span
+          >
+          <span style="flex: 1; font-size: 14px">{{amount_in_words}}</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Other Payments</span
+          >
+          <span style="flex: 1; font-size: 14px">0</span>
+        </div>
+        <div style="margin-bottom: 15px; display: flex">
+          <span style="font-weight: bold; font-size: 14px; min-width: 180px"
+            >Remarks</span
+          >
+          <span style="flex: 1; font-size: 14px">{{remarks}}</span>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Footer -->
-  <div style="font-size: 12px; color: #6b7280; text-align: center; padding-top: 16px; border-top: 1px solid #d1d5db;">
-    Receipt Template by Mayavaram Financial Corporation
+  <div
+    style="display: flex; flex-direction: column; gap: 8px; padding-top: 8px"
+  >
+    <p style="font-size: 14px; color: #000000; margin: 0; line-height: 28px">
+      * This is a MFC system generated receipt and hence does not require
+      signature or seal.
+    </p>
+    <p style="font-size: 14px; color: #000000; margin: 0; line-height: 28px">
+      Note : <b>1.</b> This receipt is given without prejudice to the rights and
+      claims of the Corporation. <b>2.</b> If the amount is paid by the
+      subscriber towards respective chit group after the auction date, the
+      Corporation will not be liable to pay the dividend to such defaulted
+      payment. <b>3.</b> No dividend shall be credited to those whose instrument
+      are realised after due date, since the date of realization of instruments
+      is the date of payment, under the provision of Chit Agreement.
+    </p>
   </div>
 </div>

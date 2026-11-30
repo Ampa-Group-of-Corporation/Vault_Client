@@ -1,0 +1,300 @@
+<div
+  style="
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    background-color: #fff;
+    box-sizing: border-box;
+  "
+>
+  <div
+    style="display: flex; align-items: center; justify-content: space-evenly"
+  >
+    <div>
+      <img
+        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSL8asWIAP4RJ34Ffj3ye6VTxL0aRT30c3Vrw&s"
+        style="height: 100px; width: auto; margin-bottom: 5px"
+      />
+    </div>
+    <div style="padding: 10px; text-align: center; box-sizing: border-box">
+      <div
+        style="
+          font-size: 16px;
+          font-weight: bold;
+          margin-bottom: 3px;
+          text-transform: uppercase;
+        "
+      >
+        THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED
+      </div>
+      <div style="font-size: 14px; margin-bottom: 2px">
+        13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu
+      </div>
+      <div style="font-size: 14px; margin-top: 3px">
+        Ph. 04364 - 223132, 223360
+      </div>
+      <div
+        style="
+          font-size: 16px;
+          font-weight: bold;
+          margin-top: 8px;
+          text-decoration: underline;
+        "
+      >
+        PassBook
+      </div>
+    </div>
+  </div>
+
+  <div style="font-size: 11px; box-sizing: border-box">
+    <div style="display: grid; grid-template-columns: 1fr 1fr">
+      <div style="display: flex">
+        <span
+          style="
+            font-weight: bold;
+            min-width: 80px;
+            font-size: 14px;
+            border: 1px solid black;
+            padding: 0.5rem;
+          "
+          >Ticket No:</span
+        >
+        <span
+          style="
+            flex: 1;
+            font-size: 14px;
+            border: 1px solid black;
+            padding: 0.5rem;
+          "
+          >{{ticketNo}}</span
+        >
+      </div>
+      <div style="display: flex">
+        <span
+          style="
+            font-weight: bold;
+            min-width: 80px;
+            font-size: 14px;
+            border: 1px solid black;
+            padding: 0.5rem;
+          "
+          >Name:</span
+        >
+        <span
+          style="
+            flex: 1;
+            font-size: 14px;
+            border: 1px solid black;
+            padding: 0.5rem;
+          "
+          >{{name}}</span
+        >
+      </div>
+      <div style="display: flex">
+        <span
+          style="
+            font-weight: bold;
+            min-width: 80px;
+            font-size: 14px;
+            border: 1px solid black;
+            padding: 0.5rem;
+          "
+          >Branch:</span
+        >
+        <span
+          style="
+            flex: 1;
+            font-size: 14px;
+            border: 1px solid black;
+            padding: 0.5rem;
+          "
+          >{{branch}}</span
+        >
+      </div>
+      <div style="display: flex">
+        <span
+          style="
+            font-weight: bold;
+            min-width: 80px;
+            font-size: 14px;
+            border: 1px solid black;
+            padding: 0.5rem;
+          "
+          >Chit Id:</span
+        >
+        <span
+          style="
+            flex: 1;
+            font-size: 14px;
+            border: 1px solid black;
+            padding: 0.5rem;
+          "
+          >{{chitId}}</span
+        >
+      </div>
+    </div>
+  </div>
+
+  <table
+    style="
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9px;
+      box-sizing: border-box;
+    "
+  >
+    <thead>
+      <tr>
+        <th
+          style="
+            background-color: #fff;
+            color: #000;
+            font-weight: bold;
+            padding: 6px 3px;
+            text-align: center;
+            border: 0.5px solid #000;
+            font-size: 14px;
+            line-height: 1.2;
+            width: 70px;
+            box-sizing: border-box;
+          "
+        >
+          Date
+        </th>
+        <th
+          style="
+            background-color: #fff;
+            color: #000;
+            font-weight: bold;
+            padding: 6px 3px;
+            text-align: center;
+            border: 0.5px solid #000;
+            font-size: 14px;
+            line-height: 1.2;
+            width: 35px;
+            box-sizing: border-box;
+          "
+        >
+          Installment<br />No
+        </th>
+        <th
+          style="
+            background-color: #fff;
+            color: #000;
+            font-weight: bold;
+            padding: 6px 3px;
+            text-align: center;
+            border: 0.5px solid #000;
+            font-size: 14px;
+            line-height: 1.2;
+            width: 120px;
+            box-sizing: border-box;
+          "
+        >
+          Particulars
+        </th>
+        <th
+          style="
+            background-color: #fff;
+            color: #000;
+            font-weight: bold;
+            padding: 6px 3px;
+            text-align: center;
+            border: 0.5px solid #000;
+            font-size: 14px;
+            line-height: 1.2;
+            width: 65px;
+            box-sizing: border-box;
+          "
+        >
+          Receipt No
+        </th>
+        <th
+          style="
+            background-color: #fff;
+            color: #000;
+            font-weight: bold;
+            padding: 6px 3px;
+            text-align: center;
+            border: 0.5px solid #000;
+            font-size: 14px;
+            line-height: 1.2;
+            width: 65px;
+            box-sizing: border-box;
+          "
+        >
+          Subscription<br />Paid by<br />Subscriber
+        </th>
+        <th
+          style="
+            background-color: #fff;
+            color: #000;
+            font-weight: bold;
+            padding: 6px 3px;
+            text-align: center;
+            border: 0.5px solid #000;
+            font-size: 14px;
+            line-height: 1.2;
+            width: 60px;
+            box-sizing: border-box;
+          "
+        >
+          Dividend<br />(Credit)
+        </th>
+        <th
+          style="
+            background-color: #fff;
+            color: #000;
+            font-weight: bold;
+            padding: 6px 3px;
+            text-align: center;
+            border: 0.5px solid #000;
+            font-size: 14px;
+            line-height: 1.2;
+            width: 65px;
+            box-sizing: border-box;
+          "
+        >
+          Amount<br />Received<br />Back by
+        </th>
+        <th
+          style="
+            background-color: #fff;
+            color: #000;
+            font-weight: bold;
+            padding: 6px 3px;
+            text-align: center;
+            border: 0.5px solid #000;
+            font-size: 14px;
+            line-height: 1.2;
+            width: 70px;
+            box-sizing: border-box;
+          "
+        >
+          Total
+        </th>
+      </tr>
+    </thead>
+    <tbody id="transaction-rows"></tbody>
+  </table>
+
+  <div
+    style="
+      padding: 10px;
+      border-top: 2px solid #000;
+      font-size: 14px;
+      box-sizing: border-box;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        gap: 0.5rem;
+        padding: 5px 0;
+      "
+    >
+      <span style="font-weight: bold; font-size: 14px">Excess Amount:</span>
+      <span style="border-bottom: 1px dashed black;">{{excessAmount}}</span>
+    </div>
+  </div>
+</div>

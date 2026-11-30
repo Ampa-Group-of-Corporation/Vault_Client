@@ -1,18 +1,18 @@
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
+import LocalDatabase from "./LocalDatabase";
 class Helpers {
   transform = (head) => {
-    // return head
-    //   ?.toLowerCase()
-    //   ?.replace(/ /g, "_")
-    //   ?.replace(/[^a-z_]/g, "");
-    return head?.match(/[^a-z_]/g)
-      ? head
-      : head
-          ?.toLowerCase()
-          ?.replace(/ /g, "_")
-          ?.replace(/[^a-z_]/g, "");
+    return head
+      ?.toLowerCase()
+      ?.replace(/ /g, "_")
+      ?.replace(/[^a-z_]/g, "");
+    // return head?.match(/[^a-z_]/g)
+    //   ? head
+    //   : head
+    //       ?.toLowerCase()
+    //       ?.replace(/ /g, "_")
+    //       ?.replace(/[^a-z_]/g, "");
   };
   transformString = (input) => {
     let words = input?.split("_");
@@ -22,12 +22,17 @@ class Helpers {
     return transformed;
   };
   toCapitalize = (str) => {
-    return str !== undefined && str.charAt(0)?.toUpperCase() + str.slice(1);
-    // console.log("helper functions...", str)
+    return str !== undefined && str?.charAt(0)?.toUpperCase() + str?.slice(1);
   };
   sequenceNumber = (length) => {
     return Array.from({ length }, (_, index) => index + 1);
   };
+  formatAadhar = (value = "") =>
+    value
+      .replace(/\D/g, "")
+      .slice(0, 12)
+      .replace(/(\d{4})(?=\d)/g, "$1 ");
+
   constructor() {
     this.defaultOptions = {
       position: "top-center",
@@ -77,7 +82,7 @@ class Helpers {
       C: 10000000,
       c: 10000000,
     };
-    const match = chitId.match(/^MC(\d+(\.\d+)?)([A-Za-z])\/.*/);
+    const match = chitId?.match(/^MC(\d+(\.\d+)?)([A-Za-z])\/.*/);
     if (match) {
       const numericPart = parseFloat(match[1]);
       const unit = match[3];
@@ -150,7 +155,155 @@ class Helpers {
   };
 
   priceFormate(value) {
+    if (!value) {
+      return "0";
+    }
     return new Intl.NumberFormat("en-IN").format(value);
+  }
+
+  // numberToWords(num) {
+  //   if (num === 0) return "Zero";
+
+  //   const a = [
+  //     "",
+  //     "One",
+  //     "Two",
+  //     "Three",
+  //     "Four",
+  //     "Five",
+  //     "Six",
+  //     "Seven",
+  //     "Eight",
+  //     "Nine",
+  //     "Ten",
+  //     "Eleven",
+  //     "Twelve",
+  //     "Thirteen",
+  //     "Fourteen",
+  //     "Fifteen",
+  //     "Sixteen",
+  //     "Seventeen",
+  //     "Eighteen",
+  //     "Nineteen",
+  //   ];
+
+  //   const b = [
+  //     "",
+  //     "",
+  //     "Twenty",
+  //     "Thirty",
+  //     "Forty",
+  //     "Fifty",
+  //     "Sixty",
+  //     "Seventy",
+  //     "Eighty",
+  //     "Ninety",
+  //   ];
+
+  //   const places = [
+  //     { value: 10000000, str: "Crore" },
+  //     { value: 100000, str: "Lakh" },
+  //     { value: 1000, str: "Thousand" },
+  //     { value: 100, str: "Hundred" },
+  //   ];
+
+  //   function convert(n) {
+  //     if (n < 20) return a[n];
+  //     if (n < 100)
+  //       return b[Math.floor(n / 10)] + (n % 10 ? " " + a[n % 10] : "");
+  //     return "";
+  //   }
+
+  //   let result = "";
+
+  //   for (const p of places) {
+  //     if (num >= p.value) {
+  //       result += convert(Math.floor(num / p.value)) + " " + p.str + " ";
+  //       num = num % p.value;
+  //     }
+  //   }
+
+  //   if (num > 0) {
+  //     result += convert(num);
+  //   }
+
+  //   return result.trim() + " Only";
+  // }
+
+  numberToWords(num) {
+    if (num === 0) return "Zero Only";
+
+    const a = [
+      "",
+      "One",
+      "Two",
+      "Three",
+      "Four",
+      "Five",
+      "Six",
+      "Seven",
+      "Eight",
+      "Nine",
+      "Ten",
+      "Eleven",
+      "Twelve",
+      "Thirteen",
+      "Fourteen",
+      "Fifteen",
+      "Sixteen",
+      "Seventeen",
+      "Eighteen",
+      "Nineteen",
+    ];
+
+    const b = [
+      "",
+      "",
+      "Twenty",
+      "Thirty",
+      "Forty",
+      "Fifty",
+      "Sixty",
+      "Seventy",
+      "Eighty",
+      "Ninety",
+    ];
+
+    const places = [
+      { value: 10000000, singular: "Crore", plural: "Crores" },
+      { value: 100000, singular: "Lakh", plural: "Lakhs" },
+      { value: 1000, singular: "Thousand", plural: "Thousands" },
+      { value: 100, singular: "Hundred", plural: "Hundreds" },
+    ];
+
+    function convert(n) {
+      if (n < 20) return a[n];
+
+      if (n < 100) {
+        return b[Math.floor(n / 10)] + (n % 10 ? " " + a[n % 10] : "");
+      }
+
+      return "";
+    }
+
+    let result = "";
+
+    for (const p of places) {
+      if (num >= p.value) {
+        const count = Math.floor(num / p.value);
+
+        result +=
+          convert(count) + " " + (count > 1 ? p.plural : p.singular) + " ";
+
+        num = num % p.value;
+      }
+    }
+
+    if (num > 0) {
+      result += convert(num);
+    }
+
+    return result.trim() + " Only";
   }
 
   createFormData(postData) {
@@ -166,25 +319,104 @@ class Helpers {
     });
     return formData;
   }
-  // validationMiddleware.js
- validateAllFields = (data) => {
-  let errors = {};
-  let isValid = true;
 
-  Object.keys(data).forEach((field) => {
-    if (
-      data[field] === undefined ||
-      data[field] === null ||
-      data[field].toString().trim() === ""
-    ) {
-      errors[field] = `${field.replace(/_/g, " ")} is required`;
-      isValid = false;
+  getIncidentalCharges = (chitValue) => {
+    const value = Number(chitValue);
+
+    const charge = LocalDatabase?.INCIDENTAL_CHARGES?.find(
+      (item) => item.chit_value === value,
+    );
+
+    if (!charge) {
+      return {
+        icCharges: 0,
+        sgst: 0,
+        cgst: 0,
+        total: 0,
+      };
     }
-  });
 
-  return { isValid, errors };
-};
+    return {
+      icCharges: charge.ic,
+      sgst: charge.sgst,
+      cgst: charge.cgst,
+      total: charge.total,
+    };
+  };
 
+  validateAllFields = (data) => {
+    let errorValidation = {};
+    let isValid = true;
+
+    const formatLabel = (key) => this.toCapitalize(key.replace(/_/g, " "));
+
+    const validate = (obj, parentKey = "") => {
+      Object?.keys(obj)?.forEach((key) => {
+        const value = obj[key];
+        const fieldName = parentKey ? `${parentKey}.${key}` : key;
+
+        // ✅ If object → recursive
+        if (
+          typeof value === "object" &&
+          value !== null &&
+          !Array.isArray(value)
+        ) {
+          validate(value, fieldName);
+        }
+
+        // ✅ If array
+        else if (Array.isArray(value)) {
+          if (value.length === 0) {
+            errorValidation[fieldName] = `${formatLabel(key)} is required*`;
+            isValid = false;
+          } else {
+            // 🔥 Validate each item inside array
+            value.forEach((item, index) => {
+              if (typeof item === "object" && item !== null) {
+                validate(item, `${fieldName}.${index}`);
+              } else {
+                // for primitive arrays
+                if (
+                  item === undefined ||
+                  item === null ||
+                  item.toString().trim() === ""
+                ) {
+                  errorValidation[`${fieldName}.${index}`] =
+                    `${formatLabel(key)} is required*`;
+                  isValid = false;
+                }
+              }
+            });
+          }
+        }
+
+        // ✅ Normal field
+        else {
+          if (
+            value === undefined ||
+            value === null ||
+            value.toString().trim() === ""
+          ) {
+            errorValidation[fieldName] = `${formatLabel(key)} is required*`;
+            isValid = false;
+          }
+        }
+      });
+    };
+
+    validate(data);
+
+    return { isValid, errorValidation };
+  };
+
+  formatLotId = (value) => {
+    if (!value) return "";
+
+    // remove prefix if already exists
+    const num = String(value).replace(/[^0-9]/g, "");
+
+    return `MFC-${num.padStart(2, "0")}`;
+  };
 }
 
 export default new Helpers();

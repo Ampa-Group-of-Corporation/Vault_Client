@@ -1,6 +1,6 @@
 import { Box, Card, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
 import ModalComponent from "../../components/ModalComponent";
@@ -13,6 +13,8 @@ import {
 import TouchButton from "../../components/Buttons/TouchButton";
 import Helpers from "../../utills/Helpers";
 import DropDown from "../../components/DropDown";
+import Cookies from "universal-cookie";
+import LocalDatabase from "../../utills/LocalDatabase";
 
 const duesHeading = [
   {
@@ -59,7 +61,7 @@ const duesHeading = [
       return "Bank Status";
     },
     transform: (e) => {
-      return Helpers.toCapitalize(e);
+      return Helpers?.toCapitalize(e) || "-";
     },
   },
 ];
@@ -67,12 +69,12 @@ const duesHeading = [
 const bankList = [
   { id: 1, name: "CUB Bank" },
   { id: 2, name: "The Karur Vysya Bank" },
+  { id: 3, name: "Axis Bank" },
 ];
 
 const interestList = [
   { id: 1, name: "Monthly" },
-  { id: 2, name: "Not Enough Money" },
-  { id: 3, name: "Quartyearly" },
+  { id: 3, name: "Quarterly" },
   { id: 4, name: "Halfyearly" },
   { id: 5, name: "Yearly" },
 ];
@@ -86,37 +88,61 @@ const approvedStatus = [
 const checkqueList = [
   {
     id: 1,
-    name: "Mayiladuthurai - KVB, A/c No: 1232115000004112",
+    name: "Mayiladuthurai - KVB Ltd, A/c No: 1232115000004112",
   },
   {
     id: 2,
-    name: "Chennai T.Nagar - KVB, A/c No: 1232115000016669",
+    name: "T.Nagar, Chennai - KVB Ltd, A/c No: 1232115000016669",
+  },
+  {
+    id: 3,
+    name: "Mayiladuthurai - CUB Ltd, A/c No: 005109000047818",
+  },
+  {
+    id: 4,
+    name: "New colony, Chrompet - KVB Ltd, A/c No: 1873115000000848",
+  },
+  {
+    id: 5,
+    name: "Aminjikarai, Chennai - AXIS BANK Ltd, A/c No: 922020016497765",
   },
 ];
 
 export default function Banking() {
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
+  const cookies = new Cookies();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const loading = useSelector((state) => state.resource.loading);
   const getAllChit = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
   const BankDetails = useSelector((state) =>
-    getResourceCode(state, "getAllBankDetails")
+    getResourceCode(state, "getAllBankDetails"),
   );
 
-  const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+  const getAllBranch = useSelector(
+    (state) => state.resource.globalStore.getAllBranches,
   );
 
+  // const application = useSelector((state) =>
+  //   getResourceCode(state, "getAllApplications"),
+  // );
+
+  const gridRef = useRef();
   const groups = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const dispatch = useDispatch();
 
   const [filterState, setFilterState] = useState({
     chitFilter: "",
+    bankFilter: "",
     branchFilter: "",
   });
+
+  const role = cookies.get("emp_role");
 
   const handleSearch = (e) => {
     const selectValue = e.target.value;
@@ -130,8 +156,41 @@ export default function Banking() {
     const selectValue = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
+      bankFilter: selectValue,
+    }));
+  };
+
+  const handleBranchSelect = (e) => {
+    const selectValue = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
       branchFilter: selectValue,
     }));
+  };
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
   };
 
   const openApplicationModel = (rowData) => {
@@ -139,11 +198,17 @@ export default function Banking() {
     setShowForm(true);
   };
 
+  // useEffect(() => {
+  //   if (!application) {
+  //     dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+  //   }
+  // }, [dispatch, application]);
+
   useEffect(() => {
-    if (!application) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+    if (!getAllBranch) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
-  }, [dispatch, application]);
+  }, [dispatch, getAllBranch]);
 
   useEffect(() => {
     if (!getAllChit) {
@@ -173,16 +238,21 @@ export default function Banking() {
       ? e.chit_id === filterState?.chitFilter
       : true;
 
-    const branchName = filterState?.branchFilter
-      ? e.deposit_bank_name === filterState?.branchFilter
+    const bankName = filterState?.bankFilter
+      ? e.deposit_bank_name === filterState?.bankFilter
       : true;
 
-    return filterdName && branchName;
+    const branchName = filterState?.branchFilter
+      ? e.branch === filterState?.branchFilter
+      : true;
+
+    return filterdName && bankName && branchName;
   });
 
   const handleReset = () => {
     setFilterState({
       chitFilter: "",
+      bankFilter: "",
       branchFilter: "",
     });
   };
@@ -191,8 +261,15 @@ export default function Banking() {
     setShowForm(false);
   };
 
+  const branchList = getAllBranch?.branches?.map((item, index) => ({
+    id: `${index + 1}`,
+    name: `${item.branch}`,
+  }));
+
+  const isBankEmployee = LocalDatabase.bankings?.includes(role);
+
   return (
-    <>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card
         sx={{
           background: background_color,
@@ -207,7 +284,7 @@ export default function Banking() {
                 <DropDown
                   isLabel
                   isSearch
-                  label={"Chit ID"}
+                  label={"Select Chit ID"}
                   data={chitList}
                   value={filterState.chitFilter}
                   onChange={handleSearch}
@@ -217,19 +294,31 @@ export default function Banking() {
                 <DropDown
                   isLabel
                   isSearch
-                  label={"Bank Name"}
+                  label={"Select Bank Name"}
                   data={bankList}
-                  value={filterState.branchFilter}
+                  value={filterState.bankFilter}
                   onChange={handleSelect}
+                />
+              </Grid>
+              <Grid item xl={3} lg={3} md={3} sm={3} xs={12}>
+                <DropDown
+                  isLabel
+                  isSearch
+                  label={"Select Branch Name"}
+                  data={branchList}
+                  value={filterState.branchFilter}
+                  onChange={handleBranchSelect}
                 />
               </Grid>
               <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                 <Box sx={{ display: "flex", marginTop: 3 }}>
-                  <TouchButton
-                    success
-                    onClick={openApplicationModel}
-                    text={"Add"}
-                  />
+                  {isBankEmployee && (
+                    <TouchButton
+                      success
+                      onClick={openApplicationModel}
+                      text={"Add"}
+                    />
+                  )}
                   &nbsp; &nbsp;
                   <TouchButton error text={"Reset"} onClick={handleReset} />
                 </Box>
@@ -241,12 +330,19 @@ export default function Banking() {
               openModal={true}
               loading={loading}
               selectedData={openApplicationModel}
+              getTotalPage={handleCurrentPage}
+              getTotalRowPage={handleCurrentRowPage}
+              onPageChange={handlePageChange}
+              onRowsPerPageChange={handleRowsPerPageChange}
+              initialCurrentPage={currentPage}
+              initialRowsPerPage={rowsPerPage}
             />
           </Box>
         </Grid>
       </Card>
       <ModalComponent
         open={showForm}
+        key={showForm ? "open" : "closed"}
         selectedProp={"banking_details"}
         title={"Bank Details"}
         onClose={handleClose}
@@ -259,8 +355,9 @@ export default function Banking() {
           approvedStatus,
           checkqueList,
           groups,
+          branchList,
         ]}
       />
-    </>
+    </div>
   );
 }

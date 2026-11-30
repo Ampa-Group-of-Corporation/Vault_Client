@@ -1,0 +1,546 @@
+import React from "react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  IconButton,
+  TextField,
+  Box,
+  Autocomplete,
+  Typography,
+} from "@mui/material";
+import TouchButton from "./Buttons/TouchButton";
+import DateComponent from "./DateComponent";
+import DropDown from "./DropDown";
+import FileUpload from "./FileUpload";
+import InputComponent from "./InputComponent";
+import { toast } from "react-toastify";
+import Helpers from "../utills/Helpers";
+import Loader from "./loader/Loader";
+
+const commonSx = {
+  "& .MuiInputBase-input": { color: "#fff" },
+  "& .MuiOutlinedInput-notchedOutline": { border: "none" },
+  "& .MuiInputBase-input.Mui-disabled": { WebkitTextFillColor: "#fff" },
+  "& .Mui-disabled .MuiOutlinedInput-notchedOutline": {
+    borderColor: "rgba(255,255,255,0.4)",
+  },
+};
+
+const AccountingTable = ({
+  rows = [],
+  setRows,
+  isEditing = true,
+  editableRowIds = [],
+  isAmountsMatched = false,
+  canAddRow = true, // NEW: parent decides — false once matched OR an unsaved new row already exists
+  showButtons = false,
+  updateBtn = false,
+  update,
+  isTotal = true,
+  handleInputChange,
+  toggleRowEdit, // NEW: per-row edit unlock
+  deleteRow,
+  handleSave,
+  handleEdit,
+  // handleCancel,
+  addRow,
+  columns = [],
+  loading = false,
+  showValidation,
+  setShowValidation,
+  validationType = "all",
+  btnShow,
+}) => {
+  const isRowEditable = (row) => editableRowIds.includes(row.id);
+
+  const isRowFilled = (row) => {
+    return columns.some((col) => {
+      if (!col.required) return false;
+      const value = row[col.field];
+      if (col.type === "document") {
+        return value && (!Array.isArray(value) || value.length > 0);
+      }
+      return value !== undefined && value !== null && value !== "";
+    });
+  };
+
+  const isRowComplete = (row) => {
+    return columns.every((col) => {
+      if (!col.required) return true;
+      const value = row[col.field];
+      if (col.type === "document") {
+        return value && (!Array.isArray(value) || value.length > 0);
+      }
+      return value !== undefined && value !== null && value !== "";
+    });
+  };
+
+  const validateRows = () => {
+    if (validationType === "single") {
+      const startedRows = rows.filter((row) => isRowFilled(row));
+      if (startedRows.length === 0) {
+        return {
+          valid: false,
+          message: "Please fill all required fields in at least one row.",
+        };
+      }
+      const incompleteRow = startedRows.find((row) => !isRowComplete(row));
+      if (incompleteRow) {
+        return {
+          valid: false,
+          message: "Select row must have all required fields filled.",
+        };
+      }
+      return { valid: true };
+    }
+    const invalidRow = rows.find((row) => !isRowComplete(row));
+    if (invalidRow) {
+      return {
+        valid: false,
+        message: "Please fill all required fields in all rows.",
+      };
+    }
+    return { valid: true };
+  };
+
+  const isFieldInvalid = (row, col) => {
+    if (!showValidation) return false;
+    if (!col.required) return false;
+
+    const value = row[col.field];
+
+    if (validationType === "single") {
+      const filled = isRowFilled(row);
+      if (!filled) return false;
+    }
+
+    if (col.type === "document") {
+      return !value || (Array.isArray(value) && value.length === 0);
+    }
+    return value === undefined || value === null || value === "";
+  };
+
+  const totals = React.useMemo(() => {
+    const t = {};
+    columns.forEach((col) => {
+      if (col.type === "number" && col.showTotal) {
+        t[col.field] = rows.reduce(
+          (sum, row) => sum + (parseFloat(row[col.field]) || 0),
+          0,
+        );
+      }
+    });
+    return t;
+  }, [rows, columns]);
+
+  const renderCell = (row, col) => {
+    const isCommentField = col.field === "command";
+    const rowEditable = isRowEditable(row);
+
+    const isDisabled = !updateBtn
+      ? !(rowEditable && isCommentField)
+      : !rowEditable || col.disabled;
+
+    // const isDisabled = !isRowEditable(row) || col.disabled;
+
+    switch (col.type) {
+      case "dropdown":
+        return (
+          <DropDown
+            name={col.field}
+            value={Helpers.transformString(row[col.field]) || ""}
+            data={col.options || []}
+            onChange={(e) =>
+              handleInputChange(row.id, col.field, e.target.value)
+            }
+            disabled={isDisabled}
+            isSearch
+            showCheckbox={col.showCheckbox}
+            multiple={col.multiple}
+            {...col.props}
+            style={{ marginLeft: "8px", width: "auto" }}
+            borderError={isFieldInvalid(row, col)}
+          />
+        );
+      case "document":
+        return (
+          <FileUpload
+            labels={[col.label]}
+            formType={col.formType || "table"}
+            data={{ [col.dataKey || "document_upload"]: row[col.field] || [] }}
+            onFileChange={(formType, key, files) => {
+              handleInputChange(row.id, col.field, files);
+            }}
+            disabled={isDisabled}
+            disabledLabel={true}
+            borderError={isFieldInvalid(row, col)}
+          />
+        );
+      case "date":
+        return (
+          <DateComponent
+            value={row[col.field] || ""}
+            onChange={(e) =>
+              handleInputChange(row.id, col.field, e?.target?.value ?? e)
+            }
+            disabled={isDisabled}
+            borderError={isFieldInvalid(row, col)}
+            {...col.props}
+          />
+        );
+      case "number":
+        return (
+          <InputComponent
+            value={row[col.field]}
+            onChange={(e) => {
+              handleInputChange(row.id, col.field, e.target.value);
+            }}
+            disabled={isDisabled}
+            size={"small"}
+            fullWidth
+            percent
+            error={isFieldInvalid(row, col)}
+            style={{
+              top: "-14px",
+              ...(isFieldInvalid(row, col) && {
+                "& fieldset": { border: "2px solid red !important" },
+                "&:hover fieldset": { border: "2px solid red !important" },
+                "&.Mui-focused fieldset": {
+                  border: "2px solid red !important",
+                },
+              }),
+            }}
+          />
+        );
+      case "text":
+      default:
+        return (
+          <InputComponent
+            value={row[col.field] ?? ""}
+            onChange={(e) =>
+              handleInputChange(row.id, col.field, e.target.value)
+            }
+            disabled={isDisabled}
+            size={"small"}
+            fullWidth
+            error={isFieldInvalid(row, col)}
+            style={{
+              ...commonSx,
+              top: "-14px",
+              ...(isFieldInvalid(row, col) && {
+                "& fieldset": { border: "2px solid red !important" },
+                "&:hover fieldset": { border: "2px solid red !important" },
+                "&.Mui-focused fieldset": {
+                  border: "2px solid red !important",
+                },
+              }),
+            }}
+          />
+        );
+    }
+  };
+
+  const BORDER = "1px solid rgba(255,255,255,0.18)";
+  const HEADER_SX = {
+    background: "#000A49",
+    width: 64,
+    textAlign: "center",
+    color: "#e5e5e5",
+    fontFamily: "Garet",
+    fontSize: "12px",
+    fontWeight: 600,
+    letterSpacing: "0.06em",
+    border: BORDER,
+    padding: "10px 14px",
+    whiteSpace: "nowrap",
+  };
+  const BODY_SX = {
+    borderLeft: "1px solid rgba(255,255,255,0.18)",
+    borderRight: "1px solid rgba(255,255,255,0.18)",
+    borderTop: "none",
+    borderBottom: "none",
+    padding: "6px 10px",
+    width: 64,
+    textAlign: "center",
+    color: "#e5e5e5",
+    fontFamily: "Garet",
+    fontSize: "14px",
+    fontWeight: 600,
+    verticalAlign: "middle",
+  };
+  const TOTAL_SX = { border: BORDER, padding: "8px 14px" };
+
+  return (
+    <Box sx={{ p: 1 }}>
+      <Box>
+        <Paper
+          elevation={8}
+          sx={{ overflow: "hidden", boxShadow: "none", borderRadius: "10px" }}
+        >
+          <TableContainer
+            sx={{
+              bgcolor: "#212a61",
+              borderRadius: "10px 10px 0 0",
+              "&::-webkit-scrollbar": { height: "4px", width: "4px" },
+              "&::-webkit-scrollbar-track": { background: "transparent" },
+              "&::-webkit-scrollbar-thumb": {
+                background: "rgba(255,255,255,0.2)",
+                borderRadius: "10px",
+              },
+            }}
+          >
+            <Table sx={{ borderCollapse: "collapse" }}>
+              <TableHead>
+                <TableRow>
+                  <TableCell sx={{ ...HEADER_SX, width: 90 }}>
+                    Actions
+                  </TableCell>
+                  {columns.map((col) => (
+                    <TableCell
+                      key={col.field}
+                      sx={{ ...HEADER_SX, minWidth: col.width ?? "auto" }}
+                    >
+                      {col.label}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {loading ? (
+                  <Loader />
+                ) : rows.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={columns.length + 1}
+                      sx={{
+                        textAlign: "center",
+                        padding: "40px",
+                        border: BORDER,
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          color: "rgba(255,255,255,0.35)",
+                          fontSize: 14,
+                          fontFamily: "Garet, sans-serif",
+                        }}
+                      >
+                        No eligible applications found for this Chit ID.
+                      </Typography>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  rows.map((row, rowIndex) => {
+                    const isEven = rowIndex % 2 === 0;
+                    const rowIsEditable = isRowEditable(row);
+                    const isRowLocked = Boolean(row.lock_screen);
+                    return (
+                      <TableRow
+                        key={row.id}
+                        sx={{
+                          backgroundColor: isEven ? "#31396c" : "#212a61",
+                          "&:hover": {
+                            backgroundColor: "rgba(255,255,255,0.11)",
+                          },
+                          transition: "background-color 0.15s ease",
+                          fontFamily: "Garet",
+                          opacity: isRowLocked ? 0.6 : 1, // optional visual cue
+                        }}
+                      >
+                        <TableCell sx={{ ...BODY_SX, width: 90 }}>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              gap: 0.5,
+                              justifyContent: "center",
+                            }}
+                          >
+                            {toggleRowEdit && (
+                              <IconButton
+                                onClick={() => toggleRowEdit(row.id)}
+                                size="small"
+                                disabled={isRowLocked}
+                                title={rowIsEditable ? "Lock row" : "Edit row"}
+                                sx={{
+                                  color: rowIsEditable ? "#4caf50" : "#e5e5e5",
+                                  fontSize: 12,
+                                  width: 26,
+                                  height: 26,
+                                  border: "1px solid rgba(255,255,255,0.25)",
+                                  borderRadius: "6px",
+                                  "&:hover": {
+                                    background: "rgba(255,255,255,0.12)",
+                                  },
+                                  "&.Mui-disabled": {
+                                    color: "rgba(255,255,255,0.2)",
+                                    border: "1px solid rgba(255,255,255,0.1)",
+                                  },
+                                }}
+                              >
+                                ✎
+                              </IconButton>
+                            )}
+
+                            {deleteRow && (
+                              <IconButton
+                                onClick={() => deleteRow(row.id)}
+                                disabled={rows.length === 1 || isRowLocked}
+                                size="small"
+                                title="Delete entry"
+                                sx={{
+                                  color: "#ff6b6b",
+                                  fontSize: 13,
+                                  fontWeight: "bold",
+                                  width: 26,
+                                  height: 26,
+                                  border: "1px solid rgba(255,107,107,0.45)",
+                                  borderRadius: "6px",
+                                  "&:hover": {
+                                    background: "rgba(255,107,107,0.15)",
+                                  },
+                                  "&.Mui-disabled": {
+                                    color: "rgba(255,255,255,0.2)",
+                                    border: "1px solid rgba(255,255,255,0.1)",
+                                  },
+                                }}
+                              >
+                                −
+                              </IconButton>
+                            )}
+                          </Box>
+                        </TableCell>
+
+                        {columns.map((col) => {
+                          const isEmpIdField = col.field === "emp_id";
+                          const isCellDisabled = isRowLocked && isEmpIdField;
+
+                          return (
+                            <TableCell
+                              key={col.field}
+                              sx={{
+                                ...BODY_SX,
+                                fontSize: "14px",
+                                fontFamily: "Garet",
+                                fontWeight: 600,
+                                "& .MuiInputBase-root": {
+                                  fontSize: "14px",
+                                  fontFamily: "Garet",
+                                  fontWeight: 600,
+                                },
+                                "& .MuiOutlinedInput-root": {
+                                  color: "#e5e5e5",
+                                },
+                                "& .MuiInputBase-input": { color: "#e5e5e5" },
+                              }}
+                            >
+                              {renderCell(row, col, isCellDisabled)}
+                            </TableCell>
+                          );
+                        })}
+                      </TableRow>
+                    );
+                  })
+                )}
+                {isTotal && (
+                  <TableRow>
+                    <TableCell sx={TOTAL_SX} />
+                    {columns.map((col, idx) => (
+                      <TableCell key={col.field} sx={TOTAL_SX}>
+                        {idx === 0 ? (
+                          <Typography
+                            sx={{
+                              fontSize: 14,
+                              fontFamily: "Garet",
+                              color: "#e5e5e5",
+                              fontWeight: 600,
+                            }}
+                          >
+                            Total
+                          </Typography>
+                        ) : col.showTotal && totals[col.field] !== undefined ? (
+                          <Typography
+                            sx={{
+                              fontSize: 14,
+                              fontFamily: "Garet",
+                              color: "#e5e5e5",
+                              fontWeight: 600,
+                              paddingInline: "8px",
+                            }}
+                          >
+                            {totals[col.field].toLocaleString()}
+                          </Typography>
+                        ) : null}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          <Box
+            sx={{
+              bgcolor: "#212a61",
+              paddingBlock: 2,
+              px: 1,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 2,
+              borderTop: BORDER,
+            }}
+          >
+            <Box>
+              {addRow && canAddRow && (
+                <TouchButton
+                  text="+ Add Row"
+                  onClick={addRow}
+                  touchStyle={{ width: "100px" }}
+                />
+              )}
+            </Box>
+            <Box
+              sx={{
+                display: "flex",
+                gap: 2,
+                justifyContent: "flex-end",
+              }}
+            >
+              <Box sx={{ display: "flex", gap: 2 }}>
+                <TouchButton
+                  text="Save"
+                  onClick={() => {
+                    setShowValidation(true);
+                    const validation = validateRows();
+                    if (!validation.valid) {
+                      toast.info(validation.message);
+                      return;
+                    }
+                    handleSave();
+                  }}
+                  success
+                  touchStyle={{ width: "75px" }}
+                />
+              </Box>
+              {updateBtn && isEditing && (
+                <TouchButton
+                  text="Complete"
+                  onClick={update}
+                  success
+                  touchStyle={{ width: "75px" }}
+                />
+              )}
+            </Box>
+          </Box>
+        </Paper>
+      </Box>
+    </Box>
+  );
+};
+
+export default AccountingTable;

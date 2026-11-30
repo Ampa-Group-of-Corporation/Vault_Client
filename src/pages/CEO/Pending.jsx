@@ -14,43 +14,54 @@ import {
 export default function PendingList({ selectedData }) {
   const [selected, setSelected] = useState("Application");
   const [selectedSeries, setSelectedSeries] = useState(null);
-  const loading = useSelector((state) => state.resource.loading)
+  const [selectedRowData, setSelectedRowData] = useState({});
+  const loading = useSelector((state) => state.resource.loading);
   const [open, setOpen] = useState(false);
   const theme = useTheme();
   const dispatch = useDispatch();
   const handleSelect = (type) => setSelected(type);
   const getConsentForm = useSelector((state) =>
-    getResourceCode(state, "getAllApplicationConsent")
+    getResourceCode(state, "getAllApplicationConsent"),
   );
   const getPaymentForm = useSelector((state) =>
-    getResourceCode(state, "getAllPaymentConsent")
+    getResourceCode(state, "getAllPaymentConsent"),
   );
+  const applications = useSelector((state) =>
+    getResourceCode(state, "getAllApplicationDetails"),
+  );
+
+  useEffect(() => {
+    if (!applications) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllApplicationDetails" }),
+      );
+    }
+  }, [dispatch, applications]);
 
   const dataHeading = [
     { id: 1, head: "applicant_id" },
-    { id: 2, head: "employee_name" },
-    { id: 3, head: "branch" },
-    { id: 4, head: "chit_id" },
-    { id: 5, head: "lot_no" },
-    { id: 6, head: "consent_letter" },
-    ...(selected === "Payment"
-      ? [
-          { id: 7, head: "prize_amount" },
-          { id: 8, head: "auction_date" },
-        ]
-      : []),
+    {
+      id: 2,
+      head: "employee_name",
+      transform: (e) => (e?.toString().trim() ? e : "—"),
+    },
+    {
+      id: 3,
+      head: "agent_name",
+      transform: (e) => (e?.toString().trim() ? e : "—"),
+    },
+    { id: 4, head: "branch" },
+    { id: 5, head: "chit_id" },
+    ...(selected === "Payment" ? [{ id: 6, head: "lot_no" }] : []),
+    { id: 7, head: "consent_letter" },
   ];
-  
 
   useEffect(() => {
     if (!getConsentForm) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllApplicationConsent",
-          // params: {
-          //   applicant_id: selectedData?.applicant_id,
-          // },
-        })
+        }),
       );
     }
   }, [dispatch, getConsentForm]);
@@ -60,27 +71,39 @@ export default function PendingList({ selectedData }) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllPaymentConsent",
-          // params: {
-          //   applicant_id: selectedData?.applicant_id,
-          // },
-        })
+        }),
       );
     }
   }, [dispatch, getPaymentForm]);
-  
- console.log(getPaymentForm?.data, "getPaymentForm?.data");
+
+  const singleApplication = async (e) => {
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `/getApplication/${e?.applicant_id}`,
+        }),
+      );
+      const data = response.payload.data;
+      if (data && Object.keys(data).length > 0) {
+        setSelectedRowData(data?.data);
+        setOpen(true);
+      }
+    } catch (e) {
+      console.log(e, "Something went wrong!");
+    }
+  };
+
   const getPaymentFormData = getPaymentForm?.data?.map((e, index) => ({
     ...e?.application,
     consent_letter: e?.payment_consent,
-    ...e?.auctionWinner
+    ...e?.auctionWinner,
   }));
-  
-  const handleSubmit = () => {
-    console.log("selectedSeries..", selectedSeries);
-  };
+
   const handleClose = () => {
     setOpen(false);
   };
+
+  const year = new Date().getFullYear();
 
   return (
     <Grid
@@ -180,16 +203,24 @@ export default function PendingList({ selectedData }) {
               }}
             >
               <h1>{selected}</h1>
-              <p>Year : 2025</p>
+              <p>Year : {year}</p>
             </div>
             <div style={{ transform: "scale(0.9)" }}>
               <TableComponent
                 heading={dataHeading}
-                rows={selected === "Application" ? getConsentForm?.data : getPaymentFormData}
+                rows={
+                  selected === "Application"
+                    ? getConsentForm?.data
+                    : getPaymentFormData
+                }
                 openModal
+                // selectedData={(e) => {
+                //   setSelectedSeries(e);
+                //   setOpen(true);
+                // }}
                 selectedData={(e) => {
+                  singleApplication(e);
                   setSelectedSeries(e);
-                  setOpen(true);
                 }}
                 loading={loading}
               />
@@ -198,13 +229,13 @@ export default function PendingList({ selectedData }) {
         </Grid>
         {open && (
           <ModalComponent
-            selectedProp="ceo_approval_form2"
+            selectedProp="ceo_consent_form"
             title={"MD Approval Form"}
             open={open}
+            key={open ? "open" : "closed"}
             onClose={handleClose}
             width={"650px"}
-            onSubmit={handleSubmit}
-            selectedData={[selectedSeries,selected]}
+            selectedData={[selectedSeries, selected, selectedRowData]}
           />
         )}
       </Grid>

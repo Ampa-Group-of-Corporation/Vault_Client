@@ -7,132 +7,71 @@ import ModalComponent from "../../components/ModalComponent";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDynamicResource } from "../../redux/resourceSlice";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
+import TouchButton from "../../components/Buttons/TouchButton";
 
 const paidHeading = [
   { id: 1, head: "s_no" },
-  { id: 1, head: "user_name" },
-  { id: 2, head: "branch" },
-  { id: 3, head: "introducer_name" },
-  { id: 4, head: "no_of_chits" },
-  { id: 5, head: "active_status" },
+  { id: 2, head: "user_name" },
+  { id: 3, head: "no_of_chits" },
+  { id: 4, head: "aadhar_no" },
 ];
-const branchList = [
-  { id: 1, name: "Mayiladurai" },
-  { id: 2, name: "chennai" },
-  { id: 3, name: "pondichery" },
-  { id: 4, name: "coimbathore" },
-  { id: 5, name: "salem" },
-  { id: 6, name: "T-nager" },
-  { id: 7, name: "Sivakasi" },
-  { id: 8, name: "salem" },
-  { id: 9, name: "Madurai" },
-  { id: 10, name: "Thirunelveli" },
-];
+
 export default function UserList() {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
   const [loading, setLoading] = useState(true);
-  const getUser = useSelector(
-    (state) => state.resource.globalStore.getAllUsers
-  );
+  const getUser = useSelector((state) => getResourceCode(state, "getAllUsers"));
   const dispatch = useDispatch();
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
   });
-  const [dummyPaidData, setDummyPaidData] = useState([
-    {
-      s_no: 1,
-      user_name: "John Doe",
-      branch: "chennai",
-      introducer_name: "pollard",
-      no_of_chits: 2,
-      chits_list: [
-        {
-          chit_id: "20000/513/25",
-          lot_no: 3,
-          chit_value: 11500,
-          amount_recived: 4,
-          amount_pending: 50000,
-          total_duration: 30,
-          remaining_duration: 12,
-          chit_status: "Pending",
-        },
-        {
-          chit_id: "30000/513/25",
-          lot_no: 4,
-          chit_value: 5150000,
-          amount_recived: 4,
-          amount_pending: 200000,
-          total_duration: 50,
-          remaining_duration: 12,
-          chit_status: "Rejected",
-        },
-      ],
-      create_at: "2028-09-31",
-    },
-    {
-      s_no: 2,
-      user_name: "Kiran",
-      branch: "salem",
-      introducer_name: "Madan",
-      no_of_chits: 2,
-      chits_list: [
-        {
-          chit_id: "20000/513/25",
-          lot_no: 3,
-          chit_value: 11500,
-          amount_recived: 4,
-          amount_pending: 1250000,
-          total_duration: 30,
-          remaining_duration: 12,
-          chit_status: "Pending",
-        },
-        {
-          chit_id: "30000/513/25",
-          lot_no: 4,
-          chit_value: 5150000,
-          amount_recived: 4,
-          amount_pending: 34200000,
-          total_duration: 50,
-          remaining_duration: 12,
-          chit_status: "Completed",
-        },
-      ],
-      create_at: "2022-09-31",
-    },
-  ]);
 
   useEffect(() => {
-    if(!getUser){
+    if (!getUser) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllUsers",
-        })
+        }),
       );
     }
-  }, [dispatch,getUser]);
+  }, [dispatch, getUser]);
 
-  useEffect(() => {
-    const currentYear = new Date().getFullYear();
-    const updatedData = dummyPaidData.map((item) => {
-      const itemYear = new Date(item.create_at).getFullYear();
-      if (itemYear === currentYear) {
-        item.active_status = "current";
-      } else if (itemYear < currentYear) {
-        const yearsAgo = currentYear - itemYear;
-        item.active_status = `${yearsAgo} year ago`;
-      } else if (itemYear > currentYear) {
-        const yearsLater = itemYear - currentYear;
-        item.active_status = `${yearsLater} year later`;
+  const groupedData = Object?.values(
+    (getUser?.data || [])?.reduce((acc, item) => {
+      const key = item.aadhar_no;
+
+      if (!acc[key]) {
+        acc[key] = {
+          aadhar_no: item.aadhar_no,
+          user_name: item.full_name,
+          no_of_chits: 0,
+          chits_list: [],
+        };
       }
-      return item;
-    });
+      acc[key].chits_list.push({
+        chit_id: item.chit_id,
+        active_status: item.active_status,
+        amount: item.amount,
+        duration: item.duration,
+        future_dues: item.future_dues,
+        remaining_duration: item.remaining_duration,
+        termination_date: item.termination_date,
+      });
 
-    setDummyPaidData(updatedData);
-  }, []);
+      acc[key].no_of_chits = acc[key].chits_list.length;
+
+      return acc;
+    }, {}),
+  )?.map((item, index) => ({
+    s_no: index + 1,
+    ...item,
+  }));
 
   const handleAll = (e) => {
     const chitId = e.target.value;
@@ -152,9 +91,11 @@ export default function UserList() {
     setFilterState({ filteredall: "", searchFilter: "" });
   };
 
-  const applicationChitMatch = dummyPaidData?.filter((e) => {
+  const filteredUserList = groupedData?.filter((e) => {
     const chitIdMatch = filterState.filteredall
-      ? e.branch?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+      ? e.aadhar_no
+          ?.toLowerCase()
+          .includes(filterState.filteredall.toLowerCase())
       : true;
 
     const filterdName = filterState.searchFilter
@@ -213,16 +154,6 @@ export default function UserList() {
                   sx={{ display: "flex", alignItems: "center", gap: "1rem" }}
                 >
                   <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <DropDown
-                      isLabel
-                      label="Branches"
-                      isSearch
-                      data={branchList}
-                      value={filterState.filteredall}
-                      onChange={handleAll}
-                    />
-                  </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                     <SearchComponent
                       isLabel
                       labelSearch={"User Name"}
@@ -231,31 +162,33 @@ export default function UserList() {
                       onChange={handleSearch}
                     />
                   </Grid>
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <SearchComponent
+                      isLabel
+                      labelSearch={"Aadhar Number"}
+                      placeholder="Search Aadhar number"
+                      value={filterState.filteredall}
+                      onChange={handleAll}
+                    />
+                  </Grid>
                   <Box
-                    sx={{ display: "flex", alignItems: "center", gap: "2rem" }}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "2rem",
+                      marginTop: 5,
+                    }}
                   >
-                    <Button
-                      variant="contained"
-                      onClick={handleReset}
-                      sx={{
-                        marginTop: 5,
-                        background: "red",
-                        "&:hover": {
-                          background: "red",
-                        },
-                      }}
-                    >
-                      Reset
-                    </Button>
+                    <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
                 </Grid>
-                  <TableComponent
-                    heading={paidHeading}
-                    rows={applicationChitMatch}
-                    openModal={true}
-                    selectedData={openApplicationModel}
-                    loading={loading}
-                  />
+                <TableComponent
+                  heading={paidHeading}
+                  rows={filteredUserList}
+                  openModal={true}
+                  selectedData={openApplicationModel}
+                  loading={loading}
+                />
               </Box>
             </>
           </Box>
@@ -263,11 +196,12 @@ export default function UserList() {
       </Card>
       <ModalComponent
         open={modalOpen}
+        key={modalOpen ? "open" : "closed"}
         selectedData={selectedRowData}
         onClose={closeModal}
         selectedProp={modalType === "user_list" ? "userCreation" : ""}
         title={modalType === "user_list" ? "User Details" : ""}
-        width={"50%"}
+        width={"500px"}
       />
     </div>
   );

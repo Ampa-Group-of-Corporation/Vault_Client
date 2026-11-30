@@ -10,6 +10,8 @@ const TextAreaComponent = ({
   value,
   onChange,
   style,
+  disabled,
+  errorTextColor,
 }) => {
   return (
     <div>
@@ -18,11 +20,14 @@ const TextAreaComponent = ({
       </label>
       <textarea
         rows="1"
+        disabled={disabled}
         value={value}
         name={name}
         onChange={onChange}
         onFocus={(e) => (e.target.style.border = "none")}
         size={size}
+        spellCheck="false"
+        autoComplete="off"
         style={{
           ...style,
           width: "100%",
@@ -43,10 +48,10 @@ const TextAreaComponent = ({
       {error && (
         <Box
           sx={{
-            color: "#f3de05",
+            color: errorTextColor ? errorTextColor : "#f3de05",
             margin: 0,
             letterSpacing: 1.5,
-            fontSize: 12,
+            fontSize: 10,
             fontWeight: 600,
             fontFamily: "Garet",
             lineHeight: 1,

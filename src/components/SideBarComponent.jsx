@@ -9,10 +9,12 @@ import PopOver from "../components/PopOver";
 import { navItems } from "../utills/NavConfig";
 import Cookies from "universal-cookie";
 import LogoutIcon from "@mui/icons-material/Logout";
-import  instance  from "../utills/instance";
+import instance from "../utills/instance";
 import { auth } from "../utills/firebase_config";
 import { CgProfile } from "react-icons/cg";
 import { GiSettingsKnobs } from "react-icons/gi";
+import Loader from "./loader/Loader";
+import "../pages/Dashboard/Dashboard.css";
 
 const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -20,9 +22,10 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   const [scrollTop, setScrollTop] = useState(0);
   const { pathname } = useLocation();
   const scrollTopRef = useRef(null);
-  const sidebarRef = useRef(null);
   const outSideRef = useRef(null);
+  const hideTimeoutRef = useRef(null);
   const [dulicateContent, setDulicateContent] = useState([]);
+  const [loading, setLoading] = useState(false);
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const navigation = useNavigate();
@@ -31,10 +34,12 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   let logoutTimer;
 
   const logout = async () => {
+    setLoading(true);
     try {
       const currentUser = auth.currentUser;
       if (!currentUser) {
         console.error("No current user is logged in");
+        navigation("/login");
         return;
       }
       const idToken = await currentUser.getIdToken(true);
@@ -47,16 +52,24 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
 
       if (response.status === 200) {
         await auth.signOut();
-        cookies.remove("emp_role");
-        cookies.remove("department");
-        cookies.remove("emp_id");
-        localStorage.removeItem("logoutExpiry");
+        Object.keys(cookies.getAll()).forEach((cookieName) => {
+          cookies.remove(cookieName, { path: "/" });
+        });
+        localStorage.clear();
         navigation("/login");
       }
     } catch (error) {
       console.log("Front end error during logout...", error);
+    } finally {
+      setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!role) {
+      logout();
+    }
+  }, [role]);
 
   const scheduleLogout = () => {
     const expiryTime = Date.now() + EIGHT_HOURS_IN_MS;
@@ -95,7 +108,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   useEffect(() => {
     scheduleLogout();
     const handleResume = () => {
-      console.log("App resumed, checking logout timing...");
       checkAndAdjustLogout();
     };
 
@@ -125,16 +137,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
     };
   }, []);
 
-  const handleMenuClick = (item) => {
-    if (item.submenu) {
-      setDulicateContent(item.submenu);
-      const isAlreadyOpen = selectedSubMenu.length === item.submenu.length;
-      if (!isAlreadyOpen) {
-        setSelectedSubMenu(item.submenu);
-      }
-    }
-  };
-
   const popoverContentStyle = {
     height: 40,
     color: "#b1d0e0",
@@ -143,6 +145,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
 
   return (
     <div>
+      {loading && <Loader />}
       {isSidebarVisible && (
         <div
           style={{ position: "relative", borderRadius: "20px" }}
@@ -168,6 +171,9 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
               [`.css-dip3t8`]: {
                 background: "none",
                 border: "none",
+              },
+              [`.css-dip3t8::-webkit-scrollbar`]: {
+                width: 0,
               },
               [`.css-a6u2eu`]: {
                 borderColor: "none",
@@ -222,7 +228,25 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
             <div className="mobile-menu">
               <div className="sideBar-scroll" ref={scrollTopRef}>
                 {navItems?.map((item) => (
-                  <div key={item.id} onClick={() => handleMenuClick(item)}>
+                  <div
+                    key={item.id}
+                    onMouseEnter={() => {
+                      if (hideTimeoutRef.current) {
+                        clearTimeout(hideTimeoutRef.current);
+                        hideTimeoutRef.current = null;
+                      }
+                      if (item.submenu) {
+                        setDulicateContent(item.submenu);
+                        setSelectedSubMenu(item.submenu);
+                      }
+                    }}
+                    onMouseLeave={() => {
+                      hideTimeoutRef.current = setTimeout(() => {
+                        setSelectedSubMenu([]);
+                        setDulicateContent([]);
+                      }, 300);
+                    }}
+                  >
                     <nav className="primary" ref={outSideRef}>
                       {item.submenu ? (
                         <PopOver
@@ -232,7 +256,10 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
                           scrollTop={scrollTop}
                           dulicateContent={dulicateContent}
                           setSelectedSubMenu={setSelectedSubMenu}
-                          popHoverStyle={{ textAlign: "center" }}
+                          popHoverStyle={{
+                            textAlign: "left",
+                            marginLeft: "15px",
+                          }}
                           activeIcon={
                             <Link
                               to={item.route}

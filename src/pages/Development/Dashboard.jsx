@@ -1,16 +1,15 @@
-import { Box, Grid, Card, Modal, Dialog, Button } from "@mui/material";
-import React, { Fragment, useEffect, useRef, useState } from "react";
+import { Box, Grid, Card, Modal } from "@mui/material";
+import React, { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
 import ApplicationForm from "../../components/ApplicationForm";
-import { FaRegAddressBook, FaRegUser, FaTaxi } from "react-icons/fa";
+import { FaRegAddressBook, FaRegUser } from "react-icons/fa";
 import { LiaBalanceScaleRightSolid } from "react-icons/lia";
 import { GrDocument, GrDocumentStore } from "react-icons/gr";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
-import Loader from "../../components/loader/Loader";
 import Swal from "sweetalert2";
 import Cookies from "universal-cookie";
 import moment from "moment";
@@ -20,7 +19,6 @@ import {
   getResourceCode,
 } from "../../redux/resourceSlice";
 import { Link } from "react-router-dom";
-import GetSingleChit from "./GetSingleChit";
 import TooltipHover from "../../utills/Tooltip";
 import Helpers from "../../utills/Helpers";
 
@@ -30,7 +28,7 @@ const Dashboard = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [adminModal, setAdminModal] = useState(false);
   const getallChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
@@ -41,7 +39,10 @@ const Dashboard = () => {
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
-
+  const gridRef = React.useRef();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
 
@@ -55,14 +56,25 @@ const Dashboard = () => {
     setSelectedSeries(data);
     setSelectedAdmin(data);
   };
+
   const heading = [
+    {
+      id: 1,
+      head: "updatedAt",
+      transform: (e, i) => {
+        return i + 1;
+      },
+      change: () => "S.No",
+    },
     { id: 1, head: "chit_id" },
     { id: 2, head: "member" },
-    { id: 3, head: "amount",
-      transform:(e) =>{
-      return Helpers.priceFormate(e)
-      }
-     },
+    {
+      id: 3,
+      head: "amount",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
     { id: 4, head: "duration" },
     {
       id: 5,
@@ -73,7 +85,6 @@ const Dashboard = () => {
           selectedSeries.approved_status === "PENDING"
         ) {
           setAdminOpen(true);
-          // setLoading(true);
         }
         if (selectedSeries && selectedSeries.approved_status === "PENDING") {
           setSelectedSeries(false);
@@ -114,8 +125,8 @@ const Dashboard = () => {
                     e === "APPROVED"
                       ? "#58e458"
                       : e === "REJECTED"
-                      ? "#dd2a2a"
-                      : "yellow",
+                        ? "#dd2a2a"
+                        : "yellow",
                 }}
               >
                 {e}
@@ -125,7 +136,43 @@ const Dashboard = () => {
         }
       },
     },
+    {
+      id: 9,
+      head: "is_employee_chit",
+      change: () => "Chit Type",
+      transform: (e) => {
+        return e ? (
+          <TouchButton
+            text={"Employee Chit"}
+            touchStyle={{
+              background: "#135ba4e1",
+              "&:hover": {
+                background: "#1976d2", // same color on hover
+              },
+            }}
+          />
+        ) : (
+          <TouchButton
+            text={"Normal Chit"}
+            touchStyle={{
+              background: "#b0b0b0cc",
+              "&:hover": {
+                background: "#b0b0b0",
+              },
+            }}
+          />
+        );
+      },
+    },
     { id: 6, head: "active_status" },
+    {
+      id: 7,
+      head: "admin_decision_date",
+      transform: (e) => {
+        if (!e) return "-";
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
     {
       id: 8,
       head: "chit_id",
@@ -158,7 +205,7 @@ const Dashboard = () => {
             </Link>
           );
         }
-        return null;
+        return "-";
       },
     },
   ];
@@ -168,14 +215,44 @@ const Dashboard = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getGroups",
-        })
+        }),
       );
     }
   }, [dispatch, getGroups]);
 
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
+
   const date = selectedDate
     ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")
     : selectedDate;
+
+  const sortedChit = getallChits?.map((item, idx) => {
+    return {
+      id: idx + 1,
+      name: item.name,
+    };
+  });
 
   const value = date;
   let day, month, year;
@@ -185,10 +262,14 @@ const Dashboard = () => {
   }
 
   const filterData = getGroups?.filter((e) => {
+    const formattedAdminDate = moment(e?.admin_decision_date).format(
+      "DD-MM-YYYY",
+    );
     const dateMatch =
       day && month && year
-        ? e?.created_date?.toLowerCase()?.includes(`${day}/${month}/${year}`)
+        ? formattedAdminDate === `${day}-${month}-${year}`
         : true;
+
     const chitIdMatch = filteredChitIds
       ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
       : true;
@@ -215,12 +296,10 @@ const Dashboard = () => {
   };
 
   const groupAccess = [
-    "Admin",
     "General Manager-Development",
     "Senior Manager-Development",
     "Assistant Manager-Development",
     "Associates-Development",
-    "Super Admin",
   ];
 
   const arr = [
@@ -297,8 +376,7 @@ const Dashboard = () => {
   ];
 
   return (
-    <div>
-      {loadingRedux && <Loader />}
+    <div className="scroll-to-top" ref={gridRef}>
       <Card sx={{ background: background_color }}>
         <Box>
           <Grid container spacing={2} p={1}>
@@ -307,7 +385,7 @@ const Dashboard = () => {
                 isLabel
                 label={"Chit Id"}
                 isSearch
-                data={getallChits}
+                data={sortedChit}
                 value={filteredChitIds}
                 onChange={(e) => setFilteredChitIds(e.target.value)}
               />
@@ -348,29 +426,36 @@ const Dashboard = () => {
           <Box p={1}>
             <TableComponent
               heading={heading}
+              sort={"desc"}
               rows={filterData}
+              loading={loadingRedux}
               selectedData={(e) => handleAdminOpen(e)}
               openModal
+              getTotalPage={handleCurrentPage}
+              getTotalRowPage={handleCurrentRowPage}
+              onPageChange={handlePageChange}
+              onRowsPerPageChange={handleRowsPerPageChange}
+              initialCurrentPage={currentPage}
+              initialRowsPerPage={rowsPerPage}
             />
           </Box>
           <ModalComponent
             title={"Create Group"}
+            key={modelCreation ? "open" : "closed"}
             open={modelCreation}
             onClose={handleonCloseModal}
             selectedProp="seriesCretion"
-            // selectedData={modelCreation}
             width={"600px"}
-            update={getGroups}
           />
           {(role === "Admin" || role === "admin") && (
             <ModalComponent
               title={"Admin Approval Status"}
+              key={adminOpen ? "open" : "closed"}
               open={adminOpen}
               onClose={() => setAdminOpen(false)}
               selectedProp="seriesCretion"
               selectedData={selectedAdmin}
-              width={"400px"}
-              update={getGroups}
+              width={"600px"}
             />
           )}
         </Box>
@@ -386,6 +471,9 @@ const Dashboard = () => {
           "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
             background: "rgba(0, 10, 73, 0.70)",
             outline: "none",
+          },
+          "& .css-919eu4": {
+            backgroundColor: "rgba(0, 10, 73, 0.70)",
           },
         }}
       >

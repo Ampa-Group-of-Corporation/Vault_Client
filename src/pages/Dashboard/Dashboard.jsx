@@ -21,13 +21,15 @@ import { useDispatch, useSelector } from "react-redux";
 import { useFlash } from "../../middleware/FlashContext";
 import Helpers from "../../utills/Helpers";
 import FallbackAvatar from "../../components/FallBackAvatar";
-import DefaultProfileImage from "../../components/assets/profileIcon.jpg"; 
+import DefaultProfileImage from "../../components/assets/profileIcon.jpg";
+import Loader from "../../components/loader/Loader";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
   const [isSearchActive, setIsSearchActive] = useState(true);
   const [selectedSubMenu, setSelectedSubMenu] = useState([]);
   const [isSidebarVisible, setIsSidebarVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
   const [dulicateContent, setDulicateContent] = useState([]);
   const [route, setRoute] = useState("");
@@ -39,7 +41,7 @@ const Dashboard = () => {
   const scrollTopRef = useRef(null);
   const sidebprofileContentef = useRef(null);
   const outSideRef = useRef(null);
-
+  const hideTimeoutRef = useRef(null);
   const cookies = new Cookies();
   let logoutTimer;
   const EIGHT_HOURS_IN_MS = 8 * 60 * 60 * 1000;
@@ -48,10 +50,12 @@ const Dashboard = () => {
   const empId = cookies.get("emp_id");
 
   const logout = async () => {
+    setIsLoading(true);
     try {
       const currentUser = auth.currentUser;
       if (!currentUser) {
         console.error("No current user is logged in");
+        navigation("/login");
         return;
       }
       const idToken = await currentUser.getIdToken(true);
@@ -63,14 +67,16 @@ const Dashboard = () => {
 
       if (response.status === 200) {
         await auth.signOut();
-        cookies.remove("emp_role");
-        cookies.remove("department");
-        cookies.remove("emp_id");
-        localStorage.removeItem("logoutExpiry");
+        Object.keys(cookies.getAll()).forEach((cookieName) => {
+          cookies.remove(cookieName, { path: "/" });
+        });
+        localStorage.clear();
         navigation("/login");
       }
     } catch (error) {
       console.log("Front end error during logout...", error);
+    } finally {
+      setIsLoading(false);
     }
   };
   useEffect(() => {
@@ -222,7 +228,11 @@ const Dashboard = () => {
             borderRadius: "0px",
             cursor: "pointer",
           }}
-          onClick={logout}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            logout();
+          }}
         >
           <div style={{ display: "flex", gap: 5, alignItems: "center" }}>
             <LogoutIcon
@@ -291,15 +301,6 @@ const Dashboard = () => {
     };
   }, []);
 
-  const handleMenuClick = (item) => {
-    if (item.submenu) {
-      setDulicateContent(item.submenu);
-      const isAlreadyOpen = selectedSubMenu.length === item.submenu.length;
-      if (!isAlreadyOpen) {
-        setSelectedSubMenu(item.submenu);
-      }
-    }
-  };
   const popoverContentStyle = {
     height: 40,
     color: "#b1d0e0",
@@ -347,6 +348,7 @@ const Dashboard = () => {
 
   return (
     <>
+      {isLoading && <Loader />}
       <main
         className={`dashboard-container ${isSearchActive ? "search" : ""}`}
         id={isFlashing ? "flash" : ""}
@@ -371,7 +373,7 @@ const Dashboard = () => {
                 ? "0 10px 10px 0"
                 : "",
             width:
-              selectedSubMenu?.length || dulicateContent.length ? "200px" : "",
+              selectedSubMenu?.length || dulicateContent.length ? "220px" : "",
           }}
         >
           <div style={{ position: "sticky", top: "0" }}>
@@ -417,7 +419,25 @@ const Dashboard = () => {
             }}
           >
             {navItems?.map((item, index) => (
-              <div key={item.id} onClick={() => handleMenuClick(item)}>
+              <div
+                key={item.id}
+                onMouseEnter={() => {
+                  if (hideTimeoutRef.current) {
+                    clearTimeout(hideTimeoutRef.current);
+                    hideTimeoutRef.current = null;
+                  }
+                  if (item.submenu) {
+                    setDulicateContent(item.submenu);
+                    setSelectedSubMenu(item.submenu);
+                  }
+                }}
+                onMouseLeave={() => {
+                  hideTimeoutRef.current = setTimeout(() => {
+                    setSelectedSubMenu([]);
+                    setDulicateContent([]);
+                  }, 300);
+                }}
+              >
                 <nav className="primary" ref={outSideRef}>
                   {item.submenu ? (
                     <PopOver
@@ -530,19 +550,11 @@ const Dashboard = () => {
                               color: "#ffff",
                               fontSize: 18,
                               fontFamily: "Cambria",
+                              paddingBlock:"0.5rem"
                             }}
                           >
                             {empList?.full_name}
                           </h2>
-                          <h3
-                            style={{
-                              color: "#ffff",
-                              fontSize: 12,
-                              fontFamily: "Garet",
-                            }}
-                          >
-                            {role}
-                          </h3>
                         </div>
                       }
                     />
@@ -557,7 +569,7 @@ const Dashboard = () => {
                         gap: "12px",
                       }}
                       content={profileContent}
-                       activeIcon={
+                      activeIcon={
                         <FallbackAvatar
                           src={empList?.personal_photo}
                           alt={empList?.name}

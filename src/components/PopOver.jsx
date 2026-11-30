@@ -64,7 +64,8 @@ const PopOver = ({
               onOpenChange={() => {
                 setOpen(!open);
               }}
-              trigger="hover"
+              // trigger="click"
+              trigger={"hover"}
               title={
                 <>
                   {contentToRender?.map((e, index) => (
@@ -107,3 +108,4 @@ const PopOver = ({
 };
 
 export default PopOver;
+

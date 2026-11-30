@@ -1,5 +1,10 @@
-import { IconButton, InputAdornment, TextField } from "@mui/material";
-import React, { useState } from "react";
+import {
+  createTheme,
+  IconButton,
+  InputAdornment,
+  TextField,
+} from "@mui/material";
+import React, { useState, useRef } from "react";
 import { IoIosEye } from "react-icons/io";
 import { FaEyeSlash } from "react-icons/fa";
 import { text_color } from "../utills/style";
@@ -35,93 +40,190 @@ const InputComponent = ({
   letter,
   maxLength,
   minLength,
+  percent,
   pan,
   inputProps,
   onClick,
   test_id,
   errorTextColor,
   errorMessage,
+  numericspl,
+  range,
+  isSplLetter,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
+  const inputRef = useRef(null);
 
   const emailValidation =
     /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
   const passwordValidation = /^[a-zA-Z]{6}$/;
 
-  const handleInputChange = (event) => {
-    if (typeof onChange !== "function") {
-      console.error("onChange prop is not a function");
-      return;
+  const handleKeyDown = (event) => {
+    const { key, target } = event;
+
+    if ((adhar || number || pan) && maxLength) {
+      const { value, selectionStart, selectionEnd } = target;
+      const isNumberKey = /^[0-9]$/.test(key);
+      const isLetterKey = /^[A-Za-z]$/.test(key);
+      const isReplacing = selectionEnd > selectionStart;
+
+      if (pan) {
+        const cleanValue = value.replace(/[^A-Za-z0-9]/g, "");
+        if (
+          (isNumberKey || isLetterKey) &&
+          !isReplacing &&
+          cleanValue.length >= maxLength &&
+          !event.ctrlKey &&
+          !event.metaKey
+        ) {
+          event.preventDefault();
+        }
+      }
+      if ((adhar || number) && !pan) {
+        const digitsOnly = value.replace(/\D/g, "");
+        if (
+          isNumberKey &&
+          !isReplacing &&
+          digitsOnly.length >= maxLength &&
+          !event.ctrlKey &&
+          !event.metaKey
+        ) {
+          event.preventDefault();
+        }
+      }
     }
 
-    let { value } = event?.target || {};
-    if (!event?.target) return;
+    if (onKeyPress) {
+      onKeyPress(event);
+    }
+  };
 
+  const handleInputChange = (event) => {
+    if (typeof onChange !== "function") {
+      return;
+    }
+    const input = event?.target;
+    if (!input) return;
+
+    let { value, selectionStart } = input;
+    let newCursorPosition = selectionStart;
     let validationError = null;
 
     if (adhar) {
-      value = value?.replace(/[^0-9]/g, "").slice(0, 12);
-      if (value.length !== 12) {
+      const rawValue = value.replace(/\D/g, "").slice(0, 12);
+      const formattedValue = rawValue.replace(/(\d{4})(?=\d)/g, "$1 ");
+      const prevValue = input.value;
+      const prevSpacesBefore = (
+        prevValue.slice(0, selectionStart).match(/\s/g) || []
+      ).length;
+      const newSpacesBefore = (
+        formattedValue.slice(0, selectionStart).match(/\s/g) || []
+      ).length;
+      const cursorOffset = newSpacesBefore - prevSpacesBefore;
+
+      value = formattedValue;
+      if (rawValue.length !== 12) {
         validationError = "Aadhaar must be 12 digits long";
       }
-      let parts = [];
-      for (let i = 0; i < value.length; i += 4) {
-        parts.push(value.substr(i, 4));
-      }
-      value = parts.join(" ");
+      requestAnimationFrame(() => {
+        input.selectionStart = input.selectionEnd =
+          selectionStart + cursorOffset;
+      });
     }
+
     if (capital) {
       value = value?.charAt(0).toUpperCase() + value.slice(1);
     }
+
+    if (numericspl) {
+      value = value.replace(/[^0-9\/\\-]/g, "");
+    }
+
     if (number) {
-      value = value.replace(/[^0-9.]/g, "");
-      if (maxLength) {
-        if (value.length < maxLength) {
-          validationError = `Number must be ${maxLength} digits long`;
-        }
+      value = value.replace(/[^0-9]/g, "");
+
+      if (maxLength && value.length > maxLength) {
         value = value.slice(0, maxLength);
       }
-      if (minLength) {
-        value = value.slice(0, minLength);
+
+      if (maxLength && value.length > 0 && value.length < maxLength) {
+        validationError = `Number must be ${maxLength} digits long`;
+      } else if (minLength && value.length > 0 && value.length < minLength) {
+        validationError = `Number must be at least ${minLength} digits long`;
+      } else {
+        validationError = null;
       }
     }
+
+    if (Array.isArray(range) && range.length === 2) {
+      const [min, max] = range;
+      const length = value?.length || 0;
+
+      if (length < min || length > max) {
+        validationError = `Value must be between ${min} and ${max} characters`;
+      }
+    }
+    if (percent) {
+      value = value.replace(/[^0-9.]/g, "");
+      value = value.replace(/(\..*)\./g, "$1");
+    }
+
     if (letter) {
       value = value?.replace(/[^a-zA-Z\s\.\,\-\']/g, "");
     }
+
+    if (isSplLetter) {
+      value = value?.replace(/[^a-zA-Z\s&]/g, "");
+    }
+
     if (pan) {
       const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+      const beforeCursor = value.slice(0, selectionStart);
+      const validCharsBeforeCursor = beforeCursor.replace(
+        /[^A-Za-z0-9]/g,
+        "",
+      ).length;
+
       value = value
         .replace(/[^A-Za-z0-9]/g, "")
         .toUpperCase()
         .slice(0, 10);
-      if (!panRegex.test(value) && value.length === 10) {
-        validationError = "Invalid PAN format (e.g., AAAAA1234A)";
-      }
-      if (value.length < 10) {
+
+      newCursorPosition = Math.min(validCharsBeforeCursor, value.length);
+
+      if (value.length === 10) {
+        if (!panRegex.test(value)) {
+          validationError = "Invalid PAN format (e.g., AAAAA1234A)";
+        }
+      } else if (value.length > 0) {
         validationError = "PAN must be 10 characters long";
       }
+      event.target.value = value;
+      requestAnimationFrame(() => {
+        if (event.target === document.activeElement) {
+          event.target.setSelectionRange(newCursorPosition, newCursorPosition);
+        }
+      });
     }
 
-    if (email && !emailValidation.test(value)) {
+    if (email && value.length > 0 && !emailValidation.test(value)) {
       validationError = errorText || "Invalid email format";
     }
 
     if (password) {
       if (!passwordValidation.test(value)) {
-        if (value.length === 5) {
-          validationError = "Password must be exactly 6 characters long";
-        } else if (value.length < 5) {
-          validationError = "Password must be at least 6 characters long";
+        if (value.length === 7) {
+          validationError = "Password must be exactly 8 characters long";
+        } else if (value.length < 8 && value.length > 0) {
+          validationError = "Password must be at least 8 characters long";
         }
       }
     }
-
     setLocalError(validationError);
     onChange({ target: { name, value } });
   };
-
   return (
     <div
       style={{
@@ -137,15 +239,19 @@ const InputComponent = ({
       <TextField
         fullWidth
         placeholder={placeholder}
-        inputProps={{ "data-testid": test_id }}
-        value={value || ""}
+        inputProps={{
+          "data-testid": test_id,
+          ref: inputRef,
+          autoComplete: "off",
+        }}
+        value={value === 0 ? "0" : value || ""}
         size={size}
         name={name}
         onChange={handleInputChange}
         onClick={onClick}
         multiline={multiline}
         disabled={disabled}
-        onKeyPress={onKeyPress}
+        onKeyDown={handleKeyDown}
         rows={4}
         sx={{
           ...style,
@@ -158,11 +264,9 @@ const InputComponent = ({
           fontWeight: "300",
           fontFamily: "Cambria",
           cursor: "pointer",
-          // borderColor:style?.borderColor,
           "& .MuiOutlinedInput-root": {
             "& fieldset": {
               borderColor: disabled ? "rgba(0, 0, 0, 0.3)" : "transparent",
-              // borderColor:disabled? "rgba(0, 0, 0, 0.3)": style?style:"transparent"
             },
             "&:hover fieldset": {
               borderColor: "transparent",
@@ -189,7 +293,7 @@ const InputComponent = ({
             color: errorTextColor ? errorTextColor : "#f3de05",
             margin: 0,
             letterSpacing: 1.5,
-            fontSize: 12,
+            fontSize: 10,
             fontWeight: 600,
             fontFamily: "Garet",
             lineHeight: 1,
