@@ -71,7 +71,7 @@ jobs:
 
       - name: Test SSH connection
         env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_HOST: ${{ secrets.SERVER_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PORT: ${{ secrets.SERVER_PORT }}
         run: |
