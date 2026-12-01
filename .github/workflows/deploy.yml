@@ -35,7 +35,7 @@ jobs:
 
       - name: Build React application
         env:
-          CI: "false"
+          CI: "true"
         run: npm run build
 
       - name: Verify build output
