@@ -2846,7 +2846,7 @@ const ApplicationForm = ({
   const { min, max } = editApplication?.installment_range || {};
   const insNo = min === max ? String(min) : `${min} - ${max}`;
 
-  const currentInsNo = editApplication?.ins_no || insNo;
+  const currentInsNo = editApplication?.ins_no ?? insNo;
   const isSubstitute = getSingleApplicant?.substitute_application;
   const isPartial =
     editApplication?.partial_payment?.reduce(
@@ -3663,7 +3663,6 @@ const ApplicationForm = ({
     .filter((chit) => {
       const count = chitCountMap?.[chit.name]?.length || 0;
       const duration = Number(chit.duration) - 1;
-
       return count !== duration;
     })
     .map((chit, index) => ({
@@ -10308,6 +10307,7 @@ const ApplicationForm = ({
                       )}
                       size="small"
                       onChange={handleCollectionChange}
+                      disabled
                     />
                   </Grid>
 
@@ -19398,7 +19398,7 @@ const ApplicationForm = ({
                                 <DropDown
                                   isLabel
                                   isSearch
-                                  label="Employee Name !"
+                                  label="Employee Name 1"
                                   name="employee_name_1"
                                   data={eligibleIntroducers_1}
                                   size="small"

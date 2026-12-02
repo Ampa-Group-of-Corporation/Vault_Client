@@ -79,8 +79,20 @@ const cell = (from, to, html = "", o = {}) => ({ from, to, html, ...o });
 
 const PT = (h) => `${(h * S).toFixed(2)}pt`;
 
+// Row builder.
+//   cell options : a (l/c/r), b, size, v, pre, bt, bb,
+//                  rs  = rowspan, cls = extra CSS class
+//   row options  : vset, frame, bt, bb, spacer,
+//                  skip = columns already covered by a rowspan from a row above
 const tr = (h, cells = [], o = {}) => {
-  const { vset = [], frame = false, bt = "", bb = "", spacer = false } = o;
+  const {
+    vset = [],
+    frame = false,
+    bt = "",
+    bb = "",
+    spacer = false,
+    skip = [],
+  } = o;
   const byStart = {};
   cells.forEach((c) => {
     byStart[colIdx(c.from)] = c;
@@ -89,6 +101,12 @@ const tr = (h, cells = [], o = {}) => {
   let html = "";
   let i = 0;
   while (i < LETTERS.length) {
+    // this column is covered by a rowspan cell above -> emit nothing
+    if (skip.includes(LETTERS[i])) {
+      i++;
+      continue;
+    }
+
     const c = byStart[i] || { from: LETTERS[i], to: LETTERS[i], html: "" };
     const j = colIdx(c.to);
     const span = j - i + 1;
@@ -119,7 +137,9 @@ const tr = (h, cells = [], o = {}) => {
     if (top) st.push(`border-top:${top}`);
     if (bot) st.push(`border-bottom:${bot}`);
 
-    html += `<td colspan="${span}" style="${st.join(";")}">${c.html}</td>`;
+    const rowspan = c.rs ? ` rowspan="${c.rs}"` : "";
+    const klass = c.cls ? ` class="${c.cls}"` : "";
+    html += `<td colspan="${span}"${rowspan}${klass} style="${st.join(";")}">${c.html}</td>`;
     i = j + 1;
   }
   return `<tr class="${spacer ? "sp" : ""}" style="height:${PT(h)}">${html}</tr>`;
@@ -141,6 +161,11 @@ const page = (rows) => `<div class="page">${grid(rows)}</div>`;
 // number / dash shortcuts
 const num = (col, v, o = {}) => cell(col, col, money(v), { a: "r", ...o });
 const dsh = (col, o = {}) => cell(col, col, "-", { a: "c", ...o });
+
+// diagonal "slash" box in the Rs. column (P) spanning `rows` table rows.
+// `bb` = optional bottom border for the last row of the box.
+const slashCell = (rows, bb) =>
+  cell("P", "P", "", { cls: "slash", rs: rows, bb });
 
 // -------------------------------------------------------------------
 // Public function
@@ -453,6 +478,8 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
   // ===============================================================
   const v2 = ["O", "P", "Q"]; // amount column lines
   const V2 = { vset: v2 };
+  // rows whose P cell is covered by a slash box (rowspan) from a row above
+  const V2s = { vset: v2, skip: ["P"] };
 
   const investRow = (h, no, text) =>
     tr(
@@ -465,19 +492,24 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
       ],
       V2,
     );
-  // first row only carries the Rs. / Ps. captions
-  const investRowPlain = (h, no, text) =>
+  // item row without Rs./Ps. captions; `extra` = additional cells (slash box)
+  const investRowPlain = (h, no, text, extra = [], o = V2s) =>
     tr(
       h,
       [
         cell("A", "A", no, { a: "c", v: "top" }),
         cell("B", "N", text, { a: "l", v: "top" }),
+        ...extra,
       ],
-      V2,
+      o,
     );
 
-  const noteRow = (text) =>
-    tr(15.75, [cell("B", "N", text, { a: "l", v: "bottom", pre: true })], V2);
+  const noteRow = (text, extra = [], o = V2s) =>
+    tr(
+      15.75,
+      [cell("B", "N", text, { a: "l", v: "bottom", pre: true }), ...extra],
+      o,
+    );
 
   const page2 = [
     tr(19.5, [cell("A", "Q", "2", { a: "c", size: 15, v: "bottom" })]),
@@ -502,29 +534,31 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
       "1.",
       "Investment made on account of failure on the part of prized subscribers to receive the prize amount due to them",
     ),
-    sp(15.75, V2),
+
+    // ---- slash box 1 : items 1 & 2  (3 rows) ----
+    // tr(15.75, [slashCell(3)], { ...V2, spacer: true }),
     investRowPlain(
       33,
       "2.",
       "Investment made on account of lump-sum collection made from defaulter prized subscribers",
     ),
-    sp(15.75, V2),
+    sp(15.75, V2s),
+
+    // ---- slash box 2 : items 3 & 4  (4 rows, thin line at the bottom) ----
     investRowPlain(
       19.5,
       "3.",
       "Amount deposited for payment to non-prized defaulter subscribers",
+      [slashCell(4, THIN)],
+      V2,
     ),
-    sp(15.75, V2),
+    sp(15.75, V2s),
     investRowPlain(
       33,
       "4.",
       "Investments on account of other items of the Chit (Details to be annexed) (Deposit of one chit amount for conduction of the chit)",
     ),
-    tr(
-      15.75,
-      [cell("P", "P", "", { bb: THIN }), cell("Q", "Q", "", { bb: THIN })],
-      V2,
-    ),
+    tr(15.75, [cell("Q", "Q", "", { bb: THIN })], V2s),
     sp(16.5, { ...V2, bb: MED }),
     sp(15.75),
     sp(15.75),
@@ -580,8 +614,12 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
       ],
       V2,
     ),
+
+    // ---- slash box 3 : notes block  (8 rows, thin line at the bottom) ----
     noteRow(
       "Note:-  To facilitate audit of Balance Sheets, the folowing statements of details should be annexed by the Foreman to the Balance Sheet:",
+      [slashCell(8, THIN)],
+      V2,
     ),
     noteRow(
       "    (i) Statement of details of receipts under expenditure for each instalment",
@@ -602,7 +640,7 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
           { v: "bottom", pre: true },
         ),
       ],
-      V2,
+      V2s,
     ),
     // last note row (row 67) carries the thin line under the amount column
     tr(
@@ -611,10 +649,9 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
         cell("B", "N", "subscribers under section 31 of the Act.,", {
           v: "bottom",
         }),
-        cell("P", "P", "", { bb: THIN }),
         cell("Q", "Q", "", { bb: THIN }),
       ],
-      V2,
+      V2s,
     ),
     tr(16.5, [cell("N", "N", "Total", { a: "c", v: "bottom" })], {
       ...V2,
@@ -625,7 +662,7 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
   // ===============================================================
   // PAGE 3
   // ===============================================================
-  // ✅ FIX: "H" added -> center line between Rs. and Ps. on the Assets side
+  // "H" added -> center line between Rs. and Ps. on the Assets side
   const v3 = ["G", "H", "I", "J", "O", "P"];
   const V3 = { vset: v3 };
 
@@ -647,7 +684,7 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
       cell("P", "Q", "AMOUNT", { a: "c", b: true, v: "bottom" }),
     ]),
     sp(15.75),
-    // ✅ FIX: Rs. / Ps. captions added for the ASSETS side (H, I) as well
+    // Rs. / Ps. captions for the ASSETS side (H, I) as well
     tr(15.75, [
       cell("H", "H", "Rs.", { a: "c", v: "bottom" }),
       cell("I", "I", "Ps.", { a: "c", v: "bottom" }),
@@ -799,10 +836,7 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
       cell("A", "Q", "VI. CERTIFICATE BY AUDITORS", { a: "c", b: true }),
     ]),
     sp(15.75),
-    tr(63, [cell("A", "Q", auditorText, { a: "l", v: "top" })]).replace(
-      "<td ",
-      '<td class="para" ',
-    ),
+    tr(63, [cell("A", "Q", auditorText, { a: "l", v: "top", cls: "para" })]),
     sp(78.75),
     tr(15.75, [
       cell("A", "H", "Date :", { b: true, v: "bottom" }),
@@ -813,6 +847,10 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
     ]),
   ];
 
+  // diagonal line (bottom-left -> top-right) drawn as a stretched SVG background
+  const slashBg =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cline x1='0' y1='100' x2='100' y2='0' stroke='black' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E\")";
+
   const styles = `
     * { box-sizing: border-box; }
     body { font-family: "Times New Roman", Times, serif; margin:0; padding:20px; background:#f5f5f5; color:#000; }
@@ -821,6 +859,7 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
     table.grid { width:100%; border-collapse:collapse; table-layout:fixed; font-size:9.5pt; }
     table.grid td { padding:2px 6px; vertical-align:middle; text-align:left; overflow-wrap:anywhere; line-height:1.25; }
     table.grid tr.sp td { padding:0; line-height:0; font-size:0; }
+    table.grid td.slash { background:${slashBg} center / 100% 100% no-repeat; }
     td.para { text-indent:3em; text-align:justify; line-height:1.6; }
     .t17 { display:flex; justify-content:space-around; align-items:center; gap:10px; }
     @media print {

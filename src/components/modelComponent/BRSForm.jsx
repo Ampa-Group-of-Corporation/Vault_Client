@@ -553,7 +553,7 @@ function BRSForm({
                 size="small"
                 touchStyle={{ padding: "6px 16px" }}
               />
-              {chequeStatus === "cleared" && (
+              {selectedData?.is_brs_collected && (
                 <>
                   <TouchButton
                     success

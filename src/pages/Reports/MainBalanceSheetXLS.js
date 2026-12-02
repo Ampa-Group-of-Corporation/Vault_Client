@@ -273,6 +273,12 @@ async function buildMainBalanceSheetWorkbook(d) {
     }
   };
 
+  // diagonal slash (bottom-left -> top-right) across a cell / merged block.
+  // For a merged block, set it on the top-left (master) cell only.
+  const slash = (addr, style = THIN) => {
+    addBorder(ws.getCell(addr), "diagonal", { up: true, ...style });
+  };
+
   // number cell: value or {formula,result}
   const money = (addr, value, opts = {}) =>
     put(addr, value, { h: "right", fmt: NUM_FMT, ...opts });
@@ -324,6 +330,7 @@ async function buildMainBalanceSheetWorkbook(d) {
     "B43:N43",
     "B45:N45",
     "B47:N47",
+    "P42:Q48", // NEW - slash box (amount field) for items 3 & 4
     "A52:Q52",
     "B54:N54",
     "B56:N56",
@@ -347,6 +354,7 @@ async function buildMainBalanceSheetWorkbook(d) {
     "P82:Q82",
     "B85:G85",
     "K85:O85",
+    "P60:Q67",
     "K87:O87",
     "K88:O88",
     "K89:O89",
@@ -855,12 +863,17 @@ async function buildMainBalanceSheetWorkbook(d) {
   hline(48, "P", "Q");
   hline(49, "A", "Q", MEDIUM);
 
+  // diagonal slash across the amount field of items 3 & 4 (P45:Q48 merged)
+  slash("P45");
+
   // ---- page 2: IV. ASSESSMENT ----
   vline("O", 57, 68);
   vline("P", 57, 68);
   vline("Q", 57, 68);
   hline(67, "P", "Q");
   hline(68, "A", "Q", MEDIUM);
+
+  slash("P60");
 
   // ---- page 3: assets & liabilities ----
   ["G", "I", "J", "O", "P"].forEach((c) => vline(c, 85, 95));

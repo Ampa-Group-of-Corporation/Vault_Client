@@ -3,7 +3,6 @@ import { useDispatch } from "react-redux";
 import {
   createDynamicResource,
   fetchDynamicResource,
-  getResourceCode,
   updateDynamicResource,
 } from "../../redux/resourceSlice";
 import Helpers from "../../utills/Helpers";
@@ -358,7 +357,7 @@ export function useBRSForm({
   ) {
     handleSubmit = handleClearCheque;
     actionLabel = "Collect";
-  } else if (chequeStatus === "cleared") {
+  } else if (selectedData?.is_brs_collected) {
     handleSubmit = () =>
       onPrint(selectedData, {
         type: "brs charge",
