@@ -219,7 +219,7 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
     d.expenditure.previous.interest +
     d.expenditure.previous.dividendPaid +
     d.expenditure.previous.roundOff;
-  const foremanRecPrizeAmt = recPrevRows123 - expPrevAll;
+  const foremanRecPrizeAmt = expPrevAll - recPrevRows123;
 
   const recCurRows123 =
     d.receipts.current.subscription +
@@ -231,7 +231,7 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
     d.expenditure.current.interest +
     d.expenditure.current.dividendPaid +
     d.expenditure.current.roundOff;
-  const foremanRecPrizeAmtCur = recCurRows123 - expCurAll;
+  const foremanRecPrizeAmtCur = expCurAll - recCurRows123;
 
   const receipts = [
     {

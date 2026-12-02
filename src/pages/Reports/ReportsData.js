@@ -59,6 +59,7 @@ export const REPORTS_DATA = {
         { id: 10, name: "Individual Canvasser List" },
         { id: 11, name: "Substitute" },
         { id: 12, name: "Transfer" },
+        { id: 13, name: "PNL Sheet Report" },
       ],
     },
     {
@@ -207,6 +208,7 @@ export const REPORTS_DATA = {
     "Pending Prize Amount Details",
     "Payment GST Report",
     "Accounts GST Report",
+    "PNL Sheet Report",
     "IT Assessee Surety",
     "House Property Surety",
     "Vacant Site Property Surety",

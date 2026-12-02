@@ -62,6 +62,7 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
   const asOnDate = moment(asOnRaw).format("DD.MM.YYYY");
 
   const chitAgreementNo = apiData?.registration_no ?? "";
+  const chitAgreementDate = moment(apiData?.registration_date).format("DD.MM.YYYY") ?? "";
   const monthlyAmount = Number(apiData?.monthly_due || 0);
   const months = Number(apiData?.months || 0);
   const groupNo = apiData?.chit_id ?? formData?.chit_id ?? "";
@@ -182,11 +183,11 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
       </div>
     </div>
 
-    <div class="title">STATEMENT OF SUBSCRIPTIONS COLLECTED UPTO ${asOnDate}</div>
+    <div class="title">STATEMENT OF SUBSCRIPTIONS COLLECTED UPTO ${chitAgreementDate}</div>
 
     <div class="info">
       <div class="chit-no">Chit Agreement No. ${esc(chitAgreementNo)}</div>
-      <div class="box dated">Dated:<b>${asOnDate}</b></div>
+      <div class="box dated">Dated:<b>${chitAgreementDate}</b></div>
       <div class="box monthly">Monthly Rs.<b>${fmtNumber(monthlyAmount)}/-</b></div>
       <div class="box group">Group No.<b>${esc(groupNo)}</b></div>
     </div>
