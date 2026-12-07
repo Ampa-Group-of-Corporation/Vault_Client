@@ -163,6 +163,8 @@ const accountsRoute = [
       { id: 17, route: "/account/transaction", text: "Transactions" },
       { id: 18, route: "/account/generalledger", text: "General Ledger" },
       { id: 19, route: "/account/foremanprofit", text: "Foreman Profit" },
+      { id: 20, route: "/account/trialbalance", text: "Trial Balance" },
+      { id: 21, route: "/account/profit", text: "Profit & Loss" },
     ],
   },
 ];

@@ -154,7 +154,7 @@ export function generateAuctionStatementPdf(apiData, formData, logoUrl = null) {
       </div>
     </div>
 
-    <div class="chit-line">Chit Agreement No.<strong>${esc(chitAgreementNo)}</strong>       Dated : <strong>${esc(chitAgreementDate)}</strong>         Monthly Rs.<strong>${esc(monthlyAmount)}</strong>        Group No.<strong>${esc(groupNo)}</strong>.</div>
+    <div class="chit-line">Chit Agreement No.<strong>${esc(chitAgreementNo)}</strong>       Dated : <strong>${esc(chitAgreementDate)}</strong>         Monthly Rs.<strong>${esc(monthlyAmount)}/-</strong>        Group No.<strong>${esc(groupNo)}</strong>.</div>
 
     <table>
       <colgroup>

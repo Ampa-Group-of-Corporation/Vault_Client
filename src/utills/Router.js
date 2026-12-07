@@ -57,6 +57,9 @@ import Canvasser from "../components/Canvasser";
 import GeneralLedger from "../pages/Accounts/GeneralLedger";
 import AccountHeader from "../pages/Accounts/Headers/AccountHeader";
 import CollectionEditLogs from "../pages/Collection/CollectionEditLogs";
+import TrialBalance from "../pages/Accounts/TrialBalance";
+import Transactions from "../pages/Accounts/Transactions";
+import ProfitLoss from "../pages/Accounts/ProfitLoss";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -86,10 +89,13 @@ const Router = () => {
         // { path: "/banking", element: <Banking /> },
         { path: "/installmentDividend", element: <InstallmentDividend /> },
         { path: "/account/transaction", element: <TransactionEntries /> },
+        { path: "/account/transactions/:acc_code", element: <Transactions /> },
         { path: "/account/transaction/:id", element: <JournalEntries /> },
         { path: "/account/headers", element: <AccountHeader /> },
         { path: "/account/foremanprofit", element: <ForemanProfit /> },
         { path: "/account/generalledger", element: <GeneralLedger /> },
+        { path: "/account/trialbalance", element: <TrialBalance /> },
+        { path: "/account/profit", element: <ProfitLoss /> },
         { path: "/account/headers/op_balance", element: <OpeningBal /> },
         { path: "/reports", element: <Reports /> },
         { path: "/installmentDividend", element: <InstallmentDividend /> },

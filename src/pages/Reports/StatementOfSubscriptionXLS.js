@@ -85,6 +85,7 @@ async function buildSubscriptionWorkbook({
   companyName = "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED",
   companyPlace = "MAYILADUTURAI.",
   chitAgreementNo = "",
+  chitAgreementDate = "",
   asOnDate = "",
   monthlyAmount = "",
   months = "",
@@ -270,7 +271,7 @@ async function buildSubscriptionWorkbook({
   // Row 6: title
   mergeAndSet(
     "A6:H6",
-    `STATEMENT OF SUBSCRIPTIONS COLLECTED UPTO ${asOnDate}`,
+    `STATEMENT OF SUBSCRIPTIONS COLLECTED UPTO ${chitAgreementDate}`,
     { bold: true },
   );
 
@@ -284,7 +285,7 @@ async function buildSubscriptionWorkbook({
       indent: PADDING.textIndent,
     },
   });
-  setCell("C7", `Dated:\n${asOnDate}`, { bold: true });
+  setCell("C7", `Dated:\n${chitAgreementDate}`, { bold: true });
   mergeAndSet("D7:E7", `Monthly Rs.\n${fmtIndian(monthlyAmount)}/-`, {
     bold: true,
   });
@@ -450,6 +451,8 @@ export async function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDExcel(
   const asOnRaw = apiData?.to_date ?? new Date();
   const asOnDate = moment(asOnRaw).format("DD.MM.YYYY");
 
+  const chitAgreementDate = moment(apiData?.registration_date).format("DD.MM.YYYY") ?? "";
+
   const logo = await loadLogo(logoImage);
 
   const workbook = await buildSubscriptionWorkbook({
@@ -457,6 +460,7 @@ export async function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDExcel(
     companyName: "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED",
     companyPlace: "MAYILADUTURAI.",
     chitAgreementNo: apiData?.registration_no ?? "",
+    chitAgreementDate,
     asOnDate,
     monthlyAmount: apiData?.monthly_due ?? "",
     months: apiData?.months ?? "",

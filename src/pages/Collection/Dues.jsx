@@ -1283,6 +1283,7 @@ export default function Dues() {
         selectedData={selectedRowData}
         onClose={closeModal}
         onPrint={handleCollectReceipt}
+        onPreview={handlePreview}
         rocNum={rocNumber}
         selectedProp={
           modalType === "paymentCharge"

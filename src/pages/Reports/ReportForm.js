@@ -42,6 +42,7 @@ const reportsWithChitId = [
   "Closed Groups",
   "Transfer",
   "Substitute",
+  "PNL Sheet Report",
 ];
 
 const ReportForm = ({ modules }) => {
@@ -1733,7 +1734,7 @@ const ReportForm = ({ modules }) => {
         reportValue === "Commenced Groups" ||
         reportValue === "Closed Groups" ||
         reportValue === "Substitute" ||
-        reportValue === "Transfer"
+        reportValue === "Transfer" 
       )
         fields.push(
           canSelectBranch ? (
