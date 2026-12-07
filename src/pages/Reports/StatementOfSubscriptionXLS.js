@@ -271,7 +271,7 @@ async function buildSubscriptionWorkbook({
   // Row 6: title
   mergeAndSet(
     "A6:H6",
-    `STATEMENT OF SUBSCRIPTIONS COLLECTED UPTO ${chitAgreementDate}`,
+    `STATEMENT OF SUBSCRIPTIONS COLLECTED UPTO ${asOnDate}`,
     { bold: true },
   );
 

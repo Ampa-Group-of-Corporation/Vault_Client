@@ -58,7 +58,7 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
   const companyName = "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED";
   const companyPlace = "MAYILADUTURAI.";
 
-  const asOnRaw = apiData?.to_date;
+  const asOnRaw = moment(apiData?.to_date).format("DD.MM.YYYY") ?? "";
   const asOnDate = moment(asOnRaw).format("DD.MM.YYYY");
 
   const chitAgreementNo = apiData?.registration_no ?? "";
@@ -183,7 +183,7 @@ export function generateSTATEMENTOFSUBSCRIPTIONSCOLLECTEDPdf(
       </div>
     </div>
 
-    <div class="title">STATEMENT OF SUBSCRIPTIONS COLLECTED UPTO ${chitAgreementDate}</div>
+    <div class="title">STATEMENT OF SUBSCRIPTIONS COLLECTED UPTO ${asOnRaw}</div>
 
     <div class="info">
       <div class="chit-no">Chit Agreement No. ${esc(chitAgreementNo)}</div>
