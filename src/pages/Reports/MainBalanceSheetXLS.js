@@ -459,7 +459,7 @@ async function buildMainBalanceSheetWorkbook(d) {
     toNum(d.expenditure.previous.interest) +
     toNum(d.expenditure.previous.dividendPaid) +
     toNum(d.expenditure.previous.roundOff);
-  const foremanRecPrizeAmt = recPrevRows123 - expPrevAll;
+  const foremanRecPrizeAmt = expPrevAll - recPrevRows123;
 
   // Same calculation for the "Current year" column
   const recCurRows123 =
@@ -472,7 +472,7 @@ async function buildMainBalanceSheetWorkbook(d) {
     toNum(d.expenditure.current.interest) +
     toNum(d.expenditure.current.dividendPaid) +
     toNum(d.expenditure.current.roundOff);
-  const foremanRecPrizeAmtCur = recCurRows123 - expCurAll;
+  const foremanRecPrizeAmtCur = expCurAll - recCurRows123;
 
   const receipts = [
     {
