@@ -21,10 +21,18 @@ const fileName = (filters, ext) =>
   )}_${dateText(filters.endDate)}.${ext}`;
 
 // sorted rows + totals
+// const prepare = (rows = []) => {
+//   const sorted = [...rows].sort((a, b) =>
+//     String(a.acc_name || "").localeCompare(String(b.acc_name || "")),
+//   );
+//   const debit = sorted.reduce((s, r) => s + Number(r.debit_amt || 0), 0);
+//   const credit = sorted.reduce((s, r) => s + Number(r.credit_amt || 0), 0);
+//   return { sorted, debit, credit };
+// };
+
+// rows + totals (no sorting)
 const prepare = (rows = []) => {
-  const sorted = [...rows].sort((a, b) =>
-    String(a.acc_name || "").localeCompare(String(b.acc_name || "")),
-  );
+  const sorted = [...rows]; 
   const debit = sorted.reduce((s, r) => s + Number(r.debit_amt || 0), 0);
   const credit = sorted.reduce((s, r) => s + Number(r.credit_amt || 0), 0);
   return { sorted, debit, credit };
