@@ -182,7 +182,8 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <td class="center">${formatDate(row.due_date) || "-"}</td>
         <td class="left">${row.excutive_name || "-"}</td>
         <td class="left">${row.group_status || "-"}</td>
-
+        <td class="left">${row.winning_auction_no || "-"}</td>
+        <td class="left">${formatDate(row.cheque_issuded_date) || "-"}</td>
         <td class="center">
           ${row.is_auction_winner ? "Prized" : "Non Prized"}
         </td>
@@ -378,6 +379,8 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <th style="width:10%">Due Date</th>
         <th style="width:15%">Executive</th>
         <th style="width:15%">Group Status</th>
+        <th style="width:9%">Winning Auction No</th>
+        <th style="width:9%">Payment Date</th>
         <th style="width:9%">Winner</th>
         <th style="width:10%">Phone Number</th>
         <th style="width:10%">Email</th>
