@@ -1,0 +1,158 @@
+name: Vault Client - CI/CD Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vault-client-deployment
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build and Deploy React Application
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      SSH_HOST: ${{ secrets.SERVER_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PORT: ${{ secrets.SERVER_PORT }}
+      DEPLOY_PATH: ${{ secrets.SERVER_PATH }}
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+        timeout-minutes: 5
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Check Node and npm versions
+        run: |
+          node -v
+          npm -v
+
+      - name: Install dependencies
+        run: npm install
+        timeout-minutes: 10
+
+      - name: Build React application
+        env:
+          CI: "false"
+        run: npm run build
+        timeout-minutes: 10
+
+      - name: Verify build output
+        run: |
+          test -f build/index.html
+          ls -lh build/
+          echo "React build verified successfully"
+
+      - name: Validate deployment configuration
+        run: |
+          set -euo pipefail
+
+          test -n "$SSH_HOST"
+          test -n "$SSH_USER"
+          test -n "$SSH_PORT"
+          test -n "$DEPLOY_PATH"
+
+          if [[ "$DEPLOY_PATH" != "/var/www/html/mfc/mfc_frontend" ]]; then
+            echo "Invalid deployment path"
+            exit 1
+          fi
+
+          echo "Deployment configuration validated"
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+
+          test -n "$SSH_PRIVATE_KEY"
+          test -n "$SSH_KNOWN_HOSTS"
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          echo "Deployment private key fingerprint:"
+          ssh-keygen -lf ~/.ssh/deploy_key
+
+          echo "SSH configuration completed"
+
+      - name: Test SSH connection
+        timeout-minutes: 2
+        run: |
+          ssh -vvv \
+            -i ~/.ssh/deploy_key \
+            -p "$SSH_PORT" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            -o PreferredAuthentications=publickey \
+            -o ConnectTimeout=15 \
+            "$SSH_USER@$SSH_HOST" \
+            "echo 'SSH connection successful'; whoami; hostname"
+
+      - name: Check server deployment permissions
+        run: |
+          ssh -i ~/.ssh/deploy_key \
+            -p "$SSH_PORT" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=15 \
+            "$SSH_USER@$SSH_HOST" \
+            "test -d '$DEPLOY_PATH' && test -w '$DEPLOY_PATH' && command -v rsync"
+
+      - name: Deploy to Ubuntu Nginx server
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+
+          rsync -avz \
+            --delay-updates \
+            --no-owner \
+            --no-group \
+            --chmod=D755,F644 \
+            -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15" \
+            build/ \
+            "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+
+      - name: Verify server deployment
+        run: |
+          ssh -i ~/.ssh/deploy_key \
+            -p "$SSH_PORT" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=15 \
+            "$SSH_USER@$SSH_HOST" \
+            "test -f '$DEPLOY_PATH/index.html' && ls -lh '$DEPLOY_PATH/index.html'"
+
+      - name: Cleanup SSH private key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
+
+      - name: Deployment successful
+        run: echo "Vault Client deployed successfully!"
