@@ -6550,7 +6550,7 @@ class ReportAPI {
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
         ? formData?.branch === "Head Office"
-          ? "All"
+          ? ""
           : formData?.branch
         : loggedInBranch;
 
