@@ -55,6 +55,7 @@ const entriesHeading = [
   { id: 6, head: "command" },
   { id: 7, head: "debit_amt" },
   { id: 8, head: "credit_amt" },
+  { id: 9, head: "balance" },
 ];
 
 const initialTransactionDetail = {
@@ -238,6 +239,9 @@ export default function Transactions() {
       name: item.full_name,
     };
   });
+
+  const openingBalance = getHeadTransaction?.opening_balance;
+  const closingBalance = getHeadTransaction?.closeing_balance;
 
   const handleGoBack = () => navigate(-1);
 
@@ -840,9 +844,9 @@ export default function Transactions() {
                   margin: 0,
                 }}
               >
-                {/* {openingBal?.opening_balance
-                ? `${Helpers.priceFormate(openingBal.opening_balance)} (${openingBal?.opening_entry === "credit" ? "Cr" : "Dr"})`
-                : "0"} */}
+                {openingBalance
+                  ? `${Helpers.priceFormate(Number(openingBalance.amount || 0))} (${openingBalance.entry?.toLowerCase() === "credit" ? "Cr" : "Dr"})`
+                  : "0"}
               </h2>
             </Box>
 
@@ -902,9 +906,9 @@ export default function Transactions() {
                 margin: 0,
               }}
             >
-              {/* {closing_amt
-                ? `${Helpers.priceFormate(Math.abs(closing_amt))} (${closingType})`
-                : "0"} */}
+              {closingBalance
+                ? `${Helpers.priceFormate(Math.abs(Number(closingBalance.amount || 0)))} (${closingBalance.entry})`
+                : "0"}
             </h2>
           </Box>
         </Grid>
