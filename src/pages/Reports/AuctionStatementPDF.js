@@ -36,6 +36,7 @@ export function generateAuctionStatementPdf(apiData, formData, logoUrl = null) {
   const chitAgreementDate = apiData?.registration_date
     ? moment(apiData.registration_date).format("DD-MM-YYYY")
     : "";
+  const toDate = apiData?.to_date ?? "";
   const monthlyAmount = apiData?.monthly_due ?? "";
   const groupNo = apiData?.chit_id ?? formData?.chit_id ?? "";
   const duration = Number(apiData?.duration || 0);
@@ -154,7 +155,7 @@ export function generateAuctionStatementPdf(apiData, formData, logoUrl = null) {
       </div>
     </div>
 
-    <div class="chit-line">Chit Agreement No.<strong>${esc(chitAgreementNo)}</strong>       Dated : <strong>${esc(chitAgreementDate)}</strong>         Monthly Rs.<strong>${esc(monthlyAmount)}/-</strong>        Group No.<strong>${esc(groupNo)}</strong>.</div>
+    <div class="chit-line">Chit Agreement No.<strong>${esc(chitAgreementNo)}</strong>       Dated : <strong>${esc(toDate)}</strong>         Monthly Rs.<strong>${esc(monthlyAmount)}/-</strong>        Group No.<strong>${esc(groupNo)}</strong>.</div>
 
     <table>
       <colgroup>
