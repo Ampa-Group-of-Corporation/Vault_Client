@@ -11,7 +11,7 @@ const TouchButton = ({ disable, text, onClick, error, warning, success,style,tou
       >
         {" "}
         <Button
-        disabled={enable}
+        disabled={disable}
           onClick={onClick}
           variant="contained"
           size={size}
