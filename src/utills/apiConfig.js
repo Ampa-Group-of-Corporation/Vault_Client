@@ -8,8 +8,8 @@ export function getApiBaseUrl() {
     return savedUrl;
   }
 
-  return "http://192.168.1.18:8090";
-  // return "https://livetest.mayavaramchits.co.in/api";
+  // return "http://192.168.1.18:8090";
+  return "https://livetest.mayavaramchits.co.in/api";
   // return "https://mayavaramchits.co.in/api"; 
 }
 
