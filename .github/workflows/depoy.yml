@@ -21,10 +21,10 @@ jobs:
     timeout-minutes: 30
 
     env:
-      SSH_HOST: ${{ secrets.SERVER_HOST }}
-      SSH_USER: ${{ secrets.SSH_USER }}
-      SSH_PORT: ${{ secrets.SERVER_PORT }}
-      DEPLOY_PATH: ${{ secrets.SERVER_PATH }}
+      SSH_HOST: ${{ secrets.PRODUCTION_SERVER_HOST }}
+      SSH_USER: ${{ secrets.PRODUCTION_SERVER_USER }}
+      SSH_PORT: ${{ secrets.PRODUCTION_SERVER_PORT }}
+      DEPLOY_PATH: ${{ secrets.PRODUCTION_SERVER_PATH }}
 
     steps:
       - name: Checkout source code
@@ -78,7 +78,7 @@ jobs:
 
       - name: Configure SSH
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRODUCTION_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
