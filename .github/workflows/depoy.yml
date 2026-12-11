@@ -134,7 +134,7 @@ jobs:
 
           ssh \
             -i ~/.ssh/deploy_key \
-            -p 22 \
+            -p 212 \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             -o BatchMode=yes \
@@ -150,7 +150,7 @@ jobs:
 
           ssh \
             -i ~/.ssh/deploy_key \
-            -p 22 \
+            -p 212 \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             -o BatchMode=yes \
@@ -171,7 +171,7 @@ jobs:
             --no-owner \
             --no-group \
             --chmod=D755,F644 \
-            -e "ssh -i ~/.ssh/deploy_key -p 22 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15" \
+            -e "ssh -i ~/.ssh/deploy_key -p 212 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15" \
             build/ \
             "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
 
@@ -184,7 +184,7 @@ jobs:
 
           ssh \
             -i ~/.ssh/deploy_key \
-            -p 22 \
+            -p 212 \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             -o BatchMode=yes \
