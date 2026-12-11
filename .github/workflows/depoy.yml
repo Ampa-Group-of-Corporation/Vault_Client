@@ -1,3 +1,4 @@
+
 name: Vault Client - CI/CD Deployment
 
 on:
@@ -23,7 +24,6 @@ jobs:
     env:
       SSH_HOST: ${{ secrets.PRODUCTION_SERVER_HOST }}
       SSH_USER: ${{ secrets.PRODUCTION_SERVER_USER }}
-      
       DEPLOY_PATH: ${{ secrets.PRODUCTION_SERVER_PATH }}
 
     steps:
@@ -56,26 +56,51 @@ jobs:
 
       - name: Verify build output
         run: |
+          set -euo pipefail
+
           test -f build/index.html
           ls -lh build/
+
           echo "React build verified successfully"
 
+      # Validate deployment configuration and debug path
       - name: Validate deployment configuration
+        shell: bash
         run: |
           set -euo pipefail
 
-          test -n "$SSH_HOST"
-          test -n "$SSH_USER"
-          
-          test -n "$DEPLOY_PATH"
+          echo "======================================"
+          echo " DEPLOYMENT CONFIGURATION DEBUG"
+          echo "======================================"
+
+          : "${SSH_HOST:?SSH_HOST is missing}"
+          : "${SSH_USER:?SSH_USER is missing}"
+          : "${DEPLOY_PATH:?DEPLOY_PATH is missing}"
+
+          echo "SSH_HOST is configured: YES"
+          echo "SSH_USER is configured: YES"
+
+          echo "DEPLOY_PATH received: [$DEPLOY_PATH]"
+          echo "Expected DEPLOY_PATH: [/var/www/html/mfc/mfc_frontend]"
+
+          echo "DEPLOY_PATH length: ${#DEPLOY_PATH}"
 
           if [[ "$DEPLOY_PATH" != "/var/www/html/mfc/mfc_frontend" ]]; then
-            echo "Invalid deployment path"
+            echo "ERROR: Deployment path mismatch!"
+
+            printf 'Actual path:   <%s>\n' "$DEPLOY_PATH"
+            printf 'Expected path: </var/www/html/mfc/mfc_frontend>\n'
+
+            echo "Path characters (hex):"
+            printf '%s' "$DEPLOY_PATH" | od -An -tx1
+
             exit 1
           fi
 
-          echo "Deployment configuration validated"
+          echo "SUCCESS: Deployment path is correct."
+          echo "Deployment configuration validated."
 
+      # Configure Production SSH
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRODUCTION_PRIVATE_KEY }}
@@ -95,17 +120,20 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-          echo "Deployment private key fingerprint:"
+          echo "Production SSH private key fingerprint:"
           ssh-keygen -lf ~/.ssh/deploy_key
 
           echo "SSH configuration completed"
 
+      # Test Production SSH connection
       - name: Test SSH connection
         timeout-minutes: 2
         run: |
-          ssh -vvv \
+          set -euo pipefail
+
+          ssh \
             -i ~/.ssh/deploy_key \
-            -p "$SSH_PORT" \
+            -p 22 \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             -o BatchMode=yes \
@@ -114,10 +142,14 @@ jobs:
             "$SSH_USER@$SSH_HOST" \
             "echo 'SSH connection successful'; whoami; hostname"
 
+      # Check server deployment permissions
       - name: Check server deployment permissions
         run: |
-          ssh -i ~/.ssh/deploy_key \
-            -p "$SSH_PORT" \
+          set -euo pipefail
+
+          ssh \
+            -i ~/.ssh/deploy_key \
+            -p 22 \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             -o BatchMode=yes \
@@ -125,6 +157,9 @@ jobs:
             "$SSH_USER@$SSH_HOST" \
             "test -d '$DEPLOY_PATH' && test -w '$DEPLOY_PATH' && command -v rsync"
 
+          echo "Server deployment permissions verified"
+
+      # Deploy React build using Rsync
       - name: Deploy to Ubuntu Nginx server
         timeout-minutes: 5
         run: |
@@ -135,14 +170,20 @@ jobs:
             --no-owner \
             --no-group \
             --chmod=D755,F644 \
-            -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15" \
+            -e "ssh -i ~/.ssh/deploy_key -p 22 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15" \
             build/ \
             "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
 
+          echo "React application deployed successfully"
+
+      # Verify Production deployment
       - name: Verify server deployment
         run: |
-          ssh -i ~/.ssh/deploy_key \
-            -p "$SSH_PORT" \
+          set -euo pipefail
+
+          ssh \
+            -i ~/.ssh/deploy_key \
+            -p 22 \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             -o BatchMode=yes \
@@ -150,9 +191,16 @@ jobs:
             "$SSH_USER@$SSH_HOST" \
             "test -f '$DEPLOY_PATH/index.html' && ls -lh '$DEPLOY_PATH/index.html'"
 
+          echo "Production deployment verified"
+
+      # Cleanup SSH private key
       - name: Cleanup SSH private key
         if: always()
         run: rm -f ~/.ssh/deploy_key
 
+      # Deployment completed
       - name: Deployment successful
-        run: echo "Vault Client deployed successfully!"
+        run: |
+          echo "======================================"
+          echo " VAULT CLIENT DEPLOYMENT SUCCESSFUL"
+          echo "======================================"
