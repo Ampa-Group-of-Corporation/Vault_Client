@@ -489,10 +489,9 @@ export async function generateAuctionStatementExcel(
     companyPhone: "Ph. 04364 - 223132, 223360",
     chitAgreementNo: apiData?.registration_no ?? "",
     chitAgreementDate: apiData?.registration_date
-
       ? moment(apiData.registration_date).format("DD-MM-YYYY")
       : "",
-    toDate: apiData?.to_date ?? "",
+    toDate: moment(apiData?.to_date).format("DD-MM-YYYY") ?? "",
     monthlyAmount: apiData?.monthly_due ?? "",
     groupNo: apiData?.chit_id ?? "",
     duration: apiData?.duration ?? 0,
