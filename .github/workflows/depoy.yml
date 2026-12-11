@@ -23,7 +23,7 @@ jobs:
     env:
       SSH_HOST: ${{ secrets.PRODUCTION_SERVER_HOST }}
       SSH_USER: ${{ secrets.PRODUCTION_SERVER_USER }}
-      SSH_PORT: ${{ secrets.PRODUCTION_SERVER_PORT }}
+      
       DEPLOY_PATH: ${{ secrets.PRODUCTION_SERVER_PATH }}
 
     steps:
@@ -66,7 +66,7 @@ jobs:
 
           test -n "$SSH_HOST"
           test -n "$SSH_USER"
-          test -n "$SSH_PORT"
+          
           test -n "$DEPLOY_PATH"
 
           if [[ "$DEPLOY_PATH" != "/var/www/html/mfc/mfc_frontend" ]]; then
