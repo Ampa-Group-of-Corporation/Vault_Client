@@ -36,7 +36,7 @@ export function generateAuctionStatementPdf(apiData, formData, logoUrl = null) {
   const chitAgreementDate = apiData?.registration_date
     ? moment(apiData.registration_date).format("DD-MM-YYYY")
     : "";
-  const toDate = apiData?.to_date ?? "";
+  const toDate = moment(apiData?.to_date).format("DD-MM-YYYY") ?? "";
   const monthlyAmount = apiData?.monthly_due ?? "";
   const groupNo = apiData?.chit_id ?? formData?.chit_id ?? "";
   const duration = Number(apiData?.duration || 0);
