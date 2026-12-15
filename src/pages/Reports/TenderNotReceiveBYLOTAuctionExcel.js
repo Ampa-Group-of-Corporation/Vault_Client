@@ -122,6 +122,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
     const winnerName = winner.full_name || applicant.full_name || "";
     const winnerAddr = applicant.address || "";
     const pinCode = applicant.pincode || winner.pincode || "";
+    const branch = applicant.branch || "";
     const aucDate = fmtDate(currentAuction.auction_date);
     const nextAucDate = fmtDate(nextAuction.auction_date);
 
@@ -331,7 +332,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
           font: { name: "Arial", size: 10, bold: true },
         },
         {
-          text: `, ${winnerAddr} - ${pinCode} has been declared as prized subscriber for `,
+          text: `, ${winnerAddr} - ${pinCode} (${branch}) has been declared as prized subscriber for `,
           font: { name: "Arial", size: 10 },
         },
         {

@@ -800,7 +800,7 @@ async function buildMainBalanceSheetWorkbook(d) {
   // The three auditor lines are ONE wrapped paragraph (A130:Q133)
   put(
     "A130",
-    `Certified that we have examined the Chit Books and Records maintained in respect of the Chit Rs.${inr(d.chitAmount)}/- agreement of which have been registered in the office of the Deputy Register of Chits, Mayiladuturai as Number ${String(d.registrationNo)}/${regYear} conducted by Foreman. ${toTitle(d.foremanName)}., Mayiladuturai and have verified the entries in the Balance sheet with Accounts. The Balance Sheet is drawn up in confirmity with the provisions of the Chit Funds Act. 40/1982 and the rules framed thereunder.`,
+    `Certified that we have examined the Chit Books and Records maintained in respect of the Chit Rs.${inr(d.chitAmount)}/- agreement of which have been registered in the office of the Deputy Register of Chits, Mayiladuturai as Number ${String(d.registrationNo)} conducted by Foreman. ${toTitle(d.foremanName)}., Mayiladuturai and have verified the entries in the Balance sheet with Accounts. The Balance Sheet is drawn up in confirmity with the provisions of the Chit Funds Act. 40/1982 and the rules framed thereunder.`,
     { v: "top", wrap: true, indent: 2 },
   );
   put("A139", "Date :", { bold: true, v: "center", indent: 2 });
@@ -929,12 +929,7 @@ export async function generateMainBalanceSheet(
     // ---- header fields ----
     registrationNo: apiData?.registration_no ?? "",
     registrationDate: fmtDate(apiData?.registration_date),
-    balanceSheetDate: fmtDate(
-      formData?.balance_sheet_date ??
-        apiData?.balance_sheet_date ??
-        apiData?.to_date ??
-        new Date(),
-    ),
+    balanceSheetDate: fmtDate(apiData?.to_date),
     foremanName: "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD.,",
     foremanPlace: "MAYILADUTURAI",
     chitAmount: apiData?.chit_value ?? monthly * duration,

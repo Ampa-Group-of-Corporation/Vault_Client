@@ -28,8 +28,9 @@ export function generateApplicationTemplate(data, formData) {
       <tr>
         <td>${item.branch}</td>
         <td>${item.chit_id}</td>
+        <td>${item.amount}</td>
         <td>${item.lot_no}</td>
-        <td>${item.application_id}</td>
+        <td class="app-id">${item.application_id}</td>
         <td>${item.full_name}</td>
         <td>${item.age}</td>
         <td>${item.occupation}</td>
@@ -39,7 +40,7 @@ export function generateApplicationTemplate(data, formData) {
         <td>${item.introducer_name_2 ?? '-'}</td>
         <td>${Helpers.transform(item.status)}</td>
         <td>${item.operativeStatus}</td>
-        <td>${formatDate(item.doj)}</td>
+        <td class="app-id">${formatDate(item.doj)}</td>
       </tr>
     `,
     )
@@ -146,10 +147,15 @@ export function generateApplicationTemplate(data, formData) {
          those values are genuinely long paragraphs of text. */
       th:nth-child(3), td:nth-child(3),
       th:nth-child(4), td:nth-child(4),
+       th:nth-child(6), td:nth-child(6),
       th:nth-child(8), td:nth-child(8),
       th:nth-child(12), td:nth-child(12) {
         white-space: nowrap;
       }
+      th.app-id, td.app-id {
+        white-space: nowrap;
+        width: 130px;
+      }  
 
       /* MOBILE RESPONSIVE */
       @media (max-width: 600px) {
@@ -264,8 +270,9 @@ export function generateApplicationTemplate(data, formData) {
           <tr>
             <th>Branch</th>
             <th>Chit ID</th>
+            <th>Chit Value</th>
             <th>Lot No</th>
-            <th>Application ID</th>
+            <th class="app-id">Application ID</th>
             <th>Full Name</th>
             <th>Age</th>
             <th>Occupation</th>
@@ -275,7 +282,7 @@ export function generateApplicationTemplate(data, formData) {
             <th>Introducer Name 2</th>
             <th>Status</th>
             <th>Operative Status</th>
-            <th>Date of Joining</th>
+            <th class="app-id">Date of Joining</th>
           </tr>
         </thead>
         <tbody>
