@@ -982,6 +982,7 @@ class ReportAPI {
     headerRow.values = [
       "BRANCH",
       "CHIT ID",
+      "CHIT VALUE",
       "LOT NO",
       "APPLICANT ID",
       "FULL NAME",
@@ -1025,6 +1026,7 @@ class ReportAPI {
         row.values = [
           item.branch || "-",
           item.chit_id,
+          item.amount,
           item.lot_no,
           item.application_id,
           item.full_name,

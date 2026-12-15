@@ -280,7 +280,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
     richText: [
       run(`${applicant.full_name || "-"}`, { bold: true }),
       run(
-        `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${applicant.pincode ? " - " + applicant.pincode : ""} has been declared as prized subscriber for `,
+        `, ${safeStr(applicant.address || "")}${applicant.address ? ", " : ""}${applicant.pincode ? " - " + applicant.pincode : ""} (${applicant.branch }) has been declared as prized subscriber for `,
       ),
       run(prizeAmt, { bold: true }),
       run(

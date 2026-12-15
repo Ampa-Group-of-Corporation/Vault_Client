@@ -182,7 +182,7 @@ export function generateMainBalanceSheetPDF(apiData, formData) {
     registrationYear: apiData?.registration_date
       ? moment(apiData.registration_date).format("YYYY")
       : "",
-    balanceSheetDate: fmtDate(apiData?.to_date ?? new Date()),
+    balanceSheetDate: fmtDate(apiData?.to_date),
     foremanName: "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD.,",
     foremanPlace: "MAYILADUTURAI",
     // Chit amount = monthly instalment x number of instalments
