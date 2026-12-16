@@ -332,7 +332,7 @@ export async function generateTenderNotReceiveBYLOTAuctionExcel(
           font: { name: "Arial", size: 10, bold: true },
         },
         {
-          text: `, ${winnerAddr} - ${pinCode} (${branch}) has been declared as prized subscriber for `,
+          text: `, ${winnerAddr} - ${pinCode} (${branch} Branch Member)  has been declared as prized subscriber for `,
           font: { name: "Arial", size: 10 },
         },
         {
