@@ -80,7 +80,7 @@ export function generateAuctionPerformance(apiData, formData) {
           <th>Group Name</th>
           <th>Auction No</th>
           <th>Auction Date</th>
-          <th>Dividend per Person</th>
+          <th>Dividend Per Person</th>
         </tr>
       </thead>
 

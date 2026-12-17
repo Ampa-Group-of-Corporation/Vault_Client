@@ -445,7 +445,7 @@ export const generateTenderNotReceiveBYLOTMinutesExcel = async (
     align: "right",
   });
 
-  rowH(tr, 10.5);
+  rowH(tr, 20);
   tr++;
 
   // ============================================================
