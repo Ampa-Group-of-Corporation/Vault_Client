@@ -196,12 +196,13 @@ const ReportForm = ({ modules }) => {
     }));
   };
 
-  const sortedChit = getallChits?.map((item, idx) => {
-    return {
+  const sortedChit = [
+    { id: "all", name: "All" },
+    ...(getallChits?.map((item, idx) => ({
       id: idx + 1,
       name: item.name,
-    };
-  });
+    })) || []),
+  ];
 
   const sortedChitList = Array.isArray(getallChits)
     ? getallChits
@@ -563,6 +564,9 @@ const ReportForm = ({ modules }) => {
         [name]: value,
       };
       if (name === "branch") {
+        const selectedValues = Array.isArray(value) ? value : [value];
+
+        setSelectedBranch(selectedValues);
         updated.ref_code = "";
         updated.chit_id = "";
         updated.lot_no = "";
@@ -1737,6 +1741,76 @@ const ReportForm = ({ modules }) => {
           </Grid>,
         );
       }
+
+      // if (reportValue === "PNL Sheet Report") {
+      //   const handleInputChange = (e) => {
+      //     const { name, value } = e.target;
+
+      //     // branch na array-a vachukkanum (multi select)
+      //     const newValue =
+      //       name === "branch"
+      //         ? Array.isArray(value)
+      //           ? value
+      //           : [value]
+      //         : value;
+
+      //     setFormData((prev) => {
+      //       let updated = {
+      //         ...prev,
+      //         [name]: newValue,
+      //       };
+
+      //       if (name === "branch") {
+      //         updated.ref_code = "";
+      //         updated.chit_id = "";
+      //         updated.lot_no = "";
+      //       }
+
+      //       return updated;
+      //     });
+
+      //     if (name === "chit_id") {
+      //       setFilteredChitIds(value);
+      //     }
+
+      //     if (name === "branch") {
+      //       setSelectedBranch(newValue);
+      //       setFilteredChitIds("");
+      //     }
+
+      //     if (error) setError("");
+      //   };
+      //   fields.push(
+      //     canSelectBranch ? (
+      //       [
+      //         <Grid item xs={12} key="branch">
+      //           <DropDown
+      //             isSearch
+      //             isLabel
+      //             label="Branch"
+      //             name="branch"
+      //             value={selectedBranch || formData.branch || ""}
+      //             data={filteredBranchList}
+      //             onChange={handleInputChange}
+      //             showCheckbox={true}
+      //             multiple={true}
+      //           />
+      //         </Grid>,
+      //       ]
+      //     ) : (
+      //       <Grid item xs={12} key="branch">
+      //         <InputComponent
+      //           isLabel
+      //           label="Branch"
+      //           name="branch"
+      //           size={"small"}
+      //           value={loggedInBranch || ""}
+      //           onChange={() => {}}
+      //         />
+      //       </Grid>
+      //     ),
+      //   );
+      // }
 
       if (
         reportValue === "Arrear Member List" ||
