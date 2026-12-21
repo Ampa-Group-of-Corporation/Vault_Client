@@ -154,7 +154,7 @@ const FileUpload = ({
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
     "Signature Img*": "signature",
-    "Passport": "passport",
+    Passport: "passport",
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
     "Others Document": "others_document",
@@ -177,8 +177,13 @@ const FileUpload = ({
       {labels.map((label, index) => {
         const key = labelKeyMap[label];
         const fileData = data[key] || [];
+        // const fileNames = Array.isArray(fileData)
+        //   ? fileData.map((file) => file.name ? file.name : file)
+        //   : [fileData?.name || fileData || ""];
         const fileNames = Array.isArray(fileData)
-          ? fileData.map((file) => file.name || file)
+          ? fileData
+              .map((file) => (file?.name ? file.name : file))
+              .filter(Boolean)
           : [fileData?.name || fileData || ""];
         //  let errorMessage = errorText || errorText?.[key] || "";
         let errorMessage =
