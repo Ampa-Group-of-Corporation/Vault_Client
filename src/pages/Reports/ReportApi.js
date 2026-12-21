@@ -857,6 +857,13 @@ class ReportAPI {
       if (!formData?.chit_id || formData?.chit_id.trim() === "") {
         throw new Error("Chit Id is required");
       }
+      const rawChitId = String(formData?.chit_id ?? "").trim();
+
+      // if (!rawChitId) {
+      //   throw new Error("Chit Id is required");
+      // }
+
+      const chitId = rawChitId.toLowerCase() === "all" ? "all" : rawChitId;
       const baseUrl = getApiBaseUrl();
 
       const loggedInBranch = cookies.get("branch");
@@ -868,9 +875,14 @@ class ReportAPI {
         : loggedInBranch;
 
       const params = new URLSearchParams({
-        branch: branch,
-        chit_id: formData.chit_id,
-        export_type: exportType === "PDF" ? "pdf" : "excel",
+        // branch: branch,
+        chit_id: formData.chit_id || "all",
+        from_date: moment(formData.from_date).isValid()
+          ? moment(formData.from_date).format("YYYY-MM-DD")
+          : "",
+        to_date: moment(formData.to_date).isValid()
+          ? moment(formData.to_date).format("YYYY-MM-DD")
+          : "",
       });
 
       const apiUrl = `${baseUrl}/applicationReport?${params.toString()}`;
@@ -4086,6 +4098,7 @@ class ReportAPI {
       return { success: false, error: err.message };
     }
   }
+
   static async generateIndividualCanvasserReport(
     formData,
     exportType,
@@ -4118,9 +4131,11 @@ class ReportAPI {
           : formData?.branch
         : loggedInBranch;
       const refCode = formData.ref_code?.split(" ").pop() || "";
+      const applicationBranch = formData?.applicant_branch || "All";
       const params = new URLSearchParams({
         branch: branch,
         ref_code: refCode || "",
+        applicant_branch: applicationBranch,
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
         status_filter:

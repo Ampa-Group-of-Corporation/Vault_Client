@@ -407,7 +407,6 @@ const empheadings = [
     id: 7,
     head: "is_active",
     transform: (e, i) => {
-      console.log(e, "");
       return (
         <Box
           display="flex"

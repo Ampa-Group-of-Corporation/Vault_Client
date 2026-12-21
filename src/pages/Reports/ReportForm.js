@@ -72,6 +72,7 @@ const ReportForm = ({ modules }) => {
     ticket_status: "",
     duration_type: "",
     status_filter: "",
+    applicant_branch: "",
   };
 
   const [formData, setFormData] = useState(initialFormState);
@@ -195,12 +196,13 @@ const ReportForm = ({ modules }) => {
     }));
   };
 
-  const sortedChit = getallChits?.map((item, idx) => {
-    return {
+  const sortedChit = [
+    { id: "all", name: "All" },
+    ...(getallChits?.map((item, idx) => ({
       id: idx + 1,
       name: item.name,
-    };
-  });
+    })) || []),
+  ];
 
   const sortedChitList = Array.isArray(getallChits)
     ? getallChits
@@ -238,6 +240,19 @@ const ReportForm = ({ modules }) => {
   }, [selectedGroup]);
 
   const filteredBranchList = [defaultBranch, ...(branchList || [])];
+
+  const refCode = formData.ref_code?.split(" ").pop() || "";
+
+  const referral = applications?.data
+    ?.filter((app) => app.ref_code_1 === refCode || app.ref_code_2 === refCode)
+    ?.map((item) => item.branch);
+
+  const uniqueBranches = [...new Set(referral)]?.map((branch, index) => ({
+    id: index + 1,
+    name: branch,
+  }));
+
+  const filteredUniqueBranches = [defaultBranch, ...(uniqueBranches || [])];
 
   const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
 
@@ -549,6 +564,9 @@ const ReportForm = ({ modules }) => {
         [name]: value,
       };
       if (name === "branch") {
+        const selectedValues = Array.isArray(value) ? value : [value];
+
+        setSelectedBranch(selectedValues);
         updated.ref_code = "";
         updated.chit_id = "";
         updated.lot_no = "";
@@ -1724,6 +1742,76 @@ const ReportForm = ({ modules }) => {
         );
       }
 
+      // if (reportValue === "PNL Sheet Report") {
+      //   const handleInputChange = (e) => {
+      //     const { name, value } = e.target;
+
+      //     // branch na array-a vachukkanum (multi select)
+      //     const newValue =
+      //       name === "branch"
+      //         ? Array.isArray(value)
+      //           ? value
+      //           : [value]
+      //         : value;
+
+      //     setFormData((prev) => {
+      //       let updated = {
+      //         ...prev,
+      //         [name]: newValue,
+      //       };
+
+      //       if (name === "branch") {
+      //         updated.ref_code = "";
+      //         updated.chit_id = "";
+      //         updated.lot_no = "";
+      //       }
+
+      //       return updated;
+      //     });
+
+      //     if (name === "chit_id") {
+      //       setFilteredChitIds(value);
+      //     }
+
+      //     if (name === "branch") {
+      //       setSelectedBranch(newValue);
+      //       setFilteredChitIds("");
+      //     }
+
+      //     if (error) setError("");
+      //   };
+      //   fields.push(
+      //     canSelectBranch ? (
+      //       [
+      //         <Grid item xs={12} key="branch">
+      //           <DropDown
+      //             isSearch
+      //             isLabel
+      //             label="Branch"
+      //             name="branch"
+      //             value={selectedBranch || formData.branch || ""}
+      //             data={filteredBranchList}
+      //             onChange={handleInputChange}
+      //             showCheckbox={true}
+      //             multiple={true}
+      //           />
+      //         </Grid>,
+      //       ]
+      //     ) : (
+      //       <Grid item xs={12} key="branch">
+      //         <InputComponent
+      //           isLabel
+      //           label="Branch"
+      //           name="branch"
+      //           size={"small"}
+      //           value={loggedInBranch || ""}
+      //           onChange={() => {}}
+      //         />
+      //       </Grid>
+      //     ),
+      //   );
+      // }
+
       if (
         reportValue === "Arrear Member List" ||
         reportValue === "Budget Report" ||
@@ -1734,7 +1822,7 @@ const ReportForm = ({ modules }) => {
         reportValue === "Commenced Groups" ||
         reportValue === "Closed Groups" ||
         reportValue === "Substitute" ||
-        reportValue === "Transfer" 
+        reportValue === "Transfer"
       )
         fields.push(
           canSelectBranch ? (
@@ -1777,6 +1865,17 @@ const ReportForm = ({ modules }) => {
               name="ref_code"
               value={formData.ref_code || ""}
               data={nameList || []}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+          <Grid item xs={12} key={"full_name"}>
+            <DropDown
+              isLabel
+              isSearch
+              label="Applicant Branch"
+              name="applicant_branch"
+              value={formData.applicant_branch || ""}
+              data={filteredUniqueBranches || []}
               onChange={handleInputChange}
             />
           </Grid>,

@@ -173,6 +173,7 @@ export const REPORTS_DATA = {
   ],
 
   commonFields: [
+    "Application List",
     "Daybook Report",
     "Cancelled Recipt Report",
     "Closing Balance",
