@@ -4086,6 +4086,7 @@ class ReportAPI {
       return { success: false, error: err.message };
     }
   }
+
   static async generateIndividualCanvasserReport(
     formData,
     exportType,
@@ -4118,9 +4119,11 @@ class ReportAPI {
           : formData?.branch
         : loggedInBranch;
       const refCode = formData.ref_code?.split(" ").pop() || "";
+      const applicationBranch = formData?.applicant_branch || "All";
       const params = new URLSearchParams({
         branch: branch,
         ref_code: refCode || "",
+        applicant_branch: applicationBranch,
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
         status_filter:
