@@ -109,6 +109,7 @@ export const REPORTS_DATA = {
         { id: 1, name: "Collection dashboard" },
         { id: 2, name: "Collection due details" },
         { id: 3, name: "Collection paid details" },
+        { id: 4, name: "Monthly Collection details" },
       ],
     },
     {
@@ -223,6 +224,7 @@ export const REPORTS_DATA = {
     "Daily report",
     "Collection paid details",
     "Collection dashboard",
+    "Monthly Collection details",
   ],
 
   canvasserFields: ["Arrear Member List", "Canvasser Report"],
