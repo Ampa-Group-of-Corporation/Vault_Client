@@ -447,6 +447,20 @@ const ReportForm = ({ modules }) => {
     ];
   }, [employeeList, selectedBranch, formData.branch]);
 
+  const CanvasserNameList = useMemo(() => {
+    if (!Array.isArray(employeeList)) {
+      return [{ id: "all", name: "All" }];
+    }
+
+    return [
+      { id: "all", name: "All" },
+      ...employeeList.map((item) => ({
+        id: `${item.id}`,
+        name: [item.full_name, item.ref_code].filter(Boolean).join(" "),
+      })),
+    ];
+  }, [employeeList]);
+
   // const nameList = useMemo(() => {
   //   if (!Array.isArray(employeeList) || employeeList.length === 0) {
   //     return [];
@@ -2266,7 +2280,10 @@ const ReportForm = ({ modules }) => {
       );
     }
 
-    if (subModules === "Receipt") {
+    if (
+      subModules === "Receipt" &&
+      reportValue !== "Monthly Collection details"
+    ) {
       fields.push(
         canSelectBranch ? (
           [
@@ -2346,6 +2363,77 @@ const ReportForm = ({ modules }) => {
           )}
         </>,
       );
+    }
+
+    if (subModules === "Receipt") {
+      if (reportValue === "Monthly Collection details") {
+        fields.push(
+          <Grid item xs={12} key="branch">
+            <DropDown
+              isLabel
+              isSearch
+              label={"Branch"}
+              name={"branch"}
+              value={formData.branch || ""}
+              data={branchList}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+          <Grid item xs={12} key={"full_name"}>
+            <DropDown
+              isLabel
+              isSearch
+              label="Canvasser Name"
+              name="ref_code"
+              value={formData.ref_code || ""}
+              data={CanvasserNameList || []}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+        );
+      }
+
+      if (reportsWithChitId.includes(reportValue)) {
+        fields.push(
+          <Grid item xs={12} key={"chit_id"}>
+            <DropDown
+              isLabel
+              label={"Chit Id"}
+              isSearch
+              data={sortedChit}
+              name={"chit_id"}
+              value={filteredChitIds || formData.chit_id}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+        );
+      }
+      if (reportValue === "Canvasser Report") {
+        fields.push(
+          <>
+            <Grid item xs={12} key={"financial_year"}>
+              <DropDown
+                isLabel
+                label={"Financial Year"}
+                name={"financial_year"}
+                value={formData.financial_year || ""}
+                data={local.dropdown}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} key={"order_by_topper"}>
+              <DropDown
+                isLabel
+                label={"Order By Topper"}
+                name={"order_by_topper"}
+                value={formData.order_by_topper || ""}
+                data={OrderData}
+                onChange={handleInputChange}
+              />
+            </Grid>
+          </>,
+        );
+      }
     }
 
     if (subModules === "Forms") {
