@@ -130,7 +130,7 @@ const SURETY_BODY_BUILDERS = {
   "property_security:vacant_site": (ctx) => ({
     paragraphs: [
       `With reference to the above, we wish to inform your goodself that you have been declared as prized subscriber on ${ctx.declaredDate}.`,
-      `With reference to the above, as a special case, your request has been considered to furnish the said vacant site property owned by yourself as security for the above chit liability as ${Helpers.transformString(ctx.rawItem.property_value)} without registration furnishing on Rs.200/- General Stamp Paper as Ist charge.`,
+      `With reference to the above, as a special case, your request has been considered to furnish the said vacant site property owned by yourself as security for the above chit liability as ${Helpers.transformString(ctx.rawItem.property_value)} / without registration furnishing on Rs.200/- General Stamp Paper as Ist charge.`,
       `Hence kindly contact our ${ctx.branchName} branch and furnish the following Vacant Site documents and other connected records along with proposals for yourself and your surety along with Income particulars as early to proceed in this regard.`,
     ],
     documentList: [

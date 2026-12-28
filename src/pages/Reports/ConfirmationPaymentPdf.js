@@ -346,7 +346,7 @@ const SURETY_BODY_BUILDERS = {
       </div>
       <div class="body-para-main">
        With reference to the above, as a special case, your request has been considered to furnish the said vacant site property owned by yourself as
-       security for the above chit liability as ${Helpers.transformString(ctx.rawItem.property_value)} without registration furnishing on Rs.200/- General Stamp Paper as Ist charge.
+       security for the above chit liability as ${Helpers.transformString(ctx.rawItem.property_value)} / without registration furnishing on Rs.200/- General Stamp Paper as Ist charge.
       </div>
       <div class="body-para-main">
        Hence kindly contact our ${ctx.branchName} branch and furnish the following Vacant Site documents
