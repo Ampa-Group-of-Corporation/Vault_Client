@@ -10,12 +10,18 @@ import {
 
 const COLUMNS = [
   { header: "S.No", key: "sno", width: 7, align: "center" },
-  { header: "Month", key: "month", width: 10, align: "left" },
-  { header: "Customer Name", key: "name", width: 34, align: "left" },
-  { header: "Group No", key: "groupNo", width: 20, align: "left" },
-  { header: "Chit No", key: "chitNo", width: 9, align: "center" },
-  { header: "First Auction", key: "firstAuction", width: 15, align: "left" },
-  { header: "Amount", key: "amount", width: 14, align: "right", money: true },
+  { header: "Customer Name", key: "name", width: 34, align: "center" },
+  { header: "Group No", key: "groupNo", width: 20, align: "center" },
+  { header: "Lot No", key: "chitNo", width: 9, align: "center" },
+  { header: "First Auction", key: "firstAuction", width: 15, align: "center" },
+  { header: "Amount", key: "amount", width: 14, align: "center", money: true },
+  {
+    header: "Arrears",
+    key: "arrears",
+    width: 14,
+    align: "center",
+    money: true,
+  },
   { header: "Due on", key: "dueOn", width: 13, align: "center" },
   { header: "Instalment No", key: "insNo", width: 15, align: "center" },
   { header: "Collected on/mode", key: "collected", width: 22, align: "center" },
@@ -23,10 +29,13 @@ const COLUMNS = [
 ];
 const COL_COUNT = COLUMNS.length;
 const AMOUNT_COL = COLUMNS.findIndex((c) => c.key === "amount") + 1;
+const ARREARS_COL = COLUMNS.findIndex((c) => c.key === "arrears") + 1;
 
 // Indian comma style: 25,00,000
 const INR_FORMAT =
   "[>=10000000]##\\,##\\,##\\,##0;[>=100000]##\\,##\\,##0;##,##0";
+// The Indian format can lose the minus sign, so negatives use the plain one
+const getAmountFormat = (value) => (value < 0 ? "#,##0" : INR_FORMAT);
 
 const solid = (hex) => ({
   type: "pattern",
@@ -37,7 +46,7 @@ const HEADER_FILL = solid("EEF1F6");
 const TITLE_FILL = solid("F0F2F5");
 const YELLOW_FILL = solid("FFFF00");
 
-// Branch / From / To line: labels in grey, values in bold black
+// Canvasser / Branch / From / To line: labels in grey, values in bold black
 const LABEL_FONT = { name: "Arial", size: 11, color: { argb: "FF646464" } };
 const VALUE_FONT = {
   name: "Arial",
@@ -49,14 +58,29 @@ const VALUE_FONT = {
 const line = { style: "thin", color: { argb: "FF000000" } };
 const BORDER = { top: line, left: line, bottom: line, right: line };
 
+// The selected canvasser is employee 1 or employee 2 in every row.
+// If no single name is common to all rows, the report covers many canvassers.
+const getCanvasserName = (rows) => {
+  const namesOf = (row) =>
+    [row.employee_name_1, row.employee_name_2].filter(Boolean);
+  const common = namesOf(rows[0]).find((name) =>
+    rows.every((row) => namesOf(row).includes(name)),
+  );
+  if (common) return common;
+  return rows.some((row) => namesOf(row).length > 0) ? "All" : "-";
+};
+
 export const generateMonthlyCollectionExcel = async (rows, formData) => {
   if (!Array.isArray(rows) || rows.length === 0) {
     return { success: false, error: "No data returned to export" };
   }
 
   try {
-    const { groups, total } = buildMonthlyCollection(rows);
-    const info = getReportInfo(formData);
+    const { groups, total, totalArrears } = buildMonthlyCollection(rows);
+    const info = {
+      ...getReportInfo(formData),
+      canvasserName: getCanvasserName(rows),
+    };
 
     const workbook = new ExcelJS.Workbook();
     workbook.creator = "MFC System";
@@ -81,7 +105,7 @@ export const generateMonthlyCollectionExcel = async (rows, formData) => {
     });
     ws.columns = COLUMNS.map(({ key, width }) => ({ key, width }));
 
-    // ── Rows 1-5: company name, address, title, branch and dates ────────────
+    // ── Rows 1-5: company name, address, title, canvasser, branch, dates ────────────
     const banner = (rowNo, value, height, font, fill) => {
       ws.mergeCells(rowNo, 1, rowNo, COL_COUNT);
       const cell = ws.getCell(rowNo, 1);
@@ -99,7 +123,9 @@ export const generateMonthlyCollectionExcel = async (rows, formData) => {
       5,
       {
         richText: [
-          { text: "Branch: ", font: LABEL_FONT },
+          { text: "Canvasser Name: ", font: LABEL_FONT },
+          { text: info.canvasserName, font: VALUE_FONT },
+          { text: "     Branch: ", font: LABEL_FONT },
           { text: `${info.branch}`, font: VALUE_FONT },
           { text: "     From: ", font: LABEL_FONT },
           { text: info.from, font: VALUE_FONT },
@@ -159,7 +185,7 @@ export const generateMonthlyCollectionExcel = async (rows, formData) => {
             indent: col.align === "center" || col.key === "name" ? 0 : 1,
           };
           cell.border = BORDER;
-          if (col.money) cell.numFmt = INR_FORMAT;
+          if (col.money) cell.numFmt = getAmountFormat(data[col.key]);
           if (col.key === "amount" && data.isCollected) cell.fill = YELLOW_FILL;
         });
       });
@@ -173,16 +199,20 @@ export const generateMonthlyCollectionExcel = async (rows, formData) => {
       cell.font = { name: "Arial", size: 11, bold: true };
       cell.fill = HEADER_FILL;
       cell.border = BORDER;
-      cell.alignment = { horizontal: "right", vertical: "middle" };
+      cell.alignment = { horizontal: "center", vertical: "middle" };
     });
     totalRow.getCell(AMOUNT_COL - 1).value = "Total";
-    const amountLetter = ws.getColumn(AMOUNT_COL).letter;
-    const totalCell = totalRow.getCell(AMOUNT_COL);
-    totalCell.value = {
-      formula: `SUM(${amountLetter}${firstDataRow}:${amountLetter}${rowNo - 1})`,
-      result: total,
+    const setTotal = (colNo, result) => {
+      const letter = ws.getColumn(colNo).letter;
+      const cell = totalRow.getCell(colNo);
+      cell.value = {
+        formula: `SUM(${letter}${firstDataRow}:${letter}${rowNo - 1})`,
+        result,
+      };
+      cell.numFmt = getAmountFormat(result);
     };
-    totalCell.numFmt = INR_FORMAT;
+    setTotal(AMOUNT_COL, total);
+    setTotal(ARREARS_COL, totalArrears);
 
     // ── Output ──────────────────────────────────────────────────────────────
     const buffer = await workbook.xlsx.writeBuffer();

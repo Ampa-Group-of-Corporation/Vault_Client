@@ -60,7 +60,8 @@ export const getReportInfo = (formData) => {
   };
 };
 
-// API rows -> { groups: [[row, row], [row]], total }, one group per month
+// API rows -> { groups: [[row, row], [row]], total, totalArrears }
+// A new group starts when the month changes
 export const buildMonthlyCollection = (rows) => {
   const mapped = rows.map((row) => {
     // Until enrolled_date is available, Month uses the group's start month
@@ -72,30 +73,23 @@ export const buildMonthlyCollection = (rows) => {
 
     return {
       monthKey: month ? month.format("YYYY-MM") : "9999-99",
-      dueKey: formatDate(row.ins_due_date, "YYYY-MM-DD"),
       month: month ? month.format("MMM.YY") : "-",
       group: getGroup(row),
       name: row.full_name || "-",
       value: toNumber(row.amount),
       groupNo: row.chit_id || "-",
-      chitNo: getChitNo(row.lot_no),
+      chitNo: row.lot_no || "-",
       firstAuction: formatDate(row.first_auction_date, "Do MMM YY") || "-",
       amount: toNumber(row.ins_due),
+      arrears: toNumber(row.arrears),
       dueOn: formatDate(row.ins_due_date) || "-",
       insNo: row.ins_no ?? "-",
       collected: [collectedOn, mode].filter(Boolean).join(" / "),
       isCollected: Boolean(collectedOn),
-      
     };
   });
 
-  mapped.sort(
-    (a, b) =>
-      a.monthKey.localeCompare(b.monthKey) ||
-      a.dueKey.localeCompare(b.dueKey) ||
-      a.groupNo.localeCompare(b.groupNo),
-  );
-
+  // Rows stay in the same order as the API response
   const groups = [];
   mapped.forEach((row, index) => {
     row.sno = index + 1;
@@ -107,6 +101,7 @@ export const buildMonthlyCollection = (rows) => {
   return {
     groups,
     total: mapped.reduce((sum, row) => sum + row.amount, 0),
+    totalArrears: mapped.reduce((sum, row) => sum + row.arrears, 0),
   };
 };
 

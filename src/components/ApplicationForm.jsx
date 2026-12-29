@@ -296,6 +296,10 @@ const ApplicationForm = ({
     auction_attachments: [],
   });
 
+  const [pending, setPending] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [remarks, setRemarks] = useState("");
+
   const [selectedSeries, setSelectedSeries] = useState(false);
 
   const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
@@ -7731,6 +7735,82 @@ const ApplicationForm = ({
     setModelCreation(false);
   };
 
+  const PAYMENT_ROLES = [
+    "Senior Manager-Payment",
+    "General Manager-Payment",
+    "Assistant Manager-Payment",
+    "Associates-Payment",
+  ];
+
+  const isPaymentTeam = PAYMENT_ROLES.includes(role);
+
+  const toOptions = (list) => list.map((text) => ({ id: text, name: text }));
+
+  // Payment team login
+  const PAYMENT_TEAM_REASONS = toOptions([
+    "Cheque not approved",
+    "Cheque dispatched",
+    "Cheque not prepared",
+    "Pre-Approval pending with MD",
+    "Pending with Branch",
+  ]);
+
+  // All other logins
+  const OTHER_TEAM_REASONS = toOptions([
+    "Customer to provide Surety documents",
+    "Customer not reachable",
+    "Customer not ready to give Surety",
+    "Customer requests change of Surety",
+    "Pending with Payment Operations",
+  ]);
+
+  const pendingReasonOptions = PAYMENT_ROLES.includes(role)
+    ? PAYMENT_TEAM_REASONS
+    : OTHER_TEAM_REASONS;
+
+  const handlePendingReasonChange = (e) => {
+    setPending(e?.target?.value ?? e ?? "");
+  };
+
+  const handlePendingReason = async () => {
+    const description = remarks.trim();
+    const payload = {
+      issue_type: pending,
+      issue_description: description,
+      emp_id: employeeID,
+      emp_role: role,
+    };
+
+    setIsSubmitting(true);
+    
+    const applicantId =
+    selectedData?.[0]?.applicant_id || isWinner?.[0]?.applicant_id;
+
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "updatePaymentIssue",
+          params: { applicant_id: applicantId },
+          data: payload,
+        }),
+      );
+
+      setPending("");
+      setRemarks("");
+      setShowForm(false);
+     await dispatch(
+      fetchDynamicResource({
+        resourceType: "getPaymentIssue",
+        params: { applicant_id: applicantId },
+      }),
+    );
+    } catch (e) {
+      console.error("Error in pending reason submit:", e);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <>
       {loadingRedux && <Loader />}
@@ -9567,137 +9647,193 @@ const ApplicationForm = ({
                 </div>
               )}
               {selected === "payment_due_details" && (
-                <Grid container spacing={2} p={3}>
-                  <Grid
-                    item
-                    xl={12}
-                    lg={12}
-                    md={12}
-                    sm={12}
-                    xs={12}
-                    sx={{ textAlign: "right" }}
-                  >
-                    <TouchButton text="Pay" onClick={openPayModal} />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DateComponent
-                      isLabel
-                      label={"Payment Due Date"}
-                      value={moment(isWinner[0]?.auction_date)
-                        .add(30, "days")
-                        .format()}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"Payment Type"}
-                      value={"Chit Prized Payable"}
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"Chit ID"}
-                      value={isWinner[0]?.chit_id}
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"Member Name"}
-                      value={isWinner[0]?.full_name}
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"Winner ID"}
-                      value={isWinner[0]?.winner_id}
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"Auction No"}
-                      value={isWinner[0]?.auction_no}
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"Prized Amount"}
-                      value={Helpers.priceFormate(isWinner[0]?.prize_amount)}
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"Prized Money Adjustment"}
-                      value={Helpers.priceFormate(
-                        isWinner[0]?.prize_money_adjustment,
-                      )}
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={pricedMemberLocate ? "IGST(-)" : "GST(-)"}
-                      value={Helpers.priceFormate(
-                        (isWinner[0]?.company_commission * 18) / 100,
-                      )}
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"Total Amount to Pay"}
-                      value={Helpers.priceFormate(
-                        (isWinner[0]?.prize_amount ?? 0) -
-                          ((isWinner[0]?.company_commission * 18) / 100 ?? 0) -
+                <Box>
+                  <Grid container spacing={2} p={3}>
+                    <Grid
+                      item
+                      xl={12}
+                      lg={12}
+                      md={12}
+                      sm={12}
+                      xs={12}
+                      sx={{ textAlign: "right" }}
+                    >
+                      <TouchButton text="Pay" onClick={openPayModal} />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        isLabel
+                        label={"Payment Due Date"}
+                        value={moment(isWinner[0]?.auction_date)
+                          .add(30, "days")
+                          .format()}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Payment Type"}
+                        value={"Chit Prized Payable"}
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Chit ID"}
+                        value={isWinner[0]?.chit_id}
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Member Name"}
+                        value={isWinner[0]?.full_name}
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Winner ID"}
+                        value={isWinner[0]?.winner_id}
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Auction No"}
+                        value={isWinner[0]?.auction_no}
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Prized Amount"}
+                        value={Helpers.priceFormate(isWinner[0]?.prize_amount)}
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Prized Money Adjustment"}
+                        value={Helpers.priceFormate(
                           isWinner[0]?.prize_money_adjustment,
-                      )}
-                      size={"small"}
-                      disabled
-                    />
+                        )}
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={pricedMemberLocate ? "IGST(-)" : "GST(-)"}
+                        value={Helpers.priceFormate(
+                          (isWinner[0]?.company_commission * 18) / 100,
+                        )}
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Total Amount to Pay"}
+                        value={Helpers.priceFormate(
+                          (isWinner[0]?.prize_amount ?? 0) -
+                            ((isWinner[0]?.company_commission * 18) / 100 ??
+                              0) -
+                            isWinner[0]?.prize_money_adjustment,
+                        )}
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Winner Status"}
+                        value={Helpers.transformString(
+                          isWinner[0]?.winner_status,
+                        )}
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
                   </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"Winner Status"}
-                      value={Helpers.transformString(
-                        isWinner[0]?.winner_status,
-                      )}
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"CEO Comments"}
-                      value={editApplication[0]?.cashier_comment}
-                      size={"small"}
-                    />
-                  </Grid> */}
-                </Grid>
+                  <Box
+                    sx={{
+                      width: "90%",
+                      boxSizing: "border-box",
+                      mt: 2,
+                      p: 2,
+                      ml: 3,
+                      border: "0.5px solid #d9deea",
+                      borderRadius: "8px",
+                    }}
+                  >
+                    <Grid container spacing={2} alignItems="flex-start">
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          label="Pending Reason"
+                          isLabel
+                          data={pendingReasonOptions}
+                          name="pending_reason"
+                          value={pending}
+                          onChange={handlePendingReasonChange}
+                        />
+                      </Grid>
+
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12} mt={0.5}>
+                        <TextAreaComponent
+                          textAreaLabel={
+                            isPaymentTeam
+                              ? "Payment Pending Remarks"
+                              : "Branch Pending Remarks"
+                          }
+                          value={remarks}
+                          onChange={(e) =>
+                            setRemarks(e?.target?.value ?? e ?? "")
+                          }
+                          size={"small"}
+                          style={{
+                            minHeight: "50px",
+                          }}
+                        />
+                      </Grid>
+
+                      <Grid
+                        item
+                        xs={12}
+                        sx={{ display: "flex", justifyContent: "flex-end" }}
+                      >
+                        <TouchButton
+                          text={
+                            isSubmitting
+                              ? "Submitting..."
+                              : isPaymentTeam
+                                ? "Payment Pending Update"
+                                : "Branch Pending Update"
+                          }
+                          onClick={() => {
+                            if (!isSubmitting) handlePendingReason();
+                          }}
+                        />
+                      </Grid>
+                    </Grid>
+                  </Box>
+                </Box>
               )}
               {selected === "payment_track" && (
                 <Grid

@@ -150,7 +150,7 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
           </td>
  
           <td class="center">
-            ${text(formatText(row.ins_approval_status))}
+            ${text(formatText(row.ins_status))}
           </td>
  
          <td class="center">
@@ -422,16 +422,16 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
         <th style="width:7%">Chit ID</th>
         <th style="width:5%">Lot No</th>
         <th style="width:9%">Full Name</th>
-        <th style="width:6%">Mode</th>
-        <th style="width:8%">Paid For</th>
+        <th style="width:6%">Mode Of Pay</th>
+        <th style="width:8%">Amount Paid For</th>
         <th style="width:6.5%">Ins No</th>
         <th style="width:6%">Amount</th>
-        <th style="width:7%">Status</th>
+        <th style="width:7%">Ins Paid Status</th>
         <th style="width:6%">Cheque No</th>
         <th style="width:6.5%">Cheque Date</th>
         <th style="width:6%">Cheque Status</th>
         <th style="width:7%">Cheque Bank</th>
-        <th style="width:5%">Winner</th>
+        <th style="width:5%">Winner Status</th>
         <th style="width:7%">Created By</th>
         <th style="width:9%">Comments</th>
         <th style="width:7%">Group Status</th>
