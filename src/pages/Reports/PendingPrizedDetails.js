@@ -1,5 +1,36 @@
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
+// Reasons chosen by the payment team. Every other reason is a branch reason.
+const PAYMENT_TEAM_REASONS = [
+  "Cheque not approved",
+  "Cheque dispatched",
+  "Cheque not prepared",
+  "Pre-Approval pending with MD",
+  "Pending with Branch",
+];
+
+// Users type the remarks, so escape them before adding to the HTML
+const escapeHtml = (value) =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const formatText = (value) => {
+  if (value === null || value === undefined || value === "") return "-";
+  return escapeHtml(value);
+};
+
+// The API returns one issue_description. Show it under the team that wrote it.
+const getRemarks = (item) => {
+  const isPayment = PAYMENT_TEAM_REASONS.includes(item.issue_type);
+  return {
+    branch: isPayment ? "-" : formatText(item.issue_description),
+    payment: isPayment ? formatText(item.issue_description) : "-",
+  };
+};
+
 export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
@@ -19,29 +50,36 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
 
   const list = Array.isArray(data) ? data : data?.data || [];
 
-  // ✅ Total of Prize Amount across all rows (footer summary) — unchanged
+  // ✅ Total of Prize Amount across all rows
   const totalPrizeAmount = list.reduce(
     (sum, item) => sum + (Number(item.prize_amount) || 0),
     0,
   );
 
-  // ✅ Rows — unchanged, same columns, same field mapping
+  // Same order as the 15 table headers
   const rows = list
-    .map(
-      (item, index) => `
+    .map((item, index) => {
+      const remarks = getRemarks(item);
+      return `
       <tr>
-        <td class="col-sno">${index + 1}</td>
-        <td class="col-branch">${item.branch || formData?.branch || "-"}</td>
-        <td class="col-name">${item.sub_name || item.full_name || "-"}</td>
-        <td class="col-chitid">${item.chit_id || item.chitId || "-"}</td>
-        <td class="col-chitno">${item.chit_no || item.chitNo || item.lot_no || "-"}</td>
-        <td class="col-prize">${formatAmount(item.prize_amount)}</td>
-        <td class="col-ano">${item.auction_no}</td>
-        <td class="col-date">${formatDate(item.auction_date)}</td>
-        <td class="col-remarks">${item.remark || "-"}</td>
+        <td>${index + 1}</td>
+        <td>${formatText(item.branch || formData?.branch)}</td>
+        <td>${formatText(item.full_name)}</td>
+        <td>${formatText(item.chit_id)}</td>
+        <td>${formatText(item.lot_no)}</td>
+        <td>${formatAmount(item.prize_amount)}</td>
+        <td>${formatText(item.auction_no)}</td>
+        <td>${formatDate(item.auction_date)}</td>
+        <td>${formatText(item.total_auction_no)}</td>
+        <td>${formatAmount(item.sub_paid_bw)}</td>
+        <td>${formatAmount(item.future_due)}</td>
+        <td>${formatText(item.issue_type)}</td>
+        <td>${remarks.branch}</td>
+        <td>${remarks.payment}</td>
+        <td>${formatText(item.remark)}</td>
       </tr>
-    `,
-    )
+    `;
+    })
     .join("");
 
   return `
@@ -128,7 +166,7 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         width: 100%;
         border-collapse: collapse;
         margin-top: 4px;
-        font-size: 11px;
+        font-size: 9px;
         table-layout: fixed;
       }
 
@@ -139,14 +177,14 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
       thead tr th {
         text-align: center;
         font-weight: bold;
-        font-size: 11px;
-        padding: 6px 6px;
+        font-size: 9px;
+        padding: 5px 3px;
         background: #eef1f9;
         border: 1px solid #b9c0cc;
       }
 
       tbody tr td {
-        padding: 5px 6px;
+        padding: 4px 3px;
         vertical-align: middle;
         text-align: center;
         word-wrap: break-word;
@@ -158,16 +196,20 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         break-inside: avoid;
       }
 
-      /* Column widths — unchanged */
-      .col-sno     { width: 4%; }
-      .col-branch  { width: 12%; }
-      .col-name    { width: 18%; }
-      .col-chitid  { width: 16%; }
-      .col-chitno  { width: 8%; }
-      .col-prize   { width: 12%; }
-      .col-ano     { width: 10%; }
-      .col-date    { width: 10%; }
-      .col-remarks { width: 20%; }
+      /* Column widths — total 100% */
+      .col-sno     { width: 3%; }
+      .col-branch  { width: 8%; }
+      .col-name    { width: 10%; }
+      .col-chitid  { width: 9%; }
+      .col-chitno  { width: 5%; }
+      .col-prize   { width: 7%; }
+      .col-ano     { width: 5%; }
+      .col-date    { width: 7%; }
+      .col-total   { width: 5%; }
+      .col-paid    { width: 7%; }
+      .col-due     { width: 8%; }
+      .col-issue   { width: 8%; }
+      .col-remarks { width: 6%; }
 
       /* ── TOTAL ROW ── */
       .total-row td {
@@ -205,7 +247,7 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
 
     <div class="filter-row">
       <span class="label">Branch :</span>
-      <span class="val">${formData?.branch || "-"}</span>
+      <span class="val">${formatText(formData?.branch)}</span>
       <span class="label">FROM DATE :</span>
       <span class="val">${formatDate(formData?.from_date)}</span>
       <span class="label">To DATE :</span>
@@ -222,19 +264,29 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         <col class="col-prize" />
         <col class="col-ano" />
         <col class="col-date" />
+        <col class="col-total" />
+        <col class="col-paid" />
+        <col class="col-due" />
+        <col class="col-issue" />
+        <col class="col-remarks" />
         <col class="col-remarks" />
       </colgroup>
       <thead>
         <tr>
-          <th class="col-sno">S.no</th>
-          <th class="col-branch">Branch</th>
-          <th class="col-name">Sub.Name</th>
-          <th class="col-chitid">ChitId</th>
-          <th class="col-chitno">ChitNo</th>
-          <th class="col-prize">Prize Amount</th>
-          <th class="col-ano">Auction No</th>
-          <th class="col-date">Auction Date</th>
-          <th class="col-remarks">Remarks</th>
+          <th>S.no</th>
+          <th>Branch</th>
+          <th>Sub.Name</th>
+          <th>ChitId</th>
+          <th>ChitNo</th>
+          <th>Prize Amount</th>
+          <th>Auction No</th>
+          <th>Auction Date</th>
+          <th>Total Auctions</th>
+          <th>Sub. Account (cr)</th>
+          <th>Amount to be recovered till closure of group/last auction</th>
+          <th>Issue</th>
+          <th>Branch Remarks</th>
+          <th>Payment Ops. Remarks</th>
         </tr>
       </thead>
       <tbody>
@@ -242,8 +294,7 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         <tr class="total-row">
           <td colspan="5" class="total-label">Prize Amt Total</td>
           <td class="total-val">${formatAmount(totalPrizeAmount)}</td>
-          <td></td>
-          <td></td>
+          <td colspan="9"></td>
         </tr>
       </tbody>
     </table>

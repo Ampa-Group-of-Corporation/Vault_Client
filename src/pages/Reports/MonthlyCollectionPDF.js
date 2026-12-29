@@ -16,12 +16,12 @@ const MARGIN = 24;
 
 const COLUMNS = [
   { header: "S.No", dataKey: "sno", align: "center" },
-  { header: "Month", dataKey: "month", align: "left" },
-  { header: "Customer Name", dataKey: "name", align: "left" },
-  { header: "Group No", dataKey: "groupNo", align: "left" },
-  { header: "Chit No", dataKey: "chitNo", align: "center" },
-  { header: "First Auction", dataKey: "firstAuction", align: "left" },
-  { header: "Amount", dataKey: "amount", align: "right" },
+  { header: "Customer Name", dataKey: "name", align: "center" },
+  { header: "Group No", dataKey: "groupNo", align: "center" },
+  { header: "Lot No", dataKey: "chitNo", align: "center" },
+  { header: "First Auction", dataKey: "firstAuction", align: "center" },
+  { header: "Amount", dataKey: "amount", align: "center" },
+  { header: "Arrears", dataKey: "arrears", align: "center" },
   { header: "Due on", dataKey: "dueOn", align: "center" },
   { header: "Instalment No", dataKey: "insNo", align: "center" },
   { header: "Collected on/mode", dataKey: "collected", align: "center" },
@@ -50,6 +50,18 @@ const loadJsPDF = async () => {
   return window.jspdf.jsPDF;
 };
 
+// The selected canvasser is employee 1 or employee 2 in every row.
+// If no single name is common to all rows, the report covers many canvassers.
+const getCanvasserName = (rows) => {
+  const namesOf = (row) =>
+    [row.employee_name_1, row.employee_name_2].filter(Boolean);
+  const common = namesOf(rows[0]).find((name) =>
+    rows.every((row) => namesOf(row).includes(name)),
+  );
+  if (common) return common;
+  return rows.some((row) => namesOf(row).length > 0) ? "All" : "-";
+};
+
 // Logo + company on the left, title + dates on the right. Returns table startY.
 const drawHeader = (pdf, info, logo) => {
   const right = PAGE_W - MARGIN;
@@ -74,11 +86,13 @@ const drawHeader = (pdf, info, logo) => {
   // Labels in grey, values in bold black. Drawn from right to left so the
   // line stays right-aligned.
   const infoParts = [
-    { text: "Branch: " },
+    { text: "Canvasser Name: ", bold: true },
+    { text: info.canvasserName, bold: true },
+    { text: "    Branch: ", bold: true },
     { text: `${info.branch}`, bold: true },
-    { text: "    From " },
+    { text: "    From: ", bold: true },
     { text: info.from, bold: true },
-    { text: "    To " },
+    { text: "    To ", bold: true },
     { text: info.to, bold: true },
   ];
   let x = right;
@@ -113,8 +127,11 @@ export const generateMonthlyCollectionPDF = async (
   }
 
   try {
-    const { groups, total } = buildMonthlyCollection(rows);
-    const info = getReportInfo(formData);
+    const { groups, total, totalArrears } = buildMonthlyCollection(rows);
+    const info = {
+      ...getReportInfo(formData),
+      canvasserName: getCanvasserName(rows),
+    };
     const [JsPDF, logo] = await Promise.all([
       loadJsPDF(),
       fetchLogoDataUrl(logoImage),
@@ -134,13 +151,20 @@ export const generateMonthlyCollectionPDF = async (
         ...row,
         value: formatINR(row.value),
         amount: formatINR(row.amount),
+        arrears: formatINR(row.arrears),
       })),
     ]);
 
     pdf.autoTable({
       columns: COLUMNS.map(({ header, dataKey }) => ({ header, dataKey })),
       body,
-      foot: [{ firstAuction: "Total", amount: formatINR(total) }],
+      foot: [
+        {
+          firstAuction: "Total",
+          amount: formatINR(total),
+          arrears: formatINR(totalArrears),
+        },
+      ],
       showFoot: "lastPage",
       startY,
       margin: { top: MARGIN, left: MARGIN, right: MARGIN, bottom: 32 },
