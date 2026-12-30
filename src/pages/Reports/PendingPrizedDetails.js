@@ -1,6 +1,14 @@
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
-// Reasons chosen by the payment team. Every other reason is a branch reason.
+// Roles of the payment team. Remarks from any other role are branch remarks.
+const PAYMENT_ROLES = [
+  "Senior Manager-Payment",
+  "General Manager-Payment",
+  "Assistant Manager-Payment",
+  "Associates-Payment",
+];
+
+// Fallback for old rows saved without a role
 const PAYMENT_TEAM_REASONS = [
   "Cheque not approved",
   "Cheque dispatched",
@@ -22,9 +30,14 @@ const formatText = (value) => {
   return escapeHtml(value);
 };
 
-// The API returns one issue_description. Show it under the team that wrote it.
+// Show the remark under the team of the employee who wrote it.
+const isPaymentRemark = (item) => {
+  if (item.emp_role) return PAYMENT_ROLES.includes(item.emp_role);
+  return PAYMENT_TEAM_REASONS.includes(item.issue_type);
+};
+
 const getRemarks = (item) => {
-  const isPayment = PAYMENT_TEAM_REASONS.includes(item.issue_type);
+  const isPayment = isPaymentRemark(item);
   return {
     branch: isPayment ? "-" : formatText(item.issue_description),
     payment: isPayment ? formatText(item.issue_description) : "-",
@@ -50,13 +63,13 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
 
   const list = Array.isArray(data) ? data : data?.data || [];
 
-  // ✅ Total of Prize Amount across all rows
+  // Total of Prize Amount across all rows
   const totalPrizeAmount = list.reduce(
     (sum, item) => sum + (Number(item.prize_amount) || 0),
     0,
   );
 
-  // Same order as the 15 table headers
+  // Same order as the 14 table headers
   const rows = list
     .map((item, index) => {
       const remarks = getRemarks(item);
@@ -76,7 +89,6 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         <td>${formatText(item.issue_type)}</td>
         <td>${remarks.branch}</td>
         <td>${remarks.payment}</td>
-        <td>${formatText(item.remark)}</td>
       </tr>
     `;
     })
@@ -105,7 +117,6 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         margin: 10mm;
       }
 
-      /* ── HEADER — compact single row: logo + company name + address ── */
       .header-container {
         display: flex;
         align-items: center;
@@ -134,7 +145,6 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         margin-top: 2px;
       }
 
-      /* ── TITLE BAND — grey banner, matches the sample design ── */
       .report-title {
         text-align: center;
         background: #eef1f9;
@@ -144,7 +154,6 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         margin: 8px 0 6px;
       }
 
-      /* ── DATE RANGE — single centered bold line, matches sample ── */
       .filter-row {
         text-align: center;
         font-size: 11.5px;
@@ -161,7 +170,6 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         margin-right: 24px;
       }
 
-      /* ── TABLE — full bordered grid, matches sample ── */
       table {
         width: 100%;
         border-collapse: collapse;
@@ -196,7 +204,7 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         break-inside: avoid;
       }
 
-      /* Column widths — total 100% */
+      /* Column widths — 14 columns, total 100% */
       .col-sno     { width: 3%; }
       .col-branch  { width: 8%; }
       .col-name    { width: 10%; }
@@ -209,9 +217,8 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
       .col-paid    { width: 7%; }
       .col-due     { width: 8%; }
       .col-issue   { width: 8%; }
-      .col-remarks { width: 6%; }
+      .col-remarks { width: 9%; }
 
-      /* ── TOTAL ROW ── */
       .total-row td {
         border: 1px solid #b9c0cc;
         background: #f7f8fb;
@@ -294,7 +301,7 @@ export function generatePendingPrizedDetailsTemplate(data, formData = {}) {
         <tr class="total-row">
           <td colspan="5" class="total-label">Prize Amt Total</td>
           <td class="total-val">${formatAmount(totalPrizeAmount)}</td>
-          <td colspan="9"></td>
+          <td colspan="8"></td>
         </tr>
       </tbody>
     </table>
