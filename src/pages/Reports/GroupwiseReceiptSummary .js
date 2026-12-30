@@ -31,32 +31,26 @@ export function generateGroupwiseReceiptSummary(data, formData) {
         <td class="r">${formatNumber(item.chit_value)}</td>
         <td class="r">${formatNumber(item.amount_payable)}</td>
         <td class="r">${formatNumber(item.closing_balance)}</td>
-        <td class="c">${item.total_installments ?? item.total_no_of_ins ?? "0"}</td>
-        <td class="r">${formatNumber(item.prize_amount ?? item.prized_amount)}</td>
+        <td class="c">${item.total_ins ?? "0"}</td>
+        <td class="r">${formatNumber(item.prize_amount)}</td>
         <td class="c">${
-          item.is_winner === true
+          item.winner_status === true
             ? "Prized"
-            : item.is_winner === false
+            : item.winner_status === false
               ? "Non Prized"
               : "-"
         }
         </td>
-         <td class="c">
-          ${item.is_winner === false ? formatNumber(item.closing_balance) : "-"}
-        </td>
-        <td class="c">
-          ${item.is_winner === true ? formatNumber(item.closing_balance) : "-"}
-        </td>
+        <td class="r">${formatNumber(item.mc_collection)}</td>
+        <td class="r">${formatNumber(item.future_due)}</td>
       </tr>
     `,
     )
     .join("");
 
-  // Grand Total — Closing Balance column (col 12) ──────────────────
-  const grandTotal = data.reduce(
-    (sum, item) => sum + (Number(item.closing_balance) || 0),
-    0,
-  );
+  // Column totals
+  const sumOf = (key) =>
+    data.reduce((sum, item) => sum + (Number(item[key]) || 0), 0);
 
   return `
   <html>
@@ -147,7 +141,7 @@ export function generateGroupwiseReceiptSummary(data, formData) {
         font-weight: 800;
       }
 
-      /* ✅ 16 column widths — match PDF proportions */
+      /* ✅ 13 column widths — match PDF proportions */
       th:nth-child(1),  td:nth-child(1)  { width: 45px;  } /* Ticket No. */
       th:nth-child(2),  td:nth-child(2)  { width: 65px;  } /* Branch */
       th:nth-child(3),  td:nth-child(3)  { width: 90px;  } /* Chit ID */
@@ -155,12 +149,12 @@ export function generateGroupwiseReceiptSummary(data, formData) {
       th:nth-child(5),  td:nth-child(5)  { width: 40px;  } /* Auc.No */
       th:nth-child(6),  td:nth-child(6)  { width: 70px;  } /* Chit Value */
       th:nth-child(7),  td:nth-child(7)  { width: 70px;  } /* Amount Payable */
-      th:nth-child(12), td:nth-child(8) { width: 70px;  } /* Closing Balance */
-      th:nth-child(13), td:nth-child(9) { width: 50px;  } /* Total No of Ins. */
-      th:nth-child(15), td:nth-child(10) { width: 70px;  } /* Prized Amount */
-      th:nth-child(16), td:nth-child(11) { width: 60px;  } /* Winner Status */
-      th:nth-child(16), td:nth-child(12) { width: 60px;  } /* MC collection */
-      th:nth-child(16), td:nth-child(13) { width: 60px;  } /* Future Due */
+      th:nth-child(8), td:nth-child(8) { width: 70px;  } /* Closing Balance */
+      th:nth-child(9), td:nth-child(9) { width: 50px;  } /* Total No of Ins. */
+      th:nth-child(10), td:nth-child(10) { width: 70px;  } /* Prized Amount */
+      th:nth-child(11), td:nth-child(11) { width: 60px;  } /* Winner Status */
+      th:nth-child(12), td:nth-child(12) { width: 60px;  } /* MC collection */
+      th:nth-child(13), td:nth-child(13) { width: 60px;  } /* Future Due */
 
       /* ✅ Alignment */
       .l { text-align: left;   }
@@ -217,15 +211,15 @@ export function generateGroupwiseReceiptSummary(data, formData) {
       <table id="collectionTable">
         <thead>
           <tr>
-            <th>Ticket No.</th>
+            <th>Lot No</th>
             <th>Branch</th>
-            <th>Chit ID</th>
-            <th>Member Name</th>
-            <th>Auc.No</th>
+            <th>Chit Id</th>
+            <th>Full Name</th>
+            <th>Auction No</th>
             <th>Chit Value</th>
             <th>Amount Payable</th>
             <th>Closing Balance</th>
-            <th>Total No of Ins.</th>
+            <th>Total Ins</th>
             <th>Prized Amount</th>
             <th>Winner Status</th>
             <th>MC Collection</th>
@@ -237,10 +231,15 @@ export function generateGroupwiseReceiptSummary(data, formData) {
         </tbody>
         <tfoot>
           <tr>
-            <!-- colspan 11 = cols 1–11, total at col 12 (Closing Balance), colspan 4 = cols 13–16 -->
-            <td colspan="11" class="r">Total :</td>
-            <td class="r">${formatNumber(grandTotal)}</td>
-            <td colspan="4"></td>
+            <td colspan="5" class="r">Total :</td>
+            <td class="r">${formatNumber(sumOf("chit_value"))}</td>
+            <td class="r">${formatNumber(sumOf("amount_payable"))}</td>
+            <td class="r">${formatNumber(sumOf("closing_balance"))}</td>
+            <td></td>
+            <td class="r">${formatNumber(sumOf("prize_amount"))}</td>
+            <td></td>
+            <td class="r">${formatNumber(sumOf("mc_collection"))}</td>
+            <td class="r">${formatNumber(sumOf("future_due"))}</td>
           </tr>
         </tfoot>
       </table>

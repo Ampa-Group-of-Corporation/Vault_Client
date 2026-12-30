@@ -6456,7 +6456,7 @@ class ReportAPI {
                 data: {
                   blob,
                   type: "pdf",
-                  filename: `Payment-Receipt-SummaryReport-${Date.now()}.pdf`,
+                  filename: `Groupwise-Receipt-SummaryReport-${Date.now()}.pdf`,
                 },
               };
             }
@@ -6464,7 +6464,7 @@ class ReportAPI {
             // ─────────────────────────────────────────
             // Direct download
             // ─────────────────────────────────────────
-            const filename = `Payment-Receipt-SummaryReport-${Date.now()}.pdf`;
+            const filename = `Groupwise-Receipt-SummaryReport-${Date.now()}.pdf`;
 
             pdf.save(filename);
 

@@ -2,15 +2,15 @@ import ExcelJS from "exceljs";
 import moment from "moment";
 
 const COLUMNS = [
-  { header: "Ticket No.", key: "lot_no", width: 12 },
+  { header: "Lot No", key: "lot_no", width: 12 },
   { header: "Branch", key: "branch", width: 16 },
   { header: "Chit ID", key: "chit_id", width: 18 },
-  { header: "Member Name", key: "full_name", width: 20 },
-  { header: "Auc.No", key: "auction_no", width: 10 },
+  { header: "Full Name", key: "full_name", width: 20 },
+  { header: "Auction No", key: "auction_no", width: 10 },
   { header: "Chit Value", key: "chit_value", width: 14 },
   { header: "Amount Payable", key: "amount_payable", width: 16 },
   { header: "Closing Balance", key: "closing_balance", width: 16 },
-  { header: "Total No of Ins.", key: "total_installments", width: 14 },
+  { header: "Total Ins", key: "total_ins", width: 14 },
   { header: "Prized Amount", key: "prize_amount", width: 15 },
   { header: "Winner Status", key: "winner_status", width: 14 },
   { header: "MC Collection", key: "mc_collection", width: 14 },
@@ -22,14 +22,14 @@ const RIGHT_ALIGN_KEYS = [
   "amount_payable",
   "closing_balance",
   "prize_amount",
+  "mc_collection",
+  "future_due",
 ];
 const CENTER_ALIGN_KEYS = [
   "lot_no",
   "auction_no",
-  "total_installments",
+  "total_ins",
   "winner_status",
-  "mc_collection",
-  "future_due",
 ];
 
 const formatNumber = (num) => {
@@ -49,18 +49,14 @@ function thinBorder() {
   };
 }
 
-/** Derives the three computed columns shared by both the workbook and the HTML preview. */
+/** Maps one API row to the report columns, shared by both the workbook and the HTML preview. */
 function deriveRow(item) {
   const winnerStatus =
-    item.is_winner === true
+    item.winner_status === true
       ? "Prized"
-      : item.is_winner === false
+      : item.winner_status === false
         ? "Non Prized"
         : "-";
-  const mcCollection =
-    item.is_winner === false ? formatNumber(item.closing_balance) : "-";
-  const futureDue =
-    item.is_winner === true ? formatNumber(item.closing_balance) : "-";
 
   return {
     lot_no: item.lot_no ?? "-",
@@ -71,11 +67,11 @@ function deriveRow(item) {
     chit_value: formatNumber(item.chit_value),
     amount_payable: formatNumber(item.amount_payable),
     closing_balance: formatNumber(item.closing_balance),
-    total_installments: item.total_installments ?? item.total_no_of_ins ?? 0,
-    prize_amount: formatNumber(item.prize_amount ?? item.prized_amount),
+    total_ins: item.total_ins ?? 0,
+    prize_amount: formatNumber(item.prize_amount),
     winner_status: winnerStatus,
-    mc_collection: mcCollection,
-    future_due: futureDue,
+    mc_collection: formatNumber(item.mc_collection),
+    future_due: formatNumber(item.future_due),
   };
 }
 
@@ -132,12 +128,12 @@ export function buildGroupwiseReceiptSummaryWorkbook(data, formData = {}) {
   branchTitle.alignment = { horizontal: "center", vertical: "middle" };
   sheet.getRow(5).height = 20;
 
-   sheet.mergeCells(`A6:${lastColLetter}6`);
-  const dateTitle = sheet.getCell("A6");
-  dateTitle.value = `From Date: ${moment(formData.from_date).format("DD-MM-YYYY")} & To Date: ${moment(formData.to_date).format("DD-MM-YYYY")} `;
-  dateTitle.font = { name: "Arial", size: 12, bold: true };
-  dateTitle.alignment = { horizontal: "center", vertical: "middle" };
-  sheet.getRow(6).height = 20;
+  sheet.mergeCells(`A6:${lastColLetter}6`);
+  // const dateTitle = sheet.getCell("A6");
+  // dateTitle.value = `From Date: ${moment(formData.from_date).format("DD-MM-YYYY")} & To Date: ${moment(formData.to_date).format("DD-MM-YYYY")} `;
+  // dateTitle.font = { name: "Arial", size: 12, bold: true };
+  // dateTitle.alignment = { horizontal: "center", vertical: "middle" };
+  // sheet.getRow(6).height = 20;
 
   sheet.addRow([]); // spacer (row 5)
 
@@ -179,14 +175,8 @@ export function buildGroupwiseReceiptSummaryWorkbook(data, formData = {}) {
     totals.amount_payable += rowData.amount_payable;
     totals.closing_balance += rowData.closing_balance;
     totals.prize_amount += rowData.prize_amount;
-    // mc_collection / future_due are "-" for rows that don't apply, so
-    // only add when they're actually numeric
-    if (typeof rowData.mc_collection === "number") {
-      totals.mc_collection += rowData.mc_collection;
-    }
-    if (typeof rowData.future_due === "number") {
-      totals.future_due += rowData.future_due;
-    }
+    totals.mc_collection += rowData.mc_collection;
+    totals.future_due += rowData.future_due;
 
     RIGHT_ALIGN_KEYS.forEach((key) => {
       const col = COLUMNS.findIndex((c) => c.key === key) + 1;
@@ -295,7 +285,7 @@ export async function generateGroupwiseReceiptSummaryExcel(
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   });
 
-  const filename = `DayBook_${new Date()
+  const filename = `Groupwise-Receipt-SummaryReport_${new Date()
     .toLocaleDateString("en-IN")
     .replace(/\//g, "-")}.xlsx`;
 
@@ -333,10 +323,17 @@ export async function downloadGroupwiseReceiptSummaryExcel(
  * inline, so this renders the same rows/columns/formatting as HTML instead.
  */
 export function previewGroupwiseReceiptSummaryHTML(data, formData = {}) {
-  const grandTotal = data.reduce(
-    (sum, item) => sum + formatNumber(item.closing_balance),
-    0,
-  );
+  const sumOf = (key) =>
+    data.reduce((sum, item) => sum + formatNumber(item[key]), 0);
+
+  // Label spans the first 5 columns; the rest line up with COLUMNS
+  const totalCells = COLUMNS.slice(5)
+    .map((c) =>
+      RIGHT_ALIGN_KEYS.includes(c.key)
+        ? `<td style="text-align:right;">${formatDisplay(sumOf(c.key))}</td>`
+        : "<td></td>",
+    )
+    .join("");
 
   const headerCells = COLUMNS.map((c) => `<th>${c.header}</th>`).join("");
 
@@ -378,9 +375,8 @@ export function previewGroupwiseReceiptSummaryHTML(data, formData = {}) {
 <tbody>BODY_ROWS_PLACEHOLDER</tbody>
 <tfoot>
 <tr style="background:#eceff1;font-weight:bold;">
-<td colspan="7" style="text-align:right;">Total :</td>
-<td style="text-align:right;">GRAND_TOTAL_PLACEHOLDER</td>
-<td colspan="4"></td>
+<td colspan="5" style="text-align:right;">Total :</td>
+TOTAL_CELLS_PLACEHOLDER
 </tr>
 </tfoot>
 </table>
@@ -388,5 +384,5 @@ export function previewGroupwiseReceiptSummaryHTML(data, formData = {}) {
   `
     .replace("HEADER_CELLS_PLACEHOLDER", headerCells)
     .replace("BODY_ROWS_PLACEHOLDER", bodyRows)
-    .replace("GRAND_TOTAL_PLACEHOLDER", formatDisplay(grandTotal));
+    .replace("TOTAL_CELLS_PLACEHOLDER", totalCells);
 }

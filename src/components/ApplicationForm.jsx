@@ -76,6 +76,23 @@ const dataHeading = [
   { id: 6, head: "consent_letter" },
 ];
 
+const PendingBranchHeading = [
+  // First column is the table's default sort, so this keeps the entry order
+  { id: 0, head: "serial_no", change: () => "S.No" },
+  {
+    id: 1,
+    head: "issue_type",
+    transform: (e) => e || "-",
+    change: () => "Pending Reason",
+  },
+  {
+    id: 2,
+    head: "issue_description",
+    transform: (e) => e || "-",
+    change: () => "Remarks",
+  },
+];
+
 const empStatus = [
   { id: 1, name: "Probation" },
   { id: 2, name: "Confirmed" },
@@ -299,7 +316,8 @@ const ApplicationForm = ({
   const [pending, setPending] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [remarks, setRemarks] = useState("");
-
+  const [issues, setIssues] = useState([]);
+  const [pendingErrors, setPendingErrors] = useState({});
   const [selectedSeries, setSelectedSeries] = useState(false);
 
   const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
@@ -7761,49 +7779,170 @@ const ApplicationForm = ({
     "Customer not reachable",
     "Customer not ready to give Surety",
     "Customer requests change of Surety",
-    "Pending with Payment Operations",
+    // "Pending with Payment Operations",
   ]);
 
-  const pendingReasonOptions = PAYMENT_ROLES.includes(role)
-    ? PAYMENT_TEAM_REASONS
-    : OTHER_TEAM_REASONS;
+  const OTHER_TEAMS = toOptions([
+    "Pending with Payment Operations"
+  ]);
+
+  const norm = (s) =>
+    String(s || "")
+      .trim()
+      .toLowerCase();
+
+
+  const isPaymentIssue = (i) =>
+    i?.emp_role
+      ? PAYMENT_ROLES.includes(i.emp_role)
+      : PAYMENT_TEAM_REASONS.some((o) => norm(o.id) === norm(i?.issue_type));
+
+  const latestPaymentIssue = useMemo(
+    () => issues.find(isPaymentIssue),
+    [issues],
+  );
+
+  const isSentBackToBranch =
+    norm(latestPaymentIssue?.issue_type) === norm("Pending with Branch");
+
+  const pendingReasonOptions = useMemo(() => {
+    if (isPaymentTeam) return PAYMENT_TEAM_REASONS;
+    return isSentBackToBranch ? OTHER_TEAMS : OTHER_TEAM_REASONS;
+  }, [isPaymentTeam, isSentBackToBranch]);
 
   const handlePendingReasonChange = (e) => {
-    setPending(e?.target?.value ?? e ?? "");
+    setPending(e?.target?.value ?? "");
+    setPendingErrors((prev) => ({ ...prev, reason: "" }));
   };
 
+  const handlePendingRemarksChange = (e) => {
+    setRemarks(e?.target?.value ?? "");
+    setPendingErrors((prev) => ({ ...prev, remarks: "" }));
+  };
+
+  // Payment Dues passes arrays, Payment Surety passes a single object
+  const pendingApplicantId =
+    isWinner?.[0]?.applicant_id ||
+    selectedData?.[0]?.applicant_id ||
+    selectedData?.applicant_id;
+
+  // Every saved entry is inside issue_history. Returns them latest first.
+  const getIssueEntries = (response) => {
+    const result = response?.data ?? response;
+    const records = Array.isArray(result) ? result : [result];
+
+    return records
+      .flatMap((record) =>
+        record?.issue_history?.length
+          ? [...record.issue_history].reverse()
+          : [record],
+      )
+      .filter((issue) => issue?.issue_type)
+      .sort(
+        (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0),
+      );
+  };
+
+  const fetchPaymentIssues = async () => {
+    const { data: response } = await dispatch(
+      fetchDynamicResource({
+        resourceType: "getPaymentIssue",
+        params: { applicant_id: pendingApplicantId },
+      }),
+    ).unwrap();
+
+    return getIssueEntries(response);
+  };
+
+  // Load the saved issues when a pending tab opens
+  useEffect(() => {
+    const isPendingTab =
+      selected === "payment_due_details" || selected === "pending_branches";
+    if (!isPendingTab || !pendingApplicantId) return;
+
+    let ignore = false;
+
+    const loadPaymentIssue = async () => {
+      setPending("");
+      setRemarks("");
+      setPendingErrors({});
+      setIssues([]);
+
+      try {
+        const issueList = await fetchPaymentIssues();
+        if (ignore) return;
+
+        // Fills the table and decides which reasons the branch login gets
+        setIssues(issueList);
+
+        // Pending Branches shows saved data in its table, so its fields stay empty
+        if (selected === "pending_branches") return;
+
+        // Show only what this login's team saved, not the other team's remarks
+        const savedIssue = issueList.find(
+          (issue) => isPaymentIssue(issue) === isPaymentTeam,
+        );
+
+        setPending(savedIssue?.issue_type ?? "");
+        setRemarks(savedIssue?.issue_description ?? "");
+      } catch (e) {
+        console.error("Error in fetching pending reason:", e);
+      }
+    };
+
+    loadPaymentIssue();
+
+    return () => {
+      ignore = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, pendingApplicantId, isPaymentTeam]);
+
   const handlePendingReason = async () => {
-    const description = remarks.trim();
+    // Reason and remarks are mandatory in both pending screens
+    const errors = {};
+    if (!pending) errors.reason = "Please select a pending reason";
+    if (!remarks.trim()) {
+      errors.remarks = isPaymentTeam
+        ? "Please enter the payment pending remarks"
+        : "Please enter the branch pending remarks";
+    }
+
+    setPendingErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
     const payload = {
       issue_type: pending,
-      issue_description: description,
+      issue_description: remarks.trim(),
       emp_id: employeeID,
       emp_role: role,
     };
 
     setIsSubmitting(true);
-    
-    const applicantId =
-    selectedData?.[0]?.applicant_id || isWinner?.[0]?.applicant_id;
 
     try {
-      const response = await dispatch(
+      // unwrap() throws when the API fails, so the entered data is not lost
+      const { data: updated } = await dispatch(
         updateDynamicResource({
           resourceType: "updatePaymentIssue",
-          params: { applicant_id: applicantId },
+          params: { applicant_id: pendingApplicantId },
           data: payload,
         }),
-      );
+      ).unwrap();
 
-      setPending("");
-      setRemarks("");
-      setShowForm(false);
-     await dispatch(
-      fetchDynamicResource({
-        resourceType: "getPaymentIssue",
-        params: { applicant_id: applicantId },
-      }),
-    );
+      if (selected === "pending_branches") {
+        // Stay on the form: clear the fields and refresh the table
+        setPending("");
+        setRemarks("");
+        // The update response already has the full history
+        setIssues(
+          updated?.data?.data?.issue_history
+            ? getIssueEntries(updated.data)
+            : await fetchPaymentIssues(),
+        );
+      } else {
+        setShowForm(false);
+      }
     } catch (e) {
       console.error("Error in pending reason submit:", e);
     } finally {
@@ -9647,7 +9786,7 @@ const ApplicationForm = ({
                 </div>
               )}
               {selected === "payment_due_details" && (
-                <Box>
+                <Box sx={{ p: 3 }}>
                   <Grid container spacing={2} p={3}>
                     <Grid
                       item
@@ -9772,67 +9911,75 @@ const ApplicationForm = ({
                       />
                     </Grid>
                   </Grid>
-                  <Box
-                    sx={{
-                      width: "90%",
-                      boxSizing: "border-box",
-                      mt: 2,
-                      p: 2,
-                      ml: 3,
-                      border: "0.5px solid #d9deea",
-                      borderRadius: "8px",
-                    }}
-                  >
-                    <Grid container spacing={2} alignItems="flex-start">
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
-                          label="Pending Reason"
-                          isLabel
-                          data={pendingReasonOptions}
-                          name="pending_reason"
-                          value={pending}
-                          onChange={handlePendingReasonChange}
-                        />
-                      </Grid>
+                  <Grid item xs={12}>
+                    <Box
+                      sx={{
+                        mt: 1,
+                        p: 2,
+                        border: "0.5px solid #d9deea",
+                        borderRadius: "8px",
+                        boxSizing: "border-box",
+                      }}
+                    >
+                      <Grid container spacing={2} alignItems="flex-start">
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DropDown
+                            label="Pending Reason"
+                            isLabel
+                            data={pendingReasonOptions}
+                            name="pending_reason"
+                            value={pending}
+                            onChange={handlePendingReasonChange}
+                            error={pendingErrors.reason}
+                          />
+                        </Grid>
 
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12} mt={0.5}>
-                        <TextAreaComponent
-                          textAreaLabel={
-                            isPaymentTeam
-                              ? "Payment Pending Remarks"
-                              : "Branch Pending Remarks"
-                          }
-                          value={remarks}
-                          onChange={(e) =>
-                            setRemarks(e?.target?.value ?? e ?? "")
-                          }
-                          size={"small"}
-                          style={{
-                            minHeight: "50px",
-                          }}
-                        />
-                      </Grid>
+                        <Grid
+                          item
+                          xl={6}
+                          lg={6}
+                          md={6}
+                          sm={12}
+                          xs={12}
+                          mt={0.5}
+                        >
+                          <TextAreaComponent
+                            textAreaLabel={
+                              isPaymentTeam
+                                ? "Payment Pending Remarks"
+                                : "Branch Pending Remarks"
+                            }
+                            value={remarks}
+                            onChange={handlePendingRemarksChange}
+                            error={pendingErrors.remarks}
+                            size={"small"}
+                            style={{
+                              minHeight: "50px",
+                            }}
+                          />
+                        </Grid>
 
-                      <Grid
-                        item
-                        xs={12}
-                        sx={{ display: "flex", justifyContent: "flex-end" }}
-                      >
-                        <TouchButton
-                          text={
-                            isSubmitting
-                              ? "Submitting..."
-                              : isPaymentTeam
-                                ? "Payment Pending Update"
-                                : "Branch Pending Update"
-                          }
-                          onClick={() => {
-                            if (!isSubmitting) handlePendingReason();
-                          }}
-                        />
+                        <Grid
+                          item
+                          xs={12}
+                          sx={{ display: "flex", justifyContent: "flex-end" }}
+                        >
+                          <TouchButton
+                            text={
+                              isSubmitting
+                                ? "Submitting..."
+                                : isPaymentTeam
+                                  ? "Payment Pending Update"
+                                  : "Branch Pending Update"
+                            }
+                            onClick={() => {
+                              if (!isSubmitting) handlePendingReason();
+                            }}
+                          />
+                        </Grid>
                       </Grid>
-                    </Grid>
-                  </Box>
+                    </Box>
+                  </Grid>
                 </Box>
               )}
               {selected === "payment_track" && (
@@ -20552,6 +20699,92 @@ const ApplicationForm = ({
                       </Grid>
                     </>
                   )}
+                  {selected === "pending_branches" && (
+                    <Box sx={{ p: 3 }}>
+                      <Grid item xs={12}>
+                        <Box
+                          sx={{
+                            mt: 1,
+                            p: 2,
+                            border: "0.5px solid #d9deea",
+                            borderRadius: "8px",
+                            boxSizing: "border-box",
+                          }}
+                        >
+                          <Grid container spacing={2} alignItems="flex-start">
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                label="Pending Reason"
+                                isLabel
+                                data={pendingReasonOptions}
+                                name="pending_reason"
+                                value={pending}
+                                onChange={handlePendingReasonChange}
+                                error={pendingErrors.reason}
+                              />
+                            </Grid>
+
+                            <Grid
+                              item
+                              xl={6}
+                              lg={6}
+                              md={6}
+                              sm={12}
+                              xs={12}
+                              mt={0.5}
+                            >
+                              <TextAreaComponent
+                                textAreaLabel={
+                                  isPaymentTeam
+                                    ? "Payment Pending Remarks"
+                                    : "Branch Pending Remarks"
+                                }
+                                value={remarks}
+                                onChange={handlePendingRemarksChange}
+                                error={pendingErrors.remarks}
+                                size={"small"}
+                                style={{
+                                  minHeight: "50px",
+                                }}
+                              />
+                            </Grid>
+
+                            <Grid
+                              item
+                              xs={12}
+                              sx={{
+                                display: "flex",
+                                justifyContent: "flex-end",
+                              }}
+                            >
+                              <TouchButton
+                                text={
+                                  isSubmitting
+                                    ? "Submitting..."
+                                    : isPaymentTeam
+                                      ? "Payment Pending Update"
+                                      : "Branch Pending Update"
+                                }
+                                onClick={() => {
+                                  if (!isSubmitting) handlePendingReason();
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xs={12}>
+                              <TableComponent
+                                heading={PendingBranchHeading}
+                                rows={issues.map((issue, index) => ({
+                                  ...issue,
+                                  serial_no: index + 1,
+                                }))}
+                                loading={loadingRedux}
+                              />
+                            </Grid>
+                          </Grid>
+                        </Box>
+                      </Grid>
+                    </Box>
+                  )}
                   {selected === "md_details" && (
                     <Grid container spacing={2} p={3}>
                       {loadingRedux && <Loader />}
@@ -20968,6 +21201,7 @@ const ApplicationForm = ({
               selected !== "collecting_details" &&
               selected !== "payment & receipt_records" &&
               selected !== "payment_due_details" &&
+              selected !== "pending_branches" &&
               selected !== "payment_track" &&
               selected !== "due_payment_track" &&
               selected !== "final_payment_surety" &&

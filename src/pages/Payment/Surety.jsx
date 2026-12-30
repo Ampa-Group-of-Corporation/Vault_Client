@@ -6,7 +6,7 @@ import Loader from "../../components/loader/Loader";
 import ApplicationForm from "../../components/ApplicationForm";
 import { FaAddressCard, FaUser } from "react-icons/fa";
 import { PiWalletFill } from "react-icons/pi";
-import { GiWallet } from "react-icons/gi";
+import { GiBranchArrow, GiWallet } from "react-icons/gi";
 import { MdFamilyRestroom } from "react-icons/md";
 import { IoDocuments } from "react-icons/io5";
 import SearchComponent from "../../components/SearchComponent";
@@ -24,6 +24,7 @@ import TooltipHover from "../../utills/Tooltip";
 import moment from "moment";
 import Helpers from "../../utills/Helpers";
 import Cookies from "universal-cookie";
+import { TbBrand4Chan } from "react-icons/tb";
 
 const suretyStatus = [
   { id: 1, name: "Payment Surety Approved" },
@@ -448,6 +449,20 @@ export default function Surety() {
         />
       ),
       name: "final_payment_surety",
+    },
+    {
+      icon: (
+        <TooltipHover
+          title={"Pending Branches"}
+          icon={
+            <TbBrand4Chan
+              size={hoverIndex === 5 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
+      ),
+      name: "pending_branches",
     },
     // {
     //   icon: (
